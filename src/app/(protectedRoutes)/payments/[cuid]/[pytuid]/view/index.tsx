@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Timeline } from "@components/Timeline";
 import { PageHeader } from "@components/PageElements";
+import { getRefundDetails } from "@utils/paymentHelpers";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
@@ -89,6 +91,16 @@ interface PaymentDetailViewProps {
   reviewNotes: string;
   setReviewNotes: (v: string) => void;
   handleReviewPayment: () => void;
+  cancelReason: string;
+  setCancelReason: (v: string) => void;
+  isVoidingManualPayment: boolean;
+  alreadyRefundedAmount: number;
+  refundableAmount: number;
+  isPartiallyRefunded: boolean;
+  vendorReversalRequired: boolean;
+  handleConfirmVendorReversal: () => void;
+  handleCancelVendorReversal: () => void;
+  resetRefundForm: () => void;
 }
 
 export function PaymentDetailView({
@@ -136,6 +148,16 @@ export function PaymentDetailView({
   reviewNotes,
   setReviewNotes,
   handleReviewPayment,
+  cancelReason,
+  setCancelReason,
+  isVoidingManualPayment,
+  alreadyRefundedAmount,
+  refundableAmount,
+  isPartiallyRefunded,
+  vendorReversalRequired,
+  handleConfirmVendorReversal,
+  handleCancelVendorReversal,
+  resetRefundForm,
 }: PaymentDetailViewProps) {
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
@@ -180,6 +202,8 @@ export function PaymentDetailView({
       </div>
     );
   }
+
+  const refundDetails = getRefundDetails(payment);
 
   return (
     <div className="page-container">
@@ -231,14 +255,18 @@ export function PaymentDetailView({
               )}
               {canCancel && !showCancelConfirm && !showRefundForm && (
                 <Button
-                  label={t("detail.cancelPayment")}
+                  label={
+                    isVoidingManualPayment
+                      ? t("detail.voidPayment")
+                      : t("detail.cancelPayment")
+                  }
                   className="btn btn-danger"
                   onClick={() => setShowCancelConfirm(true)}
                   icon={<Icon name="bx-x-circle" />}
                   disabled={isCancelling}
                 />
               )}
-              {showCancelConfirm && (
+              {showCancelConfirm && !isVoidingManualPayment && (
                 <>
                   <Button
                     label={t("detail.confirmCancel")}
@@ -287,6 +315,61 @@ export function PaymentDetailView({
           </div>
         )}
 
+        {showCancelConfirm && isVoidingManualPayment && (
+          <div className="flex-row">
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <PanelHeader
+                  header={{ title: t("detail.voidManualPayment") }}
+                />
+                <PanelContent>
+                  <div className="resource-form">
+                    <p className="text-muted">{t("detail.voidDescription")}</p>
+                    <FormField>
+                      <FormLabel
+                        htmlFor="cancelReason"
+                        label={t("detail.voidReason")}
+                        required
+                      />
+                      <TextArea
+                        id="cancelReason"
+                        name="cancelReason"
+                        placeholder={t("detail.voidReasonPlaceholder")}
+                        value={cancelReason}
+                        onChange={(e) => setCancelReason(e.target.value)}
+                        rows={3}
+                        maxLength={500}
+                        disabled={isCancelling}
+                      />
+                    </FormField>
+                    <div className="flex-row gap-sm">
+                      <Button
+                        label={t("detail.voidPayment")}
+                        className="btn btn-danger"
+                        onClick={handleCancelPayment}
+                        disabled={isCancelling || !cancelReason.trim()}
+                        loading={isCancelling}
+                        loadingText={t("detail.voiding")}
+                        icon={<Icon name="bx-check" />}
+                      />
+                      <Button
+                        label={t("detail.keepPayment")}
+                        className="btn btn-default"
+                        onClick={() => {
+                          setShowCancelConfirm(false);
+                          setCancelReason("");
+                        }}
+                        disabled={isCancelling}
+                        icon={<Icon name="bx-x" />}
+                      />
+                    </div>
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+          </div>
+        )}
+
         {showRefundForm && payment && (
           <div className="flex-row">
             <PanelsWrapper>
@@ -294,6 +377,20 @@ export function PaymentDetailView({
                 <PanelHeader header={{ title: t("detail.processRefund") }} />
                 <PanelContent>
                   <div className="resource-form">
+                    {alreadyRefundedAmount > 0 && (
+                      <p className="text-muted">
+                        {t("detail.alreadyRefunded", {
+                          refunded: formatCurrency(
+                            alreadyRefundedAmount,
+                            payment.currency
+                          ),
+                          total: formatCurrency(
+                            payment.baseAmount,
+                            payment.currency
+                          ),
+                        })}
+                      </p>
+                    )}
                     <FormField>
                       <FormLabel
                         htmlFor="refundAmount"
@@ -303,11 +400,27 @@ export function PaymentDetailView({
                         id="refundAmount"
                         name="refundAmount"
                         type="number"
-                        placeholder={`Leave blank for full refund (${formatCurrency(payment.baseAmount, payment.currency)})`}
+                        min="0.01"
+                        step="0.01"
+                        max={(refundableAmount / 100).toFixed(2)}
+                        placeholder={t("detail.refundAmountPlaceholder", {
+                          amount: formatCurrency(
+                            refundableAmount,
+                            payment.currency
+                          ),
+                        })}
                         value={refundAmount}
                         onChange={(e) => setRefundAmount(e.target.value)}
-                        disabled={isRefunding}
+                        disabled={isRefunding || vendorReversalRequired}
                       />
+                      <small className="field-hint">
+                        {t("detail.refundableHint", {
+                          amount: formatCurrency(
+                            refundableAmount,
+                            payment.currency
+                          ),
+                        })}
+                      </small>
                     </FormField>
                     <FormField>
                       <FormLabel
@@ -321,31 +434,51 @@ export function PaymentDetailView({
                         value={refundReason}
                         onChange={(e) => setRefundReason(e.target.value)}
                         rows={3}
-                        disabled={isRefunding}
+                        disabled={isRefunding || vendorReversalRequired}
                       />
                     </FormField>
-                    <div className="flex-row gap-sm">
-                      <Button
-                        label={t("detail.confirmRefund")}
-                        className="btn btn-danger"
-                        onClick={handleRefundPayment}
-                        disabled={isRefunding}
-                        loading={isRefunding}
-                        loadingText="Processing..."
-                        icon={<Icon name="bx-check" />}
+                    {vendorReversalRequired ? (
+                      <Banner
+                        type="warning"
+                        icon="bx-error"
+                        title={t("detail.vendorReversalTitle")}
+                        description={t("detail.vendorReversalDescription")}
+                        actions={[
+                          {
+                            label: t("detail.vendorReversalConfirm"),
+                            onClick: handleConfirmVendorReversal,
+                            variant: "primary",
+                            loading: isRefunding,
+                            disabled: isRefunding,
+                          },
+                          {
+                            label: t("detail.vendorReversalBack"),
+                            onClick: handleCancelVendorReversal,
+                            variant: "outline",
+                            disabled: isRefunding,
+                          },
+                        ]}
                       />
-                      <Button
-                        label={tc("cancel")}
-                        className="btn btn-default"
-                        onClick={() => {
-                          setShowRefundForm(false);
-                          setRefundAmount("");
-                          setRefundReason("");
-                        }}
-                        disabled={isRefunding}
-                        icon={<Icon name="bx-x" />}
-                      />
-                    </div>
+                    ) : (
+                      <div className="flex-row gap-sm">
+                        <Button
+                          label={t("detail.confirmRefund")}
+                          className="btn btn-danger"
+                          onClick={handleRefundPayment}
+                          disabled={isRefunding}
+                          loading={isRefunding}
+                          loadingText="Processing..."
+                          icon={<Icon name="bx-check" />}
+                        />
+                        <Button
+                          label={tc("cancel")}
+                          className="btn btn-default"
+                          onClick={resetRefundForm}
+                          disabled={isRefunding}
+                          icon={<Icon name="bx-x" />}
+                        />
+                      </div>
+                    )}
                   </div>
                 </PanelContent>
               </Panel>
@@ -487,10 +620,17 @@ export function PaymentDetailView({
                 <div className="detail-grid">
                   <div className="detail-row">
                     <span className="detail-label">{t("table.status")}</span>
-                    <span
-                      className={`status ${getStatusVariant(payment.status)}`}
-                    >
-                      {payment.status}
+                    <span className="flex-col space-y-1">
+                      <span
+                        className={`status ${getStatusVariant(payment.status)}`}
+                      >
+                        {payment.status}
+                      </span>
+                      {isPartiallyRefunded && (
+                        <StatusBadge status="warning">
+                          {t("badges.partiallyRefunded")}
+                        </StatusBadge>
+                      )}
                     </span>
                   </div>
                   <div className="detail-row">
@@ -678,7 +818,15 @@ export function PaymentDetailView({
                 </div>
 
                 {/* Refund section */}
-                {payment.refundedAt && (
+                {refundDetails.failureReason && (
+                  <Banner
+                    type="error"
+                    icon="bx-error-circle"
+                    title={t("detail.refundFailedTitle")}
+                    description={refundDetails.failureReason}
+                  />
+                )}
+                {refundDetails.refundedAt && (
                   <div className="refund-section">
                     <div className="refund-header">
                       <Icon name="bx-revision" />
@@ -690,9 +838,9 @@ export function PaymentDetailView({
                           {t("detail.refundAmount")}
                         </span>
                         <span className="detail-value">
-                          {payment.refundAmount
+                          {refundDetails.amount
                             ? formatCurrency(
-                                payment.refundAmount,
+                                refundDetails.amount,
                                 payment.currency
                               )
                             : "-"}
@@ -703,30 +851,30 @@ export function PaymentDetailView({
                           {t("detail.refundDate")}
                         </span>
                         <span className="detail-value">
-                          {formatDate(payment.refundedAt, {
+                          {formatDate(refundDetails.refundedAt, {
                             displayFormat: "shortMonth",
                           })}
                         </span>
                       </div>
-                      {payment.refundedBy && (
+                      {refundDetails.refundedBy && (
                         <div className="detail-row">
                           <span className="detail-label">Approved By</span>
                           <span className="detail-value">
-                            {payment.refundedBy}
+                            {refundDetails.refundedBy}
                           </span>
                         </div>
                       )}
-                      {payment.refundReason && (
+                      {refundDetails.reason && (
                         <div className="detail-row">
                           <span className="detail-label">
                             {t("detail.refundReason")}
                           </span>
                           <span className="detail-value">
-                            {payment.refundReason}
+                            {refundDetails.reason}
                           </span>
                         </div>
                       )}
-                      {payment.gatewayRefundId && (
+                      {refundDetails.gatewayRefundId && (
                         <div className="detail-row">
                           <span className="detail-label">
                             Transaction Reference
@@ -738,7 +886,7 @@ export function PaymentDetailView({
                               fontSize: "0.85em",
                             }}
                           >
-                            {payment.gatewayRefundId}
+                            {refundDetails.gatewayRefundId}
                           </span>
                         </div>
                       )}
@@ -817,12 +965,17 @@ export function PaymentDetailView({
                         status={
                           payment?.vendorPayout?.status === "paid"
                             ? "active"
-                            : "warning"
+                            : payment?.vendorPayout?.status === "processing"
+                              ? "in-progress"
+                              : "warning"
                         }
                       >
-                        {payment?.vendorPayout?.status === "paid"
-                          ? "Paid"
-                          : "Pending"}
+                        {t(
+                          payment?.vendorPayout?.status === "paid" ||
+                            payment?.vendorPayout?.status === "processing"
+                            ? `payoutStatus.${payment.vendorPayout.status}`
+                            : "payoutStatus.pending"
+                        )}
                       </StatusBadge>
                     </div>
                     {payment?.vendorPayout?.invoiceAmount != null && (

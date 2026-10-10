@@ -15,7 +15,7 @@ describe("CreateMethodSelector", () => {
     expect(
       screen.getByText("How would you like to add properties?")
     ).toBeInTheDocument();
-    expect(screen.getByText("Import from a spreadsheet")).toBeInTheDocument();
+    expect(screen.getByText("Import from a CSV file")).toBeInTheDocument();
     expect(
       screen.getByText("Add a single property manually")
     ).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe("CreateMethodSelector", () => {
     const props = buildProps();
     render(<CreateMethodSelector {...props} />);
 
-    fireEvent.click(screen.getByText("Import from a spreadsheet"));
+    fireEvent.click(screen.getByText("Import from a CSV file"));
 
     expect(props.onSelectCsv).toHaveBeenCalledTimes(1);
     expect(props.onSelectManual).not.toHaveBeenCalled();
@@ -52,7 +52,7 @@ describe("CreateMethodSelector", () => {
     render(<CreateMethodSelector {...props} />);
 
     const tile = screen
-      .getByText("Import from a spreadsheet")
+      .getByText("Import from a CSV file")
       .closest("[role='button']")!;
     fireEvent.keyDown(tile, { key });
 
@@ -63,7 +63,7 @@ describe("CreateMethodSelector", () => {
     const props = buildProps({ csvDisabled: true });
     render(<CreateMethodSelector {...props} />);
 
-    fireEvent.click(screen.getByText("Import from a spreadsheet"));
+    fireEvent.click(screen.getByText("Import from a CSV file"));
 
     expect(props.onSelectCsv).not.toHaveBeenCalled();
   });

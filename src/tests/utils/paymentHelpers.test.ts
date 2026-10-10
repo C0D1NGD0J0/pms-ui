@@ -1,0 +1,242 @@
+import enMessages from "@src/i18n/messages/en.json";
+import {
+  PaymentRecordStatus,
+  PaymentErrorCode,
+  PaymentRecord,
+} from "@interfaces/payment.interface";
+import {
+  isVendorPayoutReversalRequiredError,
+  isVoidableManualPayment,
+  MANUAL_PAYMENT_ERRORS,
+  getManualPaymentError,
+  isPartiallyRefunded,
+  getRefundedAmount,
+  getRefundDetails,
+} from "@utils/paymentHelpers";
+
+const apiError = (message: string) => ({ response: { data: { message } } });
+const codedApiError = (code: PaymentErrorCode, message: string) => ({
+  response: { data: { message, code } },
+});
+
+describe("paymentHelpers", () => {
+  describe("getRefundedAmount", () => {
+    it("prefers the cumulative refund.amount from the detail endpoint", () => {
+      expect(getRefundedAmount({ refund: { amount: 2500 } })).toBe(2500);
+    });
+
+    it("falls back to the list endpoint's refundAmount, then 0", () => {
+      expect(getRefundedAmount({ refundAmount: 1200 })).toBe(1200);
+      expect(getRefundedAmount({})).toBe(0);
+    });
+  });
+
+  describe("getRefundDetails", () => {
+    it("reads the refund subdocument including failure info", () => {
+      const details = getRefundDetails({
+        refund: {
+          amount: 500,
+          reason: "Overcharge",
+          failureReason: "card_declined",
+          vendorTransferReversalId: "trr_1",
+        },
+      } as PaymentRecord);
+
+      expect(details).toMatchObject({
+        amount: 500,
+        reason: "Overcharge",
+        failureReason: "card_declined",
+        vendorTransferReversalId: "trr_1",
+      });
+    });
+  });
+
+  describe("isPartiallyRefunded", () => {
+    it("is true only for PAID payments with a refunded amount", () => {
+      expect(isPartiallyRefunded(PaymentRecordStatus.PAID, 100)).toBe(true);
+      expect(isPartiallyRefunded(PaymentRecordStatus.PAID, 0)).toBe(false);
+      expect(isPartiallyRefunded(PaymentRecordStatus.PAID)).toBe(false);
+      expect(isPartiallyRefunded(PaymentRecordStatus.REFUNDED, 100)).toBe(
+        false
+      );
+    });
+  });
+
+  describe("isVoidableManualPayment", () => {
+    it("allows manual PAID entries without a gateway charge", () => {
+      expect(
+        isVoidableManualPayment({
+          status: PaymentRecordStatus.PAID,
+          isManualEntry: true,
+        } as PaymentRecord)
+      ).toBe(true);
+    });
+
+    it("rejects online or unpaid payments", () => {
+      expect(
+        isVoidableManualPayment({
+          status: PaymentRecordStatus.PAID,
+          isManualEntry: true,
+          gatewayChargeId: "ch_1",
+        } as PaymentRecord)
+      ).toBe(false);
+      expect(
+        isVoidableManualPayment({
+          status: PaymentRecordStatus.PENDING,
+          isManualEntry: true,
+        } as PaymentRecord)
+      ).toBe(false);
+    });
+  });
+
+  describe("isVendorPayoutReversalRequiredError", () => {
+    it("detects the error by its code", () => {
+      expect(
+        isVendorPayoutReversalRequiredError(
+          codedApiError(
+            PaymentErrorCode.VENDOR_PAYOUT_REVERSAL_REQUIRED,
+            "Any wording"
+          )
+        )
+      ).toBe(true);
+    });
+
+    it("trusts a different code over a matching message", () => {
+      expect(
+        isVendorPayoutReversalRequiredError(
+          codedApiError(
+            PaymentErrorCode.DEBIT_IN_PROGRESS,
+            "The vendor has already been paid for this maintenance request."
+          )
+        )
+      ).toBe(false);
+    });
+
+    it("falls back to the message when the response has no code", () => {
+      expect(
+        isVendorPayoutReversalRequiredError(
+          apiError(
+            "The vendor has already been paid for this maintenance request. To refund the tenant, confirm that the vendor payout should be reversed (reverseVendorTransfer: true)."
+          )
+        )
+      ).toBe(true);
+      expect(
+        isVendorPayoutReversalRequiredError(apiError("Stripe refund failed"))
+      ).toBe(false);
+    });
+  });
+
+  describe("getManualPaymentError", () => {
+    it.each([
+      [
+        PaymentErrorCode.CHARGE_SELECTION_REQUIRED,
+        "pytuid",
+        "manualErrors.chargeSelectionRequired",
+      ],
+      [
+        PaymentErrorCode.CHARGE_ALREADY_SETTLED,
+        "pytuid",
+        "manualErrors.chargeAlreadySettled",
+      ],
+      [
+        PaymentErrorCode.DEBIT_IN_PROGRESS,
+        "pytuid",
+        "manualErrors.debitInProgress",
+      ],
+      [
+        PaymentErrorCode.AMOUNT_MISMATCH,
+        "baseAmount",
+        "manualErrors.amountMismatch",
+      ],
+    ])("maps code %s to field %s", (code, field, messageKey) => {
+      expect(
+        getManualPaymentError(codedApiError(code, "Reworded API message"))
+      ).toEqual({ field, messageKey });
+    });
+
+    it("every mapped code has a translation in en.json", () => {
+      const manualErrors: Record<string, string> =
+        enMessages.payments.manualErrors;
+      Object.values(MANUAL_PAYMENT_ERRORS).forEach((rule) => {
+        const key = String(rule?.messageKey).replace("manualErrors.", "");
+        expect(manualErrors[key]).toEqual(expect.any(String));
+      });
+    });
+
+    it("does not regex-match the message when an unrelated code is present", () => {
+      expect(
+        getManualPaymentError(
+          codedApiError(
+            PaymentErrorCode.VENDOR_PAYOUT_REVERSAL_REQUIRED,
+            "Choose the charge being paid"
+          )
+        )
+      ).toEqual({ apiMessage: "Choose the charge being paid" });
+    });
+
+    describe("fallback for responses without a code", () => {
+      it("maps the ambiguous-charge error to the charge field", () => {
+        expect(
+          getManualPaymentError(
+            apiError(
+              "This tenant has 2 open rent charge(s) that this payment could be for. Choose the charge being paid (pytuid) so it is settled instead of recorded twice."
+            )
+          )
+        ).toEqual({
+          field: "pytuid",
+          messageKey: "manualErrors.chargeSelectionRequired",
+        });
+      });
+
+      it("maps the amount mismatch to the amount field", () => {
+        expect(
+          getManualPaymentError(
+            apiError(
+              "The amount must match the charge being settled (150000 cents, PYT1). Partial manual payments are not supported."
+            )
+          ).field
+        ).toBe("baseAmount");
+      });
+
+      it("maps bank debit in progress, already-paid and future-date errors", () => {
+        expect(
+          getManualPaymentError(
+            apiError(
+              "A bank debit for this charge is already in progress. Wait for it to settle before recording a manual payment."
+            )
+          ).messageKey
+        ).toBe("manualErrors.debitInProgress");
+        expect(
+          getManualPaymentError(
+            apiError(
+              "This charge is already paid (PYT1) and cannot be paid again"
+            )
+          )
+        ).toEqual({
+          field: "pytuid",
+          messageKey: "manualErrors.chargeAlreadySettled",
+        });
+        expect(
+          getManualPaymentError(
+            apiError("Payment date cannot be in the future")
+          )
+        ).toEqual({
+          field: "paidAt",
+          messageKey: "manualErrors.futurePaymentDate",
+        });
+      });
+    });
+
+    it("passes other API messages through", () => {
+      expect(getManualPaymentError(apiError("Tenant not found"))).toEqual({
+        apiMessage: "Tenant not found",
+      });
+    });
+
+    it("uses the generic key when there is no message at all", () => {
+      expect(getManualPaymentError({})).toEqual({
+        messageKey: "manualErrors.generic",
+      });
+    });
+  });
+});

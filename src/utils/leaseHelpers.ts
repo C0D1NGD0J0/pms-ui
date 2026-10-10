@@ -5,7 +5,21 @@ import {
   LeaseDetailData,
   LeaseFormValues,
   LeaseStatusEnum,
+  PetPolicy,
 } from "@interfaces/lease.interface";
+
+const centsToFormAmount = (cents?: number): number | undefined =>
+  cents != null ? cents / 100 : cents;
+
+/** Pet deposit and monthly fee are stored in cents; the lease form edits dollars. */
+export function transformPetPolicyForForm(petPolicy?: PetPolicy): PetPolicy {
+  if (!petPolicy) return defaultLeaseFormValues.petPolicy as PetPolicy;
+  return {
+    ...petPolicy,
+    deposit: centsToFormAmount(petPolicy.deposit),
+    monthlyFee: centsToFormAmount(petPolicy.monthlyFee),
+  };
+}
 
 export function transformLeaseForDuplication(
   rawLeaseData: LeaseDetailData
@@ -34,7 +48,7 @@ export function transformLeaseForDuplication(
     templateType: (rawLeaseData as any).templateType || "",
     signingMethod: rawLeaseData.signingMethod,
     utilitiesIncluded: (rawLeaseData.utilitiesIncluded || []) as any,
-    petPolicy: rawLeaseData.petPolicy || defaultLeaseFormValues.petPolicy,
+    petPolicy: transformPetPolicyForForm(rawLeaseData.petPolicy),
     renewalOptions:
       rawLeaseData.renewalOptions || defaultLeaseFormValues.renewalOptions,
     tenantInfo: {
@@ -87,7 +101,7 @@ export function transformLeaseForEdit(
     templateType: (rawLeaseData as any).templateType || "",
     signingMethod: rawLeaseData.signingMethod,
     utilitiesIncluded: (rawLeaseData.utilitiesIncluded || []) as any,
-    petPolicy: rawLeaseData.petPolicy || defaultLeaseFormValues.petPolicy,
+    petPolicy: transformPetPolicyForForm(rawLeaseData.petPolicy),
     renewalOptions:
       rawLeaseData.renewalOptions || defaultLeaseFormValues.renewalOptions,
     tenantInfo: tenant

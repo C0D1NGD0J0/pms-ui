@@ -354,6 +354,26 @@
     "logout": "Logout",
     "signOut": "Sign Out",
     "emailTemplates": "Email Templates",
+    "search": {
+      "placeholder": "Search properties, tenants, leases… (⌘K)",
+      "title": "Search",
+      "inputPlaceholder": "Search by name, address, email or ID…",
+      "filterAll": "All",
+      "minLength": "Type at least 2 characters to search",
+      "noResults": "No results for “{query}”",
+      "columns": {
+        "type": "Type",
+        "name": "Name",
+        "details": "Details",
+        "status": "Status"
+      },
+      "types": {
+        "property": "Property",
+        "tenant": "Tenant",
+        "lease": "Lease",
+        "serviceRequest": "Service request"
+      }
+    },
     "sections": {
       "management": "Management",
       "account": "Account"
@@ -868,20 +888,20 @@
     "managers": "Property Managers",
     "search": "Search properties...",
     "noProperties": "No properties found",
-    "noPropertiesDesc": "Import your properties from a spreadsheet, or add your first one manually.",
+    "noPropertiesDesc": "Import your properties from a CSV file, or add your first one manually.",
     "addManually": "Add manually",
     "createMethod": {
       "title": "How would you like to add properties?",
-      "subtitle": "Import many at once from a spreadsheet, or add a single property manually.",
+      "subtitle": "Import many at once from a CSV file, or add a single property manually.",
       "recommended": "Recommended",
-      "csvTitle": "Import from a spreadsheet",
+      "csvTitle": "Import from a CSV file",
       "csvDescription": "Bulk-add properties and units from a CSV export — the fastest way to get started.",
       "manualPrompt": "Just adding one?",
       "manualAction": "Add a single property manually"
     },
     "csvUpload": {
       "title": "Upload Properties via CSV",
-      "description": "Add many properties at once from a spreadsheet. The template has just the three required columns — name, type (apartment, house, etc.) and address. Add any of the optional columns listed below if you have that data, or upload your own file and match your columns to ours in the next step.",
+      "description": "Add many properties at once from a CSV file. The template has just the three required columns — name, type (apartment, house, etc.) and address. Add any of the optional columns listed below if you have that data, or upload your own file and match your columns to ours in the next step.",
       "templateName": "Download CSV Template",
       "otherPlatform": "Spreadsheet / Other"
     },
@@ -1088,7 +1108,13 @@
       "scheduleRenewal": "Schedule Renewal",
       "currentSummary": "Current Lease Summary",
       "newTerm": "New Term",
-      "newRent": "New Rent"
+      "newRent": "New Rent",
+      "tenant": "Tenant",
+      "property": "Property",
+      "currentTerm": "Current Term",
+      "monthlyRent": "Monthly Rent",
+      "securityDeposit": "Security Deposit",
+      "leaseType": "Lease Type"
     },
     "additionalTerms": {
       "includeManagementFee": "Include Management Fee",
@@ -1186,7 +1212,17 @@
       "receiptOptional": "Receipt (Optional)",
       "uploadReceipt": "Click to upload receipt",
       "recording": "Recording...",
-      "recordManual": "Record Manual Payment"
+      "recordManual": "Record Manual Payment",
+      "chargeBeingPaid": "Charge being paid",
+      "chargeNone": "None — record a new payment",
+      "chargeLoading": "Loading open charges...",
+      "chargeSelect": "Select an open charge",
+      "chargeHintOpen": "This tenant has open charges of this type. Pick the one being paid so it is settled instead of recorded twice.",
+      "chargeHintNone": "No open charges of this type for this lease.",
+      "chargeDue": "Due {date}",
+      "amountMustMatchHint": "Must match the selected charge — partial manual payments are not supported",
+      "settlesCharge": "This payment will settle the selected charge.",
+      "settlesChargeForPeriod": "This payment will settle the selected charge for {period}."
     },
     "detail": {
       "paymentSummary": "Payment Summary",
@@ -1233,7 +1269,22 @@
       "processRefund": "Process Refund",
       "confirmRefund": "Confirm Refund",
       "chargedOn": "Charged On",
-      "paymentMethod": "Payment Method"
+      "paymentMethod": "Payment Method",
+      "voidPayment": "Void Payment",
+      "voidManualPayment": "Void Manual Payment",
+      "voidDescription": "Voiding marks this recorded payment as cancelled. It stays in the audit trail and the charge is no longer counted as paid.",
+      "voidReason": "Reason",
+      "voidReasonPlaceholder": "e.g., Cheque bounced, entered against the wrong tenant...",
+      "voiding": "Voiding...",
+      "keepPayment": "Keep",
+      "alreadyRefunded": "Already refunded: {refunded} of {total}",
+      "refundAmountPlaceholder": "Leave blank to refund the remaining {amount}",
+      "refundableHint": "Up to {amount} can be refunded",
+      "vendorReversalTitle": "The vendor has already been paid for this maintenance request",
+      "vendorReversalDescription": "Refunding the tenant will reverse the vendor payout on Stripe. Confirm to continue.",
+      "vendorReversalConfirm": "Reverse vendor payout & refund",
+      "vendorReversalBack": "Go back",
+      "refundFailedTitle": "Last refund attempt failed"
     },
     "financialReports": {
       "title": "Financial Reports",
@@ -1271,6 +1322,48 @@
       "description": "Description",
       "category": "Category",
       "method": "Method"
+    },
+    "badges": {
+      "partiallyRefunded": "Partially refunded"
+    },
+    "depositRefundStatus": {
+      "refunded": "Refunded",
+      "refundPending": "Refund Pending",
+      "withheld": "Withheld",
+      "pendingReview": "Pending Review"
+    },
+    "payoutStatus": {
+      "paid": "Paid",
+      "processing": "Payout Processing",
+      "pending": "Awaiting Payout"
+    },
+    "notifications": {
+      "voidReasonRequiredTitle": "Reason required",
+      "voidReasonRequiredMessage": "Enter a reason for voiding this manual payment.",
+      "invalidRefundAmountTitle": "Invalid refund amount",
+      "invalidRefundAmountMessage": "Enter a refund amount greater than 0 that does not exceed the remaining refundable amount.",
+      "paymentVoidedTitle": "Payment Voided",
+      "paymentVoidedMessage": "The manual payment has been voided.",
+      "paymentCancelledTitle": "Payment Cancelled",
+      "paymentCancelledMessage": "The payment has been cancelled successfully.",
+      "chargeSettledTitle": "Charge Settled",
+      "chargeSettledMessage": "The open charge was marked as paid with this manual payment.",
+      "paymentRecordedTitle": "Payment Recorded",
+      "paymentRecordedMessage": "Manual payment has been recorded as a new paid entry.",
+      "paymentNotRecordedTitle": "Payment Not Recorded",
+      "receiptScannedTitle": "Receipt Scanned",
+      "receiptScannedMessage": "Extracted ${amount} ({confidence}% confidence)",
+      "receiptScannedFromVendorMessage": "Extracted from {vendor} — ${amount} ({confidence}% confidence)",
+      "scanUnavailableTitle": "Scan Unavailable",
+      "scanUnavailableMessage": "Receipt could not be scanned. Please fill in the details manually."
+    },
+    "manualErrors": {
+      "chargeSelectionRequired": "This tenant has open charges this payment could be for. Select the charge being paid so it is settled instead of recorded twice.",
+      "amountMismatch": "The amount must match the charge being settled exactly. Partial manual payments are not supported.",
+      "debitInProgress": "A bank debit for this charge is already in progress. Wait for it to settle before recording a manual payment.",
+      "chargeAlreadySettled": "This charge has already been paid or refunded and cannot be paid again.",
+      "futurePaymentDate": "Payment date cannot be in the future",
+      "generic": "Failed to record payment. Please try again."
     }
   },
   "tenantPortal": {
@@ -2263,7 +2356,7 @@
   "users": {
     "csvUpload": {
       "title": "Invite users from a CSV file",
-      "description": "Upload a spreadsheet of people to invite. You'll match its columns to our fields next — each row needs an email, first name, last name and role (admin, manager, staff, tenant or vendor).",
+      "description": "Upload a CSV file of people to invite. You'll match its columns to our fields next — each row needs an email, first name, last name and role (admin, manager, staff, tenant or vendor).",
       "templateName": "Download CSV Template",
       "sourceLabel": "Spreadsheet"
     },

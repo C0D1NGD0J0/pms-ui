@@ -352,6 +352,26 @@
     "logout": "Déconnexion",
     "signOut": "Se déconnecter",
     "emailTemplates": "Modèles d'email",
+    "search": {
+      "placeholder": "Rechercher propriétés, locataires, baux… (⌘K)",
+      "title": "Recherche",
+      "inputPlaceholder": "Rechercher par nom, adresse, courriel ou ID…",
+      "filterAll": "Tous",
+      "minLength": "Saisissez au moins 2 caractères pour rechercher",
+      "noResults": "Aucun résultat pour « {query} »",
+      "columns": {
+        "type": "Type",
+        "name": "Nom",
+        "details": "Détails",
+        "status": "Statut"
+      },
+      "types": {
+        "property": "Propriété",
+        "tenant": "Locataire",
+        "lease": "Bail",
+        "serviceRequest": "Demande de service"
+      }
+    },
     "sections": {
       "management": "Gestion",
       "account": "Compte"
@@ -650,20 +670,20 @@
     "managers": "Gestionnaires de propriétés",
     "search": "Rechercher des propriétés...",
     "noProperties": "Aucune propriété trouvée",
-    "noPropertiesDesc": "Importez vos propriétés depuis un fichier, ou ajoutez la première manuellement.",
+    "noPropertiesDesc": "Importez vos propriétés depuis un fichier CSV, ou ajoutez la première manuellement.",
     "addManually": "Ajouter manuellement",
     "createMethod": {
       "title": "Comment souhaitez-vous ajouter des propriétés ?",
-      "subtitle": "Importez-en plusieurs à la fois depuis un fichier, ou ajoutez une propriété manuellement.",
+      "subtitle": "Importez-en plusieurs à la fois depuis un fichier CSV, ou ajoutez une propriété manuellement.",
       "recommended": "Recommandé",
-      "csvTitle": "Importer depuis un fichier",
+      "csvTitle": "Importer depuis un fichier CSV",
       "csvDescription": "Ajoutez en masse des propriétés et des unités depuis un export CSV — le moyen le plus rapide de démarrer.",
       "manualPrompt": "Vous n'en ajoutez qu'une ?",
       "manualAction": "Ajouter une seule propriété manuellement"
     },
     "csvUpload": {
       "title": "Importer des propriétés via CSV",
-      "description": "Ajoutez plusieurs propriétés à la fois depuis un fichier. Le modèle ne contient que les trois colonnes obligatoires — nom, type (appartement, maison, etc.) et adresse. Ajoutez les colonnes facultatives ci-dessous si vous disposez de ces données, ou importez votre propre fichier et associez vos colonnes aux nôtres à l'étape suivante.",
+      "description": "Ajoutez plusieurs propriétés à la fois depuis un fichier CSV. Le modèle ne contient que les trois colonnes obligatoires — nom, type (appartement, maison, etc.) et adresse. Ajoutez les colonnes facultatives ci-dessous si vous disposez de ces données, ou importez votre propre fichier et associez vos colonnes aux nôtres à l'étape suivante.",
       "templateName": "Télécharger le modèle CSV",
       "otherPlatform": "Tableur / Autre"
     },
@@ -865,7 +885,13 @@
       "scheduleRenewal": "Planifier le renouvellement",
       "currentSummary": "Résumé du bail actuel",
       "newTerm": "Nouveau terme",
-      "newRent": "Nouveau loyer"
+      "newRent": "Nouveau loyer",
+      "tenant": "Locataire",
+      "property": "Propriété",
+      "currentTerm": "Terme actuel",
+      "monthlyRent": "Loyer mensuel",
+      "securityDeposit": "Dépôt de garantie",
+      "leaseType": "Type de bail"
     }
   },
   "payments": {
@@ -951,7 +977,17 @@
       "receiptOptional": "Reçu (optionnel)",
       "uploadReceipt": "Cliquez pour téléverser le reçu",
       "recording": "Enregistrement...",
-      "recordManual": "Enregistrer le paiement manuel"
+      "recordManual": "Enregistrer le paiement manuel",
+      "chargeBeingPaid": "Frais visés par ce paiement",
+      "chargeNone": "Aucun — enregistrer un nouveau paiement",
+      "chargeLoading": "Chargement des frais en souffrance...",
+      "chargeSelect": "Sélectionnez des frais en souffrance",
+      "chargeHintOpen": "Ce locataire a des frais en souffrance de ce type. Choisissez ceux qui sont payés afin qu'ils soient réglés plutôt qu'enregistrés en double.",
+      "chargeHintNone": "Aucuns frais en souffrance de ce type pour ce bail.",
+      "chargeDue": "Échéance le {date}",
+      "amountMustMatchHint": "Doit correspondre aux frais sélectionnés — les paiements manuels partiels ne sont pas pris en charge",
+      "settlesCharge": "Ce paiement réglera les frais sélectionnés.",
+      "settlesChargeForPeriod": "Ce paiement réglera les frais sélectionnés pour {period}."
     },
     "detail": {
       "paymentSummary": "Résumé du paiement",
@@ -991,7 +1027,22 @@
       "cancelPayment": "Annuler",
       "confirmCancel": "Confirmer l'annulation",
       "processRefund": "Traiter le remboursement",
-      "confirmRefund": "Confirmer le remboursement"
+      "confirmRefund": "Confirmer le remboursement",
+      "voidPayment": "Annuler le paiement",
+      "voidManualPayment": "Annuler le paiement manuel",
+      "voidDescription": "L'annulation marque ce paiement enregistré comme annulé. Il reste dans la piste d'audit et les frais ne sont plus comptabilisés comme payés.",
+      "voidReason": "Motif",
+      "voidReasonPlaceholder": "p. ex. chèque sans provision, saisi pour le mauvais locataire...",
+      "voiding": "Annulation...",
+      "keepPayment": "Conserver",
+      "alreadyRefunded": "Déjà remboursé : {refunded} sur {total}",
+      "refundAmountPlaceholder": "Laissez vide pour rembourser le solde de {amount}",
+      "refundableHint": "Jusqu'à {amount} peut être remboursé",
+      "vendorReversalTitle": "Le fournisseur a déjà été payé pour cette demande d'entretien",
+      "vendorReversalDescription": "Le remboursement du locataire annulera le versement au fournisseur sur Stripe. Confirmez pour continuer.",
+      "vendorReversalConfirm": "Annuler le versement au fournisseur et rembourser",
+      "vendorReversalBack": "Retour",
+      "refundFailedTitle": "La dernière tentative de remboursement a échoué"
     },
     "financialReports": {
       "title": "Rapports financiers",
@@ -1023,6 +1074,48 @@
       "description": "Description",
       "category": "Catégorie",
       "method": "Méthode"
+    },
+    "badges": {
+      "partiallyRefunded": "Partiellement remboursé"
+    },
+    "depositRefundStatus": {
+      "refunded": "Remboursé",
+      "refundPending": "Remboursement en attente",
+      "withheld": "Retenu",
+      "pendingReview": "En attente d'examen"
+    },
+    "payoutStatus": {
+      "paid": "Payé",
+      "processing": "Versement en cours",
+      "pending": "En attente de versement"
+    },
+    "notifications": {
+      "voidReasonRequiredTitle": "Motif requis",
+      "voidReasonRequiredMessage": "Indiquez le motif de l'annulation de ce paiement manuel.",
+      "invalidRefundAmountTitle": "Montant de remboursement invalide",
+      "invalidRefundAmountMessage": "Entrez un montant de remboursement supérieur à 0 qui ne dépasse pas le montant remboursable restant.",
+      "paymentVoidedTitle": "Paiement manuel annulé",
+      "paymentVoidedMessage": "Le paiement manuel a été annulé.",
+      "paymentCancelledTitle": "Paiement annulé",
+      "paymentCancelledMessage": "Le paiement a été annulé avec succès.",
+      "chargeSettledTitle": "Frais réglés",
+      "chargeSettledMessage": "Les frais en souffrance ont été marqués comme payés avec ce paiement manuel.",
+      "paymentRecordedTitle": "Paiement enregistré",
+      "paymentRecordedMessage": "Le paiement manuel a été enregistré comme une nouvelle entrée payée.",
+      "paymentNotRecordedTitle": "Paiement non enregistré",
+      "receiptScannedTitle": "Reçu analysé",
+      "receiptScannedMessage": "Extrait : {amount} $ (confiance {confidence} %)",
+      "receiptScannedFromVendorMessage": "Extrait de {vendor} — {amount} $ (confiance {confidence} %)",
+      "scanUnavailableTitle": "Analyse indisponible",
+      "scanUnavailableMessage": "Le reçu n'a pas pu être analysé. Veuillez saisir les détails manuellement."
+    },
+    "manualErrors": {
+      "chargeSelectionRequired": "Ce locataire a des frais en souffrance auxquels ce paiement pourrait correspondre. Sélectionnez les frais payés afin qu'ils soient réglés plutôt qu'enregistrés en double.",
+      "amountMismatch": "Le montant doit correspondre exactement aux frais réglés. Les paiements manuels partiels ne sont pas pris en charge.",
+      "debitInProgress": "Un prélèvement préautorisé (DPA) pour ces frais est déjà en cours. Attendez qu'il soit réglé avant d'enregistrer un paiement manuel.",
+      "chargeAlreadySettled": "Ces frais ont déjà été payés ou remboursés et ne peuvent pas être payés de nouveau.",
+      "futurePaymentDate": "La date du paiement ne peut pas être dans le futur",
+      "generic": "Échec de l'enregistrement du paiement. Veuillez réessayer."
     }
   },
   "tenantPortal": {
@@ -2003,7 +2096,7 @@
   "users": {
     "csvUpload": {
       "title": "Inviter des utilisateurs à partir d'un fichier CSV",
-      "description": "Importez une feuille de calcul des personnes à inviter. Vous associerez ensuite ses colonnes à nos champs — chaque ligne doit comporter un courriel, un prénom, un nom et un rôle (admin, manager, staff, tenant ou vendor).",
+      "description": "Importez un fichier CSV des personnes à inviter. Vous associerez ensuite ses colonnes à nos champs — chaque ligne doit comporter un courriel, un prénom, un nom et un rôle (admin, manager, staff, tenant ou vendor).",
       "templateName": "Télécharger le modèle CSV",
       "sourceLabel": "Tableur"
     },

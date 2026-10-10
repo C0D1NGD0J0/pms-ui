@@ -1,6 +1,9 @@
 import axios from "@configs/axios";
 import { getPaymentProcessorUrls } from "@utils/helpers";
-import { PaymentListResponse } from "@interfaces/payment.interface";
+import {
+  RefundPaymentRequest,
+  PaymentListResponse,
+} from "@interfaces/payment.interface";
 
 class PaymentService {
   private readonly baseUrl = `/api/v1/payments`;
@@ -112,14 +115,14 @@ class PaymentService {
     }>(`${this.baseUrl}/${cuid}/${pytuid}`);
   }
 
+  // The API derives the charge amount from the approved invoice — only mruid is accepted
   async ensureMaintenanceCharge(
     cuid: string,
-    mruid: string,
-    amountInCents: number
+    mruid: string
   ): Promise<{ pytuid: string; [key: string]: any }> {
     return axios.post(
       `${this.baseUrl}/${cuid}/maintenance-charge/ensure`,
-      { mruid, amountInCents },
+      { mruid },
       { formId: `ensure-maintenance-charge-${mruid}` }
     );
   }
@@ -186,9 +189,11 @@ class PaymentService {
     });
   }
 
+  // A reason is required by the API when voiding a manually recorded PAID payment
   async cancelPayment(
     cuid: string,
-    pytuid: string
+    pytuid: string,
+    reason?: string
   ): Promise<{
     success: boolean;
     data: any;
@@ -196,17 +201,15 @@ class PaymentService {
     return axios.patch<{
       success: boolean;
       data: any;
-    }>(
-      `${this.baseUrl}/${cuid}/${pytuid}/cancel`,
-      {},
-      { formId: `cancel-payment-${pytuid}` }
-    );
+    }>(`${this.baseUrl}/${cuid}/${pytuid}/cancel`, reason ? { reason } : {}, {
+      formId: `cancel-payment-${pytuid}`,
+    });
   }
 
   async refundPayment(
     cuid: string,
     pytuid: string,
-    data: { amount?: number; reason?: string }
+    data: RefundPaymentRequest
   ): Promise<{
     success: boolean;
     data: any;

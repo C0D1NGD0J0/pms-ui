@@ -322,6 +322,11 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     [can]
   );
 
+  const canManagePayment = useCallback(
+    (context?: PermissionContext) => can("payment.manage", context),
+    [can]
+  );
+
   const canDeletePayment = useCallback(
     (context?: PermissionContext) => can("payment.delete", context),
     [can]
@@ -579,6 +584,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     canViewPayments,
     canCreatePayment,
     canUpdatePayment,
+    canManagePayment,
     canDeletePayment,
     canExportPayments,
     canRequestPayout,

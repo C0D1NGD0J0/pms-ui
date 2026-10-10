@@ -1,0 +1,17 @@
+@use "../abstract/index" as *;
+
+.global-search {
+  .custom-tbody .custom-tr {
+    cursor: pointer;
+  }
+
+  &__type {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-sm;
+
+    i {
+      color: themeColor("brand-ink");
+    }
+  }
+}

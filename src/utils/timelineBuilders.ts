@@ -250,13 +250,14 @@ export function buildPaymentTimeline(p: PaymentRecord): TimelineItem[] {
     });
   }
 
-  if (p.refundedAt) {
+  const refundedAt = p.refund?.refundedAt ?? p.refundedAt;
+  if (refundedAt) {
     items.push({
-      date: fmt(p.refundedAt),
+      date: fmt(refundedAt),
       title: "Refund Processed",
-      desc: p.refundReason || undefined,
+      desc: p.refund?.reason || p.refundReason || undefined,
       completed: true,
-      _ts: ts(p.refundedAt),
+      _ts: ts(refundedAt),
     });
   }
 

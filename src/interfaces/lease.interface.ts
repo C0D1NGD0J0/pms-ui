@@ -79,6 +79,7 @@ export interface CoTenant {
   relationship: string | undefined;
 }
 
+// deposit / monthlyFee: lease API responses are in cents; create/edit/renewal forms send dollars
 export interface PetPolicy {
   allowed: boolean;
   types?: string[];
@@ -93,7 +94,7 @@ export interface RenewalOptions {
   renewalTermMonths?: number;
   daysBeforeExpiryToGenerateRenewal?: number;
   daysBeforeExpiryToAutoSendSignature?: number;
-  requireApproval?: boolean;
+  autoApproveRenewal?: boolean;
 }
 
 export interface LeaseTenantInfo {
@@ -185,7 +186,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
     renewalTermMonths: 0,
     daysBeforeExpiryToGenerateRenewal: 0,
     daysBeforeExpiryToAutoSendSignature: 0,
-    requireApproval: false,
+    autoApproveRenewal: false,
   },
   internalNotes: [],
   leaseDocument: [],
@@ -475,9 +476,18 @@ export interface LastModifiedBy {
   date: string;
 }
 
+export type LeaseESignatureStatus =
+  | "not-sent"
+  | "sent"
+  | "signed"
+  | "declined"
+  | "voided"
+  | "failed"
+  | "draft";
+
 export interface ESignature {
   provider: string;
-  status: string;
+  status: LeaseESignatureStatus;
   documentId?: string;
 }
 

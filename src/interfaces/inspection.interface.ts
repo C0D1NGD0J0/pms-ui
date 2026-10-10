@@ -149,7 +149,7 @@ export interface IInspection {
     amount: number;
     proposedRefund?: number;
     currency: string;
-    isRefunded: boolean;
+    isRefunded: boolean; // flips only once the Stripe deposit refund has succeeded
   };
   notes?: IInspectionNote[];
   rooms: IInspectionRoom[];

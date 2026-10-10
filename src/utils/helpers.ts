@@ -15,6 +15,13 @@ export const getApiErrorMessage = (
   return data?.message || error?.message || fallback;
 };
 
+/** Machine-readable error `code` on an API error response body, if any */
+export const getApiErrorCode = (error: unknown): string | undefined => {
+  const code = (error as { response?: { data?: { code?: unknown } } })?.response
+    ?.data?.code;
+  return typeof code === "string" && code ? code : undefined;
+};
+
 /**
  * Extracts field-level validation errors from an API error response.
  * Returns a human-readable array like ["Address is required", "Year built must be a number"].

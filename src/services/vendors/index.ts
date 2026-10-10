@@ -211,7 +211,7 @@ class VendorService {
     try {
       const result = await axios.get(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/link`,
-        { params: { returnUrl, refreshUrl } }
+        { returnUrl, refreshUrl }
       );
       return result as { success: boolean; data: { url: string } };
     } catch (error) {
