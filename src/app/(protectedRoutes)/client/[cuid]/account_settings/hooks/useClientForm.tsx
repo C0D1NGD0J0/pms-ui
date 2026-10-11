@@ -9,6 +9,7 @@ import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { validateForm, parseError } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import {
   UpdateClientDetailsFormData,
@@ -27,6 +28,17 @@ export const PROCESSOR_LOCKED_COMPANY_FIELDS = [
   "registrationNumber",
 ] as const;
 
+// Mirrors the API's SUPER_ADMIN_ONLY_CLIENT_FIELDS: only client:update holders may send these.
+export const SUPER_ADMIN_ONLY_CLIENT_FIELDS = {
+  companyProfile: ["legalEntityName", "registrationNumber", "companyAddress"],
+  settings: [
+    "defaultCurrency",
+    "vendorPayoutMode",
+    "requireDepositRefundApproval",
+  ],
+  topLevel: ["dataProcessingConsent"],
+} as const;
+
 const omitKeys = <T extends object>(source: T, keys: readonly string[]): T =>
   Object.fromEntries(
     Object.entries(source).filter(([key]) => !keys.includes(key))
@@ -39,12 +51,14 @@ const readField = (source: object | undefined, key: string): unknown =>
 /**
  * Strips processor-locked fields from the update payload: always when a payment
  * processor exists, otherwise only when unchanged (sending them back is a no-op
- * and processor status isn't exposed to every admin role).
+ * and processor status isn't exposed to every admin role). Callers without
+ * client:update never send super-admin-only fields (the API rejects them).
  */
 export const buildClientUpdatePayload = (
   values: UpdateClientDetailsFormData,
   clientData: IClient,
-  hasPaymentProcessor: boolean
+  hasPaymentProcessor: boolean,
+  canEditSuperAdminFields: boolean
 ): UpdateClientDetailsFormData => {
   const payload = { ...values };
 
@@ -70,13 +84,33 @@ export const buildClientUpdatePayload = (
     }
   }
 
-  return payload;
+  if (canEditSuperAdminFields) return payload;
+
+  const adminPayload = omitKeys(
+    payload,
+    SUPER_ADMIN_ONLY_CLIENT_FIELDS.topLevel
+  );
+  if (adminPayload.companyProfile) {
+    adminPayload.companyProfile = omitKeys(
+      adminPayload.companyProfile,
+      SUPER_ADMIN_ONLY_CLIENT_FIELDS.companyProfile
+    );
+  }
+  if (adminPayload.settings) {
+    adminPayload.settings = omitKeys(
+      adminPayload.settings,
+      SUPER_ADMIN_ONLY_CLIENT_FIELDS.settings
+    );
+  }
+  return adminPayload;
 };
 
 export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   const { openNotification } = useNotification();
   const { user } = useCurrentUser();
   const hasPaymentProcessor = !!user?.paymentProcessor?.isSetup;
+  const { canEditClient } = useUnifiedPermissions();
+  const canEditSuperAdminFields = canEditClient();
   const queryClient = useQueryClient();
   const [lastManualSave, setLastManualSave] = useState<Date | null>(null);
   const [lastAutoSave, setLastAutoSave] = useState<Date | null>(null);
@@ -169,7 +203,12 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     }
 
     return autoSaveMutation.mutateAsync(
-      buildClientUpdatePayload(form.values, clientData, hasPaymentProcessor)
+      buildClientUpdatePayload(
+        form.values,
+        clientData,
+        hasPaymentProcessor,
+        canEditSuperAdminFields
+      )
     );
   }, [
     hasUnsavedChanges,
@@ -177,6 +216,7 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     autoSaveMutation,
     clientData,
     hasPaymentProcessor,
+    canEditSuperAdminFields,
   ]);
 
   const triggerManualSave = useCallback(async () => {
@@ -196,7 +236,12 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
       return;
 
     return manualSaveMutation.mutateAsync(
-      buildClientUpdatePayload(form.values, clientData, hasPaymentProcessor)
+      buildClientUpdatePayload(
+        form.values,
+        clientData,
+        hasPaymentProcessor,
+        canEditSuperAdminFields
+      )
     );
   }, [
     hasUnsavedChanges,
@@ -205,6 +250,7 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     openNotification,
     clientData,
     hasPaymentProcessor,
+    canEditSuperAdminFields,
   ]);
 
   const revertChanges = useCallback(() => {

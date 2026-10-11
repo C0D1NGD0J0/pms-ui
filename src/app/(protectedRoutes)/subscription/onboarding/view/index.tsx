@@ -250,6 +250,13 @@ export function OnboardingView({
     ? selectedPlan?.pricing.annual.displayPrice || "—"
     : selectedPlan?.pricing.monthly.displayPrice || "—";
   const billingPeriod = isAnnual ? "year" : "month";
+  // Annual discount is set server-side; no badge when annual is just 12x monthly.
+  const monthlyCents = selectedPlan?.pricing.monthly.priceInCents ?? 0;
+  const annualCents = selectedPlan?.pricing.annual.priceInCents ?? 0;
+  const annualSavingsPercent =
+    monthlyCents > 0 && annualCents > 0
+      ? Math.round((1 - annualCents / 12 / monthlyCents) * 100)
+      : 0;
   const billingCycle = isAnnual ? "Annual" : "Monthly";
 
   const handleClose = () => {
@@ -320,7 +327,11 @@ export function OnboardingView({
                 >
                   Annual
                 </span>
-                <span className="billing-toggle__badge">Save 20%</span>
+                {annualSavingsPercent > 0 ? (
+                  <span className="billing-toggle__badge">
+                    Save {annualSavingsPercent}%
+                  </span>
+                ) : null}
               </div>
 
               <div className="onboarding-payment-box__header">

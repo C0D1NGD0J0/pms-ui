@@ -85,7 +85,8 @@
       "description": "Description",
       "required": "This field is required",
       "optional": "Optional",
-      "lockedByPaymentProcessor": "Locked once payments are set up. Contact support to change it."
+      "lockedByPaymentProcessor": "Locked once payments are set up. Contact support to change it.",
+      "superAdminOnlyField": "Only a super-admin can change this field."
     },
     "confirm": {
       "title": "Are you sure?",
@@ -886,7 +887,16 @@
       "sectionDetails": "Details",
       "sectionFees": "Rent & fees",
       "selectPromptTitle": "Select a unit to edit",
-      "selectPromptDesc": "Pick a unit from the list, or add a new one."
+      "selectPromptDesc": "Pick a unit from the list, or add a new one.",
+      "approval": {
+        "pendingApproval": "Pending approval",
+        "changesSubmitted": "Changes submitted for approval",
+        "changesSubmittedDesc": "Unit {number}: a manager must approve the key changes (rent, type, status, layout) before they apply.",
+        "approved": "Unit changes approved and applied",
+        "rejected": "Unit changes rejected",
+        "approveFailed": "Failed to approve unit changes",
+        "rejectFailed": "Failed to reject unit changes"
+      }
     },
     "managers": "Property Managers",
     "search": "Search properties...",
@@ -1066,7 +1076,12 @@
       "title": "Lease Documents",
       "previousUploads": "Previously uploaded documents",
       "uploadLabel": "Upload Documents",
-      "uploadDesc": "Upload lease agreements, addendums, or other related documents"
+      "uploadDesc": "Upload lease agreements, addendums, or other related documents",
+      "signedUploadNote": "Once the lease has been signed, new uploads are saved as other documents and never replace the signed agreement.",
+      "types": {
+        "lease_agreement": "Lease Agreement",
+        "other": "Other Document"
+      }
     },
     "signature": {
       "aboutMethods": "About Signature Methods:",
@@ -1636,7 +1651,13 @@
     "confirm": {
       "revokeTitle": "Revoke Guest Pass",
       "revokeMessage": "Are you sure you want to revoke this pass? The visitor will no longer be able to use this code.",
-      "revokeReason": "Reason for revocation (optional)"
+      "revokeReason": "Reason for revocation (optional)",
+      "revokeReasonPlaceholder": "Briefly explain why this pass is being revoked…",
+      "revokeReasonTooLong": "Reason must be {max} characters or fewer",
+      "revokeReasonCount": "{count}/{max} characters",
+      "revokeConfirm": "Revoke Pass",
+      "revoking": "Revoking…",
+      "keepPass": "Keep Pass"
     },
     "live": "Live updates active",
     "liveShort": "Live"

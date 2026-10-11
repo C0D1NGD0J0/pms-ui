@@ -5,6 +5,7 @@ import { UseFormReturnType } from "@mantine/form";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { FormField, FormInput, FormLabel } from "@components/FormElements";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 
@@ -20,11 +21,19 @@ export const CompanyTab: React.FC<CompanyTabProps> = ({
 }) => {
   const t = useTranslations("common.form");
   const { user } = useCurrentUser();
+  const { canEditClient } = useUnifiedPermissions();
   const isEditMode = !!clientForm;
   const form = clientForm;
-  // Mirrors the API lock; useClientForm also omits these fields from the payload.
+  // Mirror the API rules; useClientForm also omits these fields from the payload.
   const isProcessorLocked = !!user?.paymentProcessor?.isSetup;
-  const isLockedFieldDisabled = !isEditMode || isProcessorLocked;
+  const isSuperAdminOnly = !canEditClient();
+  const canEditLockedFields =
+    isEditMode && !isProcessorLocked && !isSuperAdminOnly;
+  const lockedFieldHint = isProcessorLocked
+    ? t("lockedByPaymentProcessor")
+    : isSuperAdminOnly
+      ? t("superAdminOnlyField")
+      : null;
   // Get current values from form or fallback to clientInfo
   const currentCompanyProfile = isEditMode
     ? form?.values.companyProfile || clientInfo.companyProfile
@@ -62,18 +71,16 @@ export const CompanyTab: React.FC<CompanyTabProps> = ({
               id="legalEntityName"
               name="companyProfile.legalEntityName"
               onChange={(e) =>
-                isEditMode && !isProcessorLocked
+                canEditLockedFields
                   ? handleCompanyChange("legalEntityName", e.target.value)
                   : void 0
               }
               placeholder="Enter legal company name"
               value={currentCompanyProfile?.legalEntityName || ""}
-              disabled={isLockedFieldDisabled}
+              disabled={!canEditLockedFields}
             />
-            {isProcessorLocked && (
-              <small className="field-hint">
-                {t("lockedByPaymentProcessor")}
-              </small>
+            {lockedFieldHint && (
+              <small className="field-hint">{lockedFieldHint}</small>
             )}
           </FormField>
           <FormField>
@@ -137,19 +144,17 @@ export const CompanyTab: React.FC<CompanyTabProps> = ({
             <FormInput
               id="registrationNumber"
               onChange={(e) =>
-                isEditMode && !isProcessorLocked
+                canEditLockedFields
                   ? handleCompanyChange("registrationNumber", e.target.value)
                   : void 0
               }
               placeholder="Enter registration number"
               name="companyProfile.registrationNumber"
               value={currentCompanyProfile?.registrationNumber || ""}
-              disabled={isLockedFieldDisabled}
+              disabled={!canEditLockedFields}
             />
-            {isProcessorLocked && (
-              <small className="field-hint">
-                {t("lockedByPaymentProcessor")}
-              </small>
+            {lockedFieldHint && (
+              <small className="field-hint">{lockedFieldHint}</small>
             )}
           </FormField>
           <FormField>

@@ -93,7 +93,8 @@ export const RESOURCE_PERMISSIONS = {
 
   // Client settings
   "client.read": UserRole.STAFF,
-  "client.update": UserRole.ADMIN,
+  // Mirrors the API: client:update is super-admin only (legal entity, currency, payouts)
+  "client.update": UserRole.SUPER_ADMIN,
   "client.settings": UserRole.ADMIN,
 
   // Payment permissions

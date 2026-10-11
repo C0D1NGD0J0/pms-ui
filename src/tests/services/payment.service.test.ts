@@ -120,10 +120,8 @@ describe("Payment Service", () => {
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/payout-account/onboard",
         expect.objectContaining({
-          params: expect.objectContaining({
-            returnUrl: expect.any(String),
-            refreshUrl: expect.any(String),
-          }),
+          returnUrl: expect.any(String),
+          refreshUrl: expect.any(String),
         })
       );
 
@@ -544,7 +542,7 @@ describe("Payment Service", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/stats",
-        {}
+        undefined
       );
 
       expect(result).toEqual(mockResponse);
@@ -666,6 +664,22 @@ describe("Payment Service", () => {
       await expect(
         paymentService.getOnboardingLink("test-cuid")
       ).rejects.toEqual(timeoutError);
+    });
+  });
+
+  describe("downloadReceipt", () => {
+    it("requests the tenant PDF receipt as a blob", async () => {
+      const pdf = new Blob(["%PDF"], { type: "application/pdf" });
+      mockedAxios.get.mockResolvedValue(pdf);
+
+      const result = await paymentService.downloadReceipt("CUID1", "PYT1");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/CUID1/PYT1/receipt",
+        undefined,
+        { responseType: "blob" }
+      );
+      expect(result).toBe(pdf);
     });
   });
 });

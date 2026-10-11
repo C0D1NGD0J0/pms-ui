@@ -45,7 +45,8 @@ class PaymentService {
       success: boolean;
       data: { url: string; expiresAt: number };
     }>(`${this.baseUrl}/${cuid}/payout-account/onboard`, {
-      params: { returnUrl: kycReturnUrl, refreshUrl },
+      returnUrl: kycReturnUrl,
+      refreshUrl,
     });
   }
 
@@ -59,7 +60,8 @@ class PaymentService {
       success: boolean;
       data: { url: string; expiresAt: number };
     }>(`${this.baseUrl}/${cuid}/payout-account/update`, {
-      params: { returnUrl: accountUpdateReturnUrl, refreshUrl },
+      returnUrl: accountUpdateReturnUrl,
+      refreshUrl,
     });
   }
 
@@ -298,9 +300,7 @@ class PaymentService {
       nextCursor?: string;
     };
   }> {
-    return axios.get(`${this.baseUrl}/${cuid}/payout-account/history`, {
-      params,
-    });
+    return axios.get(`${this.baseUrl}/${cuid}/payout-account/history`, params);
   }
 
   async payCharge(
@@ -311,6 +311,17 @@ class PaymentService {
       `${this.baseUrl}/${cuid}/${pytuid}/pay`,
       {},
       { formId: `pay-charge-${pytuid}` }
+    );
+  }
+
+  /** Tenant's PDF receipt (with line items) for a paid charge. */
+  async downloadReceipt(cuid: string, pytuid: string): Promise<Blob> {
+    return axios.get<Blob>(
+      `${this.baseUrl}/${cuid}/${pytuid}/receipt`,
+      undefined,
+      {
+        responseType: "blob",
+      }
     );
   }
 
@@ -335,9 +346,7 @@ class PaymentService {
     return axios.get<{
       success: boolean;
       data: any;
-    }>(`${this.baseUrl}/${cuid}/stats`, {
-      params: tenantId ? { tenantId } : undefined,
-    });
+    }>(`${this.baseUrl}/${cuid}/stats`, tenantId ? { tenantId } : undefined);
   }
 
   async getVendorEarnings(
