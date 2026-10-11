@@ -93,7 +93,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     }: {
       cuid: string;
       luid: string;
-      action: "send" | "resend" | "cancel";
+      action: "send" | "cancel";
     }) => leaseService.signatureRequest(cuid, luid, action),
     onSuccess: (result) => {
       if (result.success) {
@@ -202,7 +202,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   ]);
 
   const handleSignatureRequest = useCallback(
-    async (action: "send" | "resend" | "cancel") => {
+    async (action: "send" | "cancel") => {
       await signatureRequestMutation.mutateAsync({ cuid, luid, action });
       setShowSignatureModal(false);
     },

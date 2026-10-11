@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
+import { TerminateLeasePayload } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
@@ -16,18 +17,17 @@ import {
 interface TerminateLeaseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (data: {
-    terminationDate: string;
-    reason: string;
-    refundAmount?: number;
-    notes?: string;
-  }) => void;
+  onConfirm: (data: TerminateLeasePayload) => void;
   leaseStartDate: string;
   leaseEndDate: string;
   securityDeposit: number;
   currency?: string;
   isLoading?: boolean;
 }
+
+// Mirrors the API's TerminateLeaseSchema limits for terminationReason
+const TERMINATION_REASON_MIN_LENGTH = 10;
+const TERMINATION_REASON_MAX_LENGTH = 500;
 
 export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   isOpen,
@@ -65,8 +65,13 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       }
     }
 
-    if (!reason.trim()) {
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) {
       newErrors.reason = "Termination reason is required";
+    } else if (trimmedReason.length < TERMINATION_REASON_MIN_LENGTH) {
+      newErrors.reason = `Termination reason must be at least ${TERMINATION_REASON_MIN_LENGTH} characters`;
+    } else if (trimmedReason.length > TERMINATION_REASON_MAX_LENGTH) {
+      newErrors.reason = `Termination reason must be at most ${TERMINATION_REASON_MAX_LENGTH} characters`;
     }
 
     if (refundAmount && parseFloat(refundAmount) < 0) {
@@ -85,7 +90,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
     if (validateForm()) {
       onConfirm({
         terminationDate,
-        reason,
+        terminationReason: reason.trim(),
         refundAmount: refundAmount ? dollarsToCents(refundAmount) : undefined,
         notes: notes || undefined,
       });
@@ -172,6 +177,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
                 setTouched({ ...touched, reason: true });
               }}
               placeholder="Enter the reason for terminating this lease..."
+              maxLength={TERMINATION_REASON_MAX_LENGTH}
               disabled={isLoading}
             />
           </FormField>

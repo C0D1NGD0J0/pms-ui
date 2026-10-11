@@ -31,7 +31,7 @@ interface LeaseEditViewProps {
   isEditing: boolean;
   editLuid: string | null;
   leaseStatus?: string | null;
-  requestSignatures: (action: "send" | "resend" | "cancel") => Promise<void>;
+  requestSignatures: (action: "send" | "cancel") => Promise<void>;
   signatureRequestError: any;
   isSignatureRequestLoading: boolean;
   isLoadingEdit: boolean;

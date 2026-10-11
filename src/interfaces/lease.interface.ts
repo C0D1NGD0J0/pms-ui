@@ -104,13 +104,11 @@ export interface LeaseTenantInfo {
   lastName?: string;
 }
 
-export interface LeaseDocument {
-  documentType?: string;
-  filename: string;
-  url: string;
-  key: string;
-  mimeType?: string;
-  size?: number;
+// A document picked in the lease form; sent as multipart field `leaseDocument[i].file`
+// (same `{ file }` shape the property documents form uses). Saved documents come back on
+// the lease as `documents` (LeaseDocumentItem).
+export interface LeaseDocumentUpload {
+  file: File;
 }
 
 export interface InternalNote {
@@ -134,7 +132,7 @@ export interface LeaseFormValues {
   petPolicy?: PetPolicy;
   renewalOptions?: RenewalOptions;
   internalNotes?: InternalNote[] | string; // TODO: Migrate to InternalNote[] format after UI update
-  leaseDocument?: LeaseDocument[];
+  leaseDocument?: LeaseDocumentUpload[];
   includeManagementFee?: boolean;
   includeParkingInfo?: boolean;
   generateFirstPaymentOnActivation?: boolean;
@@ -195,6 +193,14 @@ export const defaultLeaseFormValues: LeaseFormValues = {
   generateFirstPaymentOnActivation: false,
   autoScheduleInspection: { moveIn: true, moveOut: false },
 };
+
+// Body of POST /leases/:cuid/:luid/terminate (field names must match the API schema)
+export interface TerminateLeasePayload {
+  terminationDate: string;
+  terminationReason: string;
+  refundAmount?: number;
+  notes?: string;
+}
 
 export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
   property: LeaseProperty;

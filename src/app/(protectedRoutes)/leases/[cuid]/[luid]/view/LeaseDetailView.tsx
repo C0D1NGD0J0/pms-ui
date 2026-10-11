@@ -33,6 +33,7 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  TerminateLeasePayload,
   LeaseDetailResponse,
   LeaseDetailData,
   LeaseStatusEnum,
@@ -78,12 +79,7 @@ interface LeaseDetailViewProps {
   handlePreviewLease: () => void;
   handleGeneratePreview: () => void;
   handleManualActivation: (notes?: string) => Promise<void>;
-  handleTerminateLease: (data: {
-    terminationDate: string;
-    reason: string;
-    refundAmount?: number;
-    notes?: string;
-  }) => Promise<void>;
+  handleTerminateLease: (data: TerminateLeasePayload) => Promise<void>;
   handleCancelSignatureRequest: () => Promise<void>;
   isManualActivationLoading: boolean;
   isTerminateLoading: boolean;

@@ -13,16 +13,24 @@ interface Props {
     LeaseFormValues,
     (values: LeaseFormValues) => LeaseFormValues
   >;
-  handleOnChange: (e: any, field?: string) => void;
   existingDocuments?: LeaseDocumentItem[];
 }
 
-export const DocumentsTab = ({
-  leaseForm,
-  handleOnChange,
-  existingDocuments = [],
-}: Props) => {
+// Must match the API upload config for `leaseDocument[*].file` (PDF only, 10 files, 10MB each).
+// PDF only because the active lease_agreement document is what gets sent to e-signature.
+const LEASE_DOCUMENT_MAX_FILES = 10;
+
+export const DocumentsTab = ({ leaseForm, existingDocuments = [] }: Props) => {
   const t = useTranslations("leases");
+
+  // FileInput reports the full current selection on every add/remove, so replace the list
+  const handleFilesChange = (files: File | File[] | null) => {
+    const fileList = files ? (Array.isArray(files) ? files : [files]) : [];
+    leaseForm.setFieldValue(
+      "leaseDocument",
+      fileList.map((file) => ({ file }))
+    );
+  };
 
   return (
     <>
@@ -69,11 +77,12 @@ export const DocumentsTab = ({
               label={t("documents.uploadLabel")}
             />
             <FileInput
-              onChange={(files) => handleOnChange(files, "leaseDocument")}
-              accept=".pdf,.doc,.docx"
+              onChange={handleFilesChange}
+              accept=".pdf,application/pdf"
+              fileType="document"
               multiImage={true}
-              instructionText="Select lease agreements and related documents"
-              maxFiles={10}
+              instructionText="Select lease agreements and related documents (PDF, up to 10MB each)"
+              maxFiles={LEASE_DOCUMENT_MAX_FILES}
               totalSizeAllowed={50}
             />
             <p className="muted mt-1 text-small">{t("documents.uploadDesc")}</p>

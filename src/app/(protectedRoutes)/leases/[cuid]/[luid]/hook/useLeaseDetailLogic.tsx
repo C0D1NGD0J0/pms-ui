@@ -22,6 +22,7 @@ import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
+import type { TerminateLeasePayload } from "@interfaces/lease.interface";
 import type { OffboardingStatus } from "@interfaces/offboarding.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
@@ -231,12 +232,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   });
 
   const terminateMutation = useMutation({
-    mutationFn: (data: {
-      terminationDate: string;
-      reason: string;
-      refundAmount?: number;
-      notes?: string;
-    }) => leaseService.terminateLease(cuid, luid, data),
+    mutationFn: (data: TerminateLeasePayload) =>
+      leaseService.terminateLease(cuid, luid, data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
@@ -326,12 +323,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   );
 
   const handleTerminateLease = useCallback(
-    async (data: {
-      terminationDate: string;
-      reason: string;
-      refundAmount?: number;
-      notes?: string;
-    }) => {
+    async (data: TerminateLeasePayload) => {
       await terminateMutation.mutateAsync(data);
     },
     [terminateMutation]

@@ -5,6 +5,7 @@ import { prepareRequestData } from "@utils/formDataTransformer";
 import { NestedQueryParams } from "@src/interfaces/common.interface";
 import {
   LeaseablePropertiesMetadata,
+  TerminateLeasePayload,
   LeaseDetailResponse,
   LeaseListResponse,
   LeaseableProperty,
@@ -181,7 +182,7 @@ class LeaseService {
   async signatureRequest(
     cuid: string,
     luid: string,
-    action: "send" | "resend" | "cancel"
+    action: "send" | "cancel"
   ) {
     try {
       const result = await axios.post<
@@ -217,12 +218,7 @@ class LeaseService {
   async terminateLease(
     cuid: string,
     luid: string,
-    data: {
-      terminationDate: string;
-      reason: string;
-      refundAmount?: number;
-      notes?: string;
-    }
+    data: TerminateLeasePayload
   ) {
     try {
       const result = await axios.post<IServerResponse<Lease>>(
