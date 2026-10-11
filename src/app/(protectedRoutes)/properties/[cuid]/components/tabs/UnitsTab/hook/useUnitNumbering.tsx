@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { UnitFormValues } from "@interfaces/unit.interface";
 
+// Floor-encoded numbers (A-1001, 1001) can't express floors <= 0, so below-grade units use
+// B{level}-{nn} for basements (B1-01 = floor -1) and G-{nn} for the ground floor — same
+// convention as the API's UnitNumberingService.
+const BASEMENT_UNIT_REGEX = /^B([1-9])-(\d{2,3})$/;
+const GROUND_FLOOR_UNIT_REGEX = /^G-(\d{2})$/;
+
+const belowGradePrefix = (floor: number) =>
+  floor === 0 ? "G" : `B${Math.abs(floor)}`;
+
 interface UseUnitNumberingProps {
   currentUnit: UnitFormValues | null;
   existingUnits: UnitFormValues[];
@@ -35,6 +44,11 @@ export function useUnitNumbering({
     unitNumber: string
   ): number | null => {
     if (!unitNumber) return null;
+
+    // Below grade: B1-01 -> -1, G-01 -> 0
+    const basementMatch = unitNumber.match(BASEMENT_UNIT_REGEX);
+    if (basementMatch) return -parseInt(basementMatch[1]);
+    if (GROUND_FLOOR_UNIT_REGEX.test(unitNumber)) return 0;
 
     // Alpha: A-1001 -> 1, B-2005 -> 2 (letter determines floor)
     const alphaMatch = unitNumber.match(/^([A-Z])-(\d+)$/);
@@ -243,7 +257,18 @@ export function useUnitNumbering({
     }
 
     const lastNumber = getLastNumber(existingUnits, unitNumberingScheme);
-    const currentFloor = currentUnit?.floor || 1;
+    const currentFloor = currentUnit?.floor ?? 1;
+
+    const isFloorEncodedScheme =
+      unitNumberingScheme === "alpha" || unitNumberingScheme === "floor";
+    if (currentFloor <= 0 && isFloorEncodedScheme) {
+      const prefix = belowGradePrefix(currentFloor);
+      const usedNumbers = existingUnits
+        .filter((unit) => unit.unitNumber.startsWith(`${prefix}-`))
+        .map((unit) => parseInt(unit.unitNumber.split("-")[1]) || 0);
+      const next = usedNumbers.length > 0 ? Math.max(...usedNumbers) + 1 : 1;
+      return `${prefix}-${next.toString().padStart(2, "0")}`;
+    }
 
     switch (unitNumberingScheme) {
       case "alpha":

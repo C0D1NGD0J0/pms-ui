@@ -11,6 +11,7 @@ import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
 
 import { useUnitForm } from "./hook";
 import {
+  isUnitPendingApproval,
   UnitFinancialInfo,
   getUnitStatus,
   UnitBasicInfo,
@@ -232,6 +233,7 @@ export function UnitsTab({ property }: Props) {
               isDraft: isDraftUnit(currentUnit),
               hasChanges: hasUnsavedChanges,
             })}
+            isPendingApproval={isUnitPendingApproval(currentUnit)}
             isDraft={isDraftUnit(currentUnit)}
             canDuplicate={canAddMoreUnits}
             onDuplicate={handleCopyUnit}

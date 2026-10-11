@@ -13,8 +13,11 @@ import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { PendingChangesBanner } from "@components/PendingChangesBanner";
+import { PendingChangesReviewModal } from "@components/PendingChangesReviewModal";
 
 import { useGetUnit } from "./hooks/useGetUnit";
+import { useUnitApproval } from "./hooks/useUnitApproval";
 import {
   UnitInspectionsTab,
   UnitOverviewTab,
@@ -31,9 +34,15 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const router = useRouter();
   const { cuid, pid, puid } = React.use(params);
   const [activeTab, setActiveTab] = useState("overview");
+  const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
 
   const { unit, isLoading } = useGetUnit(cuid, pid, puid);
   const permission = useUnifiedPermissions();
+  const { approveChanges, rejectChanges, isReviewing } = useUnitApproval(
+    cuid,
+    pid,
+    puid
+  );
 
   const hideFinancials =
     permission.isStaff && permission.inDepartment(["security", "maintenance"]);
@@ -208,6 +217,16 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
         }
       />
 
+      {unit.pendingChangesPreview && (
+        <PendingChangesBanner
+          entityType="unit"
+          pendingChanges={unit.pendingChangesPreview}
+          requesterName={unit.pendingChanges?.displayName || "Unknown User"}
+          updatedAt={unit.pendingChanges?.updatedAt || new Date().toISOString()}
+          onViewChanges={() => setIsChangesModalOpen(true)}
+        />
+      )}
+
       <div className="tenant-container">
         <UserProfileHeader
           user={{
@@ -249,6 +268,21 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
           />
         </div>
       </div>
+
+      {unit.pendingChangesPreview && (
+        <PendingChangesReviewModal
+          visible={isChangesModalOpen}
+          entityType="unit"
+          entity={unit}
+          pendingChanges={unit.pendingChangesPreview}
+          requesterName={unit.pendingChanges?.displayName || "Unknown User"}
+          onSuccess={() => setIsChangesModalOpen(false)}
+          onCancel={() => setIsChangesModalOpen(false)}
+          onApprove={approveChanges}
+          onReject={rejectChanges}
+          isLoading={isReviewing}
+        />
+      )}
     </div>
   );
 };

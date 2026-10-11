@@ -91,6 +91,44 @@ class PropertyUnitService {
     }
   }
 
+  async approveUnitChanges(
+    cuid: string,
+    pid: string,
+    puid: string,
+    notes?: string
+  ) {
+    try {
+      const result = await axios.post<IServerResponse<IUnit>>(
+        `${this.baseUrl}/${cuid}/${pid}/units/${puid}/approve`,
+        { notes },
+        { ...this.axiosConfig, formId: `approve-unit-${puid}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error approving unit changes:", error);
+      throw error;
+    }
+  }
+
+  async rejectUnitChanges(
+    cuid: string,
+    pid: string,
+    puid: string,
+    reason: string
+  ) {
+    try {
+      const result = await axios.post<IServerResponse<IUnit>>(
+        `${this.baseUrl}/${cuid}/${pid}/units/${puid}/reject`,
+        { reason },
+        { ...this.axiosConfig, formId: `reject-unit-${puid}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error rejecting unit changes:", error);
+      throw error;
+    }
+  }
+
   async archiveUnits(cuid: string, pid: string, data: IArchiveUnitsRequest) {
     try {
       const result = await axios.patch(
@@ -109,6 +147,7 @@ class PropertyUnitService {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/${pid}/units/${unitId}`,
+        undefined,
         { ...this.axiosConfig, formId: `delete-unit-${unitId}` }
       );
       return result;

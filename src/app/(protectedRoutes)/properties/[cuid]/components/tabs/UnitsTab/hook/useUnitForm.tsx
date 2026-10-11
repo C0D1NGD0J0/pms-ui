@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useAuth } from "@store/index";
 import { parseError } from "@utils/index";
+import { useTranslations } from "next-intl";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import { propertyUnitService } from "@services/propertyUnit";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ import { useBaseUnitForm } from "./useBaseUnitForm";
 export function useUnitForm({ property }: { property: PropertyFormValues }) {
   const { client } = useAuth();
   const queryClient = useQueryClient();
+  const tApproval = useTranslations("properties.units.approval");
   const baseForm = useBaseUnitForm({
     property,
     config: { mode: "hybrid", maxUnits: 20 },
@@ -42,7 +44,7 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       );
       return result;
     },
-    onSuccess: (_response, variables) => {
+    onSuccess: (response, variables) => {
       if (!client?.cuid) return;
 
       queryClient.invalidateQueries({
@@ -66,11 +68,20 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
         ),
       });
 
-      openNotification(
-        "success",
-        "Units Created",
-        `Successfully created ${variables.units.length} units.`
-      );
+      const failedUnits = Object.keys(response?.data?.errors || {});
+      if (failedUnits.length > 0) {
+        openNotification(
+          "warning",
+          "Some Units Were Not Created",
+          response.data.message
+        );
+      } else {
+        openNotification(
+          "success",
+          "Units Created",
+          `Successfully created ${variables.units.length} units.`
+        );
+      }
 
       unitForm.setFieldValue("units", []);
     },
@@ -100,7 +111,7 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
         data
       );
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       if (!client?.cuid) return;
 
       queryClient.invalidateQueries({
@@ -117,6 +128,18 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
           }
         ),
       });
+
+      // Staff edits to rent, type, status or layout wait for a manager's approval
+      if (response?.data?.data?.approvalStatus === "pending") {
+        openNotification(
+          "info",
+          tApproval("changesSubmitted"),
+          tApproval("changesSubmittedDesc", {
+            number: currentUnit?.unitNumber ?? "",
+          })
+        );
+        return;
+      }
 
       openNotification(
         "success",

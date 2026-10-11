@@ -32,3 +32,7 @@ export const UNIT_STATUS_BADGE: Record<
 
 export const isDraftUnit = (unit: UnitFormValues) =>
   !unit.id || !unit.propertyId;
+
+// A staff member's high-impact edit is waiting for a manager's approval
+export const isUnitPendingApproval = (unit: UnitFormValues) =>
+  (unit as { approvalStatus?: string }).approvalStatus === "pending";

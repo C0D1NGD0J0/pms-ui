@@ -184,6 +184,20 @@ describe("UnitsTab", () => {
       expect(baseHookState.handleUnitSelect).toHaveBeenCalledWith(savedUnit);
     });
 
+    it("flags a unit whose staff changes are waiting for approval", () => {
+      withUnits({ currentUnit: { ...savedUnit, approvalStatus: "pending" } });
+      render(<UnitsTab property={property} />);
+
+      expect(screen.getByText("Pending approval")).toBeInTheDocument();
+    });
+
+    it("does not flag a unit without pending changes", () => {
+      withUnits({ currentUnit: savedUnit });
+      render(<UnitsTab property={property} />);
+
+      expect(screen.queryByText("Pending approval")).not.toBeInTheDocument();
+    });
+
     it("asks before switching away from unsaved changes", () => {
       withUnits({ currentUnit: draftUnit, hasUnsavedChanges: true });
       render(<UnitsTab property={property} />);
