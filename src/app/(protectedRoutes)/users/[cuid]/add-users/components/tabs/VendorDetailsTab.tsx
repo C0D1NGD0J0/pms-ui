@@ -194,12 +194,12 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
                   name="serviceArea"
                   value={option.value.toString()}
                   checked={
-                    formData.values?.vendorInfo?.serviceArea?.maxDistance ===
+                    formData.values?.vendorInfo?.serviceAreas?.maxDistance ===
                     option.value
                   }
                   onChange={() =>
                     onFieldChange(
-                      "vendorInfo.serviceArea.maxDistance",
+                      "vendorInfo.serviceAreas.maxDistance",
                       option.value
                     )
                   }

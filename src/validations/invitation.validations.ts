@@ -91,7 +91,7 @@ export const sanitizeInvitationFormData = (data: any) => {
         key !== "insuranceInfo" &&
         key !== "yearsInBusiness" &&
         key !== "servicesOffered" &&
-        key !== "serviceArea"
+        key !== "serviceAreas"
       ) {
         sanitized.vendorInfo[key] = emptyStringToUndefined(
           sanitized.vendorInfo[key]
@@ -265,7 +265,7 @@ export const invitationSchema = z
         registrationNumber: z.string().optional(),
         yearsInBusiness: z.number().min(0).max(100).optional(),
         servicesOffered: z.record(z.string(), z.boolean()).optional(),
-        serviceArea: z
+        serviceAreas: z
           .object({
             maxDistance: z.union([
               z.literal(10),

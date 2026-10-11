@@ -58,4 +58,12 @@ describe("Lease DocumentsTab", () => {
 
     expect(input.accept).toBe(".pdf,application/pdf");
   });
+
+  it("explains that uploads after signing never replace the signed agreement", () => {
+    const { getByText } = renderDocumentsTab();
+
+    expect(
+      getByText(/new uploads are saved as other documents/i)
+    ).toBeInTheDocument();
+  });
 });

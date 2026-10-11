@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
 import { useTour } from "@hooks/useTour";
+import { useTranslations } from "next-intl";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
@@ -37,6 +38,7 @@ interface UseLeaseDetailLogicProps {
 
 export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
+  const t = useTranslations("leases");
   const permissions = useUnifiedPermissions();
   useCurrentUser();
   const { luid, cuid } = use(params);
@@ -393,9 +395,11 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
               userType="tenant"
               documents={responseData?.documents?.map((doc, i) => ({
                 id: `${doc.key}-${i}`,
-                title: doc.documentType
-                  .replace(/_/g, " ")
-                  .replace(/\b\w/g, (l) => l.toUpperCase()),
+                title: t.has(`documents.types.${doc.documentType}`)
+                  ? t(`documents.types.${doc.documentType}`)
+                  : doc.documentType
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (l) => l.toUpperCase()),
                 type: doc.documentType,
                 subtitle: `${doc.mimeType} • ${(doc.size / 1024).toFixed(
                   0

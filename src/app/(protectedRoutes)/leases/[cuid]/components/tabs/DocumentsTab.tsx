@@ -18,6 +18,7 @@ interface Props {
 
 // Must match the API upload config for `leaseDocument[*].file` (PDF only, 10 files, 10MB each).
 // PDF only because the active lease_agreement document is what gets sent to e-signature.
+// The API decides the type: uploads become the agreement only until the lease is first signed.
 const LEASE_DOCUMENT_MAX_FILES = 10;
 
 export const DocumentsTab = ({ leaseForm, existingDocuments = [] }: Props) => {
@@ -86,6 +87,9 @@ export const DocumentsTab = ({ leaseForm, existingDocuments = [] }: Props) => {
               totalSizeAllowed={50}
             />
             <p className="muted mt-1 text-small">{t("documents.uploadDesc")}</p>
+            <p className="muted mt-1 text-small">
+              {t("documents.signedUploadNote")}
+            </p>
           </FormField>
         </div>
       </div>

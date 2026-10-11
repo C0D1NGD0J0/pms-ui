@@ -43,7 +43,7 @@ export interface IInvitationFormData {
     registrationNumber?: string;
     yearsInBusiness?: number;
     servicesOffered?: Record<string, boolean>;
-    serviceArea?: {
+    serviceAreas?: {
       maxDistance: 10 | 15 | 25 | 50;
     };
     insuranceInfo?: {

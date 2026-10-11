@@ -25,8 +25,8 @@ const transformFormDataToAPIFormat = (
   if (formData.vendorInfo) {
     transformed.vendorInfo = {
       ...formData.vendorInfo,
-      serviceArea: formData.vendorInfo.serviceArea?.maxDistance
-        ? { maxDistance: formData.vendorInfo.serviceArea.maxDistance }
+      serviceAreas: formData.vendorInfo.serviceAreas?.maxDistance
+        ? { maxDistance: formData.vendorInfo.serviceAreas.maxDistance }
         : undefined,
     };
   }

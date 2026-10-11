@@ -34,7 +34,7 @@ const defaultInvitationValues: InvitationFormValues = {
     registrationNumber: "",
     yearsInBusiness: undefined,
     servicesOffered: {},
-    serviceArea: {
+    serviceAreas: {
       maxDistance: 10,
     },
     insuranceInfo: {
@@ -133,7 +133,7 @@ export function useInvitationFormBase({
       "vendorInfo.taxId",
       "vendorInfo.registrationNumber",
       "vendorInfo.yearsInBusiness",
-      "vendorInfo.serviceArea.maxDistance",
+      "vendorInfo.serviceAreas.maxDistance",
       "vendorInfo.insuranceInfo.hasInsurance",
       "vendorInfo.insuranceInfo.provider",
       "vendorInfo.insuranceInfo.policyNumber",
