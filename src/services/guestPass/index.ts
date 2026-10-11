@@ -41,6 +41,12 @@ class GuestPassService {
     }>(url);
   }
 
+  async getPass(cuid: string, vpuid: string) {
+    return axios.get<{ success: boolean; data: IGuestPass }>(
+      `${this.baseUrl}/${cuid}/${vpuid}`
+    );
+  }
+
   async getStats(cuid: string, propertyId?: string) {
     const params = propertyId ? `?propertyId=${propertyId}` : "";
     return axios.get<{ success: boolean; data: IGuestPassStats }>(

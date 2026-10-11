@@ -15,7 +15,7 @@ function validTenantPass(overrides: Record<string, unknown> = {}) {
     visitorPhone: "+1 555-000-0000",
     visitorEmail: "",
     expiryMinutes: 30,
-    entryNotes: "",
+    hostNotes: "",
     ...overrides,
   };
 }
@@ -33,7 +33,7 @@ function validAdminPass(overrides: Record<string, unknown> = {}) {
     visitorPhone: "+1 555-000-0000",
     visitorEmail: "",
     expiryMinutes: 30,
-    entryNotes: "",
+    hostNotes: "",
     ...overrides,
   };
 }
@@ -136,18 +136,34 @@ describe("createGuestPassSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("passes with optional entryNotes", () => {
+  it("passes with optional hostNotes", () => {
     const result = createGuestPassSchema.safeParse(
-      validTenantPass({ entryNotes: "Ring doorbell twice" })
+      validTenantPass({ hostNotes: "Ring doorbell twice" })
     );
     expect(result.success).toBe(true);
   });
 
-  it("fails when entryNotes exceeds 500 characters", () => {
+  it("fails when hostNotes exceeds 500 characters", () => {
     const result = createGuestPassSchema.safeParse(
-      validTenantPass({ entryNotes: "A".repeat(501) })
+      validTenantPass({ hostNotes: "A".repeat(501) })
     );
     expect(result.success).toBe(false);
+  });
+
+  it("fails when purpose exceeds 200 characters", () => {
+    const result = createGuestPassSchema.safeParse(
+      validTenantPass({ purpose: "A".repeat(201) })
+    );
+    expect(result.success).toBe(false);
+  });
+
+  it("keeps hostNotes in the parsed output sent to the API", () => {
+    const result = createGuestPassAdminSchema.safeParse(
+      validAdminPass({ hostNotes: "Use the loading dock" })
+    );
+    expect(result.success && result.data.hostNotes).toBe(
+      "Use the loading dock"
+    );
   });
 });
 

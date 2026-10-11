@@ -23,6 +23,11 @@ import {
   defaultGuestPassAdminValues,
   createGuestPassAdminSchema,
 } from "@validations/guestPass.validations";
+import {
+  getGuestPassPropertyKey,
+  getGuestPassHostName,
+  getGuestPassProperty,
+} from "@utils/guestPassHelpers";
 
 const GP_QUERY_KEYS = {
   allPasses: (cuid: string, filters?: Record<string, unknown>) =>
@@ -114,8 +119,8 @@ export function useVisitorRequestsLogic({
     const q = searchQuery.toLowerCase();
     return passes.filter(
       (p) =>
-        p.visitorName.toLowerCase().includes(q) ||
-        p.hostName.toLowerCase().includes(q) ||
+        p.visitorInfo.name.toLowerCase().includes(q) ||
+        getGuestPassHostName(p).toLowerCase().includes(q) ||
         p.purpose?.toLowerCase().includes(q)
     );
   }, [passesQuery.data, searchQuery]);
@@ -139,8 +144,8 @@ export function useVisitorRequestsLogic({
       { name: string; passes: IGuestPass[]; activeCount: number }
     > = {};
     allPasses.forEach((pass) => {
-      const propId = pass.propertyId;
-      const propName = pass.property?.name || propId;
+      const propId = getGuestPassPropertyKey(pass);
+      const propName = getGuestPassProperty(pass)?.name || propId;
       if (!grouped[propId]) {
         grouped[propId] = { name: propName, passes: [], activeCount: 0 };
       }

@@ -91,6 +91,23 @@ describe("GuestPass Service", () => {
     });
   });
 
+  describe("getPass", () => {
+    it("fetches a single pass by vpuid", async () => {
+      const mockResponse = { success: true, data: { vpuid: "VP12345678AB" } };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await guestPassService.getPass(
+        "client-abc",
+        "VP12345678AB"
+      );
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/VP12345678AB"
+      );
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
   describe("getStats", () => {
     it("should fetch stats", async () => {
       const mockResponse = {

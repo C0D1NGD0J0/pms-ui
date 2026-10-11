@@ -8,7 +8,10 @@ export const createGuestPassSchema = z
       .string()
       .min(2, "Visitor name is required")
       .max(100, "Name must be under 100 characters"),
-    purpose: z.string().optional(),
+    purpose: z
+      .string()
+      .max(200, "Purpose must be under 200 characters")
+      .optional(),
     sendViaSms: z.boolean(),
     sendViaEmail: z.boolean(),
     visitorPhone: z.string().optional(),
@@ -18,7 +21,10 @@ export const createGuestPassSchema = z
       .optional()
       .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
-    entryNotes: z.string().max(500).optional(),
+    hostNotes: z
+      .string()
+      .max(500, "Note must be under 500 characters")
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -56,7 +62,7 @@ export const defaultGuestPassValues: CreateGuestPassFormValues = {
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
-  entryNotes: "",
+  hostNotes: "",
 };
 
 export const createGuestPassAdminSchema = z
@@ -72,7 +78,10 @@ export const createGuestPassAdminSchema = z
       .string()
       .min(2, "Visitor name is required")
       .max(100, "Name must be under 100 characters"),
-    purpose: z.string().optional(),
+    purpose: z
+      .string()
+      .max(200, "Purpose must be under 200 characters")
+      .optional(),
     sendViaSms: z.boolean(),
     sendViaEmail: z.boolean(),
     visitorPhone: z.string().optional(),
@@ -82,7 +91,10 @@ export const createGuestPassAdminSchema = z
       .optional()
       .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
-    entryNotes: z.string().max(500).optional(),
+    hostNotes: z
+      .string()
+      .max(500, "Note must be under 500 characters")
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -126,7 +138,7 @@ export const defaultGuestPassAdminValues: CreateGuestPassAdminFormValues = {
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
-  entryNotes: "",
+  hostNotes: "",
 };
 
 // ── Code Validation ───────────────────────────────────────────────────────────

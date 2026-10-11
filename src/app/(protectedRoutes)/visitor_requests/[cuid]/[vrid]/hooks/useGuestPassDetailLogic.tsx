@@ -20,15 +20,14 @@ export function useGuestPassDetailLogic({
   const { openNotification } = useNotification();
   const queryClient = useQueryClient();
 
-  // Fetch pass list and find by vpuid (no single-pass endpoint)
-  const { data: passesData, isLoading } = useQuery({
+  const { data: passData, isLoading } = useQuery({
     queryKey: [`/guest-passes/${cuid}/detail`, vrid],
-    queryFn: () => guestPassService.getMyPasses(cuid),
+    queryFn: () => guestPassService.getPass(cuid, vrid),
     enabled: !!cuid && !!vrid,
+    retry: false,
   });
 
-  const pass: IGuestPass | null =
-    (passesData?.data?.passes ?? []).find((p) => p.vpuid === vrid) ?? null;
+  const pass: IGuestPass | null = passData?.data ?? null;
 
   const revokeMutation = useMutation({
     mutationFn: () => guestPassService.revokePass(cuid, vrid),

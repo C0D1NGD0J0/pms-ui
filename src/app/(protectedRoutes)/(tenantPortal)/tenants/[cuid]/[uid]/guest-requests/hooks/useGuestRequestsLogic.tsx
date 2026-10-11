@@ -95,7 +95,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     const q = searchQuery.toLowerCase();
     return passes.filter(
       (p) =>
-        p.visitorName.toLowerCase().includes(q) ||
+        p.visitorInfo.name.toLowerCase().includes(q) ||
         p.purpose?.toLowerCase().includes(q)
     );
   }, [passes, searchQuery]);

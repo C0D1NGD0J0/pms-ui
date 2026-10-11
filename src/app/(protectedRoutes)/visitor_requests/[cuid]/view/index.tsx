@@ -37,6 +37,12 @@ import {
   Modal,
   Form,
 } from "@components/FormElements";
+import {
+  getGuestPassCreatorName,
+  getGuestPassHostName,
+  getGuestPassProperty,
+  getGuestPassUnit,
+} from "@utils/guestPassHelpers";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -152,10 +158,10 @@ function SecurityView(
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -167,26 +173,27 @@ function SecurityView(
       },
       {
         title: t("table.hostUnit"),
-        dataIndex: "hostName",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.hostName}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = getGuestPassUnit(record);
+          return (
+            <span>
+              {getGuestPassHostName(record) || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.property"),
-        dataIndex: "property",
+        dataIndex: "propertyId",
         render: (_: unknown, record: IGuestPass) =>
-          record.property?.name || "—",
+          getGuestPassProperty(record)?.name || "—",
       },
       {
         title: t("table.arriving"),
@@ -345,10 +352,10 @@ function AdminView(
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -360,20 +367,21 @@ function AdminView(
       },
       {
         title: t("table.hostUnit"),
-        dataIndex: "hostName",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.hostName}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = getGuestPassUnit(record);
+          return (
+            <span>
+              {getGuestPassHostName(record) || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.code"),
@@ -388,18 +396,10 @@ function AdminView(
       },
       {
         title: t("table.createdBy"),
-        dataIndex: "creator",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.creator?.fullName || "—"}
-            {record.creator?.role && (
-              <>
-                <br />
-                <span className="gp-role-tag">{record.creator.role}</span>
-              </>
-            )}
-          </span>
-        ),
+        key: "createdByName",
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) =>
+          getGuestPassCreatorName(record) || "—",
       },
       {
         title: t("table.validUntil"),
@@ -467,10 +467,10 @@ function AdminView(
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -482,26 +482,27 @@ function AdminView(
       },
       {
         title: t("table.hostUnit"),
-        dataIndex: "hostName",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.hostName}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = getGuestPassUnit(record);
+          return (
+            <span>
+              {getGuestPassHostName(record) || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.property"),
-        dataIndex: "property",
+        dataIndex: "propertyId",
         render: (_: unknown, record: IGuestPass) =>
-          record.property?.name || "—",
+          getGuestPassProperty(record)?.name || "—",
       },
       {
         title: t("table.code"),
@@ -811,7 +812,9 @@ function CodeValidationPanel(
           <div className="gp-result__grid">
             <div className="gp-result__item">
               <div className="label">{t("table.visitor")}</div>
-              <div className="value">{validationResult.pass.visitorName}</div>
+              <div className="value">
+                {validationResult.pass.visitorInfo.name}
+              </div>
             </div>
             <div className="gp-result__item">
               <div className="label">{t("form.purpose")}</div>
@@ -819,12 +822,18 @@ function CodeValidationPanel(
                 {validationResult.pass.purpose || "—"}
               </div>
             </div>
+            {validationResult.pass.hostNotes && (
+              <div className="gp-result__item">
+                <div className="label">Note for security</div>
+                <div className="value">{validationResult.pass.hostNotes}</div>
+              </div>
+            )}
             <div className="gp-result__item">
               <div className="label">Host</div>
               <div className="value">
-                {validationResult.pass.hostName}
-                {validationResult.pass.unit &&
-                  ` (Unit ${validationResult.pass.unit.unitNumber})`}
+                {getGuestPassHostName(validationResult.pass) || "—"}
+                {getGuestPassUnit(validationResult.pass) &&
+                  ` (Unit ${getGuestPassUnit(validationResult.pass)?.unitNumber})`}
               </div>
             </div>
             <div className="gp-result__item">
@@ -1152,14 +1161,15 @@ function CreatePassModal(
 
             <div className="form-fields single-column">
               <FormField>
-                <FormLabel htmlFor="entryNotes" label="Note for security" />
+                <FormLabel htmlFor="hostNotes" label="Note for security" />
                 <TextArea
-                  id="entryNotes"
-                  name="entryNotes"
+                  id="hostNotes"
+                  name="hostNotes"
+                  maxLength={500}
                   rows={2}
-                  value={form.values.entryNotes ?? ""}
+                  value={form.values.hostNotes ?? ""}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    form.setFieldValue("entryNotes", e.target.value)
+                    form.setFieldValue("hostNotes", e.target.value)
                   }
                   placeholder="Any instructions for security staff (optional)"
                   disabled={isSubmitting}
@@ -1226,7 +1236,7 @@ function SuccessModal(
           <div className="gp-success__details">
             <div className="gp-success__row">
               <span className="label">{t("table.visitor")}</span>
-              <span className="value">{createdPass.visitorName}</span>
+              <span className="value">{createdPass.visitorInfo.name}</span>
             </div>
             <div className="gp-success__row">
               <span className="label">{t("table.validUntil")}</span>
@@ -1268,6 +1278,7 @@ function DetailDrawer(
 ) {
   const { t, isDetailOpen, selectedPass } = props;
   if (!isDetailOpen || !selectedPass) return null;
+  const selectedUnit = getGuestPassUnit(selectedPass);
 
   const badge = GP_STATUS_BADGE_MAP[selectedPass.status];
   const expiryTime = getTimeRemaining(selectedPass.validUntil);
@@ -1315,24 +1326,30 @@ function DetailDrawer(
           </div>
           <div className="gp-detail-row">
             <span className="label">Name</span>
-            <span className="value">{selectedPass.visitorName}</span>
+            <span className="value">{selectedPass.visitorInfo.name}</span>
           </div>
-          {selectedPass.visitorPhone && (
+          {selectedPass.visitorInfo.phone && (
             <div className="gp-detail-row">
               <span className="label">Phone</span>
-              <span className="value">{selectedPass.visitorPhone}</span>
+              <span className="value">{selectedPass.visitorInfo.phone}</span>
             </div>
           )}
-          {selectedPass.visitorEmail && (
+          {selectedPass.visitorInfo.email && (
             <div className="gp-detail-row">
               <span className="label">Email</span>
-              <span className="value">{selectedPass.visitorEmail}</span>
+              <span className="value">{selectedPass.visitorInfo.email}</span>
             </div>
           )}
           {selectedPass.purpose && (
             <div className="gp-detail-row">
               <span className="label">Purpose</span>
               <span className="value">{selectedPass.purpose}</span>
+            </div>
+          )}
+          {selectedPass.hostNotes && (
+            <div className="gp-detail-row">
+              <span className="label">Note for security</span>
+              <span className="value">{selectedPass.hostNotes}</span>
             </div>
           )}
         </div>
@@ -1342,18 +1359,20 @@ function DetailDrawer(
           <div className="gp-detail-section__title">{t("detail.hostInfo")}</div>
           <div className="gp-detail-row">
             <span className="label">Host</span>
-            <span className="value">{selectedPass.hostName}</span>
+            <span className="value">
+              {getGuestPassHostName(selectedPass) || "—"}
+            </span>
           </div>
-          {selectedPass.hostPhone && (
+          {selectedPass.hostInfo?.phone && (
             <div className="gp-detail-row">
               <span className="label">Phone</span>
-              <span className="value">{selectedPass.hostPhone}</span>
+              <span className="value">{selectedPass.hostInfo.phone}</span>
             </div>
           )}
-          {selectedPass.unit && (
+          {selectedUnit && (
             <div className="gp-detail-row">
               <span className="label">Unit</span>
-              <span className="value">{selectedPass.unit.unitNumber}</span>
+              <span className="value">{selectedUnit.unitNumber}</span>
             </div>
           )}
         </div>
@@ -1365,7 +1384,9 @@ function DetailDrawer(
           </div>
           <div className="gp-detail-row">
             <span className="label">Name</span>
-            <span className="value">{selectedPass.property?.name || "—"}</span>
+            <span className="value">
+              {getGuestPassProperty(selectedPass)?.name || "—"}
+            </span>
           </div>
         </div>
 

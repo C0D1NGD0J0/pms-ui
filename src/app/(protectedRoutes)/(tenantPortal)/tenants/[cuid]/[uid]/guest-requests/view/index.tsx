@@ -13,6 +13,10 @@ import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
+import {
+  getGuestPassProperty,
+  getGuestPassUnit,
+} from "@utils/guestPassHelpers";
 import type {
   IGuestPassStats,
   IGuestPass,
@@ -117,10 +121,10 @@ export function GuestRequestsView({
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -132,20 +136,21 @@ export function GuestRequestsView({
       },
       {
         title: t("table.property"),
-        dataIndex: "property",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.property?.name || "—"}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "propertyId",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = getGuestPassUnit(record);
+          return (
+            <span>
+              {getGuestPassProperty(record)?.name || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.code"),
@@ -553,14 +558,15 @@ function CreateGuestPassModal({
 
             <div className="form-fields single-column">
               <FormField>
-                <FormLabel htmlFor="entryNotes" label="Note for security" />
+                <FormLabel htmlFor="hostNotes" label="Note for security" />
                 <TextArea
-                  id="entryNotes"
-                  name="entryNotes"
+                  id="hostNotes"
+                  name="hostNotes"
+                  maxLength={500}
                   rows={2}
-                  value={form.values.entryNotes ?? ""}
+                  value={form.values.hostNotes ?? ""}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    form.setFieldValue("entryNotes", e.target.value)
+                    form.setFieldValue("hostNotes", e.target.value)
                   }
                   placeholder="Any instructions for security staff (optional)"
                   disabled={isSubmitting}
@@ -630,7 +636,7 @@ function PassSuccessModal({
           <div className="gp-success__details">
             <div className="gp-success__row">
               <span className="label">{t("table.visitor")}</span>
-              <span className="value">{pass.visitorName}</span>
+              <span className="value">{pass.visitorInfo.name}</span>
             </div>
             <div className="gp-success__row">
               <span className="label">{t("table.validUntil")}</span>
