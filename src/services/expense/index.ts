@@ -62,9 +62,9 @@ class ExpenseService {
     cuid: string,
     expuid: string
   ): Promise<{ success: boolean }> {
-    return axios.delete(`${this.baseUrl}/${cuid}/${expuid}`, {
+    return axios.delete(`${this.baseUrl}/${cuid}/${expuid}`, undefined, {
       formId: `delete-expense-${expuid}`,
-    } as any);
+    });
   }
 
   async getPnLSummary(
@@ -72,9 +72,7 @@ class ExpenseService {
     from: string,
     to: string
   ): Promise<{ success: boolean; data: PnLSummary }> {
-    return axios.get(`${this.baseUrl}/${cuid}/summary`, {
-      params: { from, to },
-    });
+    return axios.get(`${this.baseUrl}/${cuid}/summary`, { from, to });
   }
 }
 

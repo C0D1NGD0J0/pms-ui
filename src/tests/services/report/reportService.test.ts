@@ -156,6 +156,7 @@ describe("ReportService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/reports/client-1/schedule",
+        undefined,
         { formId: "delete-report-schedule" }
       );
       expect(result).toEqual(mockResponse);
@@ -174,6 +175,7 @@ describe("ReportService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/reports/client-1/rpt-001",
+        undefined,
         { formId: "delete-report" }
       );
       expect(result).toEqual(mockResponse);

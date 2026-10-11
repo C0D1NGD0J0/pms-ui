@@ -63,10 +63,14 @@ class AuthService {
   logout = async (cuid: string | undefined) => {
     try {
       if (!cuid) return;
-      const res = await axios.delete(`${this.baseUrl}/${cuid}/logout`, {
-        ...this.axiosConfig,
-        formId: "logout",
-      });
+      const res = await axios.delete(
+        `${this.baseUrl}/${cuid}/logout`,
+        undefined,
+        {
+          ...this.axiosConfig,
+          formId: "logout",
+        }
+      );
       return res;
     } catch (error) {
       throw error;
@@ -250,6 +254,7 @@ class AuthService {
     try {
       const res = await axios.delete<{ success: boolean; data: null }>(
         `${this.baseUrl}/${cuid}/payment_method`,
+        undefined,
         { ...this.axiosConfig, formId: "remove-payment-method" }
       );
       return res.data;
@@ -365,6 +370,7 @@ class AuthService {
   ) => {
     const res = await axios.delete<{ success: boolean; data: null }>(
       `${this.baseUrl}/${cuid}/passkeys`,
+      undefined,
       {
         data,
         ...this.axiosConfig,

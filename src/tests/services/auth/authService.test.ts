@@ -251,6 +251,7 @@ describe("AuthService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/auth/client-123/logout",
+        undefined,
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response?.success).toBe(true);
