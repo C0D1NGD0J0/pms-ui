@@ -1,13 +1,12 @@
 import { useForm } from "@mantine/form";
-import { screen } from "@testing-library/react";
 import { render } from "@tests/utils/test-utils";
 import { LoginView } from "@app/(auth)/login/view";
 import { ILoginForm } from "@interfaces/auth.interface";
+import { fireEvent, screen } from "@testing-library/react";
 
 const mockProps = {
   loginStep: "email" as "email" | "credentials",
   loginType: "password" as "password" | "otp",
-  maskedPhone: "",
   isSubmitting: false,
   isModalOpen: false,
   userAccounts: [] as { cuid: string; clientDisplayName: string }[],
@@ -17,10 +16,9 @@ const mockProps = {
   toggleModal: jest.fn(),
   handleModalConfirm: jest.fn(),
   handleBack: jest.fn(),
-  handleResendOTP: jest.fn(),
+  handleRequestOTP: jest.fn(),
+  handleUsePassword: jest.fn(),
   isPasskeyPromptActive: false,
-  triggerPasskeyLogin: jest.fn(),
-  handlePasskeyFallback: jest.fn(),
   handleDiscoverablePasskeyLogin: jest.fn(),
 };
 
@@ -68,18 +66,16 @@ describe("LoginView Component", () => {
   });
 
   it("should render OTP field on credentials step with otp type", () => {
-    render(
-      <LoginViewWrapper
-        loginStep="credentials"
-        loginType="otp"
-        maskedPhone="***-***-1234"
-      />
-    );
+    render(<LoginViewWrapper loginStep="credentials" loginType="otp" />);
 
     expect(
       screen.getByPlaceholderText("Enter 6-digit code")
     ).toBeInTheDocument();
-    expect(screen.getByText(/1234/)).toBeInTheDocument();
+    // Never reveals whether the account has SMS sign-in or which phone it uses
+    expect(
+      screen.getByText(/If SMS sign-in is set up for this account/)
+    ).toBeInTheDocument();
+    expect(screen.getByText("Use password instead")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verify" })).toBeInTheDocument();
     expect(screen.getByText("Resend code")).toBeInTheDocument();
     // Password field should NOT be visible in OTP mode
@@ -133,10 +129,30 @@ describe("LoginView Component", () => {
     expect(screen.getByText("Account 2")).toBeInTheDocument();
   });
 
-  it("should hide social login buttons on credentials step", () => {
+  it("offers an SMS code from the password step", () => {
+    const handleRequestOTP = jest.fn();
+    render(
+      <LoginViewWrapper
+        loginStep="credentials"
+        loginType="password"
+        handleRequestOTP={handleRequestOTP}
+      />
+    );
+
+    fireEvent.click(screen.getByText("Text me a code instead"));
+    expect(handleRequestOTP).toHaveBeenCalled();
+  });
+
+  it("keeps the no-email passkey sign-in available on the password step", () => {
+    // jsdom has no WebAuthn; the button only renders where passkeys are supported
+    Object.defineProperty(window, "PublicKeyCredential", {
+      value: function PublicKeyCredential() {},
+      configurable: true,
+    });
+
     render(<LoginViewWrapper loginStep="credentials" loginType="password" />);
 
-    // Social login buttons should only show on email step
-    expect(screen.queryByText("Forgot password?")).toBeInTheDocument();
+    expect(screen.getByText("Sign in with Passkey")).toBeInTheDocument();
+    delete (window as { PublicKeyCredential?: unknown }).PublicKeyCredential;
   });
 });

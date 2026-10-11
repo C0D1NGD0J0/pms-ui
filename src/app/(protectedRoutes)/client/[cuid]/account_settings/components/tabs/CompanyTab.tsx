@@ -1,6 +1,8 @@
 "use client";
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
+import { useCurrentUser } from "@hooks/useCurrentUser";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
 import { FormField, FormInput, FormLabel } from "@components/FormElements";
@@ -16,8 +18,13 @@ export const CompanyTab: React.FC<CompanyTabProps> = ({
   clientInfo,
   clientForm,
 }) => {
+  const t = useTranslations("common.form");
+  const { user } = useCurrentUser();
   const isEditMode = !!clientForm;
   const form = clientForm;
+  // Mirrors the API lock; useClientForm also omits these fields from the payload.
+  const isProcessorLocked = !!user?.paymentProcessor?.isSetup;
+  const isLockedFieldDisabled = !isEditMode || isProcessorLocked;
   // Get current values from form or fallback to clientInfo
   const currentCompanyProfile = isEditMode
     ? form?.values.companyProfile || clientInfo.companyProfile
@@ -55,14 +62,19 @@ export const CompanyTab: React.FC<CompanyTabProps> = ({
               id="legalEntityName"
               name="companyProfile.legalEntityName"
               onChange={(e) =>
-                isEditMode
+                isEditMode && !isProcessorLocked
                   ? handleCompanyChange("legalEntityName", e.target.value)
                   : void 0
               }
               placeholder="Enter legal company name"
               value={currentCompanyProfile?.legalEntityName || ""}
-              disabled={!isEditMode}
+              disabled={isLockedFieldDisabled}
             />
+            {isProcessorLocked && (
+              <small className="field-hint">
+                {t("lockedByPaymentProcessor")}
+              </small>
+            )}
           </FormField>
           <FormField>
             <FormLabel htmlFor="tradingName" label="Trading Name" />
@@ -125,15 +137,20 @@ export const CompanyTab: React.FC<CompanyTabProps> = ({
             <FormInput
               id="registrationNumber"
               onChange={(e) =>
-                isEditMode
+                isEditMode && !isProcessorLocked
                   ? handleCompanyChange("registrationNumber", e.target.value)
                   : void 0
               }
               placeholder="Enter registration number"
               name="companyProfile.registrationNumber"
               value={currentCompanyProfile?.registrationNumber || ""}
-              disabled={!isEditMode}
+              disabled={isLockedFieldDisabled}
             />
+            {isProcessorLocked && (
+              <small className="field-hint">
+                {t("lockedByPaymentProcessor")}
+              </small>
+            )}
           </FormField>
           <FormField>
             <FormLabel htmlFor="website" label="Website" />

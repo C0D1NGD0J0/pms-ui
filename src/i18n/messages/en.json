@@ -84,7 +84,8 @@
       "notes": "Notes",
       "description": "Description",
       "required": "This field is required",
-      "optional": "Optional"
+      "optional": "Optional",
+      "lockedByPaymentProcessor": "Locked once payments are set up. Contact support to change it."
     },
     "confirm": {
       "title": "Are you sure?",
@@ -213,7 +214,9 @@
       "backBtn": "Back",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up for free",
-      "otpPrompt": "Enter the 6-digit code sent to {phone}",
+      "otpPrompt": "If SMS sign-in is set up for this account, enter the 6-digit code we sent to its phone.",
+      "useCodeInstead": "Text me a code instead",
+      "usePasswordInstead": "Use password instead",
       "otpLabel": "Verification Code",
       "otpPlaceholder": "Enter 6-digit code",
       "resendCode": "Resend code"

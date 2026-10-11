@@ -84,7 +84,8 @@
       "notes": "Notes",
       "description": "Description",
       "required": "Ce champ est obligatoire",
-      "optional": "Optionnel"
+      "optional": "Optionnel",
+      "lockedByPaymentProcessor": "Verrouillé une fois les paiements configurés. Contactez le support pour le modifier."
     },
     "confirm": {
       "title": "Êtes-vous sûr ?",
@@ -213,7 +214,9 @@
       "backBtn": "Retour",
       "noAccount": "Vous n'avez pas de compte ?",
       "signUp": "S'inscrire gratuitement",
-      "otpPrompt": "Entrez le code à 6 chiffres envoyé au {phone}",
+      "otpPrompt": "Si la connexion par SMS est configurée pour ce compte, saisissez le code à 6 chiffres envoyé à son téléphone.",
+      "useCodeInstead": "M'envoyer un code par SMS",
+      "usePasswordInstead": "Utiliser le mot de passe",
       "otpLabel": "Code de vérification",
       "otpPlaceholder": "Entrez le code à 6 chiffres",
       "resendCode": "Renvoyer le code"

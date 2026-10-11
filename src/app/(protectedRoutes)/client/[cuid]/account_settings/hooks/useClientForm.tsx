@@ -4,6 +4,7 @@ import { useForm } from "@mantine/form";
 import { CLIENT_QUERY_KEYS } from "@src/utils";
 import { clientService } from "@services/client";
 import { IClient } from "@interfaces/client.interface";
+import { useCurrentUser } from "@hooks/useCurrentUser";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { validateForm, parseError } from "@utils/helpers";
@@ -19,8 +20,63 @@ interface UseClientFormProps {
   cuid: string;
 }
 
+// Locked by the API once a payment processor exists; sending them at all is rejected.
+export const PROCESSOR_LOCKED_COMPANY_FIELDS = [
+  "companyAddress",
+  "legalEntityName",
+  "registrationNumber",
+] as const;
+
+const omitKeys = <T extends object>(source: T, keys: readonly string[]): T =>
+  Object.fromEntries(
+    Object.entries(source).filter(([key]) => !keys.includes(key))
+  ) as T;
+
+// The API returns more fields than the form types declare (e.g. companyAddress, defaultCurrency)
+const readField = (source: object | undefined, key: string): unknown =>
+  (source as Record<string, unknown> | undefined)?.[key];
+
+/**
+ * Strips processor-locked fields from the update payload: always when a payment
+ * processor exists, otherwise only when unchanged (sending them back is a no-op
+ * and processor status isn't exposed to every admin role).
+ */
+export const buildClientUpdatePayload = (
+  values: UpdateClientDetailsFormData,
+  clientData: IClient,
+  hasPaymentProcessor: boolean
+): UpdateClientDetailsFormData => {
+  const payload = { ...values };
+
+  if (values.companyProfile) {
+    const lockedCompanyFields = PROCESSOR_LOCKED_COMPANY_FIELDS.filter(
+      (field) =>
+        hasPaymentProcessor ||
+        readField(values.companyProfile, field) ===
+          readField(clientData.companyProfile, field)
+    );
+    payload.companyProfile = omitKeys(
+      values.companyProfile,
+      lockedCompanyFields
+    );
+  }
+
+  if (values.settings) {
+    const isCurrencyUnchanged =
+      readField(values.settings, "defaultCurrency") ===
+      readField(clientData.settings, "defaultCurrency");
+    if (hasPaymentProcessor || isCurrencyUnchanged) {
+      payload.settings = omitKeys(values.settings, ["defaultCurrency"]);
+    }
+  }
+
+  return payload;
+};
+
 export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   const { openNotification } = useNotification();
+  const { user } = useCurrentUser();
+  const hasPaymentProcessor = !!user?.paymentProcessor?.isSetup;
   const queryClient = useQueryClient();
   const [lastManualSave, setLastManualSave] = useState<Date | null>(null);
   const [lastAutoSave, setLastAutoSave] = useState<Date | null>(null);
@@ -112,8 +168,16 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
       throw new Error("Please fix validation errors before switching tabs");
     }
 
-    return autoSaveMutation.mutateAsync(form.values);
-  }, [hasUnsavedChanges, form, autoSaveMutation]);
+    return autoSaveMutation.mutateAsync(
+      buildClientUpdatePayload(form.values, clientData, hasPaymentProcessor)
+    );
+  }, [
+    hasUnsavedChanges,
+    form,
+    autoSaveMutation,
+    clientData,
+    hasPaymentProcessor,
+  ]);
 
   const triggerManualSave = useCallback(async () => {
     if (!hasUnsavedChanges) {
@@ -131,8 +195,17 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     )
       return;
 
-    return manualSaveMutation.mutateAsync(form.values);
-  }, [hasUnsavedChanges, form, manualSaveMutation, openNotification]);
+    return manualSaveMutation.mutateAsync(
+      buildClientUpdatePayload(form.values, clientData, hasPaymentProcessor)
+    );
+  }, [
+    hasUnsavedChanges,
+    form,
+    manualSaveMutation,
+    openNotification,
+    clientData,
+    hasPaymentProcessor,
+  ]);
 
   const revertChanges = useCallback(() => {
     form.setValues({

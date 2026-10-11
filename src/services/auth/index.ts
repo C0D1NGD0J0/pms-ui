@@ -26,20 +26,13 @@ class AuthService {
     email: string;
     password?: string;
     otp?: string;
-    passkeyResponse?: Record<string, unknown>;
+    requestOtp?: boolean;
     rememberMe?: boolean;
   }) => {
     try {
       const res = await axios.post<{
-        step:
-          | "password_required"
-          | "otp_sent"
-          | "passkey_available"
-          | "authenticated";
-        loginType?: "password" | "otp" | "passkey";
-        fallbackLoginType?: "password" | "otp";
-        passkeyOptions?: Record<string, unknown>;
-        maskedPhone?: string;
+        step: "password_required" | "otp_sent" | "authenticated";
+        loginType?: "password" | "otp";
         accounts?: Array<{ cuid: string; clientDisplayName: string }>;
         activeAccount?: { cuid: string; clientDisplayName: string };
         msg: string;
