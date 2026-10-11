@@ -63,7 +63,10 @@ const renderDetail = (pass: IGuestPass | null) =>
       pass={pass}
       isLoading={false}
       isRevoking={false}
+      isRevokeOpen={false}
       handleRevoke={jest.fn()}
+      handleCloseRevoke={jest.fn()}
+      handleConfirmRevoke={jest.fn()}
       handleBack={jest.fn()}
     />
   );

@@ -57,6 +57,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [createdPass, setCreatedPass] = useState<IGuestPass | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<IGuestPass | null>(null);
 
   // ── Queries ─────────────────────────────────────────────────────────────────
   const filters = useMemo(
@@ -143,8 +144,10 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   });
 
   const revokeMutation = useMutation({
-    mutationFn: (vpuid: string) => guestPassService.revokePass(cuid, vpuid),
+    mutationFn: ({ vpuid, reason }: { vpuid: string; reason?: string }) =>
+      guestPassService.revokePass(cuid, vpuid, reason),
     onSuccess: () => {
+      setRevokeTarget(null);
       queryClient.invalidateQueries({
         queryKey: GP_QUERY_KEYS.myPasses(cuid),
       });
@@ -221,11 +224,20 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     setCreatedPass(null);
   }, []);
 
-  const handleRevoke = useCallback(
-    (vpuid: string) => {
-      revokeMutation.mutate(vpuid);
+  const handleRevoke = useCallback((pass: IGuestPass) => {
+    setRevokeTarget(pass);
+  }, []);
+
+  const handleCloseRevoke = useCallback(() => {
+    setRevokeTarget(null);
+  }, []);
+
+  const handleConfirmRevoke = useCallback(
+    (reason?: string) => {
+      if (!revokeTarget) return;
+      revokeMutation.mutate({ vpuid: revokeTarget.vpuid, reason });
     },
-    [revokeMutation]
+    [revokeTarget, revokeMutation]
   );
 
   const statusOptions = [
@@ -260,6 +272,10 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     handleSubmitPass,
     handleCloseSuccessModal,
     handleRevoke,
+    revokeTarget,
+    isRevoking: revokeMutation.isPending,
+    handleCloseRevoke,
+    handleConfirmRevoke,
     isPendingDeactivation,
   };
 }

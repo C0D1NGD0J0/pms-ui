@@ -154,6 +154,23 @@ export const validateCodeSchema = z.object({
 
 export type ValidateCodeFormValues = z.infer<typeof validateCodeSchema>;
 
+// ── Revoke ────────────────────────────────────────────────────────────────────
+
+// Mirrors the API's GuestPassValidations.revokePass (trimmed, max 500, optional)
+export const REVOKE_REASON_MAX_LENGTH = 500;
+
+export const revokeGuestPassSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(
+      REVOKE_REASON_MAX_LENGTH,
+      `Reason must be ${REVOKE_REASON_MAX_LENGTH} characters or fewer`
+    ),
+});
+
+export type RevokeGuestPassFormValues = z.infer<typeof revokeGuestPassSchema>;
+
 export const PURPOSE_OPTIONS = [
   { value: "", label: "Select purpose (optional)" },
   { value: "Delivery", label: "Delivery" },

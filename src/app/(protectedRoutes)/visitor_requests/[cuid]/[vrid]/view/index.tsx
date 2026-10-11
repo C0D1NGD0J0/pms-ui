@@ -8,6 +8,7 @@ import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
 import {
@@ -47,7 +48,10 @@ interface GuestPassDetailViewProps {
   pass: IGuestPass | null;
   isLoading: boolean;
   isRevoking: boolean;
+  isRevokeOpen: boolean;
   handleRevoke: () => void;
+  handleCloseRevoke: () => void;
+  handleConfirmRevoke: (reason?: string) => void;
   handleBack: () => void;
 }
 
@@ -58,7 +62,10 @@ export function GuestPassDetailView({
   pass,
   isLoading,
   isRevoking,
+  isRevokeOpen,
   handleRevoke,
+  handleCloseRevoke,
+  handleConfirmRevoke,
   handleBack,
 }: GuestPassDetailViewProps) {
   const t = useTranslations("guestPass");
@@ -331,15 +338,22 @@ export function GuestPassDetailView({
           <PanelsWrapper>
             <Panel>
               <Button
-                label={isRevoking ? "Revoking..." : t("revokePass")}
+                label={t("revokePass")}
                 className="btn btn-default gp-revoke-btn"
                 onClick={handleRevoke}
-                loading={isRevoking}
                 disabled={isRevoking}
               />
             </Panel>
           </PanelsWrapper>
         )}
+
+        <RevokeGuestPassModal
+          isOpen={isRevokeOpen}
+          visitorName={pass.visitorInfo?.name}
+          isRevoking={isRevoking}
+          onClose={handleCloseRevoke}
+          onConfirm={handleConfirmRevoke}
+        />
       </div>
     </div>
   );

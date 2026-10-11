@@ -1,0 +1,1 @@
+export { RevokeGuestPassModal } from "./RevokeGuestPassModal";

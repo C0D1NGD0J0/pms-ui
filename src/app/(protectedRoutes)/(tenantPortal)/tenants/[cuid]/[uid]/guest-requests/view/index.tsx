@@ -11,6 +11,7 @@ import { TableColumn, Table } from "@components/Table";
 import type { UseFormReturnType } from "@mantine/form";
 import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
 import {
@@ -89,7 +90,11 @@ interface GuestRequestsViewProps {
   handleCloseCreateModal: () => void;
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
-  handleRevoke: (vpuid: string) => void;
+  handleRevoke: (pass: IGuestPass) => void;
+  revokeTarget: IGuestPass | null;
+  isRevoking: boolean;
+  handleCloseRevoke: () => void;
+  handleConfirmRevoke: (reason?: string) => void;
   isPendingDeactivation: boolean;
 }
 
@@ -113,6 +118,10 @@ export function GuestRequestsView({
   handleSubmitPass,
   handleCloseSuccessModal,
   handleRevoke,
+  revokeTarget,
+  isRevoking,
+  handleCloseRevoke,
+  handleConfirmRevoke,
   isPendingDeactivation,
 }: GuestRequestsViewProps) {
   const t = useTranslations("guestPass");
@@ -215,7 +224,7 @@ export function GuestRequestsView({
               <button
                 className="gp-clear-btn"
                 title={t("revokePass")}
-                onClick={() => handleRevoke(record.vpuid)}
+                onClick={() => handleRevoke(record)}
                 type="button"
               >
                 <Icon name="bx-x" />
@@ -358,6 +367,15 @@ export function GuestRequestsView({
         onClose={handleCloseSuccessModal}
         pass={createdPass}
         t={t}
+      />
+
+      {/* ── Revoke Confirm ────────────────────────────────────────────── */}
+      <RevokeGuestPassModal
+        isOpen={!!revokeTarget}
+        visitorName={revokeTarget?.visitorInfo?.name}
+        isRevoking={isRevoking}
+        onClose={handleCloseRevoke}
+        onConfirm={handleConfirmRevoke}
       />
     </div>
   );

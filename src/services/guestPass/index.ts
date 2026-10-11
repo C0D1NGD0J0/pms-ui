@@ -85,15 +85,18 @@ class GuestPassService {
     } as any);
   }
 
+  // The wrapper's delete(url, params, config) sends its 2nd arg as query params,
+  // so the body must go through config.data.
   async revokePass(cuid: string, vpuid: string, reason?: string) {
+    const trimmedReason = reason?.trim();
     return axios.delete<{
       success: boolean;
       data: IGuestPass;
       message?: string;
-    }>(`${this.baseUrl}/${cuid}/${vpuid}`, {
-      data: { reason },
+    }>(`${this.baseUrl}/${cuid}/${vpuid}`, undefined, {
+      data: trimmedReason ? { reason: trimmedReason } : undefined,
       formId: `revoke-guest-pass-${vpuid}`,
-    } as any);
+    });
   }
 
   async acknowledgePass(cuid: string, vpuid: string) {

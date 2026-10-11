@@ -36,6 +36,7 @@ const GP_QUERY_KEYS = {
       : [`/guest-passes/${cuid}/all`],
   expected: (cuid: string) => [`/guest-passes/${cuid}/expected`],
   stats: (cuid: string) => [`/guest-passes/${cuid}/stats`],
+  detail: (cuid: string) => [`/guest-passes/${cuid}/detail`],
 };
 
 interface UseVisitorRequestsLogicParams {
@@ -64,6 +65,7 @@ export function useVisitorRequestsLogic({
   const [createdPass, setCreatedPass] = useState<IGuestPass | null>(null);
   const [selectedPass, setSelectedPass] = useState<IGuestPass | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [revokeTarget, setRevokeTarget] = useState<IGuestPass | null>(null);
 
   // Code validation state
   const [codeDigits, setCodeDigits] = useState(["", "", "", "", "", ""]);
@@ -228,8 +230,10 @@ export function useVisitorRequestsLogic({
   });
 
   const revokeMutation = useMutation({
-    mutationFn: (vpuid: string) => guestPassService.revokePass(cuid, vpuid),
+    mutationFn: ({ vpuid, reason }: { vpuid: string; reason?: string }) =>
+      guestPassService.revokePass(cuid, vpuid, reason),
     onSuccess: () => {
+      setRevokeTarget(null);
       queryClient.invalidateQueries({
         queryKey: GP_QUERY_KEYS.allPasses(cuid),
       });
@@ -237,6 +241,9 @@ export function useVisitorRequestsLogic({
         queryKey: GP_QUERY_KEYS.expected(cuid),
       });
       queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.detail(cuid),
+      });
       openNotification(
         "success",
         "Pass Revoked",
@@ -365,11 +372,20 @@ export function useVisitorRequestsLogic({
     setCreatedPass(null);
   }, []);
 
-  const handleRevoke = useCallback(
-    (vpuid: string) => {
-      revokeMutation.mutate(vpuid);
+  const handleRevoke = useCallback((pass: IGuestPass) => {
+    setRevokeTarget(pass);
+  }, []);
+
+  const handleCloseRevoke = useCallback(() => {
+    setRevokeTarget(null);
+  }, []);
+
+  const handleConfirmRevoke = useCallback(
+    (reason?: string) => {
+      if (!revokeTarget) return;
+      revokeMutation.mutate({ vpuid: revokeTarget.vpuid, reason });
     },
-    [revokeMutation]
+    [revokeTarget, revokeMutation]
   );
 
   const handleViewDetail = useCallback((pass: IGuestPass) => {
@@ -519,6 +535,10 @@ export function useVisitorRequestsLogic({
     handleSubmitPass,
     handleCloseSuccessModal,
     handleRevoke,
+    revokeTarget,
+    isRevoking: revokeMutation.isPending,
+    handleCloseRevoke,
+    handleConfirmRevoke,
     handleViewDetail,
     handleCloseDetail,
     handleCodeDigitChange,

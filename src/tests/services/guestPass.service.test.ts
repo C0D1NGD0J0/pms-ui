@@ -232,12 +232,28 @@ describe("GuestPass Service", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc/vp-001",
+        undefined,
         {
           data: { reason: "No longer needed" },
           formId: "revoke-guest-pass-vp-001",
         }
       );
       expect(result).toEqual(mockResponse);
+    });
+
+    it("should send no body when the reason is omitted or blank", async () => {
+      mockedAxios.delete.mockResolvedValue({ success: true });
+
+      await guestPassService.revokePass("client-abc", "vp-001");
+      await guestPassService.revokePass("client-abc", "vp-001", "   ");
+
+      for (const call of mockedAxios.delete.mock.calls) {
+        expect(call).toEqual([
+          "/api/v1/guest-passes/client-abc/vp-001",
+          undefined,
+          { data: undefined, formId: "revoke-guest-pass-vp-001" },
+        ]);
+      }
     });
 
     it("should handle revoke error", async () => {

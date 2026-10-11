@@ -11,6 +11,7 @@ import { TableColumn, Table } from "@components/Table";
 import type { UseFormReturnType } from "@mantine/form";
 import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import { TabContainer } from "@components/Tab/components/TabContainer";
 import type {
@@ -113,7 +114,11 @@ interface VisitorRequestsViewProps {
   handleCloseCreateModal: () => void;
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
-  handleRevoke: (vpuid: string) => void;
+  handleRevoke: (pass: IGuestPass) => void;
+  revokeTarget: IGuestPass | null;
+  isRevoking: boolean;
+  handleCloseRevoke: () => void;
+  handleConfirmRevoke: (reason?: string) => void;
   handleViewDetail: (pass: IGuestPass) => void;
   handleCloseDetail: () => void;
   handleCodeDigitChange: (index: number, value: string) => void;
@@ -449,7 +454,7 @@ function AdminView(
               <button
                 className="gp-clear-btn"
                 title={t("revokePass")}
-                onClick={() => props.handleRevoke(record.vpuid)}
+                onClick={() => props.handleRevoke(record)}
                 type="button"
               >
                 <Icon name="bx-x" />
@@ -738,6 +743,15 @@ function AdminView(
 
       {/* ── Detail Drawer ────────────────────────────────────────────── */}
       <DetailDrawer {...props} t={t} />
+
+      {/* ── Revoke Confirm ───────────────────────────────────────────── */}
+      <RevokeGuestPassModal
+        isOpen={!!props.revokeTarget}
+        visitorName={props.revokeTarget?.visitorInfo?.name}
+        isRevoking={props.isRevoking}
+        onClose={props.handleCloseRevoke}
+        onConfirm={props.handleConfirmRevoke}
+      />
     </div>
   );
 }
@@ -1454,7 +1468,7 @@ function DetailDrawer(
             label={t("revokePass")}
             className="btn btn-default gp-revoke-btn"
             onClick={() => {
-              props.handleRevoke(selectedPass.vpuid);
+              props.handleRevoke(selectedPass);
               props.handleCloseDetail();
             }}
           />

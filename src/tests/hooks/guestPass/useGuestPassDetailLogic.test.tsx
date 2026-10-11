@@ -1,5 +1,5 @@
 import React from "react";
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useGuestPassDetailLogic } from "@app/(protectedRoutes)/visitor_requests/[cuid]/[vrid]/hooks/useGuestPassDetailLogic";
 
@@ -11,8 +11,9 @@ jest.mock("react", () => {
   return { ...actual, use: jest.fn(() => ({ cuid: CUID, vrid: VPUID })) };
 });
 
+const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 jest.mock("@hooks/useNotification", () => ({
@@ -31,6 +32,7 @@ import { guestPassService } from "@services/guestPass";
 import { getGuestPassHostName } from "@utils/guestPassHelpers";
 
 const mockGetPass = guestPassService.getPass as jest.Mock;
+const mockRevokePass = guestPassService.revokePass as jest.Mock;
 
 // Shape returned by GET /api/v1/guest-passes/:cuid/:vpuid
 const apiPass = {
@@ -86,5 +88,61 @@ describe("useGuestPassDetailLogic", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.pass).toBeNull();
+  });
+
+  describe("revoke flow", () => {
+    const activePass = {
+      ...apiPass,
+      status: "active",
+      revokedReason: undefined,
+    };
+
+    async function renderLoaded() {
+      mockGetPass.mockResolvedValue({ success: true, data: activePass });
+      mockRevokePass.mockResolvedValue({ success: true, data: apiPass });
+      const hook = renderHook(() => useGuestPassDetailLogic({ params }), {
+        wrapper: makeWrapper(),
+      });
+      await waitFor(() => expect(hook.result.current.pass).not.toBeNull());
+      return hook;
+    }
+
+    it("opens the confirm instead of revoking immediately", async () => {
+      const { result } = await renderLoaded();
+
+      act(() => result.current.handleRevoke());
+
+      expect(result.current.isRevokeOpen).toBe(true);
+      expect(mockRevokePass).not.toHaveBeenCalled();
+    });
+
+    it("sends the reason, closes the confirm and refetches the pass in place", async () => {
+      const { result } = await renderLoaded();
+      act(() => result.current.handleRevoke());
+      mockGetPass.mockResolvedValue({ success: true, data: apiPass });
+
+      act(() => result.current.handleConfirmRevoke("Visitor cancelled"));
+
+      await waitFor(() => expect(result.current.isRevokeOpen).toBe(false));
+      expect(mockRevokePass).toHaveBeenCalledWith(
+        CUID,
+        VPUID,
+        "Visitor cancelled"
+      );
+      await waitFor(() =>
+        expect(result.current.pass?.revokedReason).toBe("Visitor cancelled")
+      );
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("revokes without a reason when none is given", async () => {
+      const { result } = await renderLoaded();
+      act(() => result.current.handleRevoke());
+
+      act(() => result.current.handleConfirmRevoke(undefined));
+
+      await waitFor(() => expect(mockRevokePass).toHaveBeenCalled());
+      expect(mockRevokePass).toHaveBeenCalledWith(CUID, VPUID, undefined);
+    });
   });
 });
