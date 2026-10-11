@@ -127,7 +127,8 @@ describe("GuestPass Service", () => {
       const result = await guestPassService.getStats("client-abc");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/guest-passes/client-abc/stats"
+        "/api/v1/guest-passes/client-abc/stats",
+        undefined
       );
       expect(result).toEqual(mockResponse);
     });
@@ -137,8 +138,10 @@ describe("GuestPass Service", () => {
 
       await guestPassService.getStats("client-abc", "prop-1");
 
+      // Sent as a params object so the wrapper URL-encodes it
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/guest-passes/client-abc/stats?propertyId=prop-1"
+        "/api/v1/guest-passes/client-abc/stats",
+        { propertyId: "prop-1" }
       );
     });
   });
@@ -321,9 +324,21 @@ describe("GuestPass Service", () => {
         await guestPassService.getUnacknowledgedCount("client-abc");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/guest-passes/client-abc/unacknowledged-count"
+        "/api/v1/guest-passes/client-abc/unacknowledged-count",
+        undefined
       );
       expect(result).toEqual(mockResponse);
+    });
+
+    it("should pass propertyId as an encoded query param", async () => {
+      mockedAxios.get.mockResolvedValue({ success: true, data: { count: 0 } });
+
+      await guestPassService.getUnacknowledgedCount("client-abc", "prop-1");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/unacknowledged-count",
+        { propertyId: "prop-1" }
+      );
     });
   });
 });

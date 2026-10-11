@@ -103,6 +103,39 @@
   }
 }
 
+// ─── Instant payout confirmation (inside Modal) ──────────────────────────────
+
+.instant-payout-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+
+  &__body {
+    margin: 0;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  &__breakdown {
+    padding: $space-md 0;
+    border-top: 1px solid themeColor('light-grey');
+    border-bottom: 1px solid themeColor('light-grey');
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+    margin-bottom: $space-sm;
+
+    &:last-child {
+      margin-bottom: 0;
+      font-weight: $fw-bold;
+    }
+  }
+}
+
 // ─── Payouts Tab ─────────────────────────────────────────────────────────────
 
 .payouts-tab {
@@ -256,6 +289,16 @@
     gap: $space-xs;
     flex: 1;
     min-width: 18rem;
+  }
+
+  &__method {
+    @include pill-badge("secondary", 0.12, inline-block);
+    margin-left: $space-xs;
+  }
+
+  &__fee {
+    font-size: $fs-sm;
+    color: themeColor('grey');
   }
 
   &__schedule-info {

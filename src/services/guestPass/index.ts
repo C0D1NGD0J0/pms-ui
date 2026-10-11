@@ -48,16 +48,16 @@ class GuestPassService {
   }
 
   async getStats(cuid: string, propertyId?: string) {
-    const params = propertyId ? `?propertyId=${propertyId}` : "";
     return axios.get<{ success: boolean; data: IGuestPassStats }>(
-      `${this.baseUrl}/${cuid}/stats${params}`
+      `${this.baseUrl}/${cuid}/stats`,
+      propertyId ? { propertyId } : undefined
     );
   }
 
   async getUnacknowledgedCount(cuid: string, propertyId?: string) {
-    const params = propertyId ? `?propertyId=${propertyId}` : "";
     return axios.get<{ success: boolean; data: { count: number } }>(
-      `${this.baseUrl}/${cuid}/unacknowledged-count${params}`
+      `${this.baseUrl}/${cuid}/unacknowledged-count`,
+      propertyId ? { propertyId } : undefined
     );
   }
 

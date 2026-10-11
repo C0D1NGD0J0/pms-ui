@@ -422,3 +422,34 @@ export interface PaymentMethodData {
   type?: StripePaymentMethodType;
   card?: PaymentMethodCardInfo;
 }
+
+export const WEEKDAYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+
+export type Weekday = (typeof WEEKDAYS)[number];
+
+export type InstantPayoutIneligibleReason =
+  | "country_not_supported"
+  | "payouts_not_enabled"
+  | "payouts_blocked"
+  | "payouts_paused"
+  | "open_disputes"
+  | "no_instant_balance"
+  | "pricing_unavailable";
+
+/** Amounts in cents, straight from Stripe (the fee is set in Stripe, not in the app) */
+export interface InstantPayoutQuote {
+  eligible: boolean;
+  reason?: InstantPayoutIneligibleReason;
+  available: number;
+  fee: number;
+  net: number;
+  currency?: string;
+}

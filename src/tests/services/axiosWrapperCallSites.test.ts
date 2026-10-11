@@ -38,14 +38,16 @@ describe("DELETE call sites send config, not query params", () => {
   it("deletePasskey sends credentials in the request body, never in the URL", async () => {
     await authService.deletePasskey(CUID, {
       credentialId: "cred-1",
-      password: "s3cret!",
+      password: "test-password-not-a-secret",
     });
 
     const config = lastConfig(deleteSpy);
-    expect(JSON.stringify(config.params ?? {})).not.toContain("s3cret!");
+    expect(JSON.stringify(config.params ?? {})).not.toContain(
+      "test-password-not-a-secret"
+    );
     expect(config.data).toEqual({
       credentialId: "cred-1",
-      password: "s3cret!",
+      password: "test-password-not-a-secret",
     });
     expect(config.formId).toBe("passkey-delete");
   });

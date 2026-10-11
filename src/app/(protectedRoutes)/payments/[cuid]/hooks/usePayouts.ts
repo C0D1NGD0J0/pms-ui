@@ -3,6 +3,10 @@ import { paymentService } from "@services/payment";
 import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import type {
+  InstantPayoutQuote,
+  Weekday,
+} from "@interfaces/payment.interface";
 
 const PAYOUT_QUERY_KEYS = {
   balance: (cuid: string) => [`/payments/${cuid}/payout-account/balance`],
@@ -27,8 +31,42 @@ export function usePayoutBalance(cuid: string) {
   const available = balance?.available?.[0]?.amount ?? 0;
   const pending = balance?.pending?.[0]?.amount ?? 0;
   const currency = balance?.available?.[0]?.currency?.toUpperCase() ?? "USD";
+  const instant: InstantPayoutQuote | null = balance?.instant ?? null;
 
-  return { available, pending, currency, isLoading, error, refetch };
+  return { available, pending, currency, instant, isLoading, error, refetch };
+}
+
+export function useInstantPayout(cuid: string) {
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+
+  const { mutate: requestInstantPayout, isPending } = useMutation({
+    mutationFn: () => paymentService.requestInstantPayout(cuid),
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYOUT_QUERY_KEYS.balance(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [`/payments/${cuid}/payout-account/history`],
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Instant Payout Requested",
+        (result as any)?.message ?? "Funds usually arrive within 30 minutes."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Instant Payout Failed",
+        getApiErrorMessage(error, "Failed to request instant payout.")
+      );
+    },
+  });
+
+  return { requestInstantPayout, isPending };
 }
 
 export function usePayoutHistory(cuid: string) {
@@ -80,10 +118,11 @@ export function usePayoutSchedule(cuid: string) {
   const schedule = (data as any)?.data ?? null;
 
   const { mutate: saveSchedule, isPending: isSaving } = useMutation({
-    mutationFn: (payload: {
-      interval: "daily" | "weekly" | "monthly";
-      weeklyAnchor?: string;
-    }) => paymentService.updatePayoutSchedule(cuid, payload),
+    mutationFn: (weeklyAnchor: Weekday) =>
+      paymentService.updatePayoutSchedule(cuid, {
+        interval: "weekly",
+        weeklyAnchor,
+      }),
     onSuccess: async () => {
       await queryClient.refetchQueries({
         queryKey: PAYOUT_QUERY_KEYS.schedule(cuid),
