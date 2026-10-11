@@ -3,8 +3,8 @@
 import React, { useEffect } from "react";
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
-import { useTenantBrand } from "@theme/theme.config";
 import { registerServiceWorker } from "@utils/registerSW";
+import { useTenantBrand, useTheme } from "@theme/theme.config";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 
@@ -13,7 +13,9 @@ interface AppBootstrapProps {
 }
 
 export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
-  const { client } = useAuth();
+  const { client, user } = useAuth();
+  const { setTheme, clearTheme } = useTheme();
+  const profileTheme = user?.preferences?.theme;
   const { load: loadTenantBrand, reset: resetTenantBrand } = useTenantBrand();
   // Shares the React Query cache with EntitlementsProvider (same query key),
   // which isn't mounted at this level.
@@ -39,6 +41,16 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
     loadTenantBrand,
     resetTenantBrand,
   ]);
+
+  // The profile is the source of truth for theme. Nobody logged in (incl. an
+  // expired session that skipped logout) means no stale theme from the last user.
+  useEffect(() => {
+    if (!client?.cuid) {
+      clearTheme();
+    } else if (profileTheme) {
+      setTheme(profileTheme);
+    }
+  }, [client?.cuid, profileTheme, setTheme, clearTheme]);
 
   useEffect(() => {
     registerServiceWorker();

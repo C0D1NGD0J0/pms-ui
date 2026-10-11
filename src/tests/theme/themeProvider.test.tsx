@@ -1,4 +1,5 @@
 import React from "react";
+import storage from "@utils/storage";
 import type { BrandConfig } from "@theme/brand";
 import { ThemeProvider, useTheme } from "@theme/theme.config";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -75,5 +76,40 @@ describe("ThemeProvider", () => {
     fireEvent.click(screen.getByRole("button", { name: "reset" }));
     expect(screen.getByTestId("app")).toHaveTextContent("PropertyDesk");
     expect(inlineVar("--color-brand-h")).toBe("");
+  });
+});
+
+describe("ThemeProvider — clearTheme", () => {
+  function ThemeProbe() {
+    const { theme, setTheme, clearTheme } = useTheme();
+    return (
+      <>
+        <span data-testid="theme">{theme}</span>
+        <button onClick={() => setTheme("dark")}>dark</button>
+        <button onClick={clearTheme}>clear</button>
+      </>
+    );
+  }
+
+  afterEach(() => {
+    storage.remove("theme", "local");
+    document.body.removeAttribute("data-theme");
+  });
+
+  it("forgets the saved theme and falls back to light", () => {
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByText("dark"));
+    expect(storage.get("theme", "local")).toBe("dark");
+    expect(document.body).toHaveAttribute("data-theme", "dark");
+
+    fireEvent.click(screen.getByText("clear"));
+    expect(storage.get("theme", "local")).toBeNull();
+    expect(screen.getByTestId("theme")).toHaveTextContent("light");
+    expect(document.body).toHaveAttribute("data-theme", "light");
   });
 });

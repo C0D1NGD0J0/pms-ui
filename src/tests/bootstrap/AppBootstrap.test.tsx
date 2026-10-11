@@ -6,6 +6,8 @@ import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 
 const mockLoad = jest.fn();
 const mockReset = jest.fn();
+const mockSetTheme = jest.fn();
+const mockClearTheme = jest.fn();
 
 jest.mock("@store/auth.store", () => ({ useAuth: jest.fn() }));
 jest.mock("@hooks/useEntitlementsQuery", () => ({
@@ -13,6 +15,7 @@ jest.mock("@hooks/useEntitlementsQuery", () => ({
 }));
 jest.mock("@theme/theme.config", () => ({
   useTenantBrand: () => ({ load: mockLoad, reset: mockReset }),
+  useTheme: () => ({ setTheme: mockSetTheme, clearTheme: mockClearTheme }),
 }));
 jest.mock("@utils/registerSW", () => ({ registerServiceWorker: jest.fn() }));
 jest.mock("@components/Loading", () => ({ Loading: () => null }));
@@ -28,8 +31,12 @@ const setup = ({
   cuid = "CLIENT_CUID" as string | null,
   whiteLabelling = false,
   isLoading = false,
+  theme = undefined as "light" | "dark" | undefined,
 } = {}) => {
-  mockUseAuth.mockReturnValue({ client: cuid ? { cuid } : null });
+  mockUseAuth.mockReturnValue({
+    client: cuid ? { cuid } : null,
+    user: cuid ? { preferences: { theme } } : null,
+  });
   mockUseEntitlementsQuery.mockReturnValue({
     isLoading,
     data: isLoading ? undefined : { clientEntitlements: { whiteLabelling } },
@@ -72,5 +79,31 @@ describe("AppBootstrap tenant branding", () => {
 
     expect(mockLoad).not.toHaveBeenCalled();
     expect(mockReset).toHaveBeenCalled();
+  });
+});
+
+describe("AppBootstrap theme sync", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("applies the theme saved on the user's profile", () => {
+    setup({ theme: "dark" });
+
+    expect(mockSetTheme).toHaveBeenCalledWith("dark");
+  });
+
+  it("keeps the stored theme while a logged-in profile has no theme", () => {
+    setup();
+
+    expect(mockSetTheme).not.toHaveBeenCalled();
+    expect(mockClearTheme).not.toHaveBeenCalled();
+  });
+
+  it("clears a leftover theme when nobody is logged in", () => {
+    setup({ cuid: null });
+
+    expect(mockClearTheme).toHaveBeenCalled();
+    expect(mockSetTheme).not.toHaveBeenCalled();
   });
 });
