@@ -14,8 +14,6 @@ import type { IGuestPass } from "@interfaces/guestPass.interface";
 import {
   getGuestPassCreatorName,
   getGuestPassHostName,
-  getGuestPassProperty,
-  getGuestPassUnit,
 } from "@utils/guestPassHelpers";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -91,8 +89,8 @@ export function GuestPassDetailView({
   }
 
   const badge = GP_STATUS_BADGE_MAP[pass.status];
-  const property = getGuestPassProperty(pass);
-  const unit = getGuestPassUnit(pass);
+  const property = pass.propertyId;
+  const unit = pass.propertyUnitId;
   const hostName = getGuestPassHostName(pass);
   const creatorName = getGuestPassCreatorName(pass);
   const expiryTime = getTimeRemaining(pass.validUntil);
@@ -181,7 +179,7 @@ export function GuestPassDetailView({
                 )}
                 {pass.hostNotes && (
                   <div className="gp-detail-row">
-                    <span className="label">Note for security</span>
+                    <span className="label">{t("form.hostNotes")}</span>
                     <span className="value">{pass.hostNotes}</span>
                   </div>
                 )}

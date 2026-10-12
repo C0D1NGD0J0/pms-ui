@@ -52,7 +52,7 @@ export function RevokeGuestPassModal({
 
   const handleConfirm = () => {
     if (form.validate().hasErrors) return;
-    onConfirm(form.values.reason.trim() || undefined);
+    onConfirm(form.values.reason || undefined);
   };
 
   return (

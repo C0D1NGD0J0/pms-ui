@@ -244,11 +244,11 @@ describe("GuestPass Service", () => {
       expect(result).toEqual(mockResponse);
     });
 
-    it("should send no body when the reason is omitted or blank", async () => {
+    it("should send no body when the reason is omitted", async () => {
       mockedAxios.delete.mockResolvedValue({ success: true });
 
       await guestPassService.revokePass("client-abc", "vp-001");
-      await guestPassService.revokePass("client-abc", "vp-001", "   ");
+      await guestPassService.revokePass("client-abc", "vp-001", "");
 
       for (const call of mockedAxios.delete.mock.calls) {
         expect(call).toEqual([

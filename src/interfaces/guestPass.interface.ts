@@ -21,7 +21,6 @@ export enum DeliveryStatusEnum {
 
 // ── Core Interfaces ───────────────────────────────────────────────────────────
 
-// Refs populated by the read endpoints (list, expected, validate, unacknowledged)
 export interface IGuestPassPropertyRef {
   _id: string;
   pid: string;
@@ -50,9 +49,8 @@ export interface IGuestPass {
   cuid: string;
   code: string;
 
-  // Property linkage — populated refs on read endpoints, ObjectId strings on create
-  propertyId: string | IGuestPassPropertyRef;
-  propertyUnitId?: string | IGuestPassUnitRef | null;
+  propertyId: IGuestPassPropertyRef;
+  propertyUnitId?: IGuestPassUnitRef | null;
 
   // Visitor details
   visitorInfo: {
@@ -64,7 +62,7 @@ export interface IGuestPass {
 
   // Host information — hostInfo is set when staff issue a pass on a resident's behalf;
   // otherwise the creator is the host
-  createdBy: string | IGuestPassHostRef;
+  createdBy: IGuestPassHostRef;
   hostInfo?: {
     name?: string;
     phone?: string;
@@ -122,7 +120,9 @@ export interface IGuestPassStats {
 // ── DTOs ──────────────────────────────────────────────────────────────────────
 
 export interface ICreateGuestPassDTO {
+  /** pid */
   propertyId: string;
+  /** puid */
   unitId?: string;
   visitorName: string;
   visitorPhone?: string;

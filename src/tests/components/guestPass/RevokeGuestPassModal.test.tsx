@@ -40,22 +40,13 @@ describe("RevokeGuestPassModal", () => {
     expect(onConfirm).toHaveBeenCalledWith(undefined);
   });
 
-  it("treats a whitespace-only reason as no reason", () => {
-    const { onConfirm } = renderModal();
-
-    typeReason("    ");
-    clickRevoke();
-
-    expect(onConfirm).toHaveBeenCalledWith(undefined);
-  });
-
-  it("sends the trimmed reason", () => {
+  it("sends the reason as typed (the API trims it)", () => {
     const { onConfirm } = renderModal();
 
     typeReason("  Visitor cancelled  ");
     clickRevoke();
 
-    expect(onConfirm).toHaveBeenCalledWith("Visitor cancelled");
+    expect(onConfirm).toHaveBeenCalledWith("  Visitor cancelled  ");
     expect(screen.getByText("17/500 characters")).toBeInTheDocument();
   });
 

@@ -14,10 +14,6 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
-import {
-  getGuestPassProperty,
-  getGuestPassUnit,
-} from "@utils/guestPassHelpers";
 import type {
   IGuestPassStats,
   IGuestPass,
@@ -147,10 +143,10 @@ export function GuestRequestsView({
         title: t("table.property"),
         dataIndex: "propertyId",
         render: (_: unknown, record: IGuestPass) => {
-          const unit = getGuestPassUnit(record);
+          const unit = record.propertyUnitId;
           return (
             <span>
-              {getGuestPassProperty(record)?.name || "—"}
+              {record.propertyId?.name || "—"}
               {unit && (
                 <>
                   <br />
@@ -576,7 +572,7 @@ function CreateGuestPassModal({
 
             <div className="form-fields single-column">
               <FormField>
-                <FormLabel htmlFor="hostNotes" label="Note for security" />
+                <FormLabel htmlFor="hostNotes" label={t("form.hostNotes")} />
                 <TextArea
                   id="hostNotes"
                   name="hostNotes"

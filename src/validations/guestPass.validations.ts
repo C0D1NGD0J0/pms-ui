@@ -2,55 +2,55 @@ import { z } from "zod";
 
 // ── Tenant / Guest Pass Form ──────────────────────────────────────────────────
 
-export const createGuestPassSchema = z
-  .object({
-    visitorName: z
-      .string()
-      .min(2, "Visitor name is required")
-      .max(100, "Name must be under 100 characters"),
-    purpose: z
-      .string()
-      .max(200, "Purpose must be under 200 characters")
-      .optional(),
-    sendViaSms: z.boolean(),
-    sendViaEmail: z.boolean(),
-    visitorPhone: z.string().optional(),
-    visitorEmail: z
-      .string()
-      .email("Invalid email")
-      .optional()
-      .or(z.literal("")),
-    expiryMinutes: z.number().min(15).max(120),
-    hostNotes: z
-      .string()
-      .max(500, "Note must be under 500 characters")
-      .optional(),
-  })
-  .superRefine((data, ctx) => {
-    if (!data.sendViaSms && !data.sendViaEmail) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "At least one delivery method must be selected",
-        path: ["sendViaSms"],
-      });
-    }
+const guestPassBaseSchema = z.object({
+  visitorName: z
+    .string()
+    .min(2, "Visitor name is required")
+    .max(100, "Name must be under 100 characters"),
+  purpose: z
+    .string()
+    .max(200, "Purpose must be under 200 characters")
+    .optional(),
+  sendViaSms: z.boolean(),
+  sendViaEmail: z.boolean(),
+  visitorPhone: z.string().optional(),
+  visitorEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+  expiryMinutes: z.number().min(15).max(120),
+  hostNotes: z
+    .string()
+    .max(500, "Note must be under 500 characters")
+    .optional(),
+});
 
-    if (data.sendViaSms && !data.visitorPhone) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Phone is required when sending via SMS",
-        path: ["visitorPhone"],
-      });
-    }
+const refineDelivery = (
+  data: z.infer<typeof guestPassBaseSchema>,
+  ctx: z.RefinementCtx
+) => {
+  if (!data.sendViaSms && !data.sendViaEmail) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "At least one delivery method must be selected",
+      path: ["sendViaSms"],
+    });
+  }
+  if (data.sendViaSms && !data.visitorPhone) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Phone is required when sending via SMS",
+      path: ["visitorPhone"],
+    });
+  }
+  if (data.sendViaEmail && !data.visitorEmail) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Email is required when sending via email",
+      path: ["visitorEmail"],
+    });
+  }
+};
 
-    if (data.sendViaEmail && !data.visitorEmail) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Email is required when sending via email",
-        path: ["visitorEmail"],
-      });
-    }
-  });
+export const createGuestPassSchema =
+  guestPassBaseSchema.superRefine(refineDelivery);
 
 export type CreateGuestPassFormValues = z.infer<typeof createGuestPassSchema>;
 
@@ -65,8 +65,9 @@ export const defaultGuestPassValues: CreateGuestPassFormValues = {
   hostNotes: "",
 };
 
-export const createGuestPassAdminSchema = z
-  .object({
+/** propertyId / unitId carry the property pid and unit puid. */
+export const createGuestPassAdminSchema = guestPassBaseSchema
+  .extend({
     propertyId: z.string().min(1, "Property is required"),
     unitId: z.string().optional(),
     hostName: z
@@ -74,71 +75,19 @@ export const createGuestPassAdminSchema = z
       .min(2, "Host name is required")
       .max(100, "Name must be under 100 characters"),
     hostPhone: z.string().optional(),
-    visitorName: z
-      .string()
-      .min(2, "Visitor name is required")
-      .max(100, "Name must be under 100 characters"),
-    purpose: z
-      .string()
-      .max(200, "Purpose must be under 200 characters")
-      .optional(),
-    sendViaSms: z.boolean(),
-    sendViaEmail: z.boolean(),
-    visitorPhone: z.string().optional(),
-    visitorEmail: z
-      .string()
-      .email("Invalid email")
-      .optional()
-      .or(z.literal("")),
-    expiryMinutes: z.number().min(15).max(120),
-    hostNotes: z
-      .string()
-      .max(500, "Note must be under 500 characters")
-      .optional(),
   })
-  .superRefine((data, ctx) => {
-    if (!data.sendViaSms && !data.sendViaEmail) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "At least one delivery method must be selected",
-        path: ["sendViaSms"],
-      });
-    }
-
-    if (data.sendViaSms && !data.visitorPhone) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Phone is required when sending via SMS",
-        path: ["visitorPhone"],
-      });
-    }
-
-    if (data.sendViaEmail && !data.visitorEmail) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Email is required when sending via email",
-        path: ["visitorEmail"],
-      });
-    }
-  });
+  .superRefine(refineDelivery);
 
 export type CreateGuestPassAdminFormValues = z.infer<
   typeof createGuestPassAdminSchema
 >;
 
 export const defaultGuestPassAdminValues: CreateGuestPassAdminFormValues = {
+  ...defaultGuestPassValues,
   propertyId: "",
   unitId: "",
   hostName: "",
   hostPhone: "",
-  visitorName: "",
-  purpose: "",
-  sendViaSms: false,
-  sendViaEmail: false,
-  visitorPhone: "",
-  visitorEmail: "",
-  expiryMinutes: 30,
-  hostNotes: "",
 };
 
 // ── Code Validation ───────────────────────────────────────────────────────────
