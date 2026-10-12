@@ -286,13 +286,6 @@ export function LeaseDetailView({
         <PendingChangesBanner
           entityType={"lease"}
           pendingChanges={responseData.lease.pendingChangesPreview}
-          requesterName={
-            responseData.lease?.pendingChanges?.displayName || "Unknown User"
-          }
-          updatedAt={
-            responseData.lease?.pendingChanges?.updatedAt ||
-            new Date().toISOString()
-          }
           onViewChanges={handleViewChanges}
         />
       ) : (
@@ -556,9 +549,6 @@ export function LeaseDetailView({
           entityType="lease"
           entity={lease}
           pendingChanges={responseData.lease.pendingChangesPreview}
-          requesterName={
-            responseData.lease?.pendingChanges?.displayName || "Unknown User"
-          }
           onSuccess={handleModalSuccess}
           onCancel={closeChangesModal}
           onApprove={handleApproveChanges}

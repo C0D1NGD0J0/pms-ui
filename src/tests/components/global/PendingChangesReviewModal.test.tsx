@@ -13,6 +13,16 @@ jest.mock("react-dom", () => ({
   createPortal: (node: React.ReactNode) => node,
 }));
 
+jest.mock("next/image", () => ({
+  __esModule: true,
+  default: (props: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { fill, priority, unoptimized, ...rest } = props;
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    return <img {...rest} />;
+  },
+}));
+
 const mockOpenNotification = jest.fn();
 jest.mock("@hooks/useNotification", () => ({
   useNotification: () => ({ openNotification: mockOpenNotification }),
@@ -39,20 +49,22 @@ const basePendingChanges = {
     "fees.rentAmount": 1500,
     "duration.endDate": "2027-06-30",
     status: "pending",
-    updatedBy: "user-1",
-    updatedAt: TWO_HOURS_AGO,
-    displayName: "Jane Manager",
   },
+  updatedFields: ["fees", "duration", "status"],
+  updatedBy: "user-1",
+  updatedAt: TWO_HOURS_AGO,
+  displayName: "Jane Manager",
 };
 
 interface RenderOverrides {
   visible?: boolean;
   entityType?: EntityType;
   entity?: Record<string, unknown> | null;
-  pendingChanges?: Record<string, unknown> | null;
+  pendingChanges?: any;
   isLoading?: boolean;
   onApprove?: jest.Mock;
   onReject?: jest.Mock;
+  requesterName?: string;
 }
 
 const renderModal = (overrides: RenderOverrides = {}) => {
@@ -61,7 +73,6 @@ const renderModal = (overrides: RenderOverrides = {}) => {
     entityType: "lease" as EntityType,
     entity: baseLease,
     pendingChanges: basePendingChanges,
-    requesterName: "Jane Manager",
     onSuccess: jest.fn(),
     onCancel: jest.fn(),
     onApprove: jest.fn().mockResolvedValue(undefined),
@@ -150,7 +161,7 @@ describe("PendingChangesReviewModal", () => {
       ["missing", undefined],
       ["invalid", "not-a-date"],
     ])("omits the request time when updatedAt is %s", (_, updatedAt) => {
-      renderModal({ entity: { leaseNumber: "L-1001", updatedAt } });
+      renderModal({ pendingChanges: { ...basePendingChanges, updatedAt } });
       expect(
         screen.getByRole("heading", { level: 3, name: "Lease #L-1001" })
       ).toBeInTheDocument();
@@ -158,12 +169,18 @@ describe("PendingChangesReviewModal", () => {
       expect(screen.queryByText(/•/)).not.toBeInTheDocument();
     });
 
-    it("excludes metadata keys from the change count and list", () => {
+    it("falls back to the requesterName prop when the preview has no displayName", () => {
+      renderModal({
+        pendingChanges: { ...basePendingChanges, displayName: undefined },
+        requesterName: "Prop Requester",
+      });
+      expect(screen.getByText("Prop Requester")).toBeInTheDocument();
+    });
+
+    it("lists every changed field from the preview", () => {
       const { container } = renderModal();
       expect(screen.getByText("3 fields changed")).toBeInTheDocument();
       expect(container.querySelectorAll(".field-change")).toHaveLength(3);
-      expect(screen.queryByText("Updated By")).not.toBeInTheDocument();
-      expect(screen.queryByText("Display Name")).not.toBeInTheDocument();
     });
 
     it("uses singular wording for a single change", () => {
@@ -506,6 +523,81 @@ describe("PendingChangesReviewModal", () => {
           "Please provide a reason for rejecting these changes..."
         )
       ).toHaveValue("");
+    });
+  });
+
+  describe("pending files", () => {
+    const propertyPendingChanges = {
+      changes: { name: "Maple Court East" },
+      pendingMedia: {
+        images: [
+          {
+            key: "property/front.png",
+            url: "https://s3/front.png",
+            filename: "front.png",
+          },
+        ],
+        documents: [
+          {
+            key: "property/deed.pdf",
+            url: "https://s3/deed.pdf",
+            documentName: "deed.pdf",
+            documentType: "deed",
+          },
+        ],
+      },
+    };
+
+    it("lists the files the edit attached so the approver can review them", () => {
+      renderModal({
+        entityType: "property",
+        entity: { name: "Maple Court", updatedAt: TWO_HOURS_AGO },
+        pendingChanges: propertyPendingChanges,
+      });
+
+      expect(
+        screen.getByText("New files (awaiting approval)")
+      ).toBeInTheDocument();
+      expect(screen.getByAltText("front.png")).toHaveAttribute(
+        "src",
+        "https://s3/front.png"
+      );
+      expect(
+        screen.getByRole("heading", { level: 5, name: "deed.pdf" })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("1 field changed, 2 new files")
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Pending Media")).not.toBeInTheDocument();
+    });
+
+    it("shows pending files to staff reviewing their own submission", () => {
+      setManagerPermission(false);
+      renderModal({
+        entityType: "property",
+        entity: { name: "Maple Court", updatedAt: TWO_HOURS_AGO },
+        pendingChanges: {
+          changes: {},
+          pendingMedia: propertyPendingChanges.pendingMedia,
+        },
+      });
+
+      expect(
+        screen.getByText("New files (awaiting approval)")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("0 fields changed, 2 new files")
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Approve Changes" })
+      ).not.toBeInTheDocument();
+    });
+
+    it("renders no file section when the edit attached none", () => {
+      renderModal();
+      expect(
+        screen.queryByText("New files (awaiting approval)")
+      ).not.toBeInTheDocument();
     });
   });
 

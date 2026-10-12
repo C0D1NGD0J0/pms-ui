@@ -221,8 +221,6 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
         <PendingChangesBanner
           entityType="unit"
           pendingChanges={unit.pendingChangesPreview}
-          requesterName={unit.pendingChanges?.displayName || "Unknown User"}
-          updatedAt={unit.pendingChanges?.updatedAt || new Date().toISOString()}
           onViewChanges={() => setIsChangesModalOpen(true)}
         />
       )}
@@ -275,7 +273,6 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
           entityType="unit"
           entity={unit}
           pendingChanges={unit.pendingChangesPreview}
-          requesterName={unit.pendingChanges?.displayName || "Unknown User"}
           onSuccess={() => setIsChangesModalOpen(false)}
           onCancel={() => setIsChangesModalOpen(false)}
           onApprove={approveChanges}

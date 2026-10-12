@@ -447,6 +447,8 @@ export type InstantPayoutIneligibleReason =
 /** Amounts in cents, straight from Stripe (the fee is set in Stripe, not in the app) */
 export interface InstantPayoutQuote {
   eligible: boolean;
+  /** Balance is above Stripe's per-payout maximum; the rest goes out with the weekly payout */
+  capped?: boolean;
   reason?: InstantPayoutIneligibleReason;
   available: number;
   fee: number;

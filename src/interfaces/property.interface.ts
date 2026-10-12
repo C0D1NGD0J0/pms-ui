@@ -85,6 +85,36 @@ export interface IPropertyInteriorAmenities {
   storageSpace: boolean;
 }
 
+/** Files a staff edit attached, held until the change set is approved. */
+export interface IPendingMediaPreview {
+  images: Array<{
+    _id?: string;
+    key?: string;
+    url: string;
+    filename?: string;
+    uploadedAt?: string;
+  }>;
+  documents: Array<{
+    _id?: string;
+    key?: string;
+    url: string;
+    documentName?: string;
+    documentType?: string;
+    uploadedAt?: string;
+  }>;
+}
+
+/** The API's view of pending changes: metadata is separated from the changed fields. */
+export interface IPendingChangesPreview {
+  changes: Record<string, unknown>;
+  updatedFields: string[];
+  updatedAt?: string;
+  updatedBy?: string;
+  displayName?: string;
+  summary?: string;
+  pendingMedia?: IPendingMediaPreview;
+}
+
 export type IPendingChanges = Partial<
   Omit<IPropertyDocument, "cuid" | "pid" | "id" | "_id">
 > & {
@@ -178,7 +208,7 @@ export interface IPropertyDocument {
   owner?: IPropertyOwner;
   authorization?: IPropertyAuthorization;
   __v: number;
-  pendingChangesPreview?: Record<string, unknown>;
+  pendingChangesPreview?: IPendingChangesPreview;
   pendingChanges?: IPendingChanges | null;
   createdAt: string;
   updatedAt: string;

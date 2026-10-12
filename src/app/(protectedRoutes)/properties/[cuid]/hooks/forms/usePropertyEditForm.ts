@@ -85,8 +85,14 @@ export function usePropertyEditForm({
           ignoreKeys: ["cuid", "assignedStaff"],
         });
 
+      // Staff edits (files included) are held for approval: the API returns them in pendingChanges
+      let submittedForApproval = false;
+      let includesFiles = false;
       if (changedValues) {
-        await updatePropertyMutation.mutateAsync(changedValues);
+        const response =
+          await updatePropertyMutation.mutateAsync(changedValues);
+        submittedForApproval = !!response?.data?.pendingChanges;
+        includesFiles = !!response?.fileUpload;
       }
 
       const originalStaff = (originalValues.assignedStaff as string[]) || [];
@@ -109,11 +115,21 @@ export function usePropertyEditForm({
         ]);
       }
 
-      openNotification(
-        "success",
-        "Property Updated",
-        "Property has been successfully updated."
-      );
+      if (submittedForApproval) {
+        openNotification(
+          "success",
+          "Changes Submitted for Approval",
+          includesFiles
+            ? "Your changes, including the attached files, were submitted for approval. They will appear on the property once approved."
+            : "Your changes were submitted for approval. They will appear on the property once approved."
+        );
+      } else {
+        openNotification(
+          "success",
+          "Property Updated",
+          "Property has been successfully updated."
+        );
+      }
       queryClient.invalidateQueries({
         queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
       });

@@ -72,7 +72,9 @@ export const PayoutCard: React.FC<PayoutCardProps> = ({
 
       <div className="payout-card-dark__footer">
         <Icon name="bx-info-circle" />
-        <span>{t("instantFooter")}</span>
+        <span>
+          {quote.capped ? t("instantCappedNote") : t("instantFooter")}
+        </span>
       </div>
 
       <Modal

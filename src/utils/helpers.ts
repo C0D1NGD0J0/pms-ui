@@ -82,7 +82,10 @@ export const validateForm = (
 
 /** Converts SNAKE_CASE or snake_case to Title Case ("pending_review" → "Pending Review") */
 export const humanize = (str: string): string =>
-  str.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  str
+    .replace(/([a-z\d])([A-Z])/g, "$1 $2")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 
 export const stripHtml = (html: string): string =>
   html.replace(/<[^>]*>/g, "").trim();

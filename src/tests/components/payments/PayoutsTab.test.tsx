@@ -271,6 +271,18 @@ describe("PayoutsTab", () => {
       expect(screen.getAllByText("$975.00").length).toBeGreaterThan(0);
     });
 
+    it("explains when the payout is capped at Stripe's maximum", () => {
+      mockBalance.mockReturnValue({
+        ...idleBalance,
+        instant: { ...eligibleQuote, capped: true },
+      });
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(
+        screen.getByText(/limited to 9,999 per payout/)
+      ).toBeInTheDocument();
+    });
+
     it("asks for confirmation before paying out", () => {
       mockBalance.mockReturnValue({ ...idleBalance, instant: eligibleQuote });
       render(<PayoutsTab cuid="cuid-001" />);

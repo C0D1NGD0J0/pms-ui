@@ -284,9 +284,6 @@ export function EditPropertyView({
         <PendingChangesBanner
           entityType="property"
           onViewChanges={handleViewChanges}
-          updatedAt={
-            data.property?.pendingChanges?.updatedAt || new Date().toISOString()
-          }
           pendingChanges={data.property.pendingChangesPreview}
           requesterName={data.property?.pendingChanges?.displayName || ""}
         />

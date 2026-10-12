@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { propertyUnitService } from "@services/propertyUnit";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -15,10 +16,11 @@ export const useUnitApproval = (cuid: string, pid: string, puid: string) => {
 
   const refreshUnit = () => {
     queryClient.invalidateQueries({
-      queryKey: [`/properties/${cuid}/${pid}/units/${puid}`],
+      queryKey: PROPERTY_QUERY_KEYS.getPropertyUnitByPuid(pid, cuid, puid),
     });
+    // Every page of the unit list
     queryClient.invalidateQueries({
-      queryKey: ["/getPropertyUnits", cuid, pid],
+      queryKey: PROPERTY_QUERY_KEYS.getPropertyUnits(pid, cuid).slice(0, 3),
     });
     queryClient.invalidateQueries({ queryKey: ["pending-approvals", cuid] });
   };
