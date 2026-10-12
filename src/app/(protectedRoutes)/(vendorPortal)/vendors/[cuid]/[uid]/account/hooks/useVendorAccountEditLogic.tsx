@@ -49,6 +49,10 @@ export function useVendorAccountEditLogic(cuid: string, uid: string) {
           policyNumber: vendorInfo?.insuranceInfo?.policyNumber || "",
           coverageAmount:
             vendorInfo?.insuranceInfo?.coverageAmount ?? undefined,
+          // ISO datetime (what the API validates); null means no expiry on file
+          expirationDate: vendorInfo?.insuranceInfo?.expirationDate
+            ? new Date(vendorInfo.insuranceInfo.expirationDate).toISOString()
+            : null,
         },
         servicesOffered: {
           plumbing: vendorInfo?.servicesOffered?.plumbing ?? false,

@@ -6,12 +6,14 @@ import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
+import { useEmailChange } from "@hooks/useEmailChange";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";
 import { getApiErrorMessage, validateForm } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useGetProfileInfo } from "@app/(protectedRoutes)/profile/hooks";
+import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 import React, {
   useCallback,
   useEffect,
@@ -101,7 +103,20 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
     },
   });
 
-  const isSubmitting = updateProfileMutation.isPending;
+  const profileQueryKey = USER_QUERY_KEYS.getUserProfile(
+    cuid,
+    user?.uid ?? uid
+  );
+  const emailChange = useEmailChange({
+    cuid,
+    uid: user?.uid ?? uid,
+    currentEmail: data?.personalInfo?.email ?? "",
+    pendingEmail: data?.personalInfo?.pendingEmail ?? null,
+    invalidateKeys: [profileQueryKey],
+  });
+
+  const isSubmitting =
+    updateProfileMutation.isPending || emailChange.isRequesting;
 
   const handleUpdate = async () => {
     if (
@@ -114,20 +129,18 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
     )
       return;
 
-    try {
-      await updateProfileMutation.mutateAsync({
-        personalInfo: form.values,
-      });
+    const result = await emailChange.submitWithEmail(
+      { personalInfo: form.values },
+      (changes) => updateProfileMutation.mutateAsync(changes)
+    );
+    if (!result.allSucceeded) return;
 
-      openNotification(
-        "success",
-        "Profile Updated",
-        "Your profile has been saved successfully."
-      );
-      router.push(`/vendors/${cuid}/${uid}/profile`);
-    } catch {
-      // error handled by mutation onError
-    }
+    openNotification(
+      "success",
+      "Profile Updated",
+      "Your profile has been saved successfully."
+    );
+    router.push(`/vendors/${cuid}/${uid}/profile`);
   };
 
   const handleBack = () => router.push(`/vendors/${cuid}/${uid}/profile`);
@@ -165,10 +178,23 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
           form.values.lastName &&
           form.values.email
         ),
-        content: <PersonalInfoEditTab form={form} />,
+        content: (
+          <PersonalInfoEditTab
+            form={form}
+            emailNotice={
+              <EmailChangePendingBanner {...emailChange.bannerProps} />
+            }
+          />
+        ),
       },
     ],
-    [form.errors, form.values, vendor?.profile?.avatar?.url, handleFileChange]
+    [
+      form.errors,
+      form.values,
+      vendor?.profile?.avatar?.url,
+      handleFileChange,
+      emailChange.bannerProps,
+    ]
   );
 
   return {

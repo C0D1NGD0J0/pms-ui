@@ -89,6 +89,41 @@ describe("VendorAccountEditView (vendor portal)", () => {
     });
   });
 
+  describe("insurance expirationDate", () => {
+    const withExpiry = (expirationDate: string | null) => ({
+      activeSection: "insurance",
+      formData: { ...baseFormData, insuranceInfo: { expirationDate } },
+    });
+
+    it("shows the stored expiry date", () => {
+      renderView(withExpiry("2027-06-30T00:00:00.000Z"));
+      expect(screen.getByText("Jun 30, 2027")).toBeInTheDocument();
+    });
+
+    it("sends a picked date as a UTC-midnight ISO datetime", () => {
+      const props = renderView(withExpiry(null));
+      fireEvent.click(
+        byId("insuranceExpirationDate").querySelector("[role=button]")!
+      );
+      fireEvent.click(screen.getByText("Today"));
+
+      const [section, field, value] = (props.handleNestedChange as jest.Mock)
+        .mock.calls[0];
+      expect([section, field]).toEqual(["insuranceInfo", "expirationDate"]);
+      expect(value).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/);
+    });
+
+    it("sends null when the date is cleared", () => {
+      const props = renderView(withExpiry("2027-06-30T00:00:00.000Z"));
+      fireEvent.click(screen.getByLabelText("Clear date"));
+      expect(props.handleNestedChange).toHaveBeenCalledWith(
+        "insuranceInfo",
+        "expirationDate",
+        null
+      );
+    });
+  });
+
   describe("insurance coverageAmount", () => {
     it("renders a missing amount as empty and clears to undefined", () => {
       const props = renderView({

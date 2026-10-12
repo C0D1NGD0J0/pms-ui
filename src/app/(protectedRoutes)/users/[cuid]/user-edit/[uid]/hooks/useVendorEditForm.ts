@@ -1,5 +1,6 @@
 "use client";
 
+import omit from "lodash/omit";
 import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -202,16 +203,12 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     try {
       const promises: Promise<any>[] = [];
 
-      const profileChanged = extractChanges(
-        baseline.personalInfo,
-        values.personalInfo
-      );
+      // A vendor's login email is theirs to change (verified flow); never sent from this form
+      const baselinePersonalInfo = omit(baseline.personalInfo, "email");
+      const personalInfo = omit(values.personalInfo, "email");
+      const profileChanged = extractChanges(baselinePersonalInfo, personalInfo);
       if (profileChanged && Object.keys(profileChanged).length > 0) {
-        promises.push(
-          updateProfileMutation.mutateAsync({
-            personalInfo: values.personalInfo,
-          })
-        );
+        promises.push(updateProfileMutation.mutateAsync({ personalInfo }));
       }
 
       const vendorPayload: Record<string, any> = {};

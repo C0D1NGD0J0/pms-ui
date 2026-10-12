@@ -15,11 +15,13 @@ import {
 
 interface PersonalInfoTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;
+  emailNotice?: React.ReactNode;
   hideHeader?: boolean;
 }
 
 export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   tenantForm,
+  emailNotice,
   hideHeader = false,
 }) => {
   const [imageError, setImageError] = useState(false);
@@ -149,6 +151,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
             placeholder="Enter email"
             {...tenantForm.getInputProps("personalInfo.email")}
           />
+          {emailNotice}
         </FormField>
 
         <FormField>
