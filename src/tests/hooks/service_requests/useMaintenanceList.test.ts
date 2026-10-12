@@ -77,7 +77,13 @@ describe("useMaintenanceList", () => {
     mockListRequests.mockResolvedValue({
       data: {
         items: mockItems,
-        pagination: { total: 2, page: 1, limit: 10, pages: 1 },
+        pagination: {
+          total: 2,
+          perPage: 20,
+          totalPages: 1,
+          currentPage: 1,
+          hasMoreResource: false,
+        },
       },
     });
     mockGetStats.mockResolvedValue({ data: mockStats });
@@ -150,7 +156,7 @@ describe("useMaintenanceList", () => {
     expect(result.current.categoryFilter).toBe("plumbing");
   });
 
-  it("client-side search filters requests by title", async () => {
+  it("sends the search term to the server instead of filtering the loaded page", async () => {
     const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
       wrapper: makeWrapper(),
     });
@@ -165,30 +171,84 @@ describe("useMaintenanceList", () => {
       } as React.ChangeEvent<HTMLInputElement>);
     });
 
-    expect(
-      result.current.requests.every((r) =>
-        r.title.toLowerCase().includes("faucet")
-      )
-    ).toBe(true);
+    expect(result.current.searchQuery).toBe("faucet");
+    await waitFor(() => {
+      expect(mockListRequests).toHaveBeenLastCalledWith(
+        "cuid-1",
+        expect.objectContaining({ search: "faucet", page: 1 })
+      );
+    });
   });
 
-  it("client-side search filters requests by mruid", async () => {
+  it("requests the first page with a page size and exposes the server total", async () => {
+    mockListRequests.mockResolvedValue({
+      data: {
+        items: mockItems,
+        pagination: {
+          total: 45,
+          perPage: 20,
+          totalPages: 3,
+          currentPage: 1,
+          hasMoreResource: true,
+        },
+      },
+    });
+
     const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
       wrapper: makeWrapper(),
     });
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(mockListRequests).toHaveBeenCalledWith(
+      "cuid-1",
+      expect.objectContaining({ page: 1, limit: 20 })
+    );
+    expect(result.current.totalCount).toBe(45);
+    expect(result.current.pagination).toEqual({ page: 1, limit: 20 });
+  });
+
+  it("fetches the next page from the server on page change", async () => {
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
     });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     act(() => {
-      result.current.handleSearch({
-        target: { value: "MR-001" },
-      } as React.ChangeEvent<HTMLInputElement>);
+      result.current.handlePageChange(2);
     });
 
-    expect(result.current.requests).toHaveLength(1);
-    expect(result.current.requests[0].mruid).toBe("MR-001");
+    expect(result.current.pagination.page).toBe(2);
+    await waitFor(() => {
+      expect(mockListRequests).toHaveBeenLastCalledWith(
+        "cuid-1",
+        expect.objectContaining({ page: 2, limit: 20 })
+      );
+    });
+  });
+
+  it("returns to the first page when a filter changes", async () => {
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.handlePageChange(3);
+    });
+    act(() => {
+      result.current.handlePriorityFilter("urgent");
+    });
+
+    expect(result.current.pagination.page).toBe(1);
+    await waitFor(() => {
+      expect(mockListRequests).toHaveBeenLastCalledWith(
+        "cuid-1",
+        expect.objectContaining({ priority: "urgent", page: 1 })
+      );
+    });
   });
 
   it("passes status filter to listRequests query key when filter changes", async () => {

@@ -194,10 +194,23 @@ export const defaultLeaseFormValues: LeaseFormValues = {
   autoScheduleInspection: { moveIn: true, moveOut: false },
 };
 
+// Mirrors the API's LeaseTerminationReasonCode; every code but "other" waives the notice period
+export const TERMINATION_REASON_CODES = [
+  "mutual_agreement",
+  "lease_violation",
+  "non_payment",
+  "property_sale",
+  "emergency",
+  "other",
+] as const;
+
+export type TerminationReasonCode = (typeof TERMINATION_REASON_CODES)[number];
+
 // Body of POST /leases/:cuid/:luid/terminate (field names must match the API schema)
 export interface TerminateLeasePayload {
   terminationDate: string;
   terminationReason: string;
+  reasonCode?: TerminationReasonCode;
   refundAmount?: number;
   notes?: string;
 }

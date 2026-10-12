@@ -962,6 +962,9 @@ export const PAYMENT_STATUS = {
   REFUNDED: "refunded",
 } as const;
 
+// Plan limits use -1 to mean "no limit" (e.g. Enterprise properties, reports).
+export const UNLIMITED_PLAN_LIMIT = -1;
+
 export const SUBSCRIPTION_STATUS = {
   ACTIVE: "active",
   INACTIVE: "inactive",

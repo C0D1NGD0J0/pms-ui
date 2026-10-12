@@ -1,11 +1,11 @@
 "use client";
 
 import { leaseService } from "@services/lease";
+import { useDebounce } from "@hooks/useDebounce";
 import { useEvent } from "@hooks/event/useEvent";
-import { useCallback, useState, useMemo } from "react";
-import { useTableFilter } from "@hooks/useTableFilter";
 import { EventTypes } from "@services/events/eventSystem";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { type ChangeEvent, useCallback, useState, useMemo } from "react";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import {
   keepPreviousData,
@@ -45,6 +45,8 @@ export interface UseMaintenanceRequestsOptions {
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const TERMINAL_STATUSES: MRStatus[] = ["completed", "cancelled"];
+export const MAINTENANCE_LIST_PAGE_SIZE = 20;
+const SEARCH_DEBOUNCE_MS = 300;
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
 
@@ -59,7 +61,11 @@ export function useMaintenanceRequests(
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const debouncedSearch = useDebounce(searchQuery.trim(), SEARCH_DEBOUNCE_MS);
 
+  // Paging and search run on the server, so every page reflects the whole result set
   const filters = useMemo(
     () => ({
       status: statusFilter || undefined,
@@ -67,8 +73,20 @@ export function useMaintenanceRequests(
       category: (!isTenantMode && categoryFilter) || undefined,
       pid: pid || undefined,
       tenantUid: tenantId || undefined,
+      search: debouncedSearch || undefined,
+      page,
+      limit: MAINTENANCE_LIST_PAGE_SIZE,
     }),
-    [statusFilter, priorityFilter, categoryFilter, pid, tenantId, isTenantMode]
+    [
+      statusFilter,
+      priorityFilter,
+      categoryFilter,
+      pid,
+      tenantId,
+      isTenantMode,
+      debouncedSearch,
+      page,
+    ]
   );
 
   const statsFilters = useMemo(
@@ -148,20 +166,44 @@ export function useMaintenanceRequests(
     [listQuery.data]
   );
 
-  const allRequests = useMemo<MaintenanceListItem[]>(
+  const requests = useMemo<MaintenanceListItem[]>(
     () => rawItems.map(rawToListItem),
     [rawItems]
   );
 
-  const {
-    filteredData: requests,
-    searchTerm: searchQuery,
-    handleSearchChange: handleSearch,
-    clearSearch: resetSearch,
-  } = useTableFilter({
-    data: allRequests,
-    searchFields: ["title", "mruid"],
-  });
+  const totalCount =
+    (listQuery.data as MaintenanceListResponse | undefined)?.data?.pagination
+      ?.total ?? requests.length;
+
+  // Any change to what is being listed starts again from the first page
+  const handleStatusFilter = useCallback((value: string) => {
+    setStatusFilter(value);
+    setPage(1);
+  }, []);
+
+  const handlePriorityFilter = useCallback((value: string) => {
+    setPriorityFilter(value);
+    setPage(1);
+  }, []);
+
+  const handleCategoryFilter = useCallback((value: string) => {
+    setCategoryFilter(value);
+    setPage(1);
+  }, []);
+
+  const handleSearch = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setPage(1);
+  }, []);
+
+  const resetSearch = useCallback(() => {
+    setSearchQuery("");
+    setPage(1);
+  }, []);
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    setPage(nextPage);
+  }, []);
 
   const stats = useMemo<MaintenanceStats | null>(() => {
     if (isTenantMode) {
@@ -208,18 +250,22 @@ export function useMaintenanceRequests(
     isLoading:
       listQuery.isLoading ||
       statsQuery.isLoading ||
-      (listQuery.isFetching && allRequests.length === 0),
+      (listQuery.isFetching && requests.length === 0),
     // Tenant-mode extras (undefined / false in staff mode)
     isLeaseCheckLoading: isTenantMode ? leaseQuery.isLoading : false,
     hasActiveLease,
+    // Pagination
+    pagination: { page, limit: MAINTENANCE_LIST_PAGE_SIZE },
+    totalCount,
+    handlePageChange,
     // Filters
     statusFilter,
     priorityFilter,
     categoryFilter,
     searchQuery,
-    handleStatusFilter: (v: string) => setStatusFilter(v),
-    handlePriorityFilter: (v: string) => setPriorityFilter(v),
-    handleCategoryFilter: (v: string) => setCategoryFilter(v),
+    handleStatusFilter,
+    handlePriorityFilter,
+    handleCategoryFilter,
     handleSearch,
     resetSearch,
   };

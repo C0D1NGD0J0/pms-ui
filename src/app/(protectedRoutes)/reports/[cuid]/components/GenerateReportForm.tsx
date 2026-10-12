@@ -3,6 +3,7 @@
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { isUnlimited } from "@utils/planLimits";
 import { useQuery } from "@tanstack/react-query";
 import { propertyService } from "@services/property";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -85,9 +86,11 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
 
   // ── Meta-driven constraints (meta is null for staff users) ────────────────
   const hasMeta = !!meta;
-  const remaining = meta
-    ? meta.maxReportsPerMonth - meta.usedThisMonth
-    : Infinity;
+  const isUnlimitedQuota = isUnlimited(meta?.maxReportsPerMonth);
+  const remaining =
+    meta && !isUnlimitedQuota
+      ? meta.maxReportsPerMonth - meta.usedThisMonth
+      : Infinity;
   const quotaExhausted = hasMeta && remaining <= 0;
   const maxSections = meta?.maxReportSections ?? 9;
   const maxEmails = meta?.maxReportEmails ?? 10;
@@ -199,10 +202,12 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
                 <div className="form-banner form-banner--subtle">
                   <Icon name="bx-bar-chart" />
                   <span>
-                    {t("generate.quotaRemaining", {
-                      remaining,
-                      max: meta!.maxReportsPerMonth,
-                    })}
+                    {isUnlimitedQuota
+                      ? t("generate.quotaUnlimited")
+                      : t("generate.quotaRemaining", {
+                          remaining,
+                          max: meta!.maxReportsPerMonth,
+                        })}
                   </span>
                 </div>
               )}

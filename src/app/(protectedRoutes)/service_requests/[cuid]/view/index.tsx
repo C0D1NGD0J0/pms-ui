@@ -41,6 +41,9 @@ interface ServiceRequestsViewProps {
     total?: number;
   } | null;
   isLoading: boolean;
+  pagination: { page: number; limit: number };
+  totalCount: number;
+  handlePageChange: (page: number) => void;
   permissions: IUnifiedPermissions;
   statusFilter: string;
   priorityFilter: string;
@@ -60,6 +63,9 @@ export function ServiceRequestsView({
   requests,
   stats,
   isLoading,
+  pagination,
+  totalCount,
+  handlePageChange,
   permissions,
   statusFilter,
   priorityFilter,
@@ -399,10 +405,13 @@ export function ServiceRequestsView({
                   )
                 }
                 pagination={{
-                  pageSize: 10,
+                  current: pagination.page,
+                  pageSize: pagination.limit,
+                  total: totalCount,
+                  onChange: handlePageChange,
                   showSizeChanger: false,
                   showTotal: (total) =>
-                    `${total} propert${total !== 1 ? "ies" : "y"}`,
+                    `${total} request${total !== 1 ? "s" : ""}`,
                 }}
                 expandable={{
                   expandedRowRender: (group) => (

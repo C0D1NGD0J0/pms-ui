@@ -49,10 +49,28 @@ describe("TerminateLeaseModal", () => {
     expect(payload).toEqual({
       terminationDate: "2025-06-30",
       terminationReason: "Tenant relocating for work",
+      reasonCode: "other",
       refundAmount: undefined,
       notes: undefined,
     });
     expect(payload).not.toHaveProperty("reason");
+  });
+
+  it("sends the selected reason category as reasonCode", () => {
+    const { container, onConfirm } = renderModal();
+
+    fillTerminationDate(container, "2025-06-30");
+    fireEvent.click(container.querySelector("#reasonCode") as HTMLElement);
+    fireEvent.click(screen.getByRole("option", { name: "Emergency" }));
+    fillReason(container, "Fire made the unit uninhabitable");
+    clickTerminate(container);
+
+    expect(onConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reasonCode: "emergency",
+        terminationReason: "Fire made the unit uninhabitable",
+      })
+    );
   });
 
   it("blocks reasons shorter than the API minimum of 10 characters", () => {
