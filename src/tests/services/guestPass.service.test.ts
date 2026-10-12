@@ -146,6 +146,23 @@ describe("GuestPass Service", () => {
     });
   });
 
+  describe("getCheckInProperties", () => {
+    it("should fetch the properties the caller can check visitors in at", async () => {
+      const mockResponse = {
+        success: true,
+        data: [{ pid: "PID123ABCDEF", name: "Maple Court" }],
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await guestPassService.getCheckInProperties("client-abc");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/properties"
+      );
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
   describe("createPass", () => {
     it("should create a guest pass", async () => {
       const mockResponse = {

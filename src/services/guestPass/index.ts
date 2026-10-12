@@ -1,6 +1,7 @@
 import axios from "@configs/axios";
 import type {
   IGuestPassValidationResult,
+  IGuestPassCheckInProperty,
   IValidateGuestPassDTO,
   ICreateGuestPassDTO,
   IGuestPassFilters,
@@ -51,6 +52,12 @@ class GuestPassService {
     return axios.get<{ success: boolean; data: IGuestPassStats }>(
       `${this.baseUrl}/${cuid}/stats`,
       propertyId ? { propertyId } : undefined
+    );
+  }
+
+  async getCheckInProperties(cuid: string) {
+    return axios.get<{ success: boolean; data: IGuestPassCheckInProperty[] }>(
+      `${this.baseUrl}/${cuid}/properties`
     );
   }
 

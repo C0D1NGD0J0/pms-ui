@@ -1,4 +1,5 @@
 import {
+  DEPARTMENT_NAV_ACCESS,
   canAccessNavigation,
   belongsToDepartment,
   canStaffAccessNav,
@@ -315,6 +316,16 @@ describe("permissions", () => {
 
     it("maintenance cannot access visitor_requests", () => {
       expect(canStaffAccessNav("maintenance", "visitor_requests")).toBe(false);
+    });
+
+    it("gives visitor_requests to the security department only", () => {
+      const departments = Object.keys(DEPARTMENT_NAV_ACCESS);
+      const withVisitors = departments.filter((dept) =>
+        canStaffAccessNav(dept, "visitor_requests")
+      );
+
+      expect(withVisitors).toEqual(["security"]);
+      expect(canStaffAccessNav(undefined, "visitor_requests")).toBe(false);
     });
 
     // ── Accounting ────────────────────────────────────────────────────────

@@ -175,6 +175,23 @@ export function useVisitorRequestsLogic({
     staleTime: 5 * 60 * 1000,
   });
 
+  // Only the properties the caller can check visitors in at
+  const { data: checkInPropertiesData } = useQuery({
+    queryKey: ["guest-pass-check-in-properties", cuid],
+    queryFn: () => guestPassService.getCheckInProperties(cuid),
+    enabled: !!cuid && (isSecurityStaff || isAdminOrManager),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const checkInPropertyOptions = useMemo(
+    () =>
+      (checkInPropertiesData?.data ?? []).map((p) => ({
+        value: p.pid,
+        label: p.name,
+      })),
+    [checkInPropertiesData]
+  );
+
   const propertyOptions = useMemo(
     () =>
       ((propertiesData as any)?.items ?? []).map((p: any) => ({
@@ -458,6 +475,7 @@ export function useVisitorRequestsLogic({
     hasActiveFilters,
     statusOptions,
     propertyOptions,
+    checkInPropertyOptions,
     unitOptions,
     isCreateModalOpen,
     isSuccessModalOpen,

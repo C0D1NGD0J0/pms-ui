@@ -84,6 +84,7 @@ interface VisitorRequestsViewProps {
   hasActiveFilters: boolean;
   statusOptions: { value: string; label: string }[];
   propertyOptions: { value: string; label: string }[];
+  checkInPropertyOptions: { value: string; label: string }[];
   unitOptions: { value: string; label: string }[];
   isCreateModalOpen: boolean;
   isSuccessModalOpen: boolean;
@@ -767,7 +768,7 @@ function CodeValidationPanel(
     validationResult,
     entryNotes,
     isValidating,
-    propertyOptions,
+    checkInPropertyOptions,
   } = props;
 
   const codeComplete = codeDigits.every((d) => d !== "");
@@ -799,7 +800,7 @@ function CodeValidationPanel(
           id="validation-property"
           name="validationProperty"
           placeholder={t("filters.allProperties")}
-          options={propertyOptions}
+          options={checkInPropertyOptions}
           value={props.validationPropertyId}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
             props.setValidationPropertyId(e.target.value)

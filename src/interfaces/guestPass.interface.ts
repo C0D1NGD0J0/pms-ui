@@ -107,6 +107,11 @@ export interface IGuestPass {
 
 // ── Stats ─────────────────────────────────────────────────────────────────────
 
+export interface IGuestPassCheckInProperty {
+  name: string;
+  pid: string;
+}
+
 export interface IGuestPassStats {
   active: number;
   pending: number;
