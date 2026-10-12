@@ -33,6 +33,8 @@ class AuthService {
       const res = await axios.post<{
         step: "password_required" | "otp_sent" | "authenticated";
         loginType?: "password" | "otp";
+        /** Platform-wide flag on the email step; never account-specific */
+        smsLogin?: boolean;
         accounts?: Array<{ cuid: string; clientDisplayName: string }>;
         activeAccount?: { cuid: string; clientDisplayName: string };
         msg: string;

@@ -18,6 +18,7 @@ export default function LoginClient() {
       userAccounts={logic.userAccounts}
       selectedClient={logic.selectedClient}
       isPasskeyPromptActive={logic.isPasskeyPromptActive}
+      isSmsLoginAvailable={logic.isSmsLoginAvailable}
       handleSubmit={logic.handleSubmit}
       handleSelect={logic.handleSelect}
       handleModalConfirm={logic.handleModalConfirm}

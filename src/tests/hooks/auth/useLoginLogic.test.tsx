@@ -38,6 +38,32 @@ describe("useLoginLogic Hook", () => {
     jest.clearAllMocks();
   });
 
+  it.each([true, false])(
+    "offers SMS sign-in from the email step's platform flag (%s)",
+    async (smsLogin) => {
+      mockAuthService.login.mockResolvedValue({
+        step: "password_required",
+        loginType: "password",
+        smsLogin,
+        msg: "",
+      } as any);
+
+      const { result } = renderHook(() => useLoginLogic(), {
+        wrapper: TestWrapper,
+      });
+      expect(result.current.isSmsLoginAvailable).toBe(false);
+
+      act(() => {
+        result.current.form.setFieldValue("email", "test@example.com");
+      });
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
+
+      expect(result.current.isSmsLoginAvailable).toBe(smsLogin);
+    }
+  );
+
   it("should initialize with correct default values", () => {
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,

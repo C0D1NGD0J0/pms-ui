@@ -12,8 +12,8 @@ import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useErrorHandler, usePublish } from "@hooks/index";
 import { LoginSchema } from "@validations/auth.validations";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { getLocaleCookie, setLocaleCookie } from "@hooks/useLocale";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 type LoginStep = "email" | "credentials";
 type LoginType = "password" | "otp";
@@ -45,6 +45,8 @@ export function useLoginLogic() {
   const [loginStep, setLoginStep] = useState<LoginStep>("email");
   const [loginType, setLoginType] = useState<LoginType>("password");
   const [isPasskeyPromptActive, setIsPasskeyPromptActive] = useState(false);
+  // Platform-wide flag from the email step, identical for every email
+  const [isSmsLoginAvailable, setIsSmsLoginAvailable] = useState(false);
 
   // Account selection modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -137,7 +139,8 @@ export function useLoginLogic() {
     if (emailError.hasError) return;
 
     try {
-      await mutateAsync({ email: form.values.email });
+      const response = await mutateAsync({ email: form.values.email });
+      setIsSmsLoginAvailable(response.smsLogin === true);
       setLoginType("password");
       setLoginStep("credentials");
     } catch {
@@ -282,6 +285,7 @@ export function useLoginLogic() {
     handleModalConfirm,
     toggleModal: setIsModalOpen,
     isPasskeyPromptActive,
+    isSmsLoginAvailable,
     handleDiscoverablePasskeyLogin,
     handleSubmit,
     handleBack,

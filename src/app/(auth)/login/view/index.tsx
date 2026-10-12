@@ -25,6 +25,7 @@ interface LoginViewProps {
   isSubmitting: boolean;
   isModalOpen: boolean;
   isPasskeyPromptActive: boolean;
+  isSmsLoginAvailable: boolean;
   userAccounts: Array<{ cuid: string; clientDisplayName: string }>;
   selectedClient: string;
   handleSubmit: (values: ILoginForm) => void;
@@ -61,6 +62,7 @@ export function LoginView({
   handleUsePassword,
   isSubmitting,
   isPasskeyPromptActive,
+  isSmsLoginAvailable,
 }: LoginViewProps) {
   const t = useTranslations("auth");
   return (
@@ -170,14 +172,6 @@ export function LoginView({
                     {t("login.forgotPassword")}
                   </Link>
                 </div>
-                <button
-                  type="button"
-                  className="btn-text"
-                  onClick={handleRequestOTP}
-                  disabled={isSubmitting}
-                >
-                  {t("login.useCodeInstead")}
-                </button>
               </>
             )}
 
@@ -216,7 +210,7 @@ export function LoginView({
                   />
                   <button
                     type="button"
-                    className="btn-text"
+                    className="btn-text auth-form-panel__link"
                     onClick={handleRequestOTP}
                     disabled={isSubmitting}
                   >
@@ -225,7 +219,7 @@ export function LoginView({
                 </div>
                 <button
                   type="button"
-                  className="btn-text"
+                  className="btn-text auth-form-panel__link"
                   onClick={handleUsePassword}
                   disabled={isSubmitting}
                 >
@@ -272,6 +266,16 @@ export function LoginView({
           <SocialLoginButtons
             onPasskeyLogin={handleDiscoverablePasskeyLogin}
             isLoading={isPasskeyPromptActive}
+            // A code needs the email, so it's offered from the password step only
+            onSmsLogin={
+              isSmsLoginAvailable &&
+              loginStep === "credentials" &&
+              loginType === "password"
+                ? handleRequestOTP
+                : undefined
+            }
+            smsLabel={t("login.useCodeInstead")}
+            isSmsDisabled={isSubmitting}
           />
         </AuthFormPanel>
       </ModernAuthLayout>

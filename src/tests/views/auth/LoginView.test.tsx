@@ -19,6 +19,7 @@ const mockProps = {
   handleRequestOTP: jest.fn(),
   handleUsePassword: jest.fn(),
   isPasskeyPromptActive: false,
+  isSmsLoginAvailable: false,
   handleDiscoverablePasskeyLogin: jest.fn(),
 };
 
@@ -129,18 +130,36 @@ describe("LoginView Component", () => {
     expect(screen.getByText("Account 2")).toBeInTheDocument();
   });
 
-  it("offers an SMS code from the password step", () => {
+  it("offers an SMS code with the other sign-in options when SMS is on", () => {
     const handleRequestOTP = jest.fn();
     render(
       <LoginViewWrapper
         loginStep="credentials"
         loginType="password"
+        isSmsLoginAvailable
         handleRequestOTP={handleRequestOTP}
       />
     );
 
-    fireEvent.click(screen.getByText("Text me a code instead"));
+    expect(screen.getByText("Or sign in with")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /text me a code/i }));
     expect(handleRequestOTP).toHaveBeenCalled();
+  });
+
+  it("hides the SMS option when SMS is off platform-wide", () => {
+    render(<LoginViewWrapper loginStep="credentials" loginType="password" />);
+
+    expect(
+      screen.queryByRole("button", { name: /text me a code/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it("only offers the SMS option once the email is entered", () => {
+    render(<LoginViewWrapper loginStep="email" isSmsLoginAvailable />);
+
+    expect(
+      screen.queryByRole("button", { name: /text me a code/i })
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the no-email passkey sign-in available on the password step", () => {

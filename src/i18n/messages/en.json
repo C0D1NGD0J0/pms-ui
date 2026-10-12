@@ -241,7 +241,7 @@
       "noAccount": "Don't have an account?",
       "signUp": "Sign up for free",
       "otpPrompt": "If SMS sign-in is set up for this account, enter the 6-digit code we sent to its phone.",
-      "useCodeInstead": "Text me a code instead",
+      "useCodeInstead": "Text me a code",
       "usePasswordInstead": "Use password instead",
       "otpLabel": "Verification Code",
       "otpPlaceholder": "Enter 6-digit code",
