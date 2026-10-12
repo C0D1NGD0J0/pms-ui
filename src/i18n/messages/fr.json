@@ -1,4 +1,28 @@
 {
+  "emailChange": {
+    "pendingTitle": "Vérification en attente : {email}",
+    "pendingDescription": "L'adresse de connexion reste {current} jusqu'à la confirmation du lien envoyé à la nouvelle adresse. Le lien expire après 24 heures.",
+    "resend": "Renvoyer le lien",
+    "cancel": "Annuler la modification",
+    "requested": "Lien de confirmation envoyé à {email}.",
+    "resent": "Un nouveau lien de confirmation a été envoyé à {email}.",
+    "cancelled": "La modification d'adresse courriel en attente a été annulée.",
+    "requestFailed": "Impossible de lancer la modification de l'adresse courriel",
+    "readOnlyHint": "Seul l'utilisateur peut modifier sa propre adresse courriel de connexion.",
+    "confirm": {
+      "title": "Confirmez votre nouvelle adresse",
+      "subtitle": "Terminez la mise à jour de l'adresse courriel utilisée pour vous connecter.",
+      "description": "Cliquez sur le bouton ci-dessous pour faire de cette adresse votre adresse de connexion. Vous serez déconnecté partout et pourrez vous reconnecter avec la nouvelle adresse.",
+      "confirmBtn": "Confirmer la nouvelle adresse",
+      "confirmingBtn": "Confirmation...",
+      "successTitle": "Adresse mise à jour !",
+      "successMessage": "Votre adresse courriel de connexion a été modifiée. Veuillez vous connecter avec votre nouvelle adresse.",
+      "failedTitle": "Lien non valide",
+      "failedMessage": "Ce lien de confirmation est invalide ou a expiré. Demandez-en un nouveau depuis votre profil.",
+      "brokenLink": "Ce lien de confirmation est incomplet.",
+      "signIn": "Se connecter"
+    }
+  },
   "app": {
     "name": "PropertyDesk",
     "tagline": "Votre gestion locative, un seul tableau de bord",
@@ -888,6 +912,17 @@
       "sendForSignatureTitle": "Envoyer le bail pour signature",
       "manualActivationTitle": "Activer manuellement le bail",
       "terminateTitle": "Résilier le bail",
+      "terminateReasonCodeLabel": "Catégorie du motif",
+      "terminateReasonCodeHint": "Toutes les catégories sauf « Autre » dispensent du préavis.",
+      "terminateReasonDetailsLabel": "Détails du motif",
+      "terminateReasonCodes": {
+        "mutual_agreement": "Accord mutuel",
+        "lease_violation": "Violation du bail",
+        "non_payment": "Non-paiement",
+        "property_sale": "Vente de la propriété",
+        "emergency": "Urgence",
+        "other": "Autre"
+      },
       "previewTitle": "Aperçu du contrat de bail",
       "renewalTitle": "Renouvellement du bail",
       "scheduleRenewalTitle": "Planifier le renouvellement du bail",
@@ -974,7 +1009,8 @@
         "open_disputes": "ce compte a un litige de paiement en cours",
         "no_instant_balance": "aucun solde n'est prêt pour un versement instantané, ou aucune carte de débit n'est liée à votre compte de versement",
         "pricing_unavailable": "temporairement indisponible"
-      }
+      },
+      "instantCappedNote": "Les versements instantanés sont limités à 9 999 par versement. Le reste de votre solde sera envoyé avec votre versement hebdomadaire."
     },
     "reports": "Rapports",
     "search": "Rechercher un locataire...",
@@ -2062,6 +2098,7 @@
       "cooldownActive": "Veuillez patienter quelques minutes avant de générer un autre rapport.",
       "cooldownWithTimer": "Veuillez patienter {time} avant de générer un autre rapport.",
       "quotaRemaining": "{remaining} sur {max} rapports restants ce mois-ci",
+      "quotaUnlimited": "Rapports illimités avec votre forfait",
       "progressTitle": "Progression",
       "status": "Statut",
       "downloadLabel": "Rapport prêt",

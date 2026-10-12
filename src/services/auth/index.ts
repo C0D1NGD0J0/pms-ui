@@ -117,6 +117,15 @@ class AuthService {
     }
   };
 
+  confirmEmailChange = async (token: string) => {
+    const res = await axios.patch(
+      `${this.baseUrl}/email_change/confirm?t=${encodeURIComponent(token)}`,
+      {},
+      { ...this.axiosConfig, formId: "email-change-confirm" }
+    );
+    return res.data;
+  };
+
   resendActivationLink = async (email: string) => {
     try {
       const res = await axios.patch(

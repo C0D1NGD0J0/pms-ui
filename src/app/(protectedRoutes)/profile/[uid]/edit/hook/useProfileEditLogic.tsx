@@ -23,11 +23,20 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     hasTabErrors,
   } = useProfileFormBase();
 
-  const { isDataLoading, profileData, isSubmitting, handleUpdate } =
-    useProfileEditForm({
-      profileForm,
-      uid,
-    });
+  const {
+    isDataLoading,
+    profileData,
+    isSubmitting,
+    handleUpdate,
+    currentEmail,
+    pendingEmail,
+    resendEmailChange,
+    cancelEmailChange,
+    isEmailChangeBusy,
+  } = useProfileEditForm({
+    profileForm,
+    uid,
+  });
 
   const phoneVerification = usePhoneVerification({
     cuid,
@@ -65,5 +74,12 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     isVerificationSending: phoneVerification.isSending,
     isOwnProfile: !!user?.uid && user.uid === uid,
     phoneVerificationModal: phoneVerification,
+    emailChange: {
+      currentEmail,
+      pendingEmail,
+      onResend: resendEmailChange,
+      onCancel: cancelEmailChange,
+      isBusy: isEmailChangeBusy,
+    },
   };
 }

@@ -9,6 +9,7 @@ import { AccordionContainer } from "@components/Accordion";
 import { IPhoneVerification } from "@interfaces/sms.interface";
 import { AccordionItem } from "@components/Accordion/interface";
 import { ProfileFormValues } from "@validations/profile.validations";
+import { EmailChangePendingBanner } from "@components/Banner/EmailChangePendingBanner";
 
 import {
   PersonalInfoTab,
@@ -36,6 +37,13 @@ export interface ProfileEditViewProps {
   isVerificationSending?: boolean;
   /** Notification preferences are only editable on your own profile. */
   isOwnProfile?: boolean;
+  emailChange?: {
+    currentEmail: string;
+    pendingEmail: string | null;
+    onResend: () => void;
+    onCancel: () => void;
+    isBusy: boolean;
+  };
 }
 
 export function ProfileEditView({
@@ -54,6 +62,7 @@ export function ProfileEditView({
   onVerifyPhone,
   isVerificationSending,
   isOwnProfile = false,
+  emailChange,
 }: ProfileEditViewProps) {
   const [phoneBannerDismissed, setPhoneBannerDismissed] = React.useState(false);
   const accordionItems: AccordionItem[] = React.useMemo(() => {
@@ -85,6 +94,18 @@ export function ProfileEditView({
             phoneVerification={phoneVerification}
             onVerifyPhone={onVerifyPhone}
             isVerificationSending={isVerificationSending}
+            canEditEmail={isOwnProfile}
+            emailNotice={
+              emailChange && (
+                <EmailChangePendingBanner
+                  pendingEmail={emailChange.pendingEmail}
+                  currentEmail={emailChange.currentEmail}
+                  onResend={emailChange.onResend}
+                  onCancel={emailChange.onCancel}
+                  isBusy={emailChange.isBusy}
+                />
+              )
+            }
           />
         ),
       },
@@ -136,6 +157,7 @@ export function ProfileEditView({
     onVerifyPhone,
     isVerificationSending,
     isOwnProfile,
+    emailChange,
   ]);
 
   if (isDataLoading || !profileData) {

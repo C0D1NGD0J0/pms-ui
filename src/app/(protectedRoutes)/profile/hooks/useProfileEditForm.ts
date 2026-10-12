@@ -6,6 +6,7 @@ import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { useChangeLocale } from "@hooks/useLocale";
+import { useEmailChange } from "@hooks/useEmailChange";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -27,6 +28,16 @@ export function useProfileEditForm({
     useState<ProfileFormValues | null>(null);
 
   let targetUid = uid || user?.uid || "";
+  // Users may only change their own login email; tenants' emails are changed from the tenant edit page
+  const isOwnProfile = !!user?.uid && targetUid === user.uid;
+  const profileQueryKey = USER_QUERY_KEYS.getUserProfile(
+    client?.cuid || "",
+    targetUid
+  );
+  const emailChange = useEmailChange({
+    cuid: client?.cuid || "",
+    invalidateKeys: [profileQueryKey],
+  });
 
   const {
     data: profileApiData,
@@ -134,15 +145,36 @@ export function useProfileEditForm({
     }
 
     try {
-      const changedValues: Partial<ProfileFormValues | null> = extractChanges(
-        originalValues,
-        values,
-        {
+      const changedValues: Partial<ProfileFormValues> = {
+        ...(extractChanges(originalValues, values, {
           ignoreKeys: ["personalInfo.avatar.isUploading"], // Ignore upload state
-        }
-      );
+        }) ?? {}),
+      };
 
-      if (changedValues && Object.keys(changedValues).length > 0) {
+      // The login email only changes through the verified email-change flow
+      const { email: newEmail, ...otherPersonalInfo } =
+        (changedValues.personalInfo ?? {}) as Partial<
+          ProfileFormValues["personalInfo"]
+        >;
+      if (Object.keys(otherPersonalInfo).length > 0) {
+        changedValues.personalInfo =
+          otherPersonalInfo as ProfileFormValues["personalInfo"];
+      } else {
+        delete changedValues.personalInfo;
+      }
+      const currentEmail = originalValues.personalInfo.email;
+      const savedValues: ProfileFormValues = {
+        ...values,
+        personalInfo: { ...values.personalInfo, email: currentEmail },
+      };
+
+      if (newEmail && isOwnProfile) {
+        await emailChange.requestEmailChange(newEmail);
+        profileForm.setFieldValue("personalInfo.email", currentEmail);
+        setOriginalValues(savedValues);
+      }
+
+      if (Object.keys(changedValues).length > 0) {
         await updateProfileMutation.mutateAsync(changedValues);
 
         openNotification(
@@ -163,8 +195,8 @@ export function useProfileEditForm({
           changeLocale(newLang);
         }
 
-        setOriginalValues(values);
-      } else {
+        setOriginalValues(savedValues);
+      } else if (!newEmail) {
         openNotification("info", "No Changes", "No changes detected to save.");
       }
     } catch {
@@ -184,7 +216,14 @@ export function useProfileEditForm({
     isSuccess: updateProfileMutation.isSuccess,
     error: updateProfileMutation.error || error,
     successResponse: updateProfileMutation.data,
-    isSubmitting: updateProfileMutation.isPending,
+    isSubmitting: updateProfileMutation.isPending || emailChange.isRequesting,
+    isOwnProfile,
+    currentEmail: (profileApiData?.personalInfo?.email as string) ?? "",
+    pendingEmail:
+      (profileApiData?.personalInfo?.pendingEmail as string | null) ?? null,
+    resendEmailChange: emailChange.resendEmailChange,
+    cancelEmailChange: emailChange.cancelEmailChange,
+    isEmailChangeBusy: emailChange.isResending || emailChange.isCancelling,
     handleUpdate: profileForm.onSubmit(handleUpdateSubmit),
   };
 }

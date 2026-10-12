@@ -246,6 +246,54 @@ class UsersService {
     }
   }
 
+  // With a tenantUid the change targets that tenant (staff action); without, the signed-in user
+  private emailChangeUrl(cuid: string, tenantUid?: string) {
+    return tenantUid
+      ? `${this.baseUrl}/${cuid}/tenants/${tenantUid}/email-change`
+      : `${this.baseUrl}/${cuid}/profile/email-change`;
+  }
+
+  async requestEmailChange(cuid: string, newEmail: string, tenantUid?: string) {
+    try {
+      const result = await axios.post(
+        this.emailChangeUrl(cuid, tenantUid),
+        { newEmail },
+        { ...this.axiosConfig, formId: `email-change-${tenantUid ?? "self"}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error requesting email change:", error);
+      throw error;
+    }
+  }
+
+  async resendEmailChange(cuid: string, tenantUid?: string) {
+    try {
+      const result = await axios.post(
+        `${this.emailChangeUrl(cuid, tenantUid)}/resend`,
+        {},
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error resending email change:", error);
+      throw error;
+    }
+  }
+
+  async cancelEmailChange(cuid: string, tenantUid?: string) {
+    try {
+      const result = await axios.delete(
+        this.emailChangeUrl(cuid, tenantUid),
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error cancelling email change:", error);
+      throw error;
+    }
+  }
+
   async deactivateTenant(cuid: string, uid: string) {
     try {
       const result = await axios.delete(

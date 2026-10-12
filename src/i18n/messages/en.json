@@ -1,4 +1,28 @@
 {
+  "emailChange": {
+    "pendingTitle": "Pending verification: {email}",
+    "pendingDescription": "The sign-in email stays {current} until the link sent to the new address is confirmed. The link expires after 24 hours.",
+    "resend": "Resend link",
+    "cancel": "Cancel change",
+    "requested": "Confirmation link sent to {email}.",
+    "resent": "A new confirmation link was sent to {email}.",
+    "cancelled": "The pending email change was cancelled.",
+    "requestFailed": "Could not start the email change",
+    "readOnlyHint": "Only the user can change their own sign-in email.",
+    "confirm": {
+      "title": "Confirm Your New Email",
+      "subtitle": "Finish updating the email you use to sign in.",
+      "description": "Click the button below to make this address your sign-in email. You'll be signed out everywhere and can sign in again with the new address.",
+      "confirmBtn": "Confirm new email",
+      "confirmingBtn": "Confirming...",
+      "successTitle": "Email Updated!",
+      "successMessage": "Your sign-in email has been changed. Please sign in with your new address.",
+      "failedTitle": "Link not valid",
+      "failedMessage": "This confirmation link is invalid or has expired. Request a new one from your profile.",
+      "brokenLink": "This confirmation link is incomplete.",
+      "signIn": "Sign in"
+    }
+  },
   "app": {
     "name": "PropertyDesk",
     "tagline": "Your Rental Operation, One Dashboard",
@@ -1111,6 +1135,17 @@
       "sendForSignatureTitle": "Send Lease for Signature",
       "manualActivationTitle": "Manually Activate Lease",
       "terminateTitle": "Terminate Lease",
+      "terminateReasonCodeLabel": "Reason Category",
+      "terminateReasonCodeHint": "All categories except \"Other\" waive the notice period.",
+      "terminateReasonDetailsLabel": "Reason Details",
+      "terminateReasonCodes": {
+        "mutual_agreement": "Mutual agreement",
+        "lease_violation": "Lease violation",
+        "non_payment": "Non-payment",
+        "property_sale": "Property sale",
+        "emergency": "Emergency",
+        "other": "Other"
+      },
       "previewTitle": "Lease Agreement Preview",
       "renewalTitle": "Lease Renewal",
       "scheduleRenewalTitle": "Schedule Lease Renewal",
@@ -1208,7 +1243,8 @@
         "open_disputes": "this account has an open payment dispute",
         "no_instant_balance": "no balance is ready for instant payout, or no debit card is linked to your payout account",
         "pricing_unavailable": "temporarily unavailable"
-      }
+      },
+      "instantCappedNote": "Instant payouts are limited to 9,999 per payout. The rest of your balance goes out with your weekly payout."
     },
     "reports": "Reports",
     "search": "Search tenant...",
@@ -2317,6 +2353,7 @@
       "cooldownActive": "Please wait a few minutes before generating another report.",
       "cooldownWithTimer": "Please wait {time} before generating another report.",
       "quotaRemaining": "{remaining} of {max} reports remaining this month",
+      "quotaUnlimited": "Unlimited reports on your plan",
       "progressTitle": "Generation Progress",
       "status": "Status",
       "downloadLabel": "Report Ready",
