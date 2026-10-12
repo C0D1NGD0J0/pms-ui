@@ -21,7 +21,8 @@
       "failedMessage": "This confirmation link is invalid or has expired. Request a new one from your profile.",
       "brokenLink": "This confirmation link is incomplete.",
       "signIn": "Sign in"
-    }
+    },
+    "readOnlyLabel": "Email Address (read-only)"
   },
   "app": {
     "name": "PropertyDesk",
@@ -917,9 +918,7 @@
         "changesSubmitted": "Changes submitted for approval",
         "changesSubmittedDesc": "Unit {number}: a manager must approve the key changes (rent, type, status, layout) before they apply.",
         "approved": "Unit changes approved and applied",
-        "rejected": "Unit changes rejected",
-        "approveFailed": "Failed to approve unit changes",
-        "rejectFailed": "Failed to reject unit changes"
+        "rejected": "Unit changes rejected"
       }
     },
     "managers": "Property Managers",
@@ -1152,7 +1151,26 @@
       "cancelSignatureTitle": "Cancel Signature Request",
       "cancelSignatureDesc": "Are you sure you want to cancel the signature request? This will change the lease status back to 'draft'.",
       "keepRequest": "No, Keep Request",
-      "yesCancel": "Yes, Cancel"
+      "yesCancel": "Yes, Cancel",
+      "terminateNotice": "Terminating a lease will change its status to 'terminated' and trigger security deposit processing. This action cannot be undone.",
+      "terminationDate": "Termination Date",
+      "terminationDateHint": "Must be between {start} and {end}",
+      "terminateReasonPlaceholder": "Enter the reason for terminating this lease...",
+      "processRefund": "Process Security Deposit Refund",
+      "refundAmount": "Security Deposit Refund Amount",
+      "maxRefund": "Maximum refund: {amount}",
+      "terminateNotes": "Additional Notes (Optional)",
+      "terminateNotesPlaceholder": "Any additional notes about this termination...",
+      "terminating": "Terminating...",
+      "terminateErrors": {
+        "dateRequired": "Termination date is required",
+        "dateOutOfRange": "Termination date must be between lease start and end dates",
+        "reasonRequired": "Termination reason is required",
+        "reasonTooShort": "Termination reason must be at least {min} characters",
+        "reasonTooLong": "Termination reason must be at most {max} characters",
+        "refundNegative": "Refund amount cannot be negative",
+        "refundExceedsDeposit": "Refund amount cannot exceed security deposit"
+      }
     },
     "renewal": {
       "title": "Renew Lease",
@@ -1664,7 +1682,8 @@
       "notifySecurityDesc": "Send an alert to on-duty security about the expected visitor",
       "entryNotes": "Entry notes (optional)",
       "deliveryRequired": "At least one delivery method must be selected",
-      "deliveryInfo": "The code will be sent immediately and expires after the selected time window. Your visitor shows it to security at the gate."
+      "deliveryInfo": "The code will be sent immediately and expires after the selected time window. Your visitor shows it to security at the gate.",
+      "hostNotes": "Note for security"
     },
     "detail": {
       "title": "Pass Details",
@@ -1726,7 +1745,11 @@
       "revokeReasonCount": "{count}/{max} characters",
       "revokeConfirm": "Revoke Pass",
       "revoking": "Revoking…",
-      "keepPass": "Keep Pass"
+      "keepPass": "Keep Pass",
+      "revokedTitle": "Pass Revoked",
+      "revokedMessage": "Guest pass has been revoked",
+      "revokeFailedTitle": "Error",
+      "revokeFailed": "Failed to revoke pass"
     },
     "live": "Live updates active",
     "liveShort": "Live"
@@ -2539,6 +2562,131 @@
       "smsOn": "You'll now get text message alerts.",
       "smsOffTitle": "Text messages off",
       "smsOff": "You won't get text message alerts."
+    }
+  },
+  "pendingChanges": {
+    "unknownUser": "Unknown User",
+    "fieldsModified": "{count, plural, one {# field modified} other {# fields modified}}",
+    "fieldsChanged": "{count, plural, one {# field changed} other {# fields changed}}",
+    "newFiles": "{count, plural, one {# new file} other {# new files}}",
+    "requestedBy": "Requested by",
+    "by": "by",
+    "viewChanges": "View Changes",
+    "bannerTitle": {
+      "property": "This property has pending changes awaiting approval",
+      "lease": "This lease has pending changes awaiting approval",
+      "unit": "This unit has pending changes awaiting approval",
+      "tenant": "This tenant has pending changes awaiting approval",
+      "other": "This record has pending changes awaiting approval"
+    },
+    "reviewTitle": {
+      "property": "Property Changes Review",
+      "lease": "Lease Changes Review",
+      "unit": "Unit Changes Review",
+      "other": "Changes Review"
+    },
+    "entityName": {
+      "property": "Property",
+      "lease": "Lease",
+      "leaseNumber": "Lease #{number}",
+      "unit": "Unit"
+    },
+    "nameLabel": {
+      "property": "Property Name",
+      "lease": "Lease Name",
+      "unit": "Unit Name"
+    },
+    "current": "Current",
+    "proposed": "Proposed",
+    "notSet": "Not set",
+    "yes": "Yes",
+    "no": "No",
+    "newFilesTitle": "New files (awaiting approval)",
+    "document": "Document",
+    "approvalFailed": "Approval Failed",
+    "approvalFailedMessage": "Failed to approve changes. Please try again.",
+    "rejectionFailed": "Rejection Failed",
+    "rejectionFailedMessage": "Failed to reject changes. Please try again.",
+    "approvalNotes": "Approval Notes (Optional)",
+    "approvalNotesPlaceholder": "Add any notes about this approval...",
+    "rejectionReason": "Rejection Reason (Required)",
+    "rejectionReasonPlaceholder": "Please provide a reason for rejecting these changes...",
+    "cancel": "Cancel",
+    "reject": "Reject Changes",
+    "approve": "Approve Changes",
+    "back": "Back",
+    "confirmRejection": "Confirm Rejection",
+    "fields": {
+      "specifications": {
+        "bedrooms": "Bedrooms",
+        "bathrooms": "Bathrooms",
+        "totalArea": "Total Area",
+        "lotSize": "Lot Size",
+        "floors": "Number of Floors",
+        "garageSpaces": "Garage Spaces",
+        "maxOccupants": "Maximum Occupants"
+      },
+      "fees": {
+        "rentAmount": "Monthly Rent",
+        "managementFees": "Management Fees",
+        "securityDeposit": "Security Deposit",
+        "currency": "Currency",
+        "rentDueDay": "Rent Due Day"
+      },
+      "financialDetails": {
+        "rentAmount": "Monthly Rent",
+        "managementFees": "Management Fees",
+        "securityDeposit": "Security Deposit",
+        "currency": "Currency",
+        "rentDueDay": "Rent Due Day"
+      },
+      "address": {
+        "fullAddress": "Full Address",
+        "street": "Street Address",
+        "city": "City",
+        "state": "State/Province",
+        "country": "Country",
+        "zipCode": "ZIP/Postal Code"
+      },
+      "duration": {
+        "startDate": "Lease Start Date",
+        "endDate": "Lease End Date",
+        "leaseTerm": "Lease Term",
+        "renewalOptions": "Renewal Options"
+      },
+      "tenant": {
+        "fullname": "Tenant Name",
+        "email": "Tenant Email",
+        "phone": "Tenant Phone",
+        "emergencyContact": "Emergency Contact"
+      },
+      "coTenants": {
+        "fullname": "Tenant Name",
+        "email": "Tenant Email",
+        "phone": "Tenant Phone",
+        "emergencyContact": "Emergency Contact"
+      },
+      "property": {
+        "name": "Property Name",
+        "address": "Property Address"
+      },
+      "amenities": {
+        "parking": "Parking Available",
+        "pool": "Swimming Pool",
+        "gym": "Fitness Center",
+        "laundry": "Laundry Facilities",
+        "elevator": "Elevator",
+        "balcony": "Balcony/Patio",
+        "storage": "Storage Unit",
+        "petFriendly": "Pet Friendly"
+      },
+      "description": "Description",
+      "propertyType": "Property Type",
+      "status": "Status",
+      "occupancyStatus": "Occupancy Status",
+      "yearBuilt": "Year Built",
+      "leaseNumber": "Lease Number",
+      "unitNumber": "Unit Number"
     }
   }
 }

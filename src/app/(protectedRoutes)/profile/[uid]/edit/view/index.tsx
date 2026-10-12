@@ -8,8 +8,9 @@ import { Button, Form } from "@components/FormElements";
 import { AccordionContainer } from "@components/Accordion";
 import { IPhoneVerification } from "@interfaces/sms.interface";
 import { AccordionItem } from "@components/Accordion/interface";
+import type { EmailChangeBannerProps } from "@hooks/useEmailChange";
 import { ProfileFormValues } from "@validations/profile.validations";
-import { EmailChangePendingBanner } from "@components/Banner/EmailChangePendingBanner";
+import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 
 import {
   PersonalInfoTab,
@@ -37,13 +38,7 @@ export interface ProfileEditViewProps {
   isVerificationSending?: boolean;
   /** Notification preferences are only editable on your own profile. */
   isOwnProfile?: boolean;
-  emailChange?: {
-    currentEmail: string;
-    pendingEmail: string | null;
-    onResend: () => void;
-    onCancel: () => void;
-    isBusy: boolean;
-  };
+  emailChangeBanner?: EmailChangeBannerProps;
 }
 
 export function ProfileEditView({
@@ -62,7 +57,7 @@ export function ProfileEditView({
   onVerifyPhone,
   isVerificationSending,
   isOwnProfile = false,
-  emailChange,
+  emailChangeBanner,
 }: ProfileEditViewProps) {
   const [phoneBannerDismissed, setPhoneBannerDismissed] = React.useState(false);
   const accordionItems: AccordionItem[] = React.useMemo(() => {
@@ -96,14 +91,8 @@ export function ProfileEditView({
             isVerificationSending={isVerificationSending}
             canEditEmail={isOwnProfile}
             emailNotice={
-              emailChange && (
-                <EmailChangePendingBanner
-                  pendingEmail={emailChange.pendingEmail}
-                  currentEmail={emailChange.currentEmail}
-                  onResend={emailChange.onResend}
-                  onCancel={emailChange.onCancel}
-                  isBusy={emailChange.isBusy}
-                />
+              emailChangeBanner && (
+                <EmailChangePendingBanner {...emailChangeBanner} />
               )
             }
           />
@@ -157,7 +146,7 @@ export function ProfileEditView({
     onVerifyPhone,
     isVerificationSending,
     isOwnProfile,
-    emailChange,
+    emailChangeBanner,
   ]);
 
   if (isDataLoading || !profileData) {

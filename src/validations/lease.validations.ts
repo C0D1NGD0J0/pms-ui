@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  TERMINATION_REASON_CODES,
   SigningMethodEnum,
   PaymentMethodEnum,
   LeaseTypeEnum,
@@ -557,3 +558,56 @@ export const leaseTabFields = {
   cotenants: ["coTenants"],
   documents: ["leaseDocument"],
 };
+
+// Mirrors the API's TerminateLeaseSchema limits for terminationReason
+export const TERMINATION_REASON_MIN_LENGTH = 10;
+export const TERMINATION_REASON_MAX_LENGTH = 500;
+
+/** Messages are keys under leases.modals.terminateErrors. */
+export const buildTerminateLeaseSchema = ({
+  leaseStartDate,
+  leaseEndDate,
+  maxRefund,
+}: {
+  leaseStartDate: string;
+  leaseEndDate: string;
+  maxRefund: number;
+}) =>
+  z.object({
+    terminationDate: z
+      .string()
+      .refine((value) => !!value, "dateRequired")
+      .refine((value) => {
+        if (!value) return true;
+        const date = new Date(value);
+        return (
+          date >= new Date(leaseStartDate) && date <= new Date(leaseEndDate)
+        );
+      }, "dateOutOfRange"),
+    reasonCode: z.enum(TERMINATION_REASON_CODES),
+    reason: z
+      .string()
+      .trim()
+      .refine((value) => value.length > 0, "reasonRequired")
+      .refine(
+        (value) => !value || value.length >= TERMINATION_REASON_MIN_LENGTH,
+        "reasonTooShort"
+      )
+      .refine(
+        (value) => value.length <= TERMINATION_REASON_MAX_LENGTH,
+        "reasonTooLong"
+      ),
+    showRefund: z.boolean(),
+    refundAmount: z
+      .string()
+      .refine((value) => !value || parseFloat(value) >= 0, "refundNegative")
+      .refine(
+        (value) => !value || parseFloat(value) <= maxRefund,
+        "refundExceedsDeposit"
+      ),
+    notes: z.string(),
+  });
+
+export type TerminateLeaseFormValues = z.infer<
+  ReturnType<typeof buildTerminateLeaseSchema>
+>;

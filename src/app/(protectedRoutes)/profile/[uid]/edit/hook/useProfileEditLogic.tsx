@@ -28,11 +28,7 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     profileData,
     isSubmitting,
     handleUpdate,
-    currentEmail,
-    pendingEmail,
-    resendEmailChange,
-    cancelEmailChange,
-    isEmailChangeBusy,
+    emailChangeBanner,
   } = useProfileEditForm({
     profileForm,
     uid,
@@ -74,12 +70,6 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     isVerificationSending: phoneVerification.isSending,
     isOwnProfile: !!user?.uid && user.uid === uid,
     phoneVerificationModal: phoneVerification,
-    emailChange: {
-      currentEmail,
-      pendingEmail,
-      onResend: resendEmailChange,
-      onCancel: cancelEmailChange,
-      isBusy: isEmailChangeBusy,
-    },
+    emailChangeBanner,
   };
 }

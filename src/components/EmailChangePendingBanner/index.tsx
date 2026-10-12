@@ -1,25 +1,16 @@
 "use client";
 import React from "react";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
+import type { EmailChangeBannerProps } from "@hooks/useEmailChange";
 
-import { Banner } from "./index";
-
-interface EmailChangePendingBannerProps {
-  pendingEmail: string | null | undefined;
-  currentEmail: string;
-  onResend: () => void;
-  onCancel: () => void;
-  isBusy?: boolean;
-}
-
-/** Pre-configured Banner for a login-email change awaiting confirmation (useEmailChange). */
 export function EmailChangePendingBanner({
   pendingEmail,
   currentEmail,
   onResend,
   onCancel,
   isBusy = false,
-}: EmailChangePendingBannerProps) {
+}: EmailChangeBannerProps) {
   const t = useTranslations("emailChange");
   if (!pendingEmail) return null;
 

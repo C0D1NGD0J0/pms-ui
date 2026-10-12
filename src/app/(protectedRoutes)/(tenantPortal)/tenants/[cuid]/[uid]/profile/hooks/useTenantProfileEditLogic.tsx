@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { AccordionItem } from "@components/Accordion/interface";
 import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
 import { NotificationPreferences } from "@components/NotificationPreferences";
-import { EmailChangePendingBanner } from "@components/Banner/EmailChangePendingBanner";
+import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 import {
   EmergencyContactTab,
   RentalReferencesTab,
@@ -45,20 +45,12 @@ export function useTenantProfileEditLogic({
     removeRentalReference,
   } = useTenantFormBase();
 
-  const {
-    isDataLoading,
-    isSubmitting,
-    handleUpdate,
-    pendingEmail,
-    currentEmail,
-    resendEmailChange,
-    cancelEmailChange,
-    isEmailChangeBusy,
-  } = useTenantEditForm({
-    tenantForm,
-    cuid,
-    uid,
-  });
+  const { isDataLoading, isSubmitting, handleUpdate, emailChangeBanner } =
+    useTenantEditForm({
+      tenantForm,
+      cuid,
+      uid,
+    });
 
   const pi = tenantForm.values.personalInfo;
   const ec = tenantForm.values.tenantInfo.emergencyContact;
@@ -91,15 +83,7 @@ export function useTenantProfileEditLogic({
           <PersonalInfoTab
             tenantForm={tenantForm}
             hideHeader
-            emailNotice={
-              <EmailChangePendingBanner
-                pendingEmail={pendingEmail}
-                currentEmail={currentEmail}
-                onResend={resendEmailChange}
-                onCancel={cancelEmailChange}
-                isBusy={isEmailChangeBusy}
-              />
-            }
+            emailNotice={<EmailChangePendingBanner {...emailChangeBanner} />}
           />
         ),
       },
@@ -171,9 +155,7 @@ export function useTenantProfileEditLogic({
       removeEmployerInfo,
       addRentalReference,
       removeRentalReference,
-      pendingEmail,
-      currentEmail,
-      isEmailChangeBusy,
+      emailChangeBanner,
     ]
   );
 

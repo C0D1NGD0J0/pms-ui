@@ -21,7 +21,8 @@
       "failedMessage": "Ce lien de confirmation est invalide ou a expiré. Demandez-en un nouveau depuis votre profil.",
       "brokenLink": "Ce lien de confirmation est incomplet.",
       "signIn": "Se connecter"
-    }
+    },
+    "readOnlyLabel": "Adresse courriel (lecture seule)"
   },
   "app": {
     "name": "PropertyDesk",
@@ -779,9 +780,7 @@
         "changesSubmitted": "Modifications soumises pour approbation",
         "changesSubmittedDesc": "Unité {number} : un gestionnaire doit approuver les modifications importantes (loyer, type, statut, configuration) avant qu'elles ne s'appliquent.",
         "approved": "Modifications de l'unité approuvées et appliquées",
-        "rejected": "Modifications de l'unité refusées",
-        "approveFailed": "Échec de l'approbation des modifications de l'unité",
-        "rejectFailed": "Échec du refus des modifications de l'unité"
+        "rejected": "Modifications de l'unité refusées"
       }
     },
     "banners": {
@@ -929,7 +928,26 @@
       "cancelSignatureTitle": "Annuler la demande de signature",
       "cancelSignatureDesc": "Voulez-vous vraiment annuler la demande de signature ?",
       "keepRequest": "Non, garder la demande",
-      "yesCancel": "Oui, annuler"
+      "yesCancel": "Oui, annuler",
+      "terminateNotice": "La résiliation d'un bail changera son statut en « résilié » et déclenchera le traitement du dépôt de garantie. Cette action est irréversible.",
+      "terminationDate": "Date de résiliation",
+      "terminationDateHint": "Doit être comprise entre le {start} et le {end}",
+      "terminateReasonPlaceholder": "Indiquez le motif de résiliation de ce bail...",
+      "processRefund": "Traiter le remboursement du dépôt de garantie",
+      "refundAmount": "Montant du remboursement du dépôt",
+      "maxRefund": "Remboursement maximal : {amount}",
+      "terminateNotes": "Notes supplémentaires (facultatif)",
+      "terminateNotesPlaceholder": "Toute note supplémentaire sur cette résiliation...",
+      "terminating": "Résiliation...",
+      "terminateErrors": {
+        "dateRequired": "La date de résiliation est obligatoire",
+        "dateOutOfRange": "La date de résiliation doit être comprise entre les dates de début et de fin du bail",
+        "reasonRequired": "Le motif de résiliation est obligatoire",
+        "reasonTooShort": "Le motif de résiliation doit contenir au moins {min} caractères",
+        "reasonTooLong": "Le motif de résiliation ne doit pas dépasser {max} caractères",
+        "refundNegative": "Le montant du remboursement ne peut pas être négatif",
+        "refundExceedsDeposit": "Le montant du remboursement ne peut pas dépasser le dépôt de garantie"
+      }
     },
     "renewal": {
       "title": "Renouveler le bail",
@@ -1409,7 +1427,8 @@
       "notifySecurityDesc": "Envoyer une alerte à la sécurité en service au sujet du visiteur attendu",
       "entryNotes": "Notes d'entrée (facultatif)",
       "deliveryRequired": "Au moins un mode d'envoi doit être sélectionné",
-      "deliveryInfo": "Le code est envoyé immédiatement et expire à la fin de la période choisie. Votre visiteur le présente à la sécurité à l'entrée."
+      "deliveryInfo": "Le code est envoyé immédiatement et expire à la fin de la période choisie. Votre visiteur le présente à la sécurité à l'entrée.",
+      "hostNotes": "Note pour la sécurité"
     },
     "detail": {
       "title": "Détails du laissez-passer",
@@ -1471,7 +1490,11 @@
       "revokeReasonCount": "{count}/{max} caractères",
       "revokeConfirm": "Révoquer le laissez-passer",
       "revoking": "Révocation…",
-      "keepPass": "Conserver le laissez-passer"
+      "keepPass": "Conserver le laissez-passer",
+      "revokedTitle": "Laissez-passer révoqué",
+      "revokedMessage": "Le laissez-passer invité a été révoqué",
+      "revokeFailedTitle": "Erreur",
+      "revokeFailed": "Impossible de révoquer le laissez-passer"
     },
     "live": "Mises à jour en direct actives",
     "liveShort": "En direct"
@@ -2278,6 +2301,131 @@
       "smsOn": "Vous recevrez désormais des alertes par texto.",
       "smsOffTitle": "Messages texte désactivés",
       "smsOff": "Vous ne recevrez plus d'alertes par texto."
+    }
+  },
+  "pendingChanges": {
+    "unknownUser": "Utilisateur inconnu",
+    "fieldsModified": "{count, plural, one {# champ modifié} other {# champs modifiés}}",
+    "fieldsChanged": "{count, plural, one {# champ modifié} other {# champs modifiés}}",
+    "newFiles": "{count, plural, one {# nouveau fichier} other {# nouveaux fichiers}}",
+    "requestedBy": "Demandé par",
+    "by": "par",
+    "viewChanges": "Voir les modifications",
+    "bannerTitle": {
+      "property": "Cette propriété a des modifications en attente d'approbation",
+      "lease": "Ce bail a des modifications en attente d'approbation",
+      "unit": "Cette unité a des modifications en attente d'approbation",
+      "tenant": "Ce locataire a des modifications en attente d'approbation",
+      "other": "Cet élément a des modifications en attente d'approbation"
+    },
+    "reviewTitle": {
+      "property": "Examen des modifications de la propriété",
+      "lease": "Examen des modifications du bail",
+      "unit": "Examen des modifications de l'unité",
+      "other": "Examen des modifications"
+    },
+    "entityName": {
+      "property": "Propriété",
+      "lease": "Bail",
+      "leaseNumber": "Bail n° {number}",
+      "unit": "Unité"
+    },
+    "nameLabel": {
+      "property": "Nom de la propriété",
+      "lease": "Nom du bail",
+      "unit": "Nom de l'unité"
+    },
+    "current": "Actuel",
+    "proposed": "Proposé",
+    "notSet": "Non défini",
+    "yes": "Oui",
+    "no": "Non",
+    "newFilesTitle": "Nouveaux fichiers (en attente d'approbation)",
+    "document": "Document",
+    "approvalFailed": "Échec de l'approbation",
+    "approvalFailedMessage": "Impossible d'approuver les modifications. Veuillez réessayer.",
+    "rejectionFailed": "Échec du refus",
+    "rejectionFailedMessage": "Impossible de refuser les modifications. Veuillez réessayer.",
+    "approvalNotes": "Notes d'approbation (facultatif)",
+    "approvalNotesPlaceholder": "Ajoutez des notes sur cette approbation...",
+    "rejectionReason": "Motif du refus (obligatoire)",
+    "rejectionReasonPlaceholder": "Veuillez indiquer pourquoi ces modifications sont refusées...",
+    "cancel": "Annuler",
+    "reject": "Refuser les modifications",
+    "approve": "Approuver les modifications",
+    "back": "Retour",
+    "confirmRejection": "Confirmer le refus",
+    "fields": {
+      "specifications": {
+        "bedrooms": "Chambres",
+        "bathrooms": "Salles de bain",
+        "totalArea": "Superficie totale",
+        "lotSize": "Superficie du terrain",
+        "floors": "Nombre d'étages",
+        "garageSpaces": "Places de garage",
+        "maxOccupants": "Nombre maximal d'occupants"
+      },
+      "fees": {
+        "rentAmount": "Loyer mensuel",
+        "managementFees": "Frais de gestion",
+        "securityDeposit": "Dépôt de garantie",
+        "currency": "Devise",
+        "rentDueDay": "Jour d'échéance du loyer"
+      },
+      "financialDetails": {
+        "rentAmount": "Loyer mensuel",
+        "managementFees": "Frais de gestion",
+        "securityDeposit": "Dépôt de garantie",
+        "currency": "Devise",
+        "rentDueDay": "Jour d'échéance du loyer"
+      },
+      "address": {
+        "fullAddress": "Adresse complète",
+        "street": "Adresse",
+        "city": "Ville",
+        "state": "Province/État",
+        "country": "Pays",
+        "zipCode": "Code postal"
+      },
+      "duration": {
+        "startDate": "Date de début du bail",
+        "endDate": "Date de fin du bail",
+        "leaseTerm": "Durée du bail",
+        "renewalOptions": "Options de renouvellement"
+      },
+      "tenant": {
+        "fullname": "Nom du locataire",
+        "email": "Courriel du locataire",
+        "phone": "Téléphone du locataire",
+        "emergencyContact": "Contact d'urgence"
+      },
+      "coTenants": {
+        "fullname": "Nom du locataire",
+        "email": "Courriel du locataire",
+        "phone": "Téléphone du locataire",
+        "emergencyContact": "Contact d'urgence"
+      },
+      "property": {
+        "name": "Nom de la propriété",
+        "address": "Adresse de la propriété"
+      },
+      "amenities": {
+        "parking": "Stationnement disponible",
+        "pool": "Piscine",
+        "gym": "Centre de conditionnement",
+        "laundry": "Buanderie",
+        "elevator": "Ascenseur",
+        "balcony": "Balcon/Terrasse",
+        "storage": "Espace de rangement",
+        "petFriendly": "Animaux acceptés"
+      },
+      "description": "Description",
+      "propertyType": "Type de propriété",
+      "status": "Statut",
+      "occupancyStatus": "Statut d'occupation",
+      "yearBuilt": "Année de construction",
+      "leaseNumber": "Numéro de bail",
+      "unitNumber": "Numéro d'unité"
     }
   }
 }

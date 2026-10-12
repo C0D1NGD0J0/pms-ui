@@ -29,6 +29,7 @@ export interface IClientContactInfo {
 
 export interface IClientCompanyProfile {
   legalEntityName?: string;
+  companyAddress?: string;
   tradingName?: string;
   companyEmail?: string;
   registrationNumber?: string;
@@ -57,6 +58,7 @@ export interface IClientSettings {
   timeZone: string;
   lang: string;
   vendorPayoutMode?: "express" | "platform_hold";
+  defaultCurrency?: string;
   tenantFeatures?: ITenantFeatureSettings;
   requireDepositRefundApproval?: boolean;
 }
