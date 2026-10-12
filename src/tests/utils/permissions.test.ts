@@ -326,6 +326,14 @@ describe("permissions", () => {
       expect(canStaffAccessNav("accounting", "leases")).toBe(true);
     });
 
+    it("accounting can access properties", () => {
+      expect(canStaffAccessNav("accounting", "properties")).toBe(true);
+    });
+
+    it("accounting cannot access vendors", () => {
+      expect(canStaffAccessNav("accounting", "users.vendors")).toBe(false);
+    });
+
     it("accounting cannot access service_requests", () => {
       expect(canStaffAccessNav("accounting", "service_requests")).toBe(false);
     });
@@ -342,6 +350,7 @@ describe("permissions", () => {
       expect(canStaffAccessNav("operations", "leases")).toBe(true);
       expect(canStaffAccessNav("operations", "payments")).toBe(true);
       expect(canStaffAccessNav("operations", "messages")).toBe(true);
+      expect(canStaffAccessNav("operations", "users.vendors")).toBe(true);
     });
 
     // ── Undefined / unknown department ─────────────────────────────────

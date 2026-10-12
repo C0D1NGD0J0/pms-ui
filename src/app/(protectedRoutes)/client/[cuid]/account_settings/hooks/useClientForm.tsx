@@ -4,12 +4,10 @@ import { useForm } from "@mantine/form";
 import { CLIENT_QUERY_KEYS } from "@src/utils";
 import { clientService } from "@services/client";
 import { IClient } from "@interfaces/client.interface";
-import { useCurrentUser } from "@hooks/useCurrentUser";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
-import { validateForm, parseError } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { extractChanges, validateForm, parseError } from "@utils/helpers";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import {
   UpdateClientDetailsFormData,
@@ -21,133 +19,64 @@ interface UseClientFormProps {
   cuid: string;
 }
 
-// Locked by the API once a payment processor exists; sending them at all is rejected.
-export const PROCESSOR_LOCKED_COMPANY_FIELDS = [
-  "companyAddress",
-  "legalEntityName",
-  "registrationNumber",
-] as const;
-
-// Mirrors the API's SUPER_ADMIN_ONLY_CLIENT_FIELDS: only client:update holders may send these.
-export const SUPER_ADMIN_ONLY_CLIENT_FIELDS = {
-  companyProfile: ["legalEntityName", "registrationNumber", "companyAddress"],
-  settings: [
-    "defaultCurrency",
-    "vendorPayoutMode",
-    "requireDepositRefundApproval",
-  ],
-  topLevel: ["dataProcessingConsent"],
-} as const;
-
-const omitKeys = <T extends object>(source: T, keys: readonly string[]): T =>
-  Object.fromEntries(
-    Object.entries(source).filter(([key]) => !keys.includes(key))
-  ) as T;
-
-// The API returns more fields than the form types declare (e.g. companyAddress, defaultCurrency)
-const readField = (source: object | undefined, key: string): unknown =>
-  (source as Record<string, unknown> | undefined)?.[key];
+const toFormValues = (clientData: IClient): UpdateClientDetailsFormData => ({
+  displayName: clientData.displayName || "",
+  dataProcessingConsent: clientData.dataProcessingConsent,
+  companyProfile: clientData.companyProfile,
+  settings: clientData.settings,
+});
 
 /**
- * Strips processor-locked fields from the update payload: always when a payment
- * processor exists, otherwise only when unchanged (sending them back is a no-op
- * and processor status isn't exposed to every admin role). Callers without
- * client:update never send super-admin-only fields (the API rejects them).
+ * Only fields the user edited are sent. Processor-locked and super-admin-only fields are
+ * disabled in the UI, so they never differ from the saved values.
  */
 export const buildClientUpdatePayload = (
-  values: UpdateClientDetailsFormData,
-  clientData: IClient,
-  hasPaymentProcessor: boolean,
-  canEditSuperAdminFields: boolean
-): UpdateClientDetailsFormData => {
-  const payload = { ...values };
-
-  if (values.companyProfile) {
-    const lockedCompanyFields = PROCESSOR_LOCKED_COMPANY_FIELDS.filter(
-      (field) =>
-        hasPaymentProcessor ||
-        readField(values.companyProfile, field) ===
-          readField(clientData.companyProfile, field)
-    );
-    payload.companyProfile = omitKeys(
-      values.companyProfile,
-      lockedCompanyFields
-    );
-  }
-
-  if (values.settings) {
-    const isCurrencyUnchanged =
-      readField(values.settings, "defaultCurrency") ===
-      readField(clientData.settings, "defaultCurrency");
-    if (hasPaymentProcessor || isCurrencyUnchanged) {
-      payload.settings = omitKeys(values.settings, ["defaultCurrency"]);
-    }
-  }
-
-  if (canEditSuperAdminFields) return payload;
-
-  const adminPayload = omitKeys(
-    payload,
-    SUPER_ADMIN_ONLY_CLIENT_FIELDS.topLevel
-  );
-  if (adminPayload.companyProfile) {
-    adminPayload.companyProfile = omitKeys(
-      adminPayload.companyProfile,
-      SUPER_ADMIN_ONLY_CLIENT_FIELDS.companyProfile
-    );
-  }
-  if (adminPayload.settings) {
-    adminPayload.settings = omitKeys(
-      adminPayload.settings,
-      SUPER_ADMIN_ONLY_CLIENT_FIELDS.settings
-    );
-  }
-  return adminPayload;
-};
+  savedValues: UpdateClientDetailsFormData,
+  values: UpdateClientDetailsFormData
+): UpdateClientDetailsFormData =>
+  (extractChanges(savedValues, values) ?? {}) as UpdateClientDetailsFormData;
 
 export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   const { openNotification } = useNotification();
-  const { user } = useCurrentUser();
-  const hasPaymentProcessor = !!user?.paymentProcessor?.isSetup;
-  const { canEditClient } = useUnifiedPermissions();
-  const canEditSuperAdminFields = canEditClient();
   const queryClient = useQueryClient();
   const [lastManualSave, setLastManualSave] = useState<Date | null>(null);
   const [lastAutoSave, setLastAutoSave] = useState<Date | null>(null);
-  const lastSavedValues = useRef<UpdateClientDetailsFormData | null>(null);
+  const savedValues = useRef<UpdateClientDetailsFormData>(
+    toFormValues(clientData)
+  );
 
   const form = useForm<UpdateClientDetailsFormData>({
     validate: zodResolver(updateClientDetailsSchema),
-    initialValues: {
-      displayName: clientData.displayName || "",
-      dataProcessingConsent: clientData.dataProcessingConsent,
-      companyProfile: clientData.companyProfile,
-      settings: clientData.settings,
-    },
+    initialValues: savedValues.current,
     validateInputOnBlur: true,
     validateInputOnChange: true,
   });
 
   useEffect(() => {
     if (clientData.displayName) {
-      form.setValues({
-        displayName: clientData.displayName || "",
-        dataProcessingConsent: clientData.dataProcessingConsent,
-        companyProfile: clientData.companyProfile,
-        settings: clientData.settings,
-      });
-      form.resetDirty();
+      savedValues.current = toFormValues(clientData);
+      form.setValues(savedValues.current);
+      form.resetDirty(savedValues.current);
     }
   }, [clientData.displayName]);
   const hasUnsavedChanges = form.isDirty();
 
+  const markSaved = (values: UpdateClientDetailsFormData) => {
+    savedValues.current = values;
+    form.resetDirty(values);
+  };
+
+  const saveChanges = (values: UpdateClientDetailsFormData) =>
+    clientService.updateClient(
+      cuid,
+      buildClientUpdatePayload(savedValues.current, values)
+    );
+
   const autoSaveMutation = useMutation({
-    mutationFn: (data: UpdateClientDetailsFormData) =>
-      clientService.updateClient(cuid, data),
-    onSuccess: (data, variables) => {
+    mutationFn: saveChanges,
+    onSuccess: (_data, values) => {
       setLastAutoSave(new Date());
-      lastSavedValues.current = variables;
-      form.resetDirty();
+      markSaved(values);
       openNotification("success", "Auto-saved", "Changes saved automatically");
       queryClient.invalidateQueries({
         queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
@@ -161,14 +90,11 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   });
 
   const manualSaveMutation = useMutation({
-    mutationFn: (data: UpdateClientDetailsFormData) =>
-      clientService.updateClient(cuid, data),
-    onSuccess: (data, variables) => {
+    mutationFn: saveChanges,
+    onSuccess: (_data, values) => {
       setLastManualSave(new Date());
       setLastAutoSave(null);
-      lastSavedValues.current = variables;
-
-      form.resetDirty();
+      markSaved(values);
       openNotification(
         "success",
         "Saved Successfully",
@@ -202,22 +128,8 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
       throw new Error("Please fix validation errors before switching tabs");
     }
 
-    return autoSaveMutation.mutateAsync(
-      buildClientUpdatePayload(
-        form.values,
-        clientData,
-        hasPaymentProcessor,
-        canEditSuperAdminFields
-      )
-    );
-  }, [
-    hasUnsavedChanges,
-    form,
-    autoSaveMutation,
-    clientData,
-    hasPaymentProcessor,
-    canEditSuperAdminFields,
-  ]);
+    return autoSaveMutation.mutateAsync(form.getValues());
+  }, [hasUnsavedChanges, form, autoSaveMutation]);
 
   const triggerManualSave = useCallback(async () => {
     if (!hasUnsavedChanges) {
@@ -235,39 +147,19 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     )
       return;
 
-    return manualSaveMutation.mutateAsync(
-      buildClientUpdatePayload(
-        form.values,
-        clientData,
-        hasPaymentProcessor,
-        canEditSuperAdminFields
-      )
-    );
-  }, [
-    hasUnsavedChanges,
-    form,
-    manualSaveMutation,
-    openNotification,
-    clientData,
-    hasPaymentProcessor,
-    canEditSuperAdminFields,
-  ]);
+    return manualSaveMutation.mutateAsync(form.getValues());
+  }, [hasUnsavedChanges, form, manualSaveMutation, openNotification]);
 
   const revertChanges = useCallback(() => {
-    form.setValues({
-      displayName: clientData.displayName || "",
-      dataProcessingConsent: clientData.dataProcessingConsent,
-      companyProfile: clientData.companyProfile,
-      settings: clientData.settings,
-    });
-    form.resetDirty();
+    form.setValues(savedValues.current);
+    form.resetDirty(savedValues.current);
     form.clearErrors();
     openNotification(
       "info",
       "Changes Reverted",
       "All unsaved changes have been discarded"
     );
-  }, [form, clientData, openNotification]);
+  }, [form, openNotification]);
 
   const getFieldStatus = useCallback(
     (fieldName: string) => {
