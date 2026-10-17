@@ -71,10 +71,8 @@ class ClientService {
       {},
       { ...this.axiosConfig, formId: "identity-verification" }
     );
-    return result.data as {
-      success: boolean;
-      data: { url: string; sessionId: string };
-    };
+    // The wrapper already returns the response body ({ success, data }); hand back the session
+    return result.data as { url: string; sessionId: string };
   }
 
   async updatePaymentSettings(

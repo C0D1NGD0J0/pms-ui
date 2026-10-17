@@ -3,6 +3,8 @@
 import { TourId } from "@src/tours";
 import { useForm } from "@mantine/form";
 import { useTour } from "@hooks/useTour";
+import { EventTypes } from "@services/events";
+import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
@@ -53,6 +55,10 @@ export function useVisitorRequestsLogic({
   const isSecurityStaff =
     permissions.isStaff && permissions.inDepartment(["security"]);
   const isAdminOrManager = permissions.isAdmin || permissions.isManager;
+
+  useEvent(EventTypes.GUEST_PASS_UPDATED, () => {
+    invalidateGuestPassQueries(queryClient, cuid);
+  });
 
   // ── State ───────────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState("allPasses");

@@ -22,30 +22,6 @@ export interface RegisterConfig {
   currency?: string;
 }
 
-// TEMP: demo account (demo-video/fixtures/demo-data.json → accounts.canada) for
-// manually testing signup. Dev-only so it can never ship; remove when done.
-const DEV_SIGNUP_PREFILL =
-  process.env.NODE_ENV === "development"
-    ? {
-        firstName: "Nacho",
-        lastName: "Libre",
-        email: "nacho.libre@nachoproperties.ca",
-        password: "NachoLibre123!",
-        cpassword: "NachoLibre123!",
-        location: "Toronto, Ontario, Canada",
-        phoneNumber: "+14165550100",
-        displayName: "Nacho Properties",
-        companyProfile: {
-          tradingName: "Nacho Properties",
-          legalEntityName: "Nacho Properties Inc.",
-          website: "https://nachoproperties.ca",
-          companyEmail: "legal@nachoproperties.ca",
-          companyPhone: "+14165550100",
-          companyAddress: "88 Kensington Avenue, Toronto, ON M5T 2K2, Canada",
-        },
-      }
-    : {};
-
 export function useRegisterLogic(config?: RegisterConfig) {
   const { handleMutationError } = useErrorHandler();
   const { mutateAsync, isPending } = useMutation({
@@ -98,7 +74,6 @@ export function useRegisterLogic(config?: RegisterConfig) {
       },
       termsAccepted: false as unknown as true,
       dataProcessingConsent: false as unknown as true,
-      ...DEV_SIGNUP_PREFILL,
     },
     validate: zodResolver(SignupSchema) as any,
   });

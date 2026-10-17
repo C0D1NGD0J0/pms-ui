@@ -67,6 +67,12 @@ jest.mock("@services/events/eventSystem", () => ({
     GET_CURRENT_USER: "GET_CURRENT_USER",
     LEASE_UPDATED: "LEASE_UPDATED",
     PAYMENT_METHOD_UPDATED: "PAYMENT_METHOD_UPDATED",
+    INSPECTION_UPDATED: "INSPECTION_UPDATED",
+    METRICS_UPDATED: "METRICS_UPDATED",
+    REPORT_READY: "REPORT_READY",
+    IDENTITY_VERIFIED: "IDENTITY_VERIFIED",
+    IDENTITY_REQUIRES_INPUT: "IDENTITY_REQUIRES_INPUT",
+    GUEST_PASS_UPDATED: "GUEST_PASS_UPDATED",
   },
   events: { publish: jest.fn() },
 }));
@@ -124,6 +130,96 @@ beforeEach(() => {
   const { result } = renderHook(() => useSSENotificationActions());
   act(() => {
     result.current.disconnectStreams();
+  });
+});
+
+// ── resource-event contract → domain events ──────────────────────────────────
+
+describe("resource-event publishes domain events per the SSE contract", () => {
+  const { events } = jest.requireMock("@services/events/eventSystem");
+  const publishCalls = () => (events.publish as jest.Mock).mock.calls;
+  const publishedTypes = () => publishCalls().map(([type]) => type);
+
+  it.each([
+    ["maintenance", "updated", ["MAINTENANCE_UPDATED"]],
+    ["inspection", "report-ready", ["INSPECTION_UPDATED"]],
+    ["lease", "status-changed", ["LEASE_UPDATED"]],
+    ["invoice", "document-attached", ["PAYMENT_UPDATED"]],
+    ["payment", "payment-method-updated", ["PAYMENT_METHOD_UPDATED"]],
+    ["report", "ready", ["REPORT_READY"]],
+    ["guestPass", "created", ["GUEST_PASS_UPDATED"]],
+    ["identity", "verified", ["IDENTITY_VERIFIED", "GET_CURRENT_USER"]],
+    ["identity", "requires-input", ["IDENTITY_REQUIRES_INPUT"]],
+    ["payout", "verified", ["GET_CURRENT_USER"]],
+    ["clientSettings", "tenant-features-updated", ["GET_CURRENT_USER"]],
+  ])("personal stream: %s/%s → %j", (resource, action, expected) => {
+    setupStreams();
+    act(() => {
+      mockPersonalSource.dispatch("resource-event", { resource, action });
+    });
+    expect(publishedTypes()).toEqual(expected);
+  });
+
+  it("announcement stream uses the same map (e.g. guest pass broadcast to managers)", () => {
+    setupStreams();
+    act(() => {
+      mockAnnouncementsSource.dispatch("resource-event", {
+        resource: "guestPass",
+        action: "created",
+        resourceUId: "vp-1",
+      });
+    });
+    expect(publishedTypes()).toEqual(["GUEST_PASS_UPDATED"]);
+  });
+
+  it("passes the payload through, except GET_CURRENT_USER which gets null", () => {
+    setupStreams();
+    const payload = { resource: "identity", action: "verified", cuid: "c-1" };
+    act(() => {
+      mockPersonalSource.dispatch("resource-event", payload);
+    });
+    expect(publishCalls()).toEqual([
+      ["IDENTITY_VERIFIED", payload],
+      ["GET_CURRENT_USER", null],
+    ]);
+  });
+
+  it("subscription keeps its own handling and opens the payment modal", () => {
+    const { state } = setupStreams();
+    act(() => {
+      mockPersonalSource.dispatch("resource-event", {
+        resource: "subscription",
+        action: "REFETCH_CURRENT_USER",
+        eventType: "subscription_activated",
+        message: "Welcome",
+      });
+    });
+    expect(publishCalls()).toEqual([["GET_CURRENT_USER", null]]);
+    expect(state.current.subscriptionInfo).toMatchObject({
+      showPaymentModal: true,
+      paymentStatus: "success",
+    });
+  });
+
+  it("warns about unknown resources instead of dropping them silently", () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    setupStreams();
+    act(() => {
+      mockPersonalSource.dispatch("resource-event", {
+        resource: "somethingNew",
+        action: "x",
+      });
+    });
+    expect(events.publish).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("somethingNew"));
+    warn.mockRestore();
+  });
+
+  it("malformed payloads are ignored without throwing", () => {
+    setupStreams();
+    const handler = mockPersonalSource.listeners.get("resource-event")!;
+    expect(() => handler({ data: "not-json" })).not.toThrow();
+    expect(events.publish).not.toHaveBeenCalled();
   });
 });
 

@@ -3,8 +3,9 @@
 import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
 import { useTour } from "@hooks/useTour";
+import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
-import { useQuery } from "@tanstack/react-query";
+import { useEvent } from "@hooks/event/useEvent";
 import { useEntitlements } from "@hooks/contexts";
 import { useTranslations, useLocale } from "next-intl";
 import { canStaffAccessNav } from "@utils/permissions";
@@ -13,7 +14,9 @@ import { formatCurrency } from "@utils/currencyMapper";
 import { guestPassService } from "@services/guestPass";
 import type { Lease } from "@interfaces/lease.interface";
 import { inspectionService } from "@services/inspection";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { invalidateGuestPassQueries } from "@hooks/useRevokeGuestPass";
 import { maintenanceService, rawToListItem } from "@services/maintenance";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import type { IInspectionListItem } from "@interfaces/inspection.interface";
@@ -28,11 +31,16 @@ import { useDashboardStats } from "./useDashboardStats";
 export function useDashboardLogic(cuid: string) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
+  const queryClient = useQueryClient();
   const { user } = useCurrentUser();
   const { isSuperAdmin, isStaff } = useUnifiedPermissions();
   const { getUsageInfo, status: subStatus, hasFeature } = useEntitlements();
 
   const { data: stats, isLoading, isError } = useDashboardStats(cuid);
+
+  useEvent(EventTypes.GUEST_PASS_UPDATED, () => {
+    invalidateGuestPassQueries(queryClient, cuid);
+  });
 
   // Staff only load widgets their department can open (otherwise the API answers 403)
   const staffDepartment = user?.employeeInfo?.department;

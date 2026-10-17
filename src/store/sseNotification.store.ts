@@ -6,8 +6,30 @@ import {
   NotificationFilters,
   INotification,
 } from "@interfaces/notification.interface";
+import {
+  getDomainEventsForResource,
+  IResourceEvent,
+} from "@services/events/sseContract";
 
 type ConnectionStatus = "disconnected" | "connecting" | "connected" | "error";
+
+/** Fans a `resource-event` payload out to the app's domain events. */
+const publishResourceEvent = (data: IResourceEvent) => {
+  const domainEvents = getDomainEventsForResource(data);
+  if (!domainEvents) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(
+        `[SSE] Unhandled resource-event resource "${data?.resource}" — add it to sseContract.ts`
+      );
+    }
+    return;
+  }
+  // GET_CURRENT_USER subscribers treat a payload with a cuid as an account
+  // switch, so refetch signals must publish null.
+  domainEvents.forEach((type) =>
+    events.publish(type, type === EventTypes.GET_CURRENT_USER ? null : data)
+  );
+};
 
 interface SubscriptionInfo {
   showPaymentModal: boolean;
@@ -176,6 +198,7 @@ const useSSENotificationStore = create<NotificationState>()(
                 csv_invitation_import: "User CSV import",
                 csv_property_validation: "Property CSV validation",
                 csv_property_import: "Property CSV import",
+                unit_batch_create: "Unit creation",
               };
               const jobTypeLabel =
                 JOB_TYPE_LABELS[jobUpdate.jobType] ||
@@ -226,51 +249,33 @@ const useSSENotificationStore = create<NotificationState>()(
           newPersonalSource.addEventListener("resource-event", (event) => {
             try {
               const data = JSON.parse(event.data);
-              switch (data.resource) {
-                case "maintenance":
-                  events.publish(EventTypes.MAINTENANCE_UPDATED, data);
-                  break;
-                case "inspection":
-                  events.publish(EventTypes.INSPECTION_UPDATED, data);
-                  break;
-                case "lease":
-                  events.publish(EventTypes.LEASE_UPDATED, data);
-                  break;
-                case "invoice":
-                  events.publish(EventTypes.PAYMENT_UPDATED, data);
-                  break;
-                case "payment":
-                  events.publish(EventTypes.PAYMENT_METHOD_UPDATED, data);
-                  break;
-                case "report":
-                  events.publish(EventTypes.REPORT_READY, data);
-                  break;
-                case "subscription":
-                  if (data.action === "REFETCH_CURRENT_USER") {
-                    get().actions.handleSubscriptionUpdate(data);
-                    events.publish(EventTypes.GET_CURRENT_USER, null);
-                    const paymentEventTypes = new Set([
-                      "subscription_activated",
-                      "subscription_renewed",
-                      "payment_failed",
-                    ]);
-                    if (paymentEventTypes.has(data.eventType)) {
-                      const isSuccess =
-                        data.eventType === "subscription_activated" ||
-                        data.eventType === "subscription_renewed";
-                      set({
-                        subscriptionInfo: {
-                          showPaymentModal: true,
-                          paymentStatus: isSuccess ? "success" : "failed",
-                          paymentMessage: data.message || "",
-                          eventType: data.eventType,
-                          subscription: data.subscription,
-                        },
-                      });
-                    }
+              if (data.resource === "subscription") {
+                if (data.action === "REFETCH_CURRENT_USER") {
+                  get().actions.handleSubscriptionUpdate(data);
+                  events.publish(EventTypes.GET_CURRENT_USER, null);
+                  const paymentEventTypes = new Set([
+                    "subscription_activated",
+                    "subscription_renewed",
+                    "payment_failed",
+                  ]);
+                  if (paymentEventTypes.has(data.eventType)) {
+                    const isSuccess =
+                      data.eventType === "subscription_activated" ||
+                      data.eventType === "subscription_renewed";
+                    set({
+                      subscriptionInfo: {
+                        showPaymentModal: true,
+                        paymentStatus: isSuccess ? "success" : "failed",
+                        paymentMessage: data.message || "",
+                        eventType: data.eventType,
+                        subscription: data.subscription,
+                      },
+                    });
                   }
-                  break;
+                }
+                return;
               }
+              publishResourceEvent(data);
             } catch {
               // Malformed payload — discard silently to keep the EventSource alive.
             }
@@ -339,18 +344,11 @@ const useSSENotificationStore = create<NotificationState>()(
             }
           });
 
-          // Handle resource-event broadcasts sent to PM roles (e.g. ai-analysis-ready).
-          // These use the same event-type as individual streams but arrive on the
-          // announcement channel, so we need a separate listener here.
+          // Role-targeted resource-event broadcasts (e.g. ai-analysis-ready,
+          // guest pass created) — same contract as the personal stream.
           newAnnouncementsSource.addEventListener("resource-event", (event) => {
             try {
-              const data = JSON.parse(event.data);
-              if (data.resource === "maintenance") {
-                events.publish(EventTypes.MAINTENANCE_UPDATED, data);
-              }
-              if (data.resource === "inspection") {
-                events.publish(EventTypes.INSPECTION_UPDATED, data);
-              }
+              publishResourceEvent(JSON.parse(event.data));
             } catch {
               // malformed event — ignore
             }
