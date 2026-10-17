@@ -104,6 +104,28 @@ export const formatCurrency = (
 };
 
 /**
+ * Roughly how many units of each currency make one US dollar — mirrors the API's
+ * currency.utils. Only used to scale sanity limits, never to convert amounts.
+ */
+const UNITS_PER_USD: Record<string, number> = {
+  CAD: 1.4,
+  AUD: 1.5,
+  SGD: 1.4,
+  AED: 3.7,
+  BRL: 5.5,
+  CNY: 7.2,
+  ZAR: 18,
+  MXN: 20,
+  INR: 85,
+  JPY: 150,
+  NGN: 1600,
+};
+
+/** A limit set in US dollars, expressed in the given currency. */
+export const scaleUsdLimit = (usdLimit: number, currency?: string): number =>
+  Math.round(usdLimit * (UNITS_PER_USD[currency?.toUpperCase() ?? ""] ?? 1));
+
+/**
  * Converts cents to dollars for form display (without currency symbol)
  * @param cents - Amount in cents
  * @returns Formatted string with 2 decimal places (e.g., "1800.00")

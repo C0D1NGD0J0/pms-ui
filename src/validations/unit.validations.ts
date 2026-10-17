@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { unitTypeRules } from "@utils/constants";
+import { scaleUsdLimit } from "@utils/currencyMapper";
 import {
   UnitStatusEnum,
   UnitTypeEnum,
@@ -83,28 +84,42 @@ export function createUnitSchema(unitType: UnitType) {
         ]).default(1),
   });
 
-  const feesSchema = z.object({
-    currency: z
-      .enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"])
-      .default("USD"),
-    rentAmount: createNumericField(0, 1000000, "rentAmount", [
-      "Rent amount is required",
-      "Rent amount cannot exceed 1000000",
-    ]).refine((val) => {
-      if (isRequired("fees.rentAmount") || isRequired("rentAmount")) {
-        return val > 0;
+  const MAX_RENT_USD = 1000000;
+  const feesSchema = z
+    .object({
+      // Set from the property's currency (the account's); the API enforces it
+      currency: z.string().default("USD"),
+      rentAmount: createNumericField(0, undefined, "rentAmount", [
+        "Rent amount is required",
+      ]).refine((val) => {
+        if (isRequired("fees.rentAmount") || isRequired("rentAmount")) {
+          return val > 0;
+        }
+        return true;
+      }, `Rent amount is required for ${unitType} units`),
+      securityDeposit: createNumericField(0, undefined, "securityDeposit", [
+        "Security deposit is required",
+      ]).refine((val) => {
+        if (
+          isRequired("fees.securityDeposit") ||
+          isRequired("securityDeposit")
+        ) {
+          return val > 0;
+        }
+        return true;
+      }, `Security deposit is required for ${unitType} units`),
+    })
+    .superRefine((fees, ctx) => {
+      // The limit is set in US dollars and scaled to the unit's currency
+      const maxRent = scaleUsdLimit(MAX_RENT_USD, fees.currency);
+      if (fees.rentAmount > maxRent) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Rent amount cannot exceed ${maxRent}`,
+          path: ["rentAmount"],
+        });
       }
-      return true;
-    }, `Rent amount is required for ${unitType} units`),
-    securityDeposit: createNumericField(0, undefined, "securityDeposit", [
-      "Security deposit is required",
-    ]).refine((val) => {
-      if (isRequired("fees.securityDeposit") || isRequired("securityDeposit")) {
-        return val > 0;
-      }
-      return true;
-    }, `Security deposit is required for ${unitType} units`),
-  });
+    });
 
   const amenitiesSchema = z.object({
     airConditioning: z.boolean().default(false),

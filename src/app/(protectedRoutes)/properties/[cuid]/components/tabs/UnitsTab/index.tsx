@@ -1,8 +1,8 @@
 import { useAuth } from "@store/index";
-import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
+import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
@@ -180,18 +180,25 @@ export function UnitsTab({ property }: Props) {
     if (hasUnitCapacity()) setIsCsvModalOpen(true);
   };
 
-  const csvUploadModal = (
-    <CsvUploadModal
-      isOpen={isCsvModalOpen}
-      onClose={() => setIsCsvModalOpen(false)}
-      config={getUnitCsvUploadConfig(
+  // Stable config keeps the modal's job-completion callback memoized across renders
+  const csvUploadConfig = useMemo(
+    () =>
+      getUnitCsvUploadConfig(
         client?.cuid || "",
         property.pid,
         tCsv,
         ({ action, stage }) => {
           if (action === "import" && stage === "completed") refreshUnits();
         }
-      )}
+      ),
+    [client?.cuid, property.pid, tCsv, refreshUnits]
+  );
+
+  const csvUploadModal = (
+    <CsvUploadModal
+      isOpen={isCsvModalOpen}
+      onClose={() => setIsCsvModalOpen(false)}
+      config={csvUploadConfig}
     />
   );
 
