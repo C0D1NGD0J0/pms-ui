@@ -1,4 +1,5 @@
 import { propertyService } from "@services/index";
+import { CsvJobOutcome } from "@interfaces/csv.interface";
 import { CsvUploadConfig } from "@components/CsvUploadModal";
 
 /**
@@ -11,9 +12,11 @@ import { CsvUploadConfig } from "@components/CsvUploadModal";
  */
 export function getPropertyCsvUploadConfig(
   cuid: string,
-  t: (key: string) => string
+  t: (key: string) => string,
+  onJobComplete?: (outcome: CsvJobOutcome) => void
 ): CsvUploadConfig {
   return {
+    onJobComplete,
     title: t("title"),
     description: t("description"),
     templateUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/v1/properties/${cuid}/csv/template`,

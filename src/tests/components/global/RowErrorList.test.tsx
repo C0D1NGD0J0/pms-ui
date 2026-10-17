@@ -45,4 +45,21 @@ describe("RowErrorList", () => {
     render(<RowErrorList errors={["one"]} errorCount={7} />);
     expect(screen.getByText("Errors (7):")).toBeInTheDocument();
   });
+
+  it("omits the row label for errors not tied to a file row (row 0)", () => {
+    render(
+      <RowErrorList
+        isJobError
+        errors={[
+          {
+            rowNumber: 0,
+            errors: [{ field: "property", error: '"AB": name too short' }],
+          },
+        ]}
+      />
+    );
+
+    expect(screen.queryByText("Row 0:")).not.toBeInTheDocument();
+    expect(screen.getByText('"AB": name too short')).toBeInTheDocument();
+  });
 });

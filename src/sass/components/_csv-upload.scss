@@ -284,7 +284,7 @@
 
   &__label {
     font-weight: 500;
-    font-size: $fs-sm;
+    font-size: $fs-base;
     white-space: nowrap;
     text-transform: lowercase;
     color: themeColor("primary");
@@ -314,12 +314,12 @@
   &__intro {
     color: themeColor("grey");
     margin-bottom: $space-md;
-    font-size: $fs-base;
+    font-size: $fs-md;
   }
 }
 
 .csv-wizard-loading {
-  font-size: 0.85rem;
+  font-size: $fs-sm;
   color: themeColor("grey");
   margin-right: auto;
 }
@@ -354,10 +354,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: $space-sm;
-    height: $space-sm;
+    width: 3.6rem;
+    height: 3.6rem;
     border-radius: 50%;
-    font-size: $fs-base;
+    font-size: $fs-lg;
     color: themeColor("brand-ink");
     background-color: themeColor("brand-ink", 0.1);
   }
@@ -399,9 +399,10 @@
   }
 
   &__label {
-    font-size: $fs-sm;
-    font-weight: $fw-light;
+    font-size: $fs-base;
+    font-weight: $fw-bold;
     text-align: center;
+    color: themeColor("primary");
   }
 }
 
@@ -411,14 +412,14 @@
   border-left: 3px solid themeColor("warning");
   border-radius: $border-radius-md;
   padding: $space-sm $space-md;
-  font-size: 0.9rem;
+  font-size: $fs-base;
   margin-bottom: $space-md;
 }
 
 .csv-mapping-table {
   border: 1px solid themeColor("light-grey", 0.5);
   border-radius: $border-radius-lg;
-  max-height: 22rem;
+  max-height: 40rem;
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -428,7 +429,7 @@
     gap: $space-md;
     padding: $space-sm $space-md;
     background-color: themeColor("off-white");
-    font-size: 0.8rem;
+    font-size: $fs-sm;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -454,7 +455,7 @@
   }
 
   &__source {
-    font-size: 0.95rem;
+    font-size: $fs-base;
     font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -463,7 +464,7 @@
 
   &__sample {
     color: themeColor("grey");
-    font-size: 0.9rem;
+    font-size: $fs-base;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -490,36 +491,106 @@
     }
   }
 
+  &__hint {
+    max-width: 44rem;
+    margin: $space-sm auto 0;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+
+  // Finished state: centered summary, then stat cards, then row errors
+  &--success,
+  &--warning,
+  &--error {
+    padding: $space-md 0;
+  }
+
+  &--success {
+    --csv-result-tone: #{themeColor("success")};
+    --csv-result-tone-soft: #{themeColor("success", 0.12)};
+  }
+
+  &--warning {
+    --csv-result-tone: #{themeColor("warning")};
+    --csv-result-tone-soft: #{themeColor("warning", 0.18)};
+  }
+
+  &--error {
+    --csv-result-tone: #{themeColor("danger")};
+    --csv-result-tone-soft: #{themeColor("danger", 0.1)};
+  }
+
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-sm;
+    text-align: center;
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    border-radius: 50%;
+    background-color: var(--csv-result-tone-soft);
+    color: var(--csv-result-tone);
+
+    i {
+      font-size: 3.2rem;
+    }
+  }
+
+  &__title {
+    margin: $space-sm 0 0;
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
   &__message {
-    margin: 0 0 $space-sm;
+    margin: 0;
+    max-width: 48rem;
+    font-size: $fs-base;
+    color: themeColor("grey");
   }
 
   &__stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-lg;
-    margin-top: $space-sm;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: $space-md;
+    margin-top: $space-lg;
   }
 
   &__stat {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    gap: $space-xs;
+    padding: $space-md;
+    border: 1px solid themeColor("light-grey", 0.6);
+    border-radius: $border-radius-lg;
+    background-color: themeColor("off-white");
 
     &-value {
-      font-size: 1.25rem;
+      font-size: $fs-xlg;
       font-weight: 700;
+      line-height: 1.2;
+      color: themeColor("primary");
     }
 
     &-label {
-      font-size: 0.75rem;
+      font-size: $fs-sm;
       color: themeColor("grey");
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
   }
 
   &__errors {
-    margin-top: $space-md;
+    margin-top: $space-lg;
   }
 }
 
@@ -532,7 +603,7 @@
   padding: $space-md;
 
   &__heading {
-    font-size: 0.9rem;
+    font-size: $fs-base;
     margin: 0 0 $space-sm;
     color: themeColor("warning");
   }
@@ -546,7 +617,7 @@
   &__item {
     padding: $space-sm 0;
     border-top: 1px dashed themeColor("warning", 0.25);
-    font-size: 0.85rem;
+    font-size: $fs-sm;
 
     &:first-child {
       border-top: none;
@@ -592,6 +663,11 @@
   .csv-platform-card {
     background-color: hslaGen($dark-surface);
     border-color: hslaGen($dark-border);
+  }
+
+  .csv-results-step__stat {
+    border-color: hslaGen($dark-border);
+    background-color: hslaGen($dark-elevated);
   }
 
   .csv-mapping-table {
