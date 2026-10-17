@@ -152,16 +152,16 @@ class SubscriptionService {
           };
           manualRecords?: {
             countThisPeriod: number;
-            quota: number;
-            remaining: number;
+            quota: number; // -1 = unlimited
+            remaining: number | null; // null when unlimited
             overageFeeCents: number;
             overageCount: number;
             projectedOverageCents: number;
           };
           reportGenerationUsage?: {
             countThisPeriod: number;
-            quota: number;
-            remaining: number;
+            quota: number; // -1 = unlimited
+            remaining: number | null; // null when unlimited
             percentUsed: number;
           };
         };

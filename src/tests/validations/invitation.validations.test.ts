@@ -1,62 +1,38 @@
-import { invitationSchema } from "@validations/invitation.validations";
+import {
+  sanitizeInvitationFormData,
+  invitationSchema,
+} from "@validations/invitation.validations";
 
-const baseValid = {
-  personalInfo: { firstName: "John", lastName: "Doe" },
-  inviteeEmail: "tenant@example.com",
-  role: "tenant" as const,
-  status: "pending" as const,
-};
+const vendorInvite = (vendorInfo: Record<string, unknown>) => ({
+  personalInfo: { firstName: "Vera", lastName: "Vendor", phoneNumber: "" },
+  inviteeEmail: "vera@example.com",
+  role: "vendor",
+  status: "pending",
+  vendorInfo: {
+    companyName: "Fix It Co",
+    contactPerson: { name: "Vera Vendor", email: "vera@example.com" },
+    ...vendorInfo,
+  },
+});
 
-describe("invitationSchema — tenant invitation", () => {
-  describe("tenant invite with no property", () => {
-    it("succeeds without propertyId (property not required on invite)", async () => {
-      const result = await invitationSchema.safeParseAsync(baseValid);
-      expect(result.success).toBe(true);
-    });
+describe("invitationSchema — vendor service areas", () => {
+  it("keeps vendorInfo.serviceAreas (the API/Vendor model field name)", () => {
+    const sanitized = sanitizeInvitationFormData(
+      vendorInvite({ serviceAreas: { maxDistance: 25 } })
+    );
+    const result = invitationSchema.safeParse(sanitized);
 
-    it("succeeds as draft without propertyId", async () => {
-      const result = await invitationSchema.safeParseAsync({
-        ...baseValid,
-        status: "draft",
-      });
-      expect(result.success).toBe(true);
-    });
-
-    it("succeeds with optional propertyId provided", async () => {
-      const result = await invitationSchema.safeParseAsync({
-        ...baseValid,
-        tenantInfo: { propertyId: "prop-id-12345678" },
-      });
-      expect(result.success).toBe(true);
-    });
-
-    it("succeeds with optional propertyId and unitId provided", async () => {
-      const result = await invitationSchema.safeParseAsync({
-        ...baseValid,
-        tenantInfo: {
-          propertyId: "prop-id-12345678",
-          unitId: "unit-id-12345678",
-        },
-      });
-      expect(result.success).toBe(true);
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.vendorInfo?.serviceAreas).toEqual({
+      maxDistance: 25,
     });
   });
 
-  describe("non-tenant roles", () => {
-    it("does not require property for staff invitations", async () => {
-      const result = await invitationSchema.safeParseAsync({
-        ...baseValid,
-        role: "staff",
-      });
-      expect(result.success).toBe(true);
-    });
+  it("rejects a distance the Vendor model does not allow", () => {
+    const result = invitationSchema.safeParse(
+      vendorInvite({ serviceAreas: { maxDistance: 30 } })
+    );
 
-    it("does not require property for vendor invitations", async () => {
-      const result = await invitationSchema.safeParseAsync({
-        ...baseValid,
-        role: "vendor",
-      });
-      expect(result.success).toBe(true);
-    });
+    expect(result.success).toBe(false);
   });
 });

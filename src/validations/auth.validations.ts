@@ -260,12 +260,12 @@ export const LoginSchema = z
     if (!hasPassword && !hasOtp) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Either password or verification code must be provided",
+        message: "Enter your password",
         path: ["password"],
       });
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Either password or verification code must be provided",
+        message: "Enter the 6-digit code",
         path: ["otp"],
       });
     }

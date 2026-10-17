@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { userService } from "@services/users";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
+import { useEmailChange } from "@hooks/useEmailChange";
 import { useNotification } from "@hooks/useNotification";
 import { TenantFormValues } from "@validations/tenant.validations";
 import { getApiErrorMessage, extractChanges } from "@utils/helpers";
@@ -30,6 +31,14 @@ export function useTenantEditForm({
   ]);
 
   const isDataLoading = isQueryLoading || !isFormHydrated;
+
+  const emailChange = useEmailChange({
+    cuid,
+    uid,
+    currentEmail: (tenant?.profile?.email as string) ?? "",
+    pendingEmail: (tenant?.profile?.pendingEmail as string | null) ?? null,
+    invalidateKeys: [USER_QUERY_KEYS.getClientTenant(cuid, uid)],
+  });
 
   useEffect(() => {
     if (tenant?.profile && tenant?.tenantInfo) {
@@ -118,27 +127,33 @@ export function useTenantEditForm({
       return;
     }
 
-    try {
-      const changedValues: Partial<TenantFormValues> | null = extractChanges(
-        originalValues,
-        values
-      );
+    const changedValues = (extractChanges(originalValues, values) ??
+      {}) as Partial<TenantFormValues>;
+    const currentEmail = originalValues.personalInfo.email;
 
-      if (changedValues && Object.keys(changedValues).length > 0) {
-        await updateTenantMutation.mutateAsync(changedValues);
-        setOriginalValues(values);
-      } else {
-        message.info("No changes detected to save.");
-      }
-    } catch {
-      // Error already handled by updateTenantMutation onError
+    const result = await emailChange.submitWithEmail(
+      changedValues,
+      (changes) => updateTenantMutation.mutateAsync(changes),
+      () => tenantForm.setFieldValue("personalInfo.email", currentEmail)
+    );
+
+    if (!result.hasChanges) {
+      message.info("No changes detected to save.");
+      return;
+    }
+    if (result.changesSaved) {
+      setOriginalValues({
+        ...values,
+        personalInfo: { ...values.personalInfo, email: currentEmail },
+      });
     }
   };
 
   return {
     isDataLoading,
     tenantData: tenant,
-    isSubmitting: updateTenantMutation.isPending,
+    isSubmitting: updateTenantMutation.isPending || emailChange.isRequesting,
+    emailChangeBanner: emailChange.bannerProps,
     handleUpdate: tenantForm.onSubmit(handleUpdateSubmit),
   };
 }

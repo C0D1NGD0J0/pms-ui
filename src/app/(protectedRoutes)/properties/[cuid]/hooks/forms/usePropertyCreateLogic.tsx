@@ -3,7 +3,9 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { useEntitlements } from "@src/hooks/contexts";
+import { useQueryClient } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { getPropertyCsvUploadConfig } from "@properties/utils/csvUploadConfig";
 import {
@@ -13,6 +15,7 @@ import {
 
 export function usePropertyCreateLogic() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { client } = useAuth();
   const tCsv = useTranslations("properties.csvUpload");
   const { canCreate, showUpgradeModal, status } = useEntitlements();
@@ -95,7 +98,18 @@ export function usePropertyCreateLogic() {
     isSubmitting,
     handleSubmit,
     isCSVModalOpen,
-    csvUploadConfig: getPropertyCsvUploadConfig(client?.cuid || "", tCsv),
+    // The property list is cached; mark it stale so it shows imported properties
+    csvUploadConfig: getPropertyCsvUploadConfig(
+      client?.cuid || "",
+      tCsv,
+      ({ action, stage }) => {
+        if (action === "import" && stage === "completed" && client?.cuid) {
+          queryClient.invalidateQueries({
+            queryKey: CLIENT_QUERY_KEYS.getClientProperties(client.cuid),
+          });
+        }
+      }
+    ),
     handleOpenCSVModal,
     handleCloseCSVModal,
     handleReset,

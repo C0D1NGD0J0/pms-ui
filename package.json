@@ -22,14 +22,9 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "fix": "npm run lint:fix && npm run format",
-    "demo:capture": "npx playwright test --config demo-video/capture.config.ts",
-    "demo:studio": "cd demo-video && npx remotion studio src/index.ts",
-    "demo:render": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/marketing-video.mp4 --codec h264 --crf 18",
-    "demo:render:preview": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/preview.mp4 --codec h264 --scale 0.5",
-    "demo:voiceover": "cd demo-video && npx dotenv -e ../.env -- npx tsx scripts/voiceover.ts",
-    "demo:clips": "cd demo-video && bash scripts/extract-clips.sh",
-    "demo:voiceover:features": "cd demo-video && npx dotenv -e ../.env -- npx tsx scripts/voiceover-features.ts",
-    "demo:render:features": "cd demo-video && npm run render:features"
+    "demo:voice": "cd demo-video && npx dotenv -e ../.env -- npx tsx scripts/voiceover.ts",
+    "demo:draft": "cd demo-video && npx tsx scripts/render.ts --draft",
+    "demo:final": "cd demo-video && npx tsx scripts/render.ts"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",

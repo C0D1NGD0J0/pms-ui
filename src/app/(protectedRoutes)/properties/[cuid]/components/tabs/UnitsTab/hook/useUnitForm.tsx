@@ -1,8 +1,10 @@
-import { useCallback } from "react";
 import { useAuth } from "@store/index";
 import { parseError } from "@utils/index";
+import { useTranslations } from "next-intl";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
+import { useCallback, useEffect, useState } from "react";
 import { propertyUnitService } from "@services/propertyUnit";
+import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
@@ -12,6 +14,12 @@ import { useBaseUnitForm } from "./useBaseUnitForm";
 export function useUnitForm({ property }: { property: PropertyFormValues }) {
   const { client } = useAuth();
   const queryClient = useQueryClient();
+  const { notifications } = useSSENotifications();
+  // Larger batches are created by a background job; its result arrives as a job-notification
+  const [pendingBatchJobId, setPendingBatchJobId] = useState<string | null>(
+    null
+  );
+  const tApproval = useTranslations("properties.units.approval");
   const baseForm = useBaseUnitForm({
     property,
     config: { mode: "hybrid", maxUnits: 20 },
@@ -28,6 +36,49 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
     FORM_MAX_UNITS,
   } = baseForm;
 
+  const refreshUnits = useCallback(() => {
+    if (!client?.cuid) return;
+    queryClient.invalidateQueries({
+      queryKey: PROPERTY_QUERY_KEYS.getPropertyUnits(
+        property.pid,
+        client.cuid,
+        {
+          pagination: { page: 1, limit: 10, sortBy: "floor", order: "asc" },
+        }
+      ),
+    });
+    queryClient.invalidateQueries({
+      queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(property.pid, client.cuid),
+    });
+  }, [client?.cuid, property.pid, queryClient]);
+
+  // Report the background job's real outcome instead of assuming success when it was queued
+  useEffect(() => {
+    if (!pendingBatchJobId) return;
+    const result = notifications.find((n) => n.id === pendingBatchJobId);
+    const stage = result?.metadata?.stage;
+    if (stage !== "completed" && stage !== "failed") return;
+
+    setPendingBatchJobId(null);
+    refreshUnits();
+    const errorCount = Number(result?.metadata?.errorCount ?? 0);
+    if (stage === "failed") {
+      openNotification(
+        "error",
+        "Failed to Create Units",
+        result?.message || ""
+      );
+    } else if (errorCount > 0) {
+      openNotification(
+        "warning",
+        "Some Units Were Not Created",
+        result?.message || ""
+      );
+    } else {
+      openNotification("success", "Units Created", result?.message || "");
+    }
+  }, [notifications, pendingBatchJobId, refreshUnits, openNotification]);
+
   const createMutation = useMutation({
     mutationFn: async (data: {
       units: UnitFormValues[];
@@ -42,35 +93,37 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       );
       return result;
     },
-    onSuccess: (_response, variables) => {
+    onSuccess: (response, variables) => {
       if (!client?.cuid) return;
 
-      queryClient.invalidateQueries({
-        queryKey: PROPERTY_QUERY_KEYS.getPropertyUnits(
-          property.pid,
-          client.cuid,
-          {
-            pagination: {
-              page: 1,
-              limit: 10,
-              sortBy: "floor",
-              order: "asc",
-            },
-          }
-        ),
-      });
-      queryClient.invalidateQueries({
-        queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(
-          property.pid,
-          client.cuid
-        ),
-      });
+      const queuedJobId = response?.data?.jobId;
+      if (queuedJobId) {
+        setPendingBatchJobId(String(queuedJobId));
+        openNotification(
+          "info",
+          "Creating Units",
+          `Creating ${variables.units.length} units — we'll let you know when they're ready.`
+        );
+        unitForm.setFieldValue("units", []);
+        return;
+      }
 
-      openNotification(
-        "success",
-        "Units Created",
-        `Successfully created ${variables.units.length} units.`
-      );
+      refreshUnits();
+
+      const failedUnits = Object.keys(response?.data?.errors || {});
+      if (failedUnits.length > 0) {
+        openNotification(
+          "warning",
+          "Some Units Were Not Created",
+          response.data.message
+        );
+      } else {
+        openNotification(
+          "success",
+          "Units Created",
+          `Successfully created ${variables.units.length} units.`
+        );
+      }
 
       unitForm.setFieldValue("units", []);
     },
@@ -100,7 +153,7 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
         data
       );
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       if (!client?.cuid) return;
 
       queryClient.invalidateQueries({
@@ -117,6 +170,18 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
           }
         ),
       });
+
+      // Staff edits to rent, type, status or layout wait for a manager's approval
+      if (response?.data?.data?.approvalStatus === "pending") {
+        openNotification(
+          "info",
+          tApproval("changesSubmitted"),
+          tApproval("changesSubmittedDesc", {
+            number: currentUnit?.unitNumber ?? "",
+          })
+        );
+        return;
+      }
 
       openNotification(
         "success",
@@ -315,6 +380,7 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
 
   return {
     ...baseForm,
+    refreshUnits,
     isEditMode,
     isSubmitting,
     isDeleting,

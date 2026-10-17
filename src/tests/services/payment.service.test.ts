@@ -120,10 +120,8 @@ describe("Payment Service", () => {
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/payout-account/onboard",
         expect.objectContaining({
-          params: expect.objectContaining({
-            returnUrl: expect.any(String),
-            refreshUrl: expect.any(String),
-          }),
+          returnUrl: expect.any(String),
+          refreshUrl: expect.any(String),
         })
       );
 
@@ -544,7 +542,7 @@ describe("Payment Service", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/stats",
-        {}
+        undefined
       );
 
       expect(result).toEqual(mockResponse);
@@ -611,20 +609,21 @@ describe("Payment Service", () => {
       expect(result).toEqual(mockResponse);
     });
 
-    it("should update schedule to daily without anchor", async () => {
-      const mockResponse = { success: true, data: null };
+    it("requests an instant payout with no amount (the server decides it)", async () => {
+      const mockResponse = {
+        success: true,
+        data: { payoutId: "po_1", amount: 97500, fee: 2500, currency: "usd" },
+      };
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
-      mockedAxios.patch.mockResolvedValue(mockResponse);
+      const result = await paymentService.requestInstantPayout("test-cuid");
 
-      await paymentService.updatePayoutSchedule("test-cuid", {
-        interval: "daily",
-      });
-
-      expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/payments/test-cuid/payout-account/schedule",
-        { interval: "daily" },
-        { formId: "update-payout-schedule" }
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/instant-payout",
+        {},
+        { formId: "instant-payout-test-cuid" }
       );
+      expect(result).toEqual(mockResponse);
     });
 
     it("should throw when payouts are not enabled", async () => {
@@ -638,7 +637,10 @@ describe("Payment Service", () => {
       mockedAxios.patch.mockRejectedValue(mockError);
 
       await expect(
-        paymentService.updatePayoutSchedule("test-cuid", { interval: "weekly" })
+        paymentService.updatePayoutSchedule("test-cuid", {
+          interval: "weekly",
+          weeklyAnchor: "monday",
+        })
       ).rejects.toEqual(mockError);
     });
   });
@@ -666,6 +668,22 @@ describe("Payment Service", () => {
       await expect(
         paymentService.getOnboardingLink("test-cuid")
       ).rejects.toEqual(timeoutError);
+    });
+  });
+
+  describe("downloadReceipt", () => {
+    it("requests the tenant PDF receipt as a blob", async () => {
+      const pdf = new Blob(["%PDF"], { type: "application/pdf" });
+      mockedAxios.get.mockResolvedValue(pdf);
+
+      const result = await paymentService.downloadReceipt("CUID1", "PYT1");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/CUID1/PYT1/receipt",
+        undefined,
+        { responseType: "blob" }
+      );
+      expect(result).toBe(pdf);
     });
   });
 });

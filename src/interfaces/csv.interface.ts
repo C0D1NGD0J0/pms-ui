@@ -1,7 +1,19 @@
-/** Validate/import endpoints queue a background job and return its id. */
+/** Outcome counts — carried by a job notification, or returned directly by a synchronous endpoint. */
+export interface CsvResultCounts {
+  totalRows?: number;
+  validCount?: number;
+  createdCount?: number;
+  errorCount?: number;
+  errors?: CsvRowError[];
+}
+
+/**
+ * Validate/import endpoints either queue a background job and return its id, or run in the
+ * request and return the finished counts (`totalRows` set, no `processId`).
+ */
 export interface CsvJobStartResult {
   success: boolean;
-  data?: { processId: string };
+  data?: { processId?: string } & CsvResultCounts;
   message: string;
 }
 

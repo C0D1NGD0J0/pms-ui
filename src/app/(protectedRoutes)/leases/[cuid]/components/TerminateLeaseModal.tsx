@@ -1,8 +1,15 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
+import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
+import { zodResolver } from "mantine-form-zod-resolver";
 import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
+import {
+  TERMINATION_REASON_CODES,
+  TerminationReasonCode,
+  TerminateLeasePayload,
+} from "@interfaces/lease.interface";
 import {
   FormField,
   FormInput,
@@ -10,24 +17,43 @@ import {
   Checkbox,
   TextArea,
   Button,
+  Select,
   Modal,
 } from "@components/FormElements";
+import {
+  TERMINATION_REASON_MAX_LENGTH,
+  TERMINATION_REASON_MIN_LENGTH,
+  buildTerminateLeaseSchema,
+  TerminateLeaseFormValues,
+} from "@validations/lease.validations";
 
 interface TerminateLeaseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (data: {
-    terminationDate: string;
-    reason: string;
-    refundAmount?: number;
-    notes?: string;
-  }) => void;
+  onConfirm: (data: TerminateLeasePayload) => void;
   leaseStartDate: string;
   leaseEndDate: string;
   securityDeposit: number;
   currency?: string;
   isLoading?: boolean;
 }
+
+const TERMINATION_REASON_CODE_OPTIONS = TERMINATION_REASON_CODES.map(
+  (code) => ({
+    value: code,
+    label: code,
+    labelKey: `leases.modals.terminateReasonCodes.${code}`,
+  })
+);
+
+const initialValues: TerminateLeaseFormValues = {
+  terminationDate: "",
+  reasonCode: "other",
+  reason: "",
+  showRefund: false,
+  refundAmount: "",
+  notes: "",
+};
 
 export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   isOpen,
@@ -41,65 +67,47 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
 }) => {
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
-  const [terminationDate, setTerminationDate] = useState("");
-  const [reason, setReason] = useState("");
-  const [refundAmount, setRefundAmount] = useState<string>("");
-  const [notes, setNotes] = useState("");
-  const [showRefundSection, setShowRefundSection] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
+  const schema = useMemo(
+    () =>
+      buildTerminateLeaseSchema({
+        leaseStartDate,
+        leaseEndDate,
+        maxRefund: securityDeposit / 100,
+      }),
+    [leaseStartDate, leaseEndDate, securityDeposit]
+  );
 
-    if (!terminationDate) {
-      newErrors.terminationDate = "Termination date is required";
-    } else {
-      const termDate = new Date(terminationDate);
-      const startDate = new Date(leaseStartDate);
-      const endDate = new Date(leaseEndDate);
+  const form = useForm<TerminateLeaseFormValues>({
+    initialValues,
+    validate: zodResolver(schema),
+  });
 
-      if (termDate < startDate || termDate > endDate) {
-        newErrors.terminationDate =
-          "Termination date must be between lease start and end dates";
-      }
-    }
-
-    if (!reason.trim()) {
-      newErrors.reason = "Termination reason is required";
-    }
-
-    if (refundAmount && parseFloat(refundAmount) < 0) {
-      newErrors.refundAmount = "Refund amount cannot be negative";
-    }
-
-    if (refundAmount && parseFloat(refundAmount) > securityDeposit / 100) {
-      newErrors.refundAmount = "Refund amount cannot exceed security deposit";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const errorMessage = (field: keyof TerminateLeaseFormValues) => {
+    const errorKey = form.errors[field];
+    return errorKey
+      ? t(`modals.terminateErrors.${errorKey}`, {
+          min: TERMINATION_REASON_MIN_LENGTH,
+          max: TERMINATION_REASON_MAX_LENGTH,
+        })
+      : "";
   };
 
   const handleSubmit = () => {
-    if (validateForm()) {
-      onConfirm({
-        terminationDate,
-        reason,
-        refundAmount: refundAmount ? dollarsToCents(refundAmount) : undefined,
-        notes: notes || undefined,
-      });
-    }
+    if (form.validate().hasErrors) return;
+    const { terminationDate, reason, reasonCode, refundAmount, notes } =
+      form.getValues();
+    onConfirm({
+      terminationDate,
+      terminationReason: reason.trim(),
+      reasonCode,
+      refundAmount: refundAmount ? dollarsToCents(refundAmount) : undefined,
+      notes: notes || undefined,
+    });
   };
 
   const handleClose = () => {
-    setTerminationDate("");
-    setReason("");
-    setRefundAmount("");
-    setNotes("");
-    setShowRefundSection(false);
-    setErrors({});
-    setTouched({});
+    form.reset();
     onClose();
   };
 
@@ -109,69 +117,87 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       <Modal.Content>
         <div className="modal-notice">
           <Icon name="bx-error-circle" />
-          <p>
-            Terminating a lease will change its status to &apos;terminated&apos;
-            and trigger security deposit processing. This action cannot be
-            undone.
-          </p>
+          <p>{t("modals.terminateNotice")}</p>
         </div>
 
         <div className="form-fields">
           <FormField
-            error={{
-              msg: errors.terminationDate || "",
-              touched: touched.terminationDate || false,
-            }}
+            error={{ msg: errorMessage("terminationDate"), touched: true }}
           >
             <FormLabel
               htmlFor="terminationDate"
-              label="Termination Date"
+              label={t("modals.terminationDate")}
               required
             />
             <FormInput
               type="date"
               name="terminationDate"
               id="terminationDate"
-              value={terminationDate}
-              onChange={(e) => {
-                setTerminationDate(e.target.value);
-                setTouched({ ...touched, terminationDate: true });
-              }}
+              value={form.values.terminationDate}
+              onChange={(e) =>
+                form.setFieldValue("terminationDate", e.target.value)
+              }
               min={leaseStartDate}
               max={leaseEndDate}
               disabled={isLoading}
-              hasError={!!errors.terminationDate && touched.terminationDate}
+              hasError={!!form.errors.terminationDate}
             />
             <small className="field-hint">
-              Must be between{" "}
-              {formatDate(leaseStartDate, { displayFormat: "shortMonth" })} and{" "}
-              {formatDate(leaseEndDate, { displayFormat: "shortMonth" })}
+              {t("modals.terminationDateHint", {
+                start: formatDate(leaseStartDate, {
+                  displayFormat: "shortMonth",
+                }),
+                end: formatDate(leaseEndDate, { displayFormat: "shortMonth" }),
+              })}
             </small>
           </FormField>
         </div>
 
         <div className="form-fields">
-          <FormField
-            error={{
-              msg: errors.reason || "",
-              touched: touched.reason || false,
-            }}
-          >
+          <FormField error={{ msg: "", touched: false }}>
+            <FormLabel
+              htmlFor="reasonCode"
+              label={t("modals.terminateReasonCodeLabel")}
+              required
+            />
+            <Select
+              id="reasonCode"
+              name="reasonCode"
+              value={form.values.reasonCode}
+              options={TERMINATION_REASON_CODE_OPTIONS}
+              onChange={(
+                value: string | React.ChangeEvent<HTMLSelectElement>
+              ) =>
+                form.setFieldValue(
+                  "reasonCode",
+                  (typeof value === "string"
+                    ? value
+                    : value.target.value) as TerminationReasonCode
+                )
+              }
+              disabled={isLoading}
+            />
+            <small className="field-hint">
+              {t("modals.terminateReasonCodeHint")}
+            </small>
+          </FormField>
+        </div>
+
+        <div className="form-fields">
+          <FormField error={{ msg: errorMessage("reason"), touched: true }}>
             <FormLabel
               htmlFor="reason"
-              label="Reason for Termination"
+              label={t("modals.terminateReasonDetailsLabel")}
               required
             />
             <TextArea
               id="reason"
               name="reason"
               rows={4}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value);
-                setTouched({ ...touched, reason: true });
-              }}
-              placeholder="Enter the reason for terminating this lease..."
+              value={form.values.reason}
+              onChange={(e) => form.setFieldValue("reason", e.target.value)}
+              placeholder={t("modals.terminateReasonPlaceholder")}
+              maxLength={TERMINATION_REASON_MAX_LENGTH}
               disabled={isLoading}
             />
           </FormField>
@@ -180,42 +206,40 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
         <Checkbox
           id="showRefund"
           name="showRefund"
-          checked={showRefundSection}
-          onChange={(e) => setShowRefundSection(e.target.checked)}
-          label="Process Security Deposit Refund"
+          checked={form.values.showRefund}
+          onChange={(e) => form.setFieldValue("showRefund", e.target.checked)}
+          label={t("modals.processRefund")}
           disabled={isLoading}
         />
 
-        {showRefundSection && (
+        {form.values.showRefund && (
           <div className="form-fields">
             <FormField
-              error={{
-                msg: errors.refundAmount || "",
-                touched: touched.refundAmount || false,
-              }}
+              error={{ msg: errorMessage("refundAmount"), touched: true }}
             >
               <FormLabel
                 htmlFor="refundAmount"
-                label="Security Deposit Refund Amount"
+                label={t("modals.refundAmount")}
               />
               <FormInput
                 type="number"
                 id="refundAmount"
                 name="refundAmount"
-                value={refundAmount}
-                onChange={(e) => {
-                  setRefundAmount(e.target.value);
-                  setTouched({ ...touched, refundAmount: true });
-                }}
+                value={form.values.refundAmount}
+                onChange={(e) =>
+                  form.setFieldValue("refundAmount", e.target.value)
+                }
                 min="0"
                 max={(securityDeposit / 100).toString()}
                 step="0.01"
                 placeholder="0.00"
                 disabled={isLoading}
-                hasError={!!errors.refundAmount && touched.refundAmount}
+                hasError={!!form.errors.refundAmount}
               />
               <small className="field-hint">
-                Maximum refund: {formatCurrency(securityDeposit, currency)}
+                {t("modals.maxRefund", {
+                  amount: formatCurrency(securityDeposit, currency),
+                })}
               </small>
             </FormField>
           </div>
@@ -223,14 +247,14 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
 
         <div className="form-fields">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="notes" label="Additional Notes (Optional)" />
+            <FormLabel htmlFor="notes" label={t("modals.terminateNotes")} />
             <TextArea
               id="notes"
               name="notes"
               rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any additional notes about this termination..."
+              value={form.values.notes}
+              onChange={(e) => form.setFieldValue("notes", e.target.value)}
+              placeholder={t("modals.terminateNotesPlaceholder")}
               disabled={isLoading}
             />
           </FormField>
@@ -248,7 +272,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
         <Button
           type="button"
           className="btn-danger"
-          label={isLoading ? "Terminating..." : t("terminateLease")}
+          label={isLoading ? t("modals.terminating") : t("terminateLease")}
           icon={
             <i
               className={

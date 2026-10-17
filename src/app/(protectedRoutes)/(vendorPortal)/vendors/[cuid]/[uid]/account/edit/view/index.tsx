@@ -3,11 +3,13 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
+import { toDateInputString } from "@utils/dateFormatter";
 import { AccordionContainer } from "@components/Accordion";
 import { AccordionItem } from "@components/Accordion/interface";
 import {
   GooglePlacesAutocomplete,
   getComponentValue,
+  DatePicker,
   FormField,
   FormInput,
   FormLabel,
@@ -52,6 +54,8 @@ export function VendorAccountEditView({
   const address = formData.address as NestedRecord | undefined;
   const contact = formData.contactPerson as NestedRecord | undefined;
   const servicesOffered = formData.servicesOffered as NestedRecord | undefined;
+  const insuranceExpiry = (formData.insuranceInfo as NestedRecord | undefined)
+    ?.expirationDate as string | undefined;
 
   const companyHasError = !!(
     fieldErrors.companyName || fieldErrors.businessType
@@ -507,6 +511,28 @@ export function VendorAccountEditView({
                       v === "" ? undefined : Number(v)
                     );
                   }}
+                />
+              </FormField>
+              <FormField>
+                <FormLabel
+                  htmlFor="insuranceExpirationDate"
+                  label={t("expirationDate")}
+                />
+                <DatePicker
+                  id="insuranceExpirationDate"
+                  name="insuranceExpirationDate"
+                  value={
+                    insuranceExpiry
+                      ? toDateInputString(insuranceExpiry, { utc: true })
+                      : ""
+                  }
+                  onChange={(ymd) =>
+                    handleNestedChange(
+                      "insuranceInfo",
+                      "expirationDate",
+                      ymd ? `${ymd}T00:00:00.000Z` : null
+                    )
+                  }
                 />
               </FormField>
             </div>

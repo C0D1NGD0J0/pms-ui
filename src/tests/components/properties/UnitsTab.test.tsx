@@ -26,6 +26,19 @@ jest.mock(
   })
 );
 
+let mockCsvConfig: any = null;
+jest.mock("@components/CsvUploadModal", () => ({
+  CsvUploadModal: ({ isOpen, config }: any) => {
+    mockCsvConfig = config;
+    return isOpen ? <div data-testid="csv-modal">{config.title}</div> : null;
+  },
+}));
+
+jest.mock("@store/index", () => ({
+  ...jest.requireActual("@store/index"),
+  useAuth: () => ({ client: { cuid: "CUID1" } }),
+}));
+
 jest.mock("@src/hooks/contexts", () => ({
   useEntitlements: () => ({
     canCreate: mockCanCreate,
@@ -80,9 +93,10 @@ const baseHookState = {
   newUnits: [],
   hasUnsavedChanges: false,
   propertyManagers: [],
+  refreshUnits: jest.fn(),
 };
 
-const property = { unitInfo: { canAddUnit: true } } as any;
+const property = { pid: "PID1", unitInfo: { canAddUnit: true } } as any;
 
 const withUnits = (overrides: Record<string, unknown> = {}) => {
   mockHookState = {
@@ -140,6 +154,49 @@ describe("UnitsTab", () => {
     });
   });
 
+  describe("CSV import", () => {
+    it("opens the unit import from the empty state", () => {
+      render(<UnitsTab property={property} />);
+      fireEvent.click(screen.getByRole("button", { name: "Import CSV" }));
+
+      expect(screen.getByTestId("csv-modal")).toHaveTextContent(
+        "Import Units via CSV"
+      );
+      expect(mockCsvConfig.templateUrl).toMatch(
+        /\/api\/v1\/properties\/CUID1\/PID1\/units\/csv\/template$/
+      );
+    });
+
+    it("opens the unit import from the list header", () => {
+      withUnits();
+      render(<UnitsTab property={property} />);
+      fireEvent.click(
+        within(list()).getByRole("button", { name: "Import CSV" })
+      );
+
+      expect(screen.getByTestId("csv-modal")).toBeInTheDocument();
+    });
+
+    it("shows the upgrade modal instead when the unit limit is reached", () => {
+      mockCanCreate.mockReturnValue(false);
+      render(<UnitsTab property={property} />);
+      fireEvent.click(screen.getByRole("button", { name: "Import CSV" }));
+
+      expect(mockShowUpgradeModal).toHaveBeenCalled();
+      expect(screen.queryByTestId("csv-modal")).not.toBeInTheDocument();
+    });
+
+    it("refreshes the units once an import completes, not after a validation", () => {
+      render(<UnitsTab property={property} />);
+
+      mockCsvConfig.onJobComplete({ action: "validate", stage: "completed" });
+      expect(baseHookState.refreshUnits).not.toHaveBeenCalled();
+
+      mockCsvConfig.onJobComplete({ action: "import", stage: "completed" });
+      expect(baseHookState.refreshUnits).toHaveBeenCalled();
+    });
+  });
+
   describe("units list", () => {
     it("lists every unit and prompts to pick one when none is selected", () => {
       withUnits();
@@ -182,6 +239,20 @@ describe("UnitsTab", () => {
       fireEvent.click(within(list()).getByText("102"));
 
       expect(baseHookState.handleUnitSelect).toHaveBeenCalledWith(savedUnit);
+    });
+
+    it("flags a unit whose staff changes are waiting for approval", () => {
+      withUnits({ currentUnit: { ...savedUnit, approvalStatus: "pending" } });
+      render(<UnitsTab property={property} />);
+
+      expect(screen.getByText("Pending approval")).toBeInTheDocument();
+    });
+
+    it("does not flag a unit without pending changes", () => {
+      withUnits({ currentUnit: savedUnit });
+      render(<UnitsTab property={property} />);
+
+      expect(screen.queryByText("Pending approval")).not.toBeInTheDocument();
     });
 
     it("asks before switching away from unsaved changes", () => {

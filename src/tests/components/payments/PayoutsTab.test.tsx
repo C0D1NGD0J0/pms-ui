@@ -5,6 +5,8 @@ import "@testing-library/jest-dom";
 jest.mock("@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts", () => ({
   usePayoutBalance: jest.fn(),
   usePayoutHistory: jest.fn(),
+  usePayoutSchedule: jest.fn(),
+  useInstantPayout: jest.fn(),
 }));
 
 jest.mock("@store/auth.store", () => ({
@@ -18,8 +20,11 @@ jest.mock("@store/auth.store", () => ({
   }),
 }));
 
+import { fireEvent } from "@testing-library/react";
 import { PayoutsTab } from "@app/(protectedRoutes)/payments/[cuid]/components/PayoutsTab";
 import {
+  usePayoutSchedule,
+  useInstantPayout,
   usePayoutBalance,
   usePayoutHistory,
 } from "@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts";
@@ -31,10 +36,20 @@ const mockHistory = usePayoutHistory as jest.MockedFunction<
   typeof usePayoutHistory
 >;
 
+const mockSchedule = usePayoutSchedule as jest.MockedFunction<
+  typeof usePayoutSchedule
+>;
+const mockInstantPayout = useInstantPayout as jest.MockedFunction<
+  typeof useInstantPayout
+>;
+const saveSchedule = jest.fn();
+const requestInstantPayout = jest.fn();
+
 const idleBalance = {
   available: 0,
   pending: 0,
   currency: "USD",
+  instant: null as any,
   isLoading: false,
   error: null as unknown as Error,
   refetch: jest.fn(),
@@ -55,6 +70,18 @@ describe("PayoutsTab", () => {
     jest.clearAllMocks();
     mockBalance.mockReturnValue(idleBalance);
     mockHistory.mockReturnValue(emptyHistory);
+    mockSchedule.mockReturnValue({
+      schedule: { interval: "weekly", weeklyAnchor: "monday" },
+      isLoading: false,
+      isSaving: false,
+      error: null,
+      saveSchedule,
+      refetch: jest.fn(),
+    } as any);
+    mockInstantPayout.mockReturnValue({
+      requestInstantPayout,
+      isPending: false,
+    });
   });
 
   describe("balance card", () => {
@@ -193,11 +220,121 @@ describe("PayoutsTab", () => {
 
     it("renders schedule info note", () => {
       render(<PayoutsTab cuid="cuid-001" />);
+      expect(screen.getByText(/Weekly payouts are free/)).toBeInTheDocument();
+    });
+
+    it("disables saving until a different weekday is picked", () => {
+      render(<PayoutsTab cuid="cuid-001" />);
       expect(
-        screen.getByText(
-          /Payouts are processed automatically on a weekly basis/
-        )
+        screen.getByRole("button", { name: /Save payout day/ })
+      ).toBeDisabled();
+    });
+
+    it("allows saving when Stripe still reports an old daily schedule", () => {
+      mockSchedule.mockReturnValue({
+        schedule: { interval: "daily" },
+        isLoading: false,
+        isSaving: false,
+        error: null,
+        saveSchedule,
+        refetch: jest.fn(),
+      } as any);
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      fireEvent.click(screen.getByRole("button", { name: /Save payout day/ }));
+
+      expect(saveSchedule).toHaveBeenCalledWith("monday");
+    });
+  });
+
+  describe("instant payout", () => {
+    const eligibleQuote = {
+      eligible: true,
+      available: 100000,
+      fee: 2500,
+      net: 97500,
+      currency: "usd",
+    };
+
+    it("is hidden when the balance has no instant quote", () => {
+      render(<PayoutsTab cuid="cuid-001" />);
+      expect(screen.queryByText("Instant Payout")).not.toBeInTheDocument();
+    });
+
+    it("shows the Stripe amount, fee and net when eligible", () => {
+      mockBalance.mockReturnValue({ ...idleBalance, instant: eligibleQuote });
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(screen.getByText("Instant Payout")).toBeInTheDocument();
+      expect(screen.getByText("$1,000.00")).toBeInTheDocument();
+      expect(screen.getByText("-$25.00")).toBeInTheDocument();
+      expect(screen.getAllByText("$975.00").length).toBeGreaterThan(0);
+    });
+
+    it("explains when the payout is capped at Stripe's maximum", () => {
+      mockBalance.mockReturnValue({
+        ...idleBalance,
+        instant: { ...eligibleQuote, capped: true },
+      });
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(
+        screen.getByText(/limited to 9,999 per payout/)
       ).toBeInTheDocument();
+    });
+
+    it("asks for confirmation before paying out", () => {
+      mockBalance.mockReturnValue({ ...idleBalance, instant: eligibleQuote });
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      fireEvent.click(screen.getByRole("button", { name: /Pay out now/ }));
+      expect(requestInstantPayout).not.toHaveBeenCalled();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: /Pay out \$975\.00/ })
+      );
+      expect(requestInstantPayout).toHaveBeenCalledTimes(1);
+    });
+
+    it("explains why instant payout is unavailable", () => {
+      mockBalance.mockReturnValue({
+        ...idleBalance,
+        instant: {
+          eligible: false,
+          reason: "country_not_supported",
+          available: 0,
+          fee: 0,
+          net: 0,
+        },
+      });
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(screen.queryByText("Instant Payout")).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/not offered in your payout account's country/)
+      ).toBeInTheDocument();
+    });
+
+    it("marks instant payouts and their fee in the history", () => {
+      mockHistory.mockReturnValue({
+        ...emptyHistory,
+        payouts: [
+          {
+            id: "po-instant",
+            amount: 97500,
+            currency: "usd",
+            status: "paid",
+            method: "instant",
+            applicationFeeAmount: 2500,
+            createdAt: "2026-03-01T00:00:00Z",
+            arrivalDate: "2026-03-01T00:00:00Z",
+          },
+        ],
+      });
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(screen.getByText("Instant")).toBeInTheDocument();
+      expect(screen.getByText("Fee $25.00")).toBeInTheDocument();
     });
   });
 });

@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
 import { useTour } from "@hooks/useTour";
+import { useTranslations } from "next-intl";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
@@ -22,6 +23,7 @@ import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
+import type { TerminateLeasePayload } from "@interfaces/lease.interface";
 import type { OffboardingStatus } from "@interfaces/offboarding.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
@@ -36,6 +38,7 @@ interface UseLeaseDetailLogicProps {
 
 export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
+  const t = useTranslations("leases");
   const permissions = useUnifiedPermissions();
   useCurrentUser();
   const { luid, cuid } = use(params);
@@ -231,12 +234,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   });
 
   const terminateMutation = useMutation({
-    mutationFn: (data: {
-      terminationDate: string;
-      reason: string;
-      refundAmount?: number;
-      notes?: string;
-    }) => leaseService.terminateLease(cuid, luid, data),
+    mutationFn: (data: TerminateLeasePayload) =>
+      leaseService.terminateLease(cuid, luid, data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
@@ -326,12 +325,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   );
 
   const handleTerminateLease = useCallback(
-    async (data: {
-      terminationDate: string;
-      reason: string;
-      refundAmount?: number;
-      notes?: string;
-    }) => {
+    async (data: TerminateLeasePayload) => {
       await terminateMutation.mutateAsync(data);
     },
     [terminateMutation]
@@ -401,9 +395,11 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
               userType="tenant"
               documents={responseData?.documents?.map((doc, i) => ({
                 id: `${doc.key}-${i}`,
-                title: doc.documentType
-                  .replace(/_/g, " ")
-                  .replace(/\b\w/g, (l) => l.toUpperCase()),
+                title: t.has(`documents.types.${doc.documentType}`)
+                  ? t(`documents.types.${doc.documentType}`)
+                  : doc.documentType
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (l) => l.toUpperCase()),
                 type: doc.documentType,
                 subtitle: `${doc.mimeType} • ${(doc.size / 1024).toFixed(
                   0

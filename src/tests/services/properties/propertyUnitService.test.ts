@@ -335,6 +335,7 @@ describe("PropertyUnitService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/prop-456/units/unit-123",
+        undefined,
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);

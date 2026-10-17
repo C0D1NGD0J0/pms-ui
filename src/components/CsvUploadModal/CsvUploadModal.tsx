@@ -7,10 +7,17 @@ import { useNotification } from "@hooks/useNotification";
 import { PROFILE_COMPLETION_KEYS } from "@utils/constants";
 import { FileInput, Button } from "@components/FormElements";
 import { useSSENotifications } from "@store/sseNotification.store";
-import React, { useEffect, useState, useMemo, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useState,
+  useMemo,
+  useRef,
+} from "react";
 import {
   CsvSourcePlatformOption,
   ImportableCsvField,
+  CsvResultCounts,
   CsvUploadConfig,
 } from "@interfaces/csv.interface";
 
@@ -58,6 +65,8 @@ export function CsvUploadModal({
   const [activeProcessId, setActiveProcessId] = useState<string | null>(null);
   const [jobResult, setJobResult] = useState<CsvJobResult | null>(null);
   const activeActionRef = useRef<JobAction>("validate");
+  // Same as the ref, but as state so the results footer re-renders with the right actions
+  const [lastAction, setLastAction] = useState<JobAction | null>(null);
 
   const platforms: CsvSourcePlatformOption[] = useMemo(
     () =>
@@ -76,8 +85,27 @@ export function CsvUploadModal({
     ? ALL_STEPS.filter((step) => step !== "platform")
     : ALL_STEPS;
 
-  const { notifications } = useSSENotifications();
+  const { notifications, connectionStatus } = useSSENotifications();
   const queryClient = useQueryClient();
+
+  const finishJob = useCallback(
+    (
+      stage: "completed" | "failed",
+      message: string,
+      counts: CsvResultCounts
+    ) => {
+      setJobResult({ stage, message, ...counts });
+      setActiveProcessId(null);
+      config.onJobComplete?.({ stage, action: activeActionRef.current });
+      // Imports don't finish as a mutation — refresh the setup checklist too
+      if (activeActionRef.current === "import") {
+        queryClient.invalidateQueries({
+          queryKey: PROFILE_COMPLETION_KEYS.all,
+        });
+      }
+    },
+    [config, queryClient]
+  );
 
   useEffect(() => {
     if (!activeProcessId) return;
@@ -86,28 +114,15 @@ export function CsvUploadModal({
 
     const meta: any = match.metadata || {};
     if (meta.stage === "completed" || meta.stage === "failed") {
-      setJobResult({
-        stage: meta.stage,
-        message: match.message,
+      finishJob(meta.stage, match.message, {
         totalRows: meta.totalRows ?? meta.totalItems,
         validCount: meta.validCount,
         createdCount: meta.createdCount,
         errorCount: meta.errorCount,
         errors: meta.errors,
       });
-      setActiveProcessId(null);
-      config.onJobComplete?.({
-        stage: meta.stage,
-        action: activeActionRef.current,
-      });
-      // Imports finish over SSE, not as a mutation — refresh the setup checklist too
-      if (activeActionRef.current === "import") {
-        queryClient.invalidateQueries({
-          queryKey: PROFILE_COMPLETION_KEYS.all,
-        });
-      }
     }
-  }, [notifications, activeProcessId, config, queryClient]);
+  }, [notifications, activeProcessId, finishJob]);
 
   const resetWizardState = () => {
     setWizardStep("upload");
@@ -197,6 +212,7 @@ export function CsvUploadModal({
   ) => {
     if (!csvFile) return;
     activeActionRef.current = action;
+    setLastAction(action);
     setLoading(true);
     setWizardStep("results");
     setJobResult({ stage: "pending" });
@@ -210,6 +226,13 @@ export function CsvUploadModal({
       const processId = resp?.data?.processId;
       if (processId) {
         setActiveProcessId(String(processId));
+      } else if (resp?.data?.totalRows !== undefined) {
+        // Synchronous endpoint: the response already carries the finished counts
+        finishJob(
+          resp.success ? "completed" : "failed",
+          resp.message,
+          resp.data
+        );
       } else {
         setJobResult({
           stage: "completed",
@@ -231,11 +254,19 @@ export function CsvUploadModal({
     }
   };
 
-  // After a failed / erroring run, go back and fix the mapping without
-  // re-uploading — the file and column mapping are still in state.
+  const isJobFinished = !!jobResult && jobResult.stage !== "pending";
+  const validatedRowCount =
+    lastAction === "validate" && jobResult?.stage === "completed"
+      ? (jobResult.validCount ?? 0)
+      : 0;
+
+  // After validating, or after a failed / erroring run, go back and adjust the
+  // mapping without re-uploading — the file and column mapping are still in state.
   const canRetryMapping =
-    !!jobResult &&
-    (jobResult.stage === "failed" || (jobResult.errorCount ?? 0) > 0);
+    isJobFinished &&
+    (lastAction === "validate" ||
+      jobResult?.stage === "failed" ||
+      (jobResult?.errorCount ?? 0) > 0);
 
   const handleBackToMapping = () => {
     setActiveProcessId(null);
@@ -245,6 +276,9 @@ export function CsvUploadModal({
 
   const handleValidateWithMapping = () =>
     runWithMapping("validate", setIsValidating);
+
+  // Just validated, so skip the "import without validation?" confirmation
+  const handleImportValidated = () => runWithMapping("import", setIsImporting);
 
   const handleImportWithMapping = () => {
     confirm({
@@ -330,7 +364,10 @@ export function CsvUploadModal({
         )}
 
         {wizardStep === "results" && jobResult && (
-          <ResultsStep result={jobResult} />
+          <ResultsStep
+            result={jobResult}
+            isLiveConnected={connectionStatus === "connected"}
+          />
         )}
       </Modal.Content>
 
@@ -415,8 +452,18 @@ export function CsvUploadModal({
             <Button
               label={t("actions.close")}
               onClick={handleClose}
-              className="btn-primary"
+              className={validatedRowCount > 0 ? "btn-outline" : "btn-primary"}
             />
+            {validatedRowCount > 0 && (
+              <Button
+                label={t("actions.importValidated", {
+                  count: validatedRowCount,
+                })}
+                onClick={handleImportValidated}
+                disabled={isImporting}
+                className="btn-primary"
+              />
+            )}
           </>
         )}
       </Modal.Footer>

@@ -3,16 +3,23 @@
 import { TourId } from "@src/tours";
 import { useForm } from "@mantine/form";
 import { useTour } from "@hooks/useTour";
+import { EventTypes } from "@services/events";
+import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useCallback, useState, useMemo, use } from "react";
+import { getGuestPassHostName } from "@utils/guestPassHelpers";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type { CreateGuestPassAdminFormValues } from "@validations/guestPass.validations";
+import {
+  invalidateGuestPassQueries,
+  useRevokeGuestPass,
+} from "@hooks/useRevokeGuestPass";
 import {
   useQueryClient,
   useMutation,
@@ -48,6 +55,10 @@ export function useVisitorRequestsLogic({
   const isSecurityStaff =
     permissions.isStaff && permissions.inDepartment(["security"]);
   const isAdminOrManager = permissions.isAdmin || permissions.isManager;
+
+  useEvent(EventTypes.GUEST_PASS_UPDATED, () => {
+    invalidateGuestPassQueries(queryClient, cuid);
+  });
 
   // ── State ───────────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState("allPasses");
@@ -114,8 +125,8 @@ export function useVisitorRequestsLogic({
     const q = searchQuery.toLowerCase();
     return passes.filter(
       (p) =>
-        p.visitorName.toLowerCase().includes(q) ||
-        p.hostName.toLowerCase().includes(q) ||
+        p.visitorInfo.name.toLowerCase().includes(q) ||
+        getGuestPassHostName(p).toLowerCase().includes(q) ||
         p.purpose?.toLowerCase().includes(q)
     );
   }, [passesQuery.data, searchQuery]);
@@ -139,8 +150,8 @@ export function useVisitorRequestsLogic({
       { name: string; passes: IGuestPass[]; activeCount: number }
     > = {};
     allPasses.forEach((pass) => {
-      const propId = pass.propertyId;
-      const propName = pass.property?.name || propId;
+      const propId = pass.propertyId?.pid ?? "";
+      const propName = pass.propertyId?.name || propId;
       if (!grouped[propId]) {
         grouped[propId] = { name: propName, passes: [], activeCount: 0 };
       }
@@ -170,10 +181,27 @@ export function useVisitorRequestsLogic({
     staleTime: 5 * 60 * 1000,
   });
 
+  // Only the properties the caller can check visitors in at
+  const { data: checkInPropertiesData } = useQuery({
+    queryKey: ["guest-pass-check-in-properties", cuid],
+    queryFn: () => guestPassService.getCheckInProperties(cuid),
+    enabled: !!cuid && (isSecurityStaff || isAdminOrManager),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const checkInPropertyOptions = useMemo(
+    () =>
+      (checkInPropertiesData?.data ?? []).map((p) => ({
+        value: p.pid,
+        label: p.name,
+      })),
+    [checkInPropertiesData]
+  );
+
   const propertyOptions = useMemo(
     () =>
       ((propertiesData as any)?.items ?? []).map((p: any) => ({
-        value: p.pid || p._id,
+        value: p.pid,
         label: p.name,
       })),
     [propertiesData]
@@ -182,11 +210,11 @@ export function useVisitorRequestsLogic({
   const unitOptions = useMemo(() => {
     if (!form.values.propertyId) return [];
     const property = ((propertiesData as any)?.items ?? []).find(
-      (p: any) => (p.pid || p._id) === form.values.propertyId
+      (p: any) => p.pid === form.values.propertyId
     );
     if (!property?.units) return [];
     return property.units.map((u: any) => ({
-      value: u.puid || u._id,
+      value: u.puid,
       label: u.unitNumber,
     }));
   }, [form.values.propertyId, propertiesData]);
@@ -200,13 +228,7 @@ export function useVisitorRequestsLogic({
       setIsCreateModalOpen(false);
       setIsSuccessModalOpen(true);
       form.reset();
-      queryClient.invalidateQueries({
-        queryKey: GP_QUERY_KEYS.allPasses(cuid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: GP_QUERY_KEYS.expected(cuid),
-      });
-      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      invalidateGuestPassQueries(queryClient, cuid);
       openNotification(
         "success",
         "Guest Pass Created",
@@ -222,30 +244,7 @@ export function useVisitorRequestsLogic({
     },
   });
 
-  const revokeMutation = useMutation({
-    mutationFn: (vpuid: string) => guestPassService.revokePass(cuid, vpuid),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: GP_QUERY_KEYS.allPasses(cuid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: GP_QUERY_KEYS.expected(cuid),
-      });
-      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
-      openNotification(
-        "success",
-        "Pass Revoked",
-        "Guest pass has been revoked"
-      );
-    },
-    onError: (error: any) => {
-      openNotification(
-        "error",
-        "Error",
-        getApiErrorMessage(error, "Failed to revoke pass")
-      );
-    },
-  });
+  const revoke = useRevokeGuestPass(cuid);
 
   const validateMutation = useMutation({
     mutationFn: (data: { code: string; propertyId: string }) =>
@@ -359,13 +358,6 @@ export function useVisitorRequestsLogic({
     setIsSuccessModalOpen(false);
     setCreatedPass(null);
   }, []);
-
-  const handleRevoke = useCallback(
-    (vpuid: string) => {
-      revokeMutation.mutate(vpuid);
-    },
-    [revokeMutation]
-  );
 
   const handleViewDetail = useCallback((pass: IGuestPass) => {
     setSelectedPass(pass);
@@ -489,6 +481,7 @@ export function useVisitorRequestsLogic({
     hasActiveFilters,
     statusOptions,
     propertyOptions,
+    checkInPropertyOptions,
     unitOptions,
     isCreateModalOpen,
     isSuccessModalOpen,
@@ -513,7 +506,11 @@ export function useVisitorRequestsLogic({
     handleCloseCreateModal,
     handleSubmitPass,
     handleCloseSuccessModal,
-    handleRevoke,
+    handleRevoke: revoke.handleRevoke,
+    revokeTarget: revoke.revokeTarget,
+    isRevoking: revoke.isRevoking,
+    handleCloseRevoke: revoke.handleCloseRevoke,
+    handleConfirmRevoke: revoke.handleConfirmRevoke,
     handleViewDetail,
     handleCloseDetail,
     handleCodeDigitChange,

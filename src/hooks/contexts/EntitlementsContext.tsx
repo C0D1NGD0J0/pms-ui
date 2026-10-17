@@ -3,12 +3,13 @@
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
+import { isUnlimited } from "@utils/planLimits";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
-import { SUBSCRIPTION_STATUS } from "@utils/constants";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { UNLIMITED_PLAN_LIMIT, SUBSCRIPTION_STATUS } from "@utils/constants";
 import React, {
   createContext,
   useContext,
@@ -21,7 +22,7 @@ import React, {
 interface UsageInfo {
   current: number;
   limit: number;
-  remaining: number;
+  remaining: number | null; // null when unlimited
   percentage: number;
   isNearLimit: boolean;
 }
@@ -43,8 +44,8 @@ interface PaymentFlowInfo {
 
 interface ReportGenerationUsage {
   countThisPeriod: number;
-  quota: number;
-  remaining: number;
+  quota: number; // -1 = unlimited
+  remaining: number | null; // null when unlimited
   percentUsed: number;
 }
 
@@ -171,8 +172,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
       const key = resourceMap[resource];
 
-      // Check if under limit
-      return usage[key] < limits[key];
+      return isUnlimited(limits[key]) || usage[key] < limits[key];
     };
 
     // Helper: Check if limit is reached
@@ -189,6 +189,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       };
 
       const key = resourceMap[resource];
+      if (isUnlimited(limits[key])) return false;
       return usage[key] >= limits[key];
     };
 
@@ -207,6 +208,15 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
       const key = resourceMap[resource];
       const current = usage[key] || 0;
+      if (isUnlimited(limits[key])) {
+        return {
+          current,
+          limit: UNLIMITED_PLAN_LIMIT,
+          remaining: null,
+          percentage: 0,
+          isNearLimit: false,
+        };
+      }
       const limit = limits[key] || 1;
       const remaining = Math.max(0, limit - current);
       const percentage = limit > 0 ? (current / limit) * 100 : 0;

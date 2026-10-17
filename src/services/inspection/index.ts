@@ -189,7 +189,7 @@ class InspectionService {
   }
 
   async deleteInspection(cuid: string, iuid: string): Promise<AxiosResponse> {
-    return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`, {
+    return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`, undefined, {
       formId: `delete-inspection-${iuid}`,
     });
   }

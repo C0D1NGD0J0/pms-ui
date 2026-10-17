@@ -17,6 +17,10 @@ import type { IGuestPass } from "@interfaces/guestPass.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
 import {
+  invalidateGuestPassQueries,
+  useRevokeGuestPass,
+} from "@hooks/useRevokeGuestPass";
+import {
   defaultGuestPassValues,
   createGuestPassSchema,
 } from "@validations/guestPass.validations";
@@ -95,7 +99,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     const q = searchQuery.toLowerCase();
     return passes.filter(
       (p) =>
-        p.visitorName.toLowerCase().includes(q) ||
+        p.visitorInfo.name.toLowerCase().includes(q) ||
         p.purpose?.toLowerCase().includes(q)
     );
   }, [passes, searchQuery]);
@@ -113,7 +117,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   const createMutation = useMutation({
     mutationFn: (values: CreateGuestPassFormValues) =>
       guestPassService.createPass(cuid, {
-        propertyId: activeLease?.property?.pid || activeLease?.propertyId || "",
+        propertyId: activeLease?.property?.pid ?? "",
         unitId: activeLease?.unitPuid || undefined,
         hostName: user?.displayName || user?.fullname || "Tenant",
         ...values,
@@ -123,10 +127,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
       setIsCreateModalOpen(false);
       setIsSuccessModalOpen(true);
       form.reset();
-      queryClient.invalidateQueries({
-        queryKey: GP_QUERY_KEYS.myPasses(cuid),
-      });
-      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      invalidateGuestPassQueries(queryClient, cuid);
       openNotification(
         "success",
         "Guest Pass Created",
@@ -142,27 +143,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     },
   });
 
-  const revokeMutation = useMutation({
-    mutationFn: (vpuid: string) => guestPassService.revokePass(cuid, vpuid),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: GP_QUERY_KEYS.myPasses(cuid),
-      });
-      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
-      openNotification(
-        "success",
-        "Pass Revoked",
-        "Guest pass has been revoked successfully"
-      );
-    },
-    onError: (error: any) => {
-      openNotification(
-        "error",
-        "Error",
-        getApiErrorMessage(error, "Failed to revoke pass")
-      );
-    },
-  });
+  const revoke = useRevokeGuestPass(cuid);
 
   // ── Handlers ────────────────────────────────────────────────────────────────
   const handleStatusFilter = useCallback(
@@ -221,13 +202,6 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     setCreatedPass(null);
   }, []);
 
-  const handleRevoke = useCallback(
-    (vpuid: string) => {
-      revokeMutation.mutate(vpuid);
-    },
-    [revokeMutation]
-  );
-
   const statusOptions = [
     { value: GuestPassStatus.ACTIVE, label: "Active" },
     { value: GuestPassStatus.USED, label: "Used" },
@@ -259,7 +233,11 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     handleCloseCreateModal,
     handleSubmitPass,
     handleCloseSuccessModal,
-    handleRevoke,
+    handleRevoke: revoke.handleRevoke,
+    revokeTarget: revoke.revokeTarget,
+    isRevoking: revoke.isRevoking,
+    handleCloseRevoke: revoke.handleCloseRevoke,
+    handleConfirmRevoke: revoke.handleConfirmRevoke,
     isPendingDeactivation,
   };
 }

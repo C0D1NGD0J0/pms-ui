@@ -24,7 +24,12 @@ const inspectionStatusBadge = (status: string) => {
 };
 
 export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
-  const inspections: any[] = (unit as any).inspections || [];
+  // inspections are appended oldest-first; show the latest on top
+  const inspections: any[] = [...((unit as any).inspections || [])].sort(
+    (a, b) =>
+      new Date(b.inspectionDate).getTime() -
+      new Date(a.inspectionDate).getTime()
+  );
   const photos: any[] = (unit as any).media?.photos || [];
 
   const inspectionColumns = [

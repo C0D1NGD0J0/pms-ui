@@ -397,6 +397,123 @@ describe("CsvUploadModal — column mapping wizard", () => {
     });
   });
 
+  describe("after validating", () => {
+    const validateAndFinish = async (validCount: number) => {
+      mockValidateCsv.mockResolvedValue({
+        success: true,
+        data: { processId: "proc-v" },
+      });
+      const { rerender } = renderModal();
+      await selectFile();
+      fireEvent.click(screen.getByRole("button", { name: /next/i }));
+      fireEvent.click(screen.getByText("Buildium"));
+      fireEvent.click(
+        await screen.findByRole("button", { name: /validate first/i })
+      );
+      await waitFor(() => expect(mockValidateCsv).toHaveBeenCalled());
+
+      mockUseSSENotifications.mockReturnValue({
+        notifications: [
+          {
+            id: "proc-v",
+            message: `Validated ${validCount} properties`,
+            metadata: {
+              stage: validCount > 0 ? "completed" : "failed",
+              validCount,
+              totalRows: 3,
+              errorCount: 0,
+            },
+          },
+        ],
+      } as any);
+      rerender(
+        <CsvUploadModal
+          isOpen={true}
+          onClose={mockOnClose}
+          config={wizardConfig}
+        />
+      );
+    };
+
+    it("offers to import the valid rows without the skip-validation warning", async () => {
+      mockImportCsv.mockResolvedValue({
+        success: true,
+        data: { processId: "proc-i" },
+      });
+      await validateAndFinish(3);
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Import 3 valid rows" })
+      );
+
+      await waitFor(() => expect(mockImportCsv).toHaveBeenCalled());
+      expect(mockConfirm).not.toHaveBeenCalled();
+    });
+
+    it("lets the user go back to the mapping after a successful validation", async () => {
+      await validateAndFinish(3);
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: /back to mapping/i })
+      );
+
+      expect(
+        screen.getByRole("button", { name: /validate first/i })
+      ).toBeInTheDocument();
+    });
+
+    it("does not offer an import when nothing is valid", async () => {
+      await validateAndFinish(0);
+
+      await screen.findByRole("button", { name: /back to mapping/i });
+      expect(
+        screen.queryByRole("button", { name: /valid row/i })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it("shows a result returned directly by a synchronous endpoint, with no job to wait for", async () => {
+    const onJobComplete = jest.fn();
+    mockImportCsv.mockResolvedValue({
+      success: true,
+      message: "1 units created successfully, 1 failed",
+      data: {
+        totalRows: 2,
+        createdCount: 1,
+        errorCount: 1,
+        errors: [
+          {
+            rowNumber: 2,
+            errors: [
+              { field: "unitNumber", error: "Unit number 102 already exists" },
+            ],
+          },
+        ],
+      },
+    });
+    mockConfirm.mockImplementation(({ onConfirm }) => onConfirm());
+    const config = { ...wizardConfig, onJobComplete };
+
+    renderModal(config);
+    await selectFile();
+    fireEvent.click(screen.getByRole("button", { name: /next/i }));
+    fireEvent.click(screen.getByText("Buildium"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /import directly/i })
+    );
+
+    expect(
+      await screen.findByText("Finished with some issues")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Unit number 102 already exists")
+    ).toBeInTheDocument();
+    expect(onJobComplete).toHaveBeenCalledWith({
+      stage: "completed",
+      action: "import",
+    });
+  });
+
   it("reports the finished import to onJobComplete and lists row errors", async () => {
     const onJobComplete = jest.fn();
     mockImportCsv.mockResolvedValue({

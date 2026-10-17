@@ -33,6 +33,7 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  TerminateLeasePayload,
   LeaseDetailResponse,
   LeaseDetailData,
   LeaseStatusEnum,
@@ -78,12 +79,7 @@ interface LeaseDetailViewProps {
   handlePreviewLease: () => void;
   handleGeneratePreview: () => void;
   handleManualActivation: (notes?: string) => Promise<void>;
-  handleTerminateLease: (data: {
-    terminationDate: string;
-    reason: string;
-    refundAmount?: number;
-    notes?: string;
-  }) => Promise<void>;
+  handleTerminateLease: (data: TerminateLeasePayload) => Promise<void>;
   handleCancelSignatureRequest: () => Promise<void>;
   isManualActivationLoading: boolean;
   isTerminateLoading: boolean;
@@ -290,13 +286,6 @@ export function LeaseDetailView({
         <PendingChangesBanner
           entityType={"lease"}
           pendingChanges={responseData.lease.pendingChangesPreview}
-          requesterName={
-            responseData.lease?.pendingChanges?.displayName || "Unknown User"
-          }
-          updatedAt={
-            responseData.lease?.pendingChanges?.updatedAt ||
-            new Date().toISOString()
-          }
           onViewChanges={handleViewChanges}
         />
       ) : (
@@ -560,9 +549,6 @@ export function LeaseDetailView({
           entityType="lease"
           entity={lease}
           pendingChanges={responseData.lease.pendingChangesPreview}
-          requesterName={
-            responseData.lease?.pendingChanges?.displayName || "Unknown User"
-          }
           onSuccess={handleModalSuccess}
           onCancel={closeChangesModal}
           onApprove={handleApproveChanges}

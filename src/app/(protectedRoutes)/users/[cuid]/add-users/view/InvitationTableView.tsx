@@ -62,8 +62,9 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
     return ["draft", "pending", "sent"].includes(status);
   };
 
+  // Draft → first send; pending/sent → reminder. Revoked invitations are final.
   const canResendInvitation = (status: string) => {
-    return ["draft", "revoked"].includes(status);
+    return ["draft", "pending", "sent"].includes(status);
   };
 
   const handleRevokeClick = (record: IInvitationTableData) => {
@@ -143,21 +144,23 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
               />
             )}
 
-            <Button
-              label={record.status === "draft" ? "Send" : "Resend"}
-              loading={isResendingThis}
-              loadingText="Resending..."
-              className={`btn-sm btn-outline ${
-                !canResend ? "btn-disabled" : ""
-              }`}
-              onClick={() => handleResendClick(record)}
-              disabled={!canResend || isResendingThis || isRevokingThis}
-              title={
-                !canResend
-                  ? "Can only resend invitations with pending status"
-                  : ""
-              }
-            />
+            {record.status !== "revoked" && (
+              <Button
+                label={record.status === "draft" ? "Send" : "Resend"}
+                loading={isResendingThis}
+                loadingText="Resending..."
+                className={`btn-sm btn-outline ${
+                  !canResend ? "btn-disabled" : ""
+                }`}
+                onClick={() => handleResendClick(record)}
+                disabled={!canResend || isResendingThis || isRevokingThis}
+                title={
+                  !canResend
+                    ? "Can only resend draft, pending, or sent invitations"
+                    : ""
+                }
+              />
+            )}
             <Button
               label="Revoke"
               loading={isRevokingThis}

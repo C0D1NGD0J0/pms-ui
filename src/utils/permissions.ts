@@ -93,7 +93,8 @@ export const RESOURCE_PERMISSIONS = {
 
   // Client settings
   "client.read": UserRole.STAFF,
-  "client.update": UserRole.ADMIN,
+  // Mirrors the API: client:update is super-admin only (legal entity, currency, payouts)
+  "client.update": UserRole.SUPER_ADMIN,
   "client.settings": UserRole.ADMIN,
 
   // Payment permissions
@@ -363,13 +364,23 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
 
 /**
  * Department → allowed navigation keys mapping.
- * Derived from backend permissions.json (roles.staff.departments).
+ * Derived from backend permissions.json (roles.staff.departments). A department's grants
+ * REPLACE the base staff grants, so a section is listed only when the department itself
+ * holds read/list on it (e.g. maintenance holds vendor read for the vendor picker, but not
+ * user:list, which the vendors page needs).
  * Non-staff roles bypass this map entirely and use role-level checks.
  */
 export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
   security: ["dashboard", "properties", "visitor_requests", "messages"],
   maintenance: ["dashboard", "service_requests", "properties"],
-  accounting: ["dashboard", "payments", "leases", "reports", "users.tenants"],
+  accounting: [
+    "dashboard",
+    "properties",
+    "payments",
+    "leases",
+    "reports",
+    "users.tenants",
+  ],
   operations: [
     "dashboard",
     "properties",
@@ -378,6 +389,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "payments",
     "reports",
     "users.tenants",
+    "users.vendors",
     "messages",
   ],
   management: [

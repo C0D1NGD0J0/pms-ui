@@ -11,6 +11,7 @@ import { TableColumn, Table } from "@components/Table";
 import type { UseFormReturnType } from "@mantine/form";
 import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
 import type {
@@ -85,7 +86,11 @@ interface GuestRequestsViewProps {
   handleCloseCreateModal: () => void;
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
-  handleRevoke: (vpuid: string) => void;
+  handleRevoke: (pass: IGuestPass) => void;
+  revokeTarget: IGuestPass | null;
+  isRevoking: boolean;
+  handleCloseRevoke: () => void;
+  handleConfirmRevoke: (reason?: string) => void;
   isPendingDeactivation: boolean;
 }
 
@@ -109,6 +114,10 @@ export function GuestRequestsView({
   handleSubmitPass,
   handleCloseSuccessModal,
   handleRevoke,
+  revokeTarget,
+  isRevoking,
+  handleCloseRevoke,
+  handleConfirmRevoke,
   isPendingDeactivation,
 }: GuestRequestsViewProps) {
   const t = useTranslations("guestPass");
@@ -117,10 +126,10 @@ export function GuestRequestsView({
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -132,20 +141,21 @@ export function GuestRequestsView({
       },
       {
         title: t("table.property"),
-        dataIndex: "property",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.property?.name || "—"}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "propertyId",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = record.propertyUnitId;
+          return (
+            <span>
+              {record.propertyId?.name || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.code"),
@@ -210,7 +220,7 @@ export function GuestRequestsView({
               <button
                 className="gp-clear-btn"
                 title={t("revokePass")}
-                onClick={() => handleRevoke(record.vpuid)}
+                onClick={() => handleRevoke(record)}
                 type="button"
               >
                 <Icon name="bx-x" />
@@ -353,6 +363,15 @@ export function GuestRequestsView({
         onClose={handleCloseSuccessModal}
         pass={createdPass}
         t={t}
+      />
+
+      {/* ── Revoke Confirm ────────────────────────────────────────────── */}
+      <RevokeGuestPassModal
+        isOpen={!!revokeTarget}
+        visitorName={revokeTarget?.visitorInfo?.name}
+        isRevoking={isRevoking}
+        onClose={handleCloseRevoke}
+        onConfirm={handleConfirmRevoke}
       />
     </div>
   );
@@ -553,14 +572,15 @@ function CreateGuestPassModal({
 
             <div className="form-fields single-column">
               <FormField>
-                <FormLabel htmlFor="entryNotes" label="Note for security" />
+                <FormLabel htmlFor="hostNotes" label={t("form.hostNotes")} />
                 <TextArea
-                  id="entryNotes"
-                  name="entryNotes"
+                  id="hostNotes"
+                  name="hostNotes"
+                  maxLength={500}
                   rows={2}
-                  value={form.values.entryNotes ?? ""}
+                  value={form.values.hostNotes ?? ""}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    form.setFieldValue("entryNotes", e.target.value)
+                    form.setFieldValue("hostNotes", e.target.value)
                   }
                   placeholder="Any instructions for security staff (optional)"
                   disabled={isSubmitting}
@@ -630,7 +650,7 @@ function PassSuccessModal({
           <div className="gp-success__details">
             <div className="gp-success__row">
               <span className="label">{t("table.visitor")}</span>
-              <span className="value">{pass.visitorName}</span>
+              <span className="value">{pass.visitorInfo.name}</span>
             </div>
             <div className="gp-success__row">
               <span className="label">{t("table.validUntil")}</span>

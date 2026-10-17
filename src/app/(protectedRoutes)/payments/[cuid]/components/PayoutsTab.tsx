@@ -1,13 +1,15 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import React, { useEffect, useState } from "react";
 import { EmptyState } from "@components/EmptyState";
+import { Button, Select } from "@components/FormElements";
 import { formatCurrency, formatDate } from "@utils/index";
+import { type Weekday, WEEKDAYS } from "@interfaces/payment.interface";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {
   PanelsWrapper,
@@ -16,7 +18,13 @@ import {
   Panel,
 } from "@components/Panel";
 
-import { usePayoutBalance, usePayoutHistory } from "../hooks/usePayouts";
+import { PayoutCard } from "./PayoutCard";
+import {
+  usePayoutSchedule,
+  useInstantPayout,
+  usePayoutBalance,
+  usePayoutHistory,
+} from "../hooks/usePayouts";
 
 interface PayoutsTabProps {
   cuid: string;
@@ -29,6 +37,24 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const isConnected = pp?.isSetup && pp?.chargesEnabled;
   const balance = usePayoutBalance(cuid);
   const history = usePayoutHistory(cuid);
+  const schedule = usePayoutSchedule(cuid);
+  const instantPayout = useInstantPayout(cuid);
+
+  const savedWeekday = schedule.schedule?.weeklyAnchor as Weekday | undefined;
+  const [weekday, setWeekday] = useState<Weekday>(savedWeekday ?? "monday");
+  useEffect(() => {
+    if (savedWeekday) setWeekday(savedWeekday);
+  }, [savedWeekday]);
+  // An older daily/monthly schedule from before weekly-only still needs one save
+  const isScheduleWeekly = schedule.schedule?.interval === "weekly";
+  const canSaveSchedule =
+    !schedule.isSaving && (!isScheduleWeekly || weekday !== savedWeekday);
+
+  const weekdayOptions = WEEKDAYS.map((day) => ({
+    value: day,
+    label: t(`payouts.weekdays.${day}`),
+  }));
+  const instant = balance.instant;
 
   if (!isConnected) {
     return (
@@ -94,14 +120,56 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
         </div>
       </div>
 
+      {instant?.eligible && (
+        <PayoutCard
+          quote={instant}
+          isProcessing={instantPayout.isPending}
+          onConfirm={instantPayout.requestInstantPayout}
+        />
+      )}
+      {instant && !instant.eligible && instant.reason && (
+        <p className="payouts-tab__schedule-info">
+          <Icon name="bx-info-circle" />
+          {t("payouts.instantUnavailable", {
+            reason: t(`payouts.instantReasons.${instant.reason}`),
+          })}
+        </p>
+      )}
+
       <PanelsWrapper>
         <Panel variant="alt-2">
           <PanelHeader header={{ title: t("payouts.payoutSchedule") }} />
           <PanelContent>
-            <p className="payouts-tab__schedule-info">
-              <Icon name="bx-info-circle" />
-              {t("payouts.scheduleNote")}
-            </p>
+            <div className="payouts-tab__schedule">
+              <p className="payouts-tab__schedule-info">
+                <Icon name="bx-info-circle" />
+                {t("payouts.scheduleNote")}
+              </p>
+              <div className="payouts-tab__schedule-row">
+                <div className="payouts-tab__schedule-field">
+                  <label htmlFor="payoutWeekday">
+                    {t("payouts.payoutDay")}
+                  </label>
+                  <Select
+                    id="payoutWeekday"
+                    name="payoutWeekday"
+                    value={weekday}
+                    options={weekdayOptions}
+                    disabled={schedule.isLoading || schedule.isSaving}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                      setWeekday(e.target.value as Weekday)
+                    }
+                  />
+                </div>
+              </div>
+              <Button
+                label={t("payouts.saveSchedule")}
+                className="btn btn-primary btn-sm"
+                onClick={() => schedule.saveSchedule(weekday)}
+                disabled={!canSaveSchedule}
+                loading={schedule.isSaving}
+              />
+            </div>
           </PanelContent>
         </Panel>
       </PanelsWrapper>
@@ -145,6 +213,23 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                         {formatCurrency(
                           payout.amount,
                           payout.currency.toUpperCase()
+                        )}
+                        {payout.method === "instant" && (
+                          <>
+                            <span className="payouts-tab__method">
+                              {t("payouts.instantBadge")}
+                            </span>
+                            {!!payout.applicationFeeAmount && (
+                              <div className="payouts-tab__fee">
+                                {t("payouts.instantFeePaid", {
+                                  fee: formatCurrency(
+                                    payout.applicationFeeAmount,
+                                    payout.currency.toUpperCase()
+                                  ),
+                                })}
+                              </div>
+                            )}
+                          </>
                         )}
                       </td>
                       <td>

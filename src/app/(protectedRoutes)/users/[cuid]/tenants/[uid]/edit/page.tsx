@@ -10,6 +10,7 @@ import { Button, Form } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { withPageAccess } from "@src/components/PageAccessHOC";
+import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 
 import { useTenantFormBase, useTenantEditForm } from "../../hooks";
 import {
@@ -43,11 +44,12 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     removePet,
   } = useTenantFormBase();
 
-  const { isDataLoading, isSubmitting, handleUpdate } = useTenantEditForm({
-    tenantForm,
-    cuid,
-    uid,
-  });
+  const { isDataLoading, isSubmitting, handleUpdate, emailChangeBanner } =
+    useTenantEditForm({
+      tenantForm,
+      cuid,
+      uid,
+    });
 
   const handleBack = () => {
     router.back();
@@ -62,7 +64,12 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
       id: "personal",
       label: "Personal Info",
       icon: <Icon name="bx-user" />,
-      content: <PersonalInfoTab tenantForm={tenantForm} />,
+      content: (
+        <PersonalInfoTab
+          tenantForm={tenantForm}
+          emailNotice={<EmailChangePendingBanner {...emailChangeBanner} />}
+        />
+      ),
     },
     {
       id: "employment",

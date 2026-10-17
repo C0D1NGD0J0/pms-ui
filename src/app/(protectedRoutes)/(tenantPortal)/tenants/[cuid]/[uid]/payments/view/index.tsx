@@ -195,7 +195,7 @@ export function TenantPaymentsView({
                     rel="noopener noreferrer"
                     className="btn btn-sm btn-outline"
                   >
-                    View Invoice
+                    View Receipt
                   </a>
                   {detailLink}
                 </div>

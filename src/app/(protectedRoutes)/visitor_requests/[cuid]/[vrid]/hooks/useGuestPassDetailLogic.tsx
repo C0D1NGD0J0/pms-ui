@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, use } from "react";
 import { useRouter } from "next/navigation";
-import { getApiErrorMessage } from "@utils/helpers";
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo, use } from "react";
 import { guestPassService } from "@services/guestPass";
-import { useNotification } from "@hooks/useNotification";
+import { useRevokeGuestPass } from "@hooks/useRevokeGuestPass";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
 interface UseGuestPassDetailLogicParams {
   params: Promise<{ cuid: string; vrid: string }>;
@@ -17,44 +16,28 @@ export function useGuestPassDetailLogic({
 }: UseGuestPassDetailLogicParams) {
   const { cuid, vrid } = use(params);
   const router = useRouter();
-  const { openNotification } = useNotification();
-  const queryClient = useQueryClient();
 
-  // Fetch pass list and find by vpuid (no single-pass endpoint)
-  const { data: passesData, isLoading } = useQuery({
-    queryKey: [`/guest-passes/${cuid}/detail`, vrid],
-    queryFn: () => guestPassService.getMyPasses(cuid),
+  const detailQueryKey = useMemo(
+    () => [`/guest-passes/${cuid}/detail`, vrid],
+    [cuid, vrid]
+  );
+
+  const { data: passData, isLoading } = useQuery({
+    queryKey: detailQueryKey,
+    queryFn: () => guestPassService.getPass(cuid, vrid),
     enabled: !!cuid && !!vrid,
+    retry: false,
   });
 
-  const pass: IGuestPass | null =
-    (passesData?.data?.passes ?? []).find((p) => p.vpuid === vrid) ?? null;
+  const pass: IGuestPass | null = passData?.data ?? null;
 
-  const revokeMutation = useMutation({
-    mutationFn: () => guestPassService.revokePass(cuid, vrid),
-    onSuccess: () => {
-      openNotification(
-        "success",
-        "Pass Revoked",
-        "Guest pass has been revoked"
-      );
-      queryClient.invalidateQueries({
-        queryKey: [`/guest-passes/${cuid}`],
-      });
-      router.push(`/visitor_requests/${cuid}`);
-    },
-    onError: (error: any) => {
-      openNotification(
-        "error",
-        "Error",
-        getApiErrorMessage(error, "Failed to revoke pass")
-      );
-    },
-  });
+  // Stays on the page after revoking so the refreshed pass shows revokedAt/revokedReason
+  const revoke = useRevokeGuestPass(cuid);
+  const { handleRevoke: openRevoke } = revoke;
 
   const handleRevoke = useCallback(() => {
-    revokeMutation.mutate();
-  }, [revokeMutation]);
+    if (pass) openRevoke(pass);
+  }, [pass, openRevoke]);
 
   const handleBack = useCallback(() => {
     router.push(`/visitor_requests/${cuid}`);
@@ -65,8 +48,11 @@ export function useGuestPassDetailLogic({
     vrid,
     pass,
     isLoading,
-    isRevoking: revokeMutation.isPending,
+    isRevoking: revoke.isRevoking,
+    isRevokeOpen: revoke.isRevokeOpen,
     handleRevoke,
+    handleCloseRevoke: revoke.handleCloseRevoke,
+    handleConfirmRevoke: revoke.handleConfirmRevoke,
     handleBack,
   };
 }

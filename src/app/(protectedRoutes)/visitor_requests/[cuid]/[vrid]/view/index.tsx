@@ -8,8 +8,13 @@ import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
+import {
+  getGuestPassCreatorName,
+  getGuestPassHostName,
+} from "@utils/guestPassHelpers";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -41,7 +46,10 @@ interface GuestPassDetailViewProps {
   pass: IGuestPass | null;
   isLoading: boolean;
   isRevoking: boolean;
+  isRevokeOpen: boolean;
   handleRevoke: () => void;
+  handleCloseRevoke: () => void;
+  handleConfirmRevoke: (reason?: string) => void;
   handleBack: () => void;
 }
 
@@ -52,7 +60,10 @@ export function GuestPassDetailView({
   pass,
   isLoading,
   isRevoking,
+  isRevokeOpen,
   handleRevoke,
+  handleCloseRevoke,
+  handleConfirmRevoke,
   handleBack,
 }: GuestPassDetailViewProps) {
   const t = useTranslations("guestPass");
@@ -78,6 +89,10 @@ export function GuestPassDetailView({
   }
 
   const badge = GP_STATUS_BADGE_MAP[pass.status];
+  const property = pass.propertyId;
+  const unit = pass.propertyUnitId;
+  const hostName = getGuestPassHostName(pass);
+  const creatorName = getGuestPassCreatorName(pass);
   const expiryTime = getTimeRemaining(pass.validUntil);
   const isActive =
     pass.status === GuestPassStatus.ACTIVE ||
@@ -94,7 +109,7 @@ export function GuestPassDetailView({
             title: t("title"),
             href: `/visitor_requests/${cuid}`,
           },
-          { title: pass.visitorName },
+          { title: pass.visitorInfo.name },
         ]}
         headerBtn={
           <Button
@@ -142,24 +157,30 @@ export function GuestPassDetailView({
                 </div>
                 <div className="gp-detail-row">
                   <span className="label">Name</span>
-                  <span className="value">{pass.visitorName}</span>
+                  <span className="value">{pass.visitorInfo.name}</span>
                 </div>
-                {pass.visitorPhone && (
+                {pass.visitorInfo.phone && (
                   <div className="gp-detail-row">
                     <span className="label">Phone</span>
-                    <span className="value">{pass.visitorPhone}</span>
+                    <span className="value">{pass.visitorInfo.phone}</span>
                   </div>
                 )}
-                {pass.visitorEmail && (
+                {pass.visitorInfo.email && (
                   <div className="gp-detail-row">
                     <span className="label">Email</span>
-                    <span className="value">{pass.visitorEmail}</span>
+                    <span className="value">{pass.visitorInfo.email}</span>
                   </div>
                 )}
                 {pass.purpose && (
                   <div className="gp-detail-row">
                     <span className="label">Purpose</span>
                     <span className="value">{pass.purpose}</span>
+                  </div>
+                )}
+                {pass.hostNotes && (
+                  <div className="gp-detail-row">
+                    <span className="label">{t("form.hostNotes")}</span>
+                    <span className="value">{pass.hostNotes}</span>
                   </div>
                 )}
               </div>
@@ -175,18 +196,18 @@ export function GuestPassDetailView({
                 </div>
                 <div className="gp-detail-row">
                   <span className="label">Host</span>
-                  <span className="value">{pass.hostName}</span>
+                  <span className="value">{hostName || "—"}</span>
                 </div>
-                {pass.hostPhone && (
+                {pass.hostInfo?.phone && (
                   <div className="gp-detail-row">
                     <span className="label">Phone</span>
-                    <span className="value">{pass.hostPhone}</span>
+                    <span className="value">{pass.hostInfo.phone}</span>
                   </div>
                 )}
-                {pass.unit && (
+                {unit && (
                   <div className="gp-detail-row">
                     <span className="label">Unit</span>
-                    <span className="value">{pass.unit.unitNumber}</span>
+                    <span className="value">{unit.unitNumber}</span>
                   </div>
                 )}
               </div>
@@ -204,13 +225,13 @@ export function GuestPassDetailView({
                 </div>
                 <div className="gp-detail-row">
                   <span className="label">Name</span>
-                  <span className="value">{pass.property?.name || "—"}</span>
+                  <span className="value">{property?.name || "—"}</span>
                 </div>
-                {pass.property?.address?.fullAddress && (
+                {property?.address?.fullAddress && (
                   <div className="gp-detail-row">
                     <span className="label">Address</span>
                     <span className="value">
-                      {pass.property.address.fullAddress}
+                      {property.address.fullAddress}
                     </span>
                   </div>
                 )}
@@ -266,15 +287,10 @@ export function GuestPassDetailView({
                   {formatDate(pass.createdAt, { displayFormat: "numeric" })}
                 </span>
               </div>
-              {pass.creator && (
+              {creatorName && (
                 <div className="gp-detail-row">
                   <span className="label">Created by</span>
-                  <span className="value">
-                    {pass.creator.fullName || pass.creator.email}{" "}
-                    {pass.creator.role && (
-                      <span className="gp-role-tag">{pass.creator.role}</span>
-                    )}
-                  </span>
+                  <span className="value">{creatorName}</span>
                 </div>
               )}
               <div className="gp-detail-row">
@@ -296,22 +312,20 @@ export function GuestPassDetailView({
                 </div>
               )}
               {pass.revokedAt && (
-                <>
-                  <div className="gp-detail-row">
-                    <span className="label">{t("detail.revokedAt")}</span>
-                    <span className="value">
-                      {formatDate(pass.revokedAt, {
-                        displayFormat: "numeric",
-                      })}
-                    </span>
-                  </div>
-                  {pass.revokedReason && (
-                    <div className="gp-detail-row">
-                      <span className="label">{t("detail.revokedReason")}</span>
-                      <span className="value">{pass.revokedReason}</span>
-                    </div>
-                  )}
-                </>
+                <div className="gp-detail-row">
+                  <span className="label">{t("detail.revokedAt")}</span>
+                  <span className="value">
+                    {formatDate(pass.revokedAt, {
+                      displayFormat: "numeric",
+                    })}
+                  </span>
+                </div>
+              )}
+              {pass.revokedReason && (
+                <div className="gp-detail-row">
+                  <span className="label">{t("detail.revokedReason")}</span>
+                  <span className="value">{pass.revokedReason}</span>
+                </div>
               )}
             </div>
           </Panel>
@@ -322,15 +336,22 @@ export function GuestPassDetailView({
           <PanelsWrapper>
             <Panel>
               <Button
-                label={isRevoking ? "Revoking..." : t("revokePass")}
+                label={t("revokePass")}
                 className="btn btn-default gp-revoke-btn"
                 onClick={handleRevoke}
-                loading={isRevoking}
                 disabled={isRevoking}
               />
             </Panel>
           </PanelsWrapper>
         )}
+
+        <RevokeGuestPassModal
+          isOpen={isRevokeOpen}
+          visitorName={pass.visitorInfo?.name}
+          isRevoking={isRevoking}
+          onClose={handleCloseRevoke}
+          onConfirm={handleConfirmRevoke}
+        />
       </div>
     </div>
   );

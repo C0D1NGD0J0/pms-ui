@@ -56,7 +56,7 @@ class ReportService {
   }
 
   async deleteSchedule(cuid: string): Promise<DeleteScheduleResponse> {
-    return axios.delete(`${this.baseUrl}/${cuid}/schedule`, {
+    return axios.delete(`${this.baseUrl}/${cuid}/schedule`, undefined, {
       formId: "delete-report-schedule",
     });
   }
@@ -65,7 +65,7 @@ class ReportService {
     cuid: string,
     reportId: string
   ): Promise<DeleteReportResponse> {
-    return axios.delete(`${this.baseUrl}/${cuid}/${reportId}`, {
+    return axios.delete(`${this.baseUrl}/${cuid}/${reportId}`, undefined, {
       formId: "delete-report",
     });
   }

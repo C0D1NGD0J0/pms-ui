@@ -26,20 +26,15 @@ class AuthService {
     email: string;
     password?: string;
     otp?: string;
-    passkeyResponse?: Record<string, unknown>;
+    requestOtp?: boolean;
     rememberMe?: boolean;
   }) => {
     try {
       const res = await axios.post<{
-        step:
-          | "password_required"
-          | "otp_sent"
-          | "passkey_available"
-          | "authenticated";
-        loginType?: "password" | "otp" | "passkey";
-        fallbackLoginType?: "password" | "otp";
-        passkeyOptions?: Record<string, unknown>;
-        maskedPhone?: string;
+        step: "password_required" | "otp_sent" | "authenticated";
+        loginType?: "password" | "otp";
+        /** Platform-wide flag on the email step; never account-specific */
+        smsLogin?: boolean;
         accounts?: Array<{ cuid: string; clientDisplayName: string }>;
         activeAccount?: { cuid: string; clientDisplayName: string };
         msg: string;
@@ -70,10 +65,14 @@ class AuthService {
   logout = async (cuid: string | undefined) => {
     try {
       if (!cuid) return;
-      const res = await axios.delete(`${this.baseUrl}/${cuid}/logout`, {
-        ...this.axiosConfig,
-        formId: "logout",
-      });
+      const res = await axios.delete(
+        `${this.baseUrl}/${cuid}/logout`,
+        undefined,
+        {
+          ...this.axiosConfig,
+          formId: "logout",
+        }
+      );
       return res;
     } catch (error) {
       throw error;
@@ -118,6 +117,15 @@ class AuthService {
     } catch (error) {
       throw error;
     }
+  };
+
+  confirmEmailChange = async (token: string) => {
+    const res = await axios.patch(
+      `${this.baseUrl}/email_change/confirm?t=${encodeURIComponent(token)}`,
+      {},
+      { ...this.axiosConfig, formId: "email-change-confirm" }
+    );
+    return res.data;
   };
 
   resendActivationLink = async (email: string) => {
@@ -257,6 +265,7 @@ class AuthService {
     try {
       const res = await axios.delete<{ success: boolean; data: null }>(
         `${this.baseUrl}/${cuid}/payment_method`,
+        undefined,
         { ...this.axiosConfig, formId: "remove-payment-method" }
       );
       return res.data;
@@ -372,6 +381,7 @@ class AuthService {
   ) => {
     const res = await axios.delete<{ success: boolean; data: null }>(
       `${this.baseUrl}/${cuid}/passkeys`,
+      undefined,
       {
         data,
         ...this.axiosConfig,

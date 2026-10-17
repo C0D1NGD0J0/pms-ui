@@ -20,10 +20,12 @@ export type VendorPersonalInfoFormValues = z.infer<typeof vendorProfileSchema>;
 
 interface PersonalInfoEditTabProps {
   form: UseFormReturnType<VendorPersonalInfoFormValues>;
+  emailNotice?: React.ReactNode;
 }
 
 export const PersonalInfoEditTab: React.FC<PersonalInfoEditTabProps> = ({
   form,
+  emailNotice,
 }) => (
   <>
     <FormSection
@@ -88,6 +90,7 @@ export const PersonalInfoEditTab: React.FC<PersonalInfoEditTabProps> = ({
             hasError={!!form.errors["email"]}
             required
           />
+          {emailNotice}
         </FormField>
 
         <FormField

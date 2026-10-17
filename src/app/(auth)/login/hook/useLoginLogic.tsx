@@ -12,11 +12,11 @@ import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useErrorHandler, usePublish } from "@hooks/index";
 import { LoginSchema } from "@validations/auth.validations";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { getLocaleCookie, setLocaleCookie } from "@hooks/useLocale";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 type LoginStep = "email" | "credentials";
-type LoginType = "password" | "otp" | "passkey";
+type LoginType = "password" | "otp";
 
 function getSafeReturnUrl(raw: string | null): string | null {
   if (!raw) return null;
@@ -40,20 +40,13 @@ export function useLoginLogic() {
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
 
-  // Two-step login state
+  // Two-step login state. The API answers the email step the same way for every
+  // email, so the next step is always password (with SMS code and passkey as options).
   const [loginStep, setLoginStep] = useState<LoginStep>("email");
   const [loginType, setLoginType] = useState<LoginType>("password");
-  const [maskedPhone, setMaskedPhone] = useState("");
-
-  // Passkey state
-  const [fallbackLoginType, setFallbackLoginType] = useState<
-    "password" | "otp"
-  >("password");
   const [isPasskeyPromptActive, setIsPasskeyPromptActive] = useState(false);
-  const [storedPasskeyOptions, setStoredPasskeyOptions] = useState<Record<
-    string,
-    unknown
-  > | null>(null);
+  // Platform-wide flag from the email step, identical for every email
+  const [isSmsLoginAvailable, setIsSmsLoginAvailable] = useState(false);
 
   // Account selection modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,9 +58,8 @@ export function useLoginLogic() {
   const returnUrl = getSafeReturnUrl(searchParams.get("returnUrl"));
 
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (
-      data: Partial<ILoginForm> & { passkeyResponse?: Record<string, unknown> }
-    ) => authService.login(data as Parameters<typeof authService.login>[0]),
+    mutationFn: (data: Partial<ILoginForm> & { requestOtp?: boolean }) =>
+      authService.login(data as Parameters<typeof authService.login>[0]),
     onError: (error) => {
       handleMutationError(error, "Login process failed");
     },
@@ -141,69 +133,38 @@ export function useLoginLogic() {
     ]
   );
 
-  // Step 1: submit email to determine login type
+  // Step 1: submit email, then ask for credentials
   const handleEmailSubmit = async () => {
     const emailError = form.validateField("email");
     if (emailError.hasError) return;
 
     try {
       const response = await mutateAsync({ email: form.values.email });
-
-      if (response.step === "passkey_available") {
-        setLoginType("passkey");
-        setFallbackLoginType(
-          (response.fallbackLoginType as "password" | "otp") || "password"
-        );
-        setStoredPasskeyOptions(response.passkeyOptions ?? null);
-        if (response.maskedPhone) setMaskedPhone(response.maskedPhone);
-        setLoginStep("credentials");
-        return;
-      }
-
-      if (response.step === "otp_sent") {
-        setLoginType("otp");
-        setMaskedPhone(response.maskedPhone || "");
-        setLoginStep("credentials");
-        openNotification("success", "Verification", response.msg);
-      } else {
-        setLoginType("password");
-        setLoginStep("credentials");
-      }
+      setIsSmsLoginAvailable(response.smsLogin === true);
+      setLoginType("password");
+      setLoginStep("credentials");
     } catch {
       // handled by onError
     }
   };
 
-  // Trigger passkey browser prompt (user-initiated, not auto)
-  const triggerPasskeyLogin = async () => {
-    if (!storedPasskeyOptions) return;
-    setIsPasskeyPromptActive(true);
+  // Sends a code only if the account uses SMS sign-in; the reply is the same either way
+  const handleRequestOTP = async () => {
     try {
-      const { startAuthentication } = await import("@simplewebauthn/browser");
-      const authResult = await startAuthentication({
-        optionsJSON: storedPasskeyOptions,
-      } as unknown as Parameters<typeof startAuthentication>[0]);
-
-      const loginResult = await mutateAsync({
+      const response = await mutateAsync({
         email: form.values.email,
-        passkeyResponse: authResult as unknown as Record<string, unknown>,
-        rememberMe: form.values.rememberMe,
-      } as unknown as Partial<ILoginForm>);
-
-      if (loginResult.step === "authenticated") {
-        handleAuthSuccess(loginResult);
-      }
+        requestOtp: true,
+      });
+      setLoginType("otp");
+      openNotification("success", "Verification", response.msg);
     } catch {
-      // User cancelled or passkey failed — stay on choice screen
-      setIsPasskeyPromptActive(false);
+      // handled by onError
     }
   };
 
-  // Switch from passkey to fallback auth method
-  const handlePasskeyFallback = () => {
-    setLoginType(fallbackLoginType);
-    setStoredPasskeyOptions(null);
-    setIsPasskeyPromptActive(false);
+  const handleUsePassword = () => {
+    setLoginType("password");
+    form.setFieldValue("otp", "");
   };
 
   // Step 2: submit credentials (password or OTP)
@@ -277,21 +238,9 @@ export function useLoginLogic() {
   const handleBack = () => {
     setLoginStep("email");
     setLoginType("password");
-    setMaskedPhone("");
     setIsPasskeyPromptActive(false);
     form.setFieldValue("password", "");
     form.setFieldValue("otp", "");
-  };
-
-  const handleResendOTP = async () => {
-    try {
-      const response = await mutateAsync({ email: form.values.email });
-      if (response.step === "otp_sent") {
-        openNotification("success", "Verification", response.msg);
-      }
-    } catch {
-      // handled by onError
-    }
   };
 
   const handleSelect = (cuid: string) => {
@@ -328,7 +277,6 @@ export function useLoginLogic() {
     form,
     loginStep,
     loginType,
-    maskedPhone,
     isSubmitting: isPending,
     isModalOpen,
     userAccounts,
@@ -337,11 +285,11 @@ export function useLoginLogic() {
     handleModalConfirm,
     toggleModal: setIsModalOpen,
     isPasskeyPromptActive,
-    triggerPasskeyLogin,
-    handlePasskeyFallback,
+    isSmsLoginAvailable,
     handleDiscoverablePasskeyLogin,
     handleSubmit,
     handleBack,
-    handleResendOTP,
+    handleRequestOTP,
+    handleUsePassword,
   };
 }

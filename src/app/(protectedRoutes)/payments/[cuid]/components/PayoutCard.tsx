@@ -1,72 +1,113 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { Button } from "@components/FormElements";
-import { formatCurrency, formatDate } from "@utils/index";
+import { useTranslations } from "next-intl";
+import { formatCurrency } from "@utils/index";
+import { Button, Modal } from "@components/FormElements";
+import type { InstantPayoutQuote } from "@interfaces/payment.interface";
 
 interface PayoutCardProps {
-  amount: number;
-  totalCollected: number;
-  platformFee: number;
-  platformFeePercent: number;
-  maintenanceReserve: number;
-  date: string;
-  status: "pending" | "ready" | "in_transit";
-  currency?: string;
-  onRequestPayout?: () => void;
+  quote: InstantPayoutQuote;
+  isProcessing: boolean;
+  onConfirm: () => void;
 }
 
+/**
+ * Instant payout of the whole instant-eligible balance. Amount and fee come from Stripe via the
+ * balance endpoint; weekly payouts stay free, so the card only appears when instant is possible.
+ */
 export const PayoutCard: React.FC<PayoutCardProps> = ({
-  amount,
-  totalCollected,
-  platformFee,
-  platformFeePercent,
-  maintenanceReserve,
-  date,
-  status,
-  currency = "USD",
-  onRequestPayout,
+  quote,
+  isProcessing,
+  onConfirm,
 }) => {
+  const t = useTranslations("payments.payouts");
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const currency = (quote.currency ?? "usd").toUpperCase();
+
+  const handleConfirm = () => {
+    onConfirm();
+    setIsConfirmOpen(false);
+  };
+
+  const breakdownRows = [
+    [t("instantAvailable"), formatCurrency(quote.available, currency)],
+    [t("instantFee"), `-${formatCurrency(quote.fee, currency)}`],
+    [t("instantYouReceive"), formatCurrency(quote.net, currency)],
+  ];
+
+  const renderBreakdown = (block: string) => (
+    <div className={`${block}__breakdown`}>
+      {breakdownRows.map(([label, value]) => (
+        <div key={label} className={`${block}__row`}>
+          <span>{label}</span>
+          <span>{value}</span>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div className="payout-card-dark">
       <div className="payout-card-dark__header">
-        <h3 className="payout-card-dark__title">Available for Payout</h3>
-        {status === "ready" && (
-          <span className="payout-card-dark__badge">Ready</span>
-        )}
+        <h3 className="payout-card-dark__title">{t("instantTitle")}</h3>
+        <span className="payout-card-dark__badge">{t("instantBadge")}</span>
       </div>
 
       <div className="payout-card-dark__amount">
-        {formatCurrency(amount, currency)}
+        {formatCurrency(quote.net, currency)}
       </div>
 
-      <div className="payout-card-dark__breakdown">
-        <div className="payout-card-dark__row">
-          <span>Total Collected</span>
-          <span>{formatCurrency(totalCollected, currency)}</span>
-        </div>
-        <div className="payout-card-dark__row">
-          <span>Platform Fees ({platformFeePercent}%)</span>
-          <span>-{formatCurrency(platformFee, currency)}</span>
-        </div>
-        <div className="payout-card-dark__row">
-          <span>Maintenance Reserve</span>
-          <span>-{formatCurrency(maintenanceReserve, currency)}</span>
-        </div>
-      </div>
+      {renderBreakdown("payout-card-dark")}
 
       <Button
-        label="Request Payout"
+        label={t("instantPayNow")}
         className="btn payout-card-dark__button"
-        onClick={onRequestPayout}
-        icon={<Icon name="bx-right-arrow-alt" />}
+        onClick={() => setIsConfirmOpen(true)}
+        disabled={isProcessing}
+        loading={isProcessing}
+        icon={<Icon name="bx-bolt-circle" />}
       />
 
       <div className="payout-card-dark__footer">
-        <Icon name="bx-calendar" />
+        <Icon name="bx-info-circle" />
         <span>
-          Next scheduled: {formatDate(date, { displayFormat: "shortMonth" })}
+          {quote.capped ? t("instantCappedNote") : t("instantFooter")}
         </span>
       </div>
+
+      <Modal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        size="small"
+        destroyOnHidden
+      >
+        <Modal.Header title={t("instantConfirmTitle")} />
+        <Modal.Content>
+          <div className="instant-payout-confirm">
+            <p className="instant-payout-confirm__body">
+              {t("instantConfirmBody")}
+            </p>
+            {renderBreakdown("instant-payout-confirm")}
+          </div>
+        </Modal.Content>
+        <Modal.Footer>
+          <Button
+            label={t("instantCancel")}
+            className="btn btn-default"
+            onClick={() => setIsConfirmOpen(false)}
+          />
+          <Button
+            label={t("instantConfirm", {
+              amount: formatCurrency(quote.net, currency),
+            })}
+            className="btn btn-primary"
+            onClick={handleConfirm}
+            disabled={isProcessing}
+          />
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AccordionItem } from "@components/Accordion/interface";
 import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
 import { NotificationPreferences } from "@components/NotificationPreferences";
+import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 import {
   EmergencyContactTab,
   RentalReferencesTab,
@@ -44,11 +45,12 @@ export function useTenantProfileEditLogic({
     removeRentalReference,
   } = useTenantFormBase();
 
-  const { isDataLoading, isSubmitting, handleUpdate } = useTenantEditForm({
-    tenantForm,
-    cuid,
-    uid,
-  });
+  const { isDataLoading, isSubmitting, handleUpdate, emailChangeBanner } =
+    useTenantEditForm({
+      tenantForm,
+      cuid,
+      uid,
+    });
 
   const pi = tenantForm.values.personalInfo;
   const ec = tenantForm.values.tenantInfo.emergencyContact;
@@ -77,7 +79,13 @@ export function useTenantProfileEditLogic({
         icon: <Icon name="bx-user" />,
         hasError: hasTabErrors("personal"),
         isCompleted: !!(pi.firstName && pi.lastName && pi.email),
-        content: <PersonalInfoTab tenantForm={tenantForm} hideHeader />,
+        content: (
+          <PersonalInfoTab
+            tenantForm={tenantForm}
+            hideHeader
+            emailNotice={<EmailChangePendingBanner {...emailChangeBanner} />}
+          />
+        ),
       },
       {
         id: "pets",
@@ -147,6 +155,7 @@ export function useTenantProfileEditLogic({
       removeEmployerInfo,
       addRentalReference,
       removeRentalReference,
+      emailChangeBanner,
     ]
   );
 

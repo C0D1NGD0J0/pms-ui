@@ -209,7 +209,14 @@ export function usePropertiesLogic() {
     },
   ];
 
-  const csvUploadConfig = getPropertyCsvUploadConfig(client?.cuid || "", tCsv);
+  // Imports finish in a background job; refresh the list when one completes
+  const csvUploadConfig = getPropertyCsvUploadConfig(
+    client?.cuid || "",
+    tCsv,
+    ({ action, stage }) => {
+      if (action === "import" && stage === "completed") refetch();
+    }
+  );
 
   return {
     client,

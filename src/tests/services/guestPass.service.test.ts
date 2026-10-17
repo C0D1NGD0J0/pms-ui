@@ -91,6 +91,23 @@ describe("GuestPass Service", () => {
     });
   });
 
+  describe("getPass", () => {
+    it("fetches a single pass by vpuid", async () => {
+      const mockResponse = { success: true, data: { vpuid: "VP12345678AB" } };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await guestPassService.getPass(
+        "client-abc",
+        "VP12345678AB"
+      );
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/VP12345678AB"
+      );
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
   describe("getStats", () => {
     it("should fetch stats", async () => {
       const mockResponse = {
@@ -110,7 +127,8 @@ describe("GuestPass Service", () => {
       const result = await guestPassService.getStats("client-abc");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/guest-passes/client-abc/stats"
+        "/api/v1/guest-passes/client-abc/stats",
+        undefined
       );
       expect(result).toEqual(mockResponse);
     });
@@ -120,9 +138,28 @@ describe("GuestPass Service", () => {
 
       await guestPassService.getStats("client-abc", "prop-1");
 
+      // Sent as a params object so the wrapper URL-encodes it
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/guest-passes/client-abc/stats?propertyId=prop-1"
+        "/api/v1/guest-passes/client-abc/stats",
+        { propertyId: "prop-1" }
       );
+    });
+  });
+
+  describe("getCheckInProperties", () => {
+    it("should fetch the properties the caller can check visitors in at", async () => {
+      const mockResponse = {
+        success: true,
+        data: [{ pid: "PID123ABCDEF", name: "Maple Court" }],
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await guestPassService.getCheckInProperties("client-abc");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/properties"
+      );
+      expect(result).toEqual(mockResponse);
     });
   });
 
@@ -215,12 +252,28 @@ describe("GuestPass Service", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc/vp-001",
+        undefined,
         {
           data: { reason: "No longer needed" },
           formId: "revoke-guest-pass-vp-001",
         }
       );
       expect(result).toEqual(mockResponse);
+    });
+
+    it("should send no body when the reason is omitted", async () => {
+      mockedAxios.delete.mockResolvedValue({ success: true });
+
+      await guestPassService.revokePass("client-abc", "vp-001");
+      await guestPassService.revokePass("client-abc", "vp-001", "");
+
+      for (const call of mockedAxios.delete.mock.calls) {
+        expect(call).toEqual([
+          "/api/v1/guest-passes/client-abc/vp-001",
+          undefined,
+          { data: undefined, formId: "revoke-guest-pass-vp-001" },
+        ]);
+      }
     });
 
     it("should handle revoke error", async () => {
@@ -288,9 +341,21 @@ describe("GuestPass Service", () => {
         await guestPassService.getUnacknowledgedCount("client-abc");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/guest-passes/client-abc/unacknowledged-count"
+        "/api/v1/guest-passes/client-abc/unacknowledged-count",
+        undefined
       );
       expect(result).toEqual(mockResponse);
+    });
+
+    it("should pass propertyId as an encoded query param", async () => {
+      mockedAxios.get.mockResolvedValue({ success: true, data: { count: 0 } });
+
+      await guestPassService.getUnacknowledgedCount("client-abc", "prop-1");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/unacknowledged-count",
+        { propertyId: "prop-1" }
+      );
     });
   });
 });

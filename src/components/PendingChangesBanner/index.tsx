@@ -1,14 +1,16 @@
 "use client";
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { formatDistanceToNow } from "date-fns";
 import { Badge } from "@components/Badge/Badge";
+import { IPendingChangesPreview } from "@interfaces/property.interface";
 
 interface PendingChangesBannerProps {
   entityType: "property" | "lease" | "tenant" | "unit" | string;
-  pendingChanges: any;
-  requesterName: string;
-  updatedAt: string;
+  pendingChanges: IPendingChangesPreview;
+  /** Only needed when the preview carries no displayName (properties) */
+  requesterName?: string;
   onViewChanges: () => void;
 }
 
@@ -16,34 +18,42 @@ export const PendingChangesBanner: React.FC<PendingChangesBannerProps> = ({
   entityType,
   pendingChanges,
   requesterName,
-  updatedAt,
   onViewChanges,
 }) => {
-  const getChangesCount = (): number => {
-    if (!pendingChanges?.changes) return 0;
-    const changes = Object.entries(pendingChanges.changes).filter(
-      ([key]) => !["updatedBy", "updatedAt"].includes(key)
-    );
-    return changes.length;
-  };
+  const t = useTranslations("pendingChanges");
+  const changesCount = Object.keys(pendingChanges?.changes ?? {}).length;
+  const newFilesCount =
+    (pendingChanges?.pendingMedia?.images.length ?? 0) +
+    (pendingChanges?.pendingMedia?.documents.length ?? 0);
 
-  const changesCount = getChangesCount();
-
-  if (!pendingChanges || changesCount === 0) {
+  if (!pendingChanges || (changesCount === 0 && newFilesCount === 0)) {
     return null;
   }
 
+  const requester =
+    pendingChanges.displayName || requesterName || t("unknownUser");
+  const titleKey = t.has(`bannerTitle.${entityType}`) ? entityType : "other";
+
   const description = (
     <>
-      <Badge
-        variant="warning"
-        text={`${changesCount} field${changesCount !== 1 ? "s" : ""} modified`}
-      />
+      {changesCount > 0 && (
+        <Badge
+          variant="warning"
+          text={t("fieldsModified", { count: changesCount })}
+        />
+      )}
+      {newFilesCount > 0 && (
+        <Badge
+          variant="warning"
+          text={t("newFiles", { count: newFilesCount })}
+        />
+      )}
       <span>
-        by <strong>{requesterName}</strong> •{" "}
-        {formatDistanceToNow(new Date(updatedAt), {
-          addSuffix: true,
-        })}
+        {t("by")} <strong>{requester}</strong>
+        {pendingChanges.updatedAt &&
+          ` • ${formatDistanceToNow(new Date(pendingChanges.updatedAt), {
+            addSuffix: true,
+          })}`}
       </span>
     </>
   );
@@ -51,12 +61,12 @@ export const PendingChangesBanner: React.FC<PendingChangesBannerProps> = ({
   return (
     <Banner
       type="warning"
-      title={`This ${entityType} has pending changes awaiting approval`}
+      title={t(`bannerTitle.${titleKey}`)}
       description={description}
       icon="bx-time-five"
       actions={[
         {
-          label: "View Changes",
+          label: t("viewChanges"),
           onClick: onViewChanges,
           variant: "secondary",
         },

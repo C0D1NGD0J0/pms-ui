@@ -21,31 +21,59 @@ export enum DeliveryStatusEnum {
 
 // ── Core Interfaces ───────────────────────────────────────────────────────────
 
+export interface IGuestPassPropertyRef {
+  _id: string;
+  pid: string;
+  name: string;
+  address?: { fullAddress?: string };
+}
+
+export interface IGuestPassUnitRef {
+  _id: string;
+  puid: string;
+  unitNumber: string;
+  floor?: number;
+}
+
+/** The pass creator — shown as the host. `fullname` comes from their profile. */
+export interface IGuestPassHostRef {
+  _id: string;
+  uid: string;
+  email?: string;
+  fullname?: string | null;
+}
+
 export interface IGuestPass {
   _id: string;
   vpuid: string;
   cuid: string;
   code: string;
 
-  // Property linkage
-  propertyId: string;
-  unitId?: string;
+  propertyId: IGuestPassPropertyRef;
+  propertyUnitId?: IGuestPassUnitRef | null;
 
   // Visitor details
-  visitorName: string;
-  visitorPhone?: string;
-  visitorEmail?: string;
+  visitorInfo: {
+    name: string;
+    phone?: string;
+    email?: string;
+  };
   purpose?: string;
 
-  // Host information
-  createdBy: string;
-  hostName: string;
-  hostPhone?: string;
+  // Host information — hostInfo is set when staff issue a pass on a resident's behalf;
+  // otherwise the creator is the host
+  createdBy: IGuestPassHostRef;
+  hostInfo?: {
+    name?: string;
+    phone?: string;
+  };
+  hostNotes?: string; // host's note for security, set at creation
 
   // Validity
-  validFrom: string;
   validUntil: string;
   expiryMinutes: number;
+  minutesRemaining?: number;
+  isExpired?: boolean;
 
   // Status
   status: GuestPassStatus;
@@ -53,11 +81,10 @@ export interface IGuestPass {
   // Usage tracking
   usedAt?: string;
   validatedBy?: string;
-  entryNotes?: string;
+  entryNotes?: string; // written by security when the code is validated
 
   // Delivery tracking
   sentVia: DeliveryMethod[];
-  sentAt?: string;
   deliveryStatus: {
     sms?: DeliveryStatusEnum;
     email?: DeliveryStatusEnum;
@@ -76,27 +103,14 @@ export interface IGuestPass {
   // Timestamps
   createdAt: string;
   updatedAt: string;
-
-  // Populated fields (from API joins)
-  property?: {
-    name: string;
-    puid: string;
-    address?: { fullAddress?: string };
-  };
-  unit?: {
-    unitNumber: string;
-    puid: string;
-    floor?: string;
-  };
-  creator?: {
-    email: string;
-    uid: string;
-    role?: string;
-    fullName?: string;
-  };
 }
 
 // ── Stats ─────────────────────────────────────────────────────────────────────
+
+export interface IGuestPassCheckInProperty {
+  name: string;
+  pid: string;
+}
 
 export interface IGuestPassStats {
   active: number;
@@ -111,7 +125,9 @@ export interface IGuestPassStats {
 // ── DTOs ──────────────────────────────────────────────────────────────────────
 
 export interface ICreateGuestPassDTO {
+  /** pid */
   propertyId: string;
+  /** puid */
   unitId?: string;
   visitorName: string;
   visitorPhone?: string;
@@ -122,6 +138,7 @@ export interface ICreateGuestPassDTO {
   sendViaEmail: boolean;
   hostName: string;
   hostPhone?: string;
+  hostNotes?: string;
 }
 
 export interface IValidateGuestPassDTO {

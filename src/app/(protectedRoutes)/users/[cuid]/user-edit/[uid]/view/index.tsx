@@ -1,6 +1,7 @@
 "use client";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { userService } from "@services/users";
@@ -30,6 +31,7 @@ import {
 import { useVendorEditForm } from "../hooks";
 
 function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
+  const tEmail = useTranslations("emailChange");
   const router = useRouter();
   const { isAdmin, isSuperAdmin } = useUnifiedPermissions();
 
@@ -181,7 +183,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                     <FormField>
                       <FormLabel
                         htmlFor="email"
-                        label="Email Address (read-only)"
+                        label={tEmail("readOnlyLabel")}
                       />
                       {/* Email changes require account-level verification and are
                           intentionally excluded from this form for all roles. */}
@@ -259,6 +261,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
 }
 
 function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
+  const tEmail = useTranslations("emailChange");
   const router = useRouter();
   const { isAdmin: canEditVendor } = useUnifiedPermissions();
   const {
@@ -338,24 +341,16 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               </FormField>
             </div>
             <div className="form-fields">
-              <FormField
-                error={{
-                  msg: (form.errors["personalInfo.email"] as string) || "",
-                  touched: form.isTouched("personalInfo.email"),
-                }}
-              >
-                <FormLabel htmlFor="email" label="Email Address *" />
+              <FormField>
+                <FormLabel htmlFor="email" label={tEmail("readOnlyLabel")} />
+                {/* Only the vendor can change their sign-in email, from their own profile
+                    (verified via the new address) */}
                 <FormInput
                   id="email"
                   type="email"
                   name="email"
-                  placeholder="Enter email address"
                   value={form.values.personalInfo.email}
-                  onChange={(e) =>
-                    form.setFieldValue("personalInfo.email", e.target.value)
-                  }
-                  hasError={!!form.errors["personalInfo.email"]}
-                  required
+                  disabled
                 />
               </FormField>
               <FormField

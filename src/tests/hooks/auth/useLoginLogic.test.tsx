@@ -38,6 +38,32 @@ describe("useLoginLogic Hook", () => {
     jest.clearAllMocks();
   });
 
+  it.each([true, false])(
+    "offers SMS sign-in from the email step's platform flag (%s)",
+    async (smsLogin) => {
+      mockAuthService.login.mockResolvedValue({
+        step: "password_required",
+        loginType: "password",
+        smsLogin,
+        msg: "",
+      } as any);
+
+      const { result } = renderHook(() => useLoginLogic(), {
+        wrapper: TestWrapper,
+      });
+      expect(result.current.isSmsLoginAvailable).toBe(false);
+
+      act(() => {
+        result.current.form.setFieldValue("email", "test@example.com");
+      });
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
+
+      expect(result.current.isSmsLoginAvailable).toBe(smsLogin);
+    }
+  );
+
   it("should initialize with correct default values", () => {
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
@@ -79,12 +105,12 @@ describe("useLoginLogic Hook", () => {
     });
   });
 
-  it("should transition to credentials step with OTP flow after submitting email", async () => {
-    // Step 1 response: server sends OTP
+  it("asks for a password after the email step whatever the API's account type", async () => {
+    // The API answers the email step identically for every email
     mockAuthService.login.mockResolvedValue({
-      step: "otp_sent",
-      msg: "OTP sent to your phone",
-      maskedPhone: "***-***-1234",
+      step: "password_required",
+      loginType: "password",
+      msg: "Please enter your password.",
     } as any);
 
     const { result } = renderHook(() => useLoginLogic(), {
@@ -99,11 +125,44 @@ describe("useLoginLogic Hook", () => {
       await result.current.handleSubmit(result.current.form.values);
     });
 
-    await waitFor(() => {
-      expect(result.current.loginStep).toBe("credentials");
-      expect(result.current.loginType).toBe("otp");
-      expect(result.current.maskedPhone).toBe("***-***-1234");
+    expect(result.current.loginStep).toBe("credentials");
+    expect(result.current.loginType).toBe("password");
+    expect(mockAuthService.login).toHaveBeenCalledTimes(1);
+  });
+
+  it("requests an SMS code only when the user asks, and can switch back to password", async () => {
+    mockAuthService.login
+      .mockResolvedValueOnce({ step: "password_required", msg: "" } as any)
+      .mockResolvedValueOnce({
+        step: "otp_sent",
+        loginType: "otp",
+        msg: "If SMS sign-in is set up for this account, we've sent a code.",
+      } as any);
+
+    const { result } = renderHook(() => useLoginLogic(), {
+      wrapper: TestWrapper,
     });
+
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+    await act(async () => {
+      await result.current.handleRequestOTP();
+    });
+
+    expect(mockAuthService.login).toHaveBeenNthCalledWith(2, {
+      email: "test@example.com",
+      requestOtp: true,
+    });
+    expect(result.current.loginType).toBe("otp");
+
+    act(() => {
+      result.current.handleUsePassword();
+    });
+    expect(result.current.loginType).toBe("password");
   });
 
   it("should handle successful login with single account", async () => {
@@ -322,11 +381,8 @@ describe("useLoginLogic Hook", () => {
 
   it("should handle OTP submission in credentials step", async () => {
     mockAuthService.login
-      .mockResolvedValueOnce({
-        step: "otp_sent",
-        msg: "OTP sent",
-        maskedPhone: "***-1234",
-      } as any)
+      .mockResolvedValueOnce({ step: "password_required", msg: "" } as any)
+      .mockResolvedValueOnce({ step: "otp_sent", msg: "Code sent" } as any)
       .mockResolvedValueOnce({
         step: "authenticated",
         msg: "Login successful",
@@ -342,9 +398,12 @@ describe("useLoginLogic Hook", () => {
       result.current.form.setFieldValue("email", "test@example.com");
     });
 
-    // Step 1: email → triggers OTP
+    // Step 1: email, then the user asks for a code
     await act(async () => {
       await result.current.handleSubmit(result.current.form.values);
+    });
+    await act(async () => {
+      await result.current.handleRequestOTP();
     });
 
     await waitFor(() => {
@@ -363,7 +422,7 @@ describe("useLoginLogic Hook", () => {
     });
 
     await waitFor(() => {
-      expect(mockAuthService.login).toHaveBeenNthCalledWith(2, {
+      expect(mockAuthService.login).toHaveBeenNthCalledWith(3, {
         email: "test@example.com",
         otp: "123456",
         rememberMe: false,

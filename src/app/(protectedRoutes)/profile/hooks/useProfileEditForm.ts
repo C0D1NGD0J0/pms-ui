@@ -1,3 +1,4 @@
+import omit from "lodash/omit";
 import { useAuth } from "@store/index";
 import { useEffect, useState } from "react";
 import { isValidLocale } from "@i18n/config";
@@ -6,6 +7,7 @@ import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { useChangeLocale } from "@hooks/useLocale";
+import { useEmailChange } from "@hooks/useEmailChange";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -27,12 +29,26 @@ export function useProfileEditForm({
     useState<ProfileFormValues | null>(null);
 
   let targetUid = uid || user?.uid || "";
-
+  const isOwnProfile = !!user?.uid && targetUid === user.uid;
+  const profileQueryKey = USER_QUERY_KEYS.getUserProfile(
+    client?.cuid || "",
+    targetUid
+  );
   const {
     data: profileApiData,
     isLoading: isDataLoading,
     error,
   } = useGetProfileInfo(client?.cuid || "", targetUid);
+
+  const currentEmail = (profileApiData?.personalInfo?.email as string) ?? "";
+  const emailChange = useEmailChange({
+    cuid: client?.cuid || "",
+    uid: targetUid,
+    currentEmail,
+    pendingEmail:
+      (profileApiData?.personalInfo?.pendingEmail as string | null) ?? null,
+    invalidateKeys: [profileQueryKey],
+  });
 
   useEffect(() => {
     if (profileApiData) {
@@ -133,48 +149,54 @@ export function useProfileEditForm({
       return;
     }
 
-    try {
-      const changedValues: Partial<ProfileFormValues | null> = extractChanges(
-        originalValues,
-        values,
-        {
-          ignoreKeys: ["personalInfo.avatar.isUploading"], // Ignore upload state
-        }
-      );
-
-      if (changedValues && Object.keys(changedValues).length > 0) {
-        await updateProfileMutation.mutateAsync(changedValues);
-
-        openNotification(
-          "success",
-          "Profile Updated",
-          "Your profile has been successfully updated."
-        );
-
-        if (client?.cuid) {
-          queryClient.invalidateQueries({
-            queryKey: USER_QUERY_KEYS.getUserProfile(client.cuid, targetUid),
-          });
-        }
-
-        // Switch UI locale if the user changed their language preference
-        const newLang = changedValues.settings?.lang;
-        if (newLang && isValidLocale(newLang)) {
-          changeLocale(newLang);
-        }
-
-        setOriginalValues(values);
-      } else {
-        openNotification("info", "No Changes", "No changes detected to save.");
-      }
-    } catch {
-      // Error already handled by updateProfileMutation onError
-      if (client?.cuid) {
-        queryClient.invalidateQueries({
-          queryKey: USER_QUERY_KEYS.getUserProfile(client.cuid, targetUid),
-        });
-      }
+    const changedValues = (extractChanges(originalValues, values, {
+      ignoreKeys: ["personalInfo.avatar.isUploading"],
+    }) ?? {}) as Partial<ProfileFormValues>;
+    // Only the user can change their own sign-in email
+    if (!isOwnProfile && changedValues.personalInfo) {
+      changedValues.personalInfo = omit(
+        changedValues.personalInfo,
+        "email"
+      ) as ProfileFormValues["personalInfo"];
     }
+
+    const savedValues: ProfileFormValues = {
+      ...values,
+      personalInfo: {
+        ...values.personalInfo,
+        email: originalValues.personalInfo.email,
+      },
+    };
+
+    const result = await emailChange.submitWithEmail(
+      changedValues,
+      (changes) => updateProfileMutation.mutateAsync(changes),
+      () =>
+        profileForm.setFieldValue(
+          "personalInfo.email",
+          originalValues.personalInfo.email
+        )
+    );
+
+    if (!result.hasChanges) {
+      openNotification("info", "No Changes", "No changes detected to save.");
+      return;
+    }
+
+    if (result.changesSaved) {
+      openNotification(
+        "success",
+        "Profile Updated",
+        "Your profile has been successfully updated."
+      );
+      const newLang = changedValues.settings?.lang;
+      if (newLang && isValidLocale(newLang)) {
+        changeLocale(newLang);
+      }
+      setOriginalValues(savedValues);
+    }
+
+    queryClient.invalidateQueries({ queryKey: profileQueryKey });
   };
 
   return {
@@ -184,7 +206,9 @@ export function useProfileEditForm({
     isSuccess: updateProfileMutation.isSuccess,
     error: updateProfileMutation.error || error,
     successResponse: updateProfileMutation.data,
-    isSubmitting: updateProfileMutation.isPending,
+    isSubmitting: updateProfileMutation.isPending || emailChange.isRequesting,
+    isOwnProfile,
+    emailChangeBanner: emailChange.bannerProps,
     handleUpdate: profileForm.onSubmit(handleUpdateSubmit),
   };
 }

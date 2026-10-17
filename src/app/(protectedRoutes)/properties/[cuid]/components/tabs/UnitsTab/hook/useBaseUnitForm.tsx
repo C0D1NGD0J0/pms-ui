@@ -8,15 +8,16 @@ import { PropertyFormValues } from "@interfaces/property.interface";
 import { usePropertyFormRenderer, useNotification } from "@hooks/index";
 import { ChangeEvent, useCallback, useEffect, useState, useMemo } from "react";
 import {
+  useGetClientPropertyManagers,
+  useGetPropertyUnits,
+} from "@app/(protectedRoutes)/properties/[cuid]/hooks";
+import {
   UnitsFormValues,
   UnitFormValues,
   UnitStatusEnum,
   UnitTypeEnum,
+  Currency,
 } from "@interfaces/unit.interface";
-import {
-  useGetClientPropertyManagers,
-  useGetPropertyUnits,
-} from "@app/(protectedRoutes)/properties/[cuid]/hooks";
 
 import { useUnitNumbering } from "./useUnitNumbering";
 
@@ -62,8 +63,17 @@ export function useBaseUnitForm({
   });
 
   // Flatten the infinite query data
-  const savedUnits =
-    savedUnitsData?.pages?.flatMap((page) => page?.items || []) || [];
+  // Amounts are stored in cents; the form edits dollars and the API converts them back
+  const savedUnits = (
+    savedUnitsData?.pages?.flatMap((page) => page?.items || []) || []
+  ).map((unit) => ({
+    ...unit,
+    fees: {
+      ...unit.fees,
+      rentAmount: (unit.fees?.rentAmount ?? 0) / 100,
+      securityDeposit: (unit.fees?.securityDeposit ?? 0) / 100,
+    },
+  }));
 
   const unitForm = useForm<UnitsFormValues>({
     initialValues: {
@@ -529,7 +539,8 @@ export function useBaseUnitForm({
       fees: {
         rentAmount: 1800,
         securityDeposit: 0,
-        currency: "USD" as const,
+        // The API prices units in the property's currency
+        currency: (property.fees?.currency || "USD") as Currency,
       },
       description: "",
       puid: uuidv4(),

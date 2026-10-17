@@ -1,6 +1,7 @@
 import axios from "@configs/axios";
 import type {
   IGuestPassValidationResult,
+  IGuestPassCheckInProperty,
   IValidateGuestPassDTO,
   ICreateGuestPassDTO,
   IGuestPassFilters,
@@ -41,17 +42,29 @@ class GuestPassService {
     }>(url);
   }
 
+  async getPass(cuid: string, vpuid: string) {
+    return axios.get<{ success: boolean; data: IGuestPass }>(
+      `${this.baseUrl}/${cuid}/${vpuid}`
+    );
+  }
+
   async getStats(cuid: string, propertyId?: string) {
-    const params = propertyId ? `?propertyId=${propertyId}` : "";
     return axios.get<{ success: boolean; data: IGuestPassStats }>(
-      `${this.baseUrl}/${cuid}/stats${params}`
+      `${this.baseUrl}/${cuid}/stats`,
+      propertyId ? { propertyId } : undefined
+    );
+  }
+
+  async getCheckInProperties(cuid: string) {
+    return axios.get<{ success: boolean; data: IGuestPassCheckInProperty[] }>(
+      `${this.baseUrl}/${cuid}/properties`
     );
   }
 
   async getUnacknowledgedCount(cuid: string, propertyId?: string) {
-    const params = propertyId ? `?propertyId=${propertyId}` : "";
     return axios.get<{ success: boolean; data: { count: number } }>(
-      `${this.baseUrl}/${cuid}/unacknowledged-count${params}`
+      `${this.baseUrl}/${cuid}/unacknowledged-count`,
+      propertyId ? { propertyId } : undefined
     );
   }
 
@@ -79,15 +92,17 @@ class GuestPassService {
     } as any);
   }
 
+  // The wrapper's delete(url, params, config) sends its 2nd arg as query params,
+  // so the body must go through config.data.
   async revokePass(cuid: string, vpuid: string, reason?: string) {
     return axios.delete<{
       success: boolean;
       data: IGuestPass;
       message?: string;
-    }>(`${this.baseUrl}/${cuid}/${vpuid}`, {
-      data: { reason },
+    }>(`${this.baseUrl}/${cuid}/${vpuid}`, undefined, {
+      data: reason ? { reason } : undefined,
       formId: `revoke-guest-pass-${vpuid}`,
-    } as any);
+    });
   }
 
   async acknowledgePass(cuid: string, vpuid: string) {

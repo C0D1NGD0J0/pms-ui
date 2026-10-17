@@ -67,6 +67,7 @@ interface TenantPaymentDetailViewProps {
   setShowConfirm: (v: boolean) => void;
   isRedirecting: boolean;
   canDownloadReceipt: boolean;
+  isDownloadingReceipt: boolean;
   handleBack: () => void;
   handleDownloadReceipt: () => void;
   handlePay: () => void;
@@ -85,6 +86,7 @@ export function TenantPaymentDetailView({
   canPay,
   canRetry,
   canDownloadReceipt,
+  isDownloadingReceipt,
   isMaxedOut,
   showConfirm,
   setShowConfirm,
@@ -187,6 +189,7 @@ export function TenantPaymentDetailView({
               onClick={handleDownloadReceipt}
               icon={<Icon name="bx-download" />}
               disabled={!canDownloadReceipt}
+              loading={isDownloadingReceipt}
             />
             <Button
               label="Back"
@@ -278,7 +281,9 @@ export function TenantPaymentDetailView({
                 )}
                 {payment.receipt?.url && (
                   <div className="detail-row">
-                    <span className="detail-label">Receipt</span>
+                    <span className="detail-label">
+                      {payment.isManualEntry ? "Receipt" : "Stripe receipt"}
+                    </span>
                     <span className="detail-value">
                       <a
                         href={payment.receipt.url}

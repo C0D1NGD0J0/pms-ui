@@ -110,7 +110,7 @@ export function useInvitationPreview() {
           companyName:
             formData.vendorInfo.companyName || baseVariables.companyName,
           businessType: formData.vendorInfo.businessType || "",
-          serviceArea: formData.vendorInfo.serviceArea?.maxDistance || "10",
+          serviceArea: formData.vendorInfo.serviceAreas?.maxDistance || "10",
           contactPersonName: formData.vendorInfo.contactPerson?.name || "",
           contactPersonEmail: formData.vendorInfo.contactPerson?.email || "",
           contactPersonPhone: formData.vendorInfo.contactPerson?.phone || "",

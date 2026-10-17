@@ -1,16 +1,20 @@
-import React, { useState } from "react";
+import { useAuth } from "@store/index";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
+import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
 import { Modal } from "@components/FormElements/Modal";
+import { CsvUploadModal } from "@components/CsvUploadModal";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
 
 import { useUnitForm } from "./hook";
+import { getUnitCsvUploadConfig } from "./utils/unitCsvUploadConfig";
 import {
+  isUnitPendingApproval,
   UnitFinancialInfo,
   getUnitStatus,
   UnitBasicInfo,
@@ -27,7 +31,10 @@ interface Props {
 export function UnitsTab({ property }: Props) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
+  const tCsv = useTranslations("properties.units.csvUpload");
+  const { client } = useAuth();
   const { canCreate, showUpgradeModal } = useEntitlements();
+  const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [unitToDelete, setUnitToDelete] = useState<UnitFormValues | null>(null);
@@ -61,6 +68,7 @@ export function UnitsTab({ property }: Props) {
     newUnits,
     hasUnsavedChanges,
     propertyManagers,
+    refreshUnits,
   } = useUnitForm({ property });
   const canAddMoreUnits = property.unitInfo?.canAddUnit || canAddUnit;
 
@@ -156,32 +164,72 @@ export function UnitsTab({ property }: Props) {
     setUnitToDelete(null);
   };
 
-  const handleAddUnit = () => {
-    if (!canCreate("unit")) {
-      showUpgradeModal(
-        "You've reached your unit limit. Upgrade your plan to add more units."
-      );
-      return;
-    }
-    handleAddAnotherUnit();
+  const hasUnitCapacity = () => {
+    if (canCreate("unit")) return true;
+    showUpgradeModal(
+      "You've reached your unit limit. Upgrade your plan to add more units."
+    );
+    return false;
   };
+
+  const handleAddUnit = () => {
+    if (hasUnitCapacity()) handleAddAnotherUnit();
+  };
+
+  const handleImportCsv = () => {
+    if (hasUnitCapacity()) setIsCsvModalOpen(true);
+  };
+
+  // Stable config keeps the modal's job-completion callback memoized across renders
+  const csvUploadConfig = useMemo(
+    () =>
+      getUnitCsvUploadConfig(
+        client?.cuid || "",
+        property.pid,
+        tCsv,
+        ({ action, stage }) => {
+          if (action === "import" && stage === "completed") refreshUnits();
+        }
+      ),
+    [client?.cuid, property.pid, tCsv, refreshUnits]
+  );
+
+  const csvUploadModal = (
+    <CsvUploadModal
+      isOpen={isCsvModalOpen}
+      onClose={() => setIsCsvModalOpen(false)}
+      config={csvUploadConfig}
+    />
+  );
 
   if (!currentUnit && !allUnits.length) {
     return (
-      <EmptyState
-        icon={{ name: "bx-buildings", variant: "boxicon" }}
-        title={t("units.noUnits")}
-        description={t("units.noUnitsDesc")}
-        action={
-          <Button
-            type="button"
-            label={t("units.addUnit")}
-            disabled={!canAddMoreUnits}
-            className="btn btn-primary"
-            onClick={handleAddUnit}
-          />
-        }
-      />
+      <>
+        <EmptyState
+          icon={{ name: "bx-buildings", variant: "boxicon" }}
+          title={t("units.noUnits")}
+          description={t("units.noUnitsDesc")}
+          action={
+            <div className="flex-row gap-sm justify-center">
+              <Button
+                type="button"
+                label={t("units.importCsv")}
+                disabled={!canAddMoreUnits}
+                className="btn btn-default"
+                onClick={handleImportCsv}
+              />
+              <Button
+                type="button"
+                label={t("units.addUnit")}
+                disabled={!canAddMoreUnits}
+                className="btn btn-primary"
+                onClick={handleAddUnit}
+              />
+            </div>
+          }
+        />
+        {csvUploadModal}
+      </>
     );
   }
 
@@ -215,6 +263,7 @@ export function UnitsTab({ property }: Props) {
           hasUnsavedChanges={checkUnitHasUnsavedChanges}
           canAddUnit={canAddMoreUnits}
           onAddUnit={handleAddUnit}
+          onImportCsv={handleImportCsv}
           hasNextPage={hasNextPage}
           isLoadingMore={isFetchingNextPage}
           onLoadMore={handleLoadMore}
@@ -232,6 +281,7 @@ export function UnitsTab({ property }: Props) {
               isDraft: isDraftUnit(currentUnit),
               hasChanges: hasUnsavedChanges,
             })}
+            isPendingApproval={isUnitPendingApproval(currentUnit)}
             isDraft={isDraftUnit(currentUnit)}
             canDuplicate={canAddMoreUnits}
             onDuplicate={handleCopyUnit}
@@ -368,6 +418,8 @@ export function UnitsTab({ property }: Props) {
           </div>
         </div>
       </Modal>
+
+      {csvUploadModal}
     </div>
   );
 }

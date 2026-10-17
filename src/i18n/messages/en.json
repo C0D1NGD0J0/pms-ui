@@ -1,4 +1,29 @@
 {
+  "emailChange": {
+    "pendingTitle": "Pending verification: {email}",
+    "pendingDescription": "The sign-in email stays {current} until the link sent to the new address is confirmed. The link expires after 24 hours.",
+    "resend": "Resend link",
+    "cancel": "Cancel change",
+    "requested": "Confirmation link sent to {email}.",
+    "resent": "A new confirmation link was sent to {email}.",
+    "cancelled": "The pending email change was cancelled.",
+    "requestFailed": "Could not start the email change",
+    "readOnlyHint": "Only the user can change their own sign-in email.",
+    "confirm": {
+      "title": "Confirm Your New Email",
+      "subtitle": "Finish updating the email you use to sign in.",
+      "description": "Click the button below to make this address your sign-in email. You'll be signed out everywhere and can sign in again with the new address.",
+      "confirmBtn": "Confirm new email",
+      "confirmingBtn": "Confirming...",
+      "successTitle": "Email Updated!",
+      "successMessage": "Your sign-in email has been changed. Please sign in with your new address.",
+      "failedTitle": "Link not valid",
+      "failedMessage": "This confirmation link is invalid or has expired. Request a new one from your profile.",
+      "brokenLink": "This confirmation link is incomplete.",
+      "signIn": "Sign in"
+    },
+    "readOnlyLabel": "Email Address (read-only)"
+  },
   "app": {
     "name": "PropertyDesk",
     "tagline": "Your Rental Operation, One Dashboard",
@@ -84,7 +109,9 @@
       "notes": "Notes",
       "description": "Description",
       "required": "This field is required",
-      "optional": "Optional"
+      "optional": "Optional",
+      "lockedByPaymentProcessor": "Locked once payments are set up. Contact support to change it.",
+      "superAdminOnlyField": "Only a super-admin can change this field."
     },
     "confirm": {
       "title": "Are you sure?",
@@ -128,7 +155,8 @@
         "validating": "Validating...",
         "importDirectly": "Import Directly",
         "importing": "Importing...",
-        "backToMapping": "Back to Mapping"
+        "backToMapping": "Back to Mapping",
+        "importValidated": "Import {count, plural, one {# valid row} other {# valid rows}}"
       },
       "confirmImport": {
         "title": "Import without validation?",
@@ -170,6 +198,9 @@
       },
       "results": {
         "pending": "Working on it — this can take a moment for larger files...",
+        "pendingHint": "You can close this window — the result will also appear in your notifications.",
+        "pendingSlow": "This is taking longer than usual. You can close this window — we'll notify you when it finishes.",
+        "pendingOffline": "Live updates are disconnected, so the result may not appear here. Close this window and check your notifications shortly.",
         "failedTitle": "Something went wrong",
         "issuesTitle": "Finished with some issues",
         "doneTitle": "All done",
@@ -213,7 +244,9 @@
       "backBtn": "Back",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up for free",
-      "otpPrompt": "Enter the 6-digit code sent to {phone}",
+      "otpPrompt": "If SMS sign-in is set up for this account, enter the 6-digit code we sent to its phone.",
+      "useCodeInstead": "Text me a code",
+      "usePasswordInstead": "Use password instead",
       "otpLabel": "Verification Code",
       "otpPlaceholder": "Enter 6-digit code",
       "resendCode": "Resend code"
@@ -855,6 +888,7 @@
     "units": {
       "title": "Units",
       "addUnit": "Add Unit",
+      "importCsv": "Import CSV",
       "editUnit": "Edit Unit",
       "unitNumber": "Unit Number",
       "unitType": "Unit Type",
@@ -883,7 +917,20 @@
       "sectionDetails": "Details",
       "sectionFees": "Rent & fees",
       "selectPromptTitle": "Select a unit to edit",
-      "selectPromptDesc": "Pick a unit from the list, or add a new one."
+      "selectPromptDesc": "Pick a unit from the list, or add a new one.",
+      "approval": {
+        "pendingApproval": "Pending approval",
+        "changesSubmitted": "Changes submitted for approval",
+        "changesSubmittedDesc": "Unit {number}: a manager must approve the key changes (rent, type, status, layout) before they apply.",
+        "approved": "Unit changes approved and applied",
+        "rejected": "Unit changes rejected"
+      },
+      "csvUpload": {
+        "title": "Import Units via CSV",
+        "description": "Add many units to this property at once, ready to lease. Every row needs a unit number, type (residential, commercial, storage or other), floor, status, total area, rent and security deposit. Residential units also need bedrooms (0 for a studio) and bathrooms. Units are priced in your account's currency.",
+        "templateName": "Download CSV Template",
+        "sourceLabel": "Spreadsheet"
+      }
     },
     "managers": "Property Managers",
     "search": "Search properties...",
@@ -901,7 +948,7 @@
     },
     "csvUpload": {
       "title": "Upload Properties via CSV",
-      "description": "Add many properties at once from a CSV file. The template has just the three required columns — name, type (apartment, house, etc.) and address. Add any of the optional columns listed below if you have that data, or upload your own file and match your columns to ours in the next step.",
+      "description": "Add many properties at once from a CSV file, ready to lease. Every row needs a name, type (apartment, house, etc.), address, number of units, occupancy status and total area. A single-unit property also needs its rent and security deposit, and a single-unit house or townhouse its bedrooms and bathrooms. The template shows both kinds of row; add any optional columns listed below, or upload your own file and match your columns to ours in the next step.",
       "templateName": "Download CSV Template",
       "otherPlatform": "Spreadsheet / Other"
     },
@@ -1063,7 +1110,12 @@
       "title": "Lease Documents",
       "previousUploads": "Previously uploaded documents",
       "uploadLabel": "Upload Documents",
-      "uploadDesc": "Upload lease agreements, addendums, or other related documents"
+      "uploadDesc": "Upload lease agreements, addendums, or other related documents",
+      "signedUploadNote": "Once the lease has been signed, new uploads are saved as other documents and never replace the signed agreement.",
+      "types": {
+        "lease_agreement": "Lease Agreement",
+        "other": "Other Document"
+      }
     },
     "signature": {
       "aboutMethods": "About Signature Methods:",
@@ -1093,13 +1145,43 @@
       "sendForSignatureTitle": "Send Lease for Signature",
       "manualActivationTitle": "Manually Activate Lease",
       "terminateTitle": "Terminate Lease",
+      "terminateReasonCodeLabel": "Reason Category",
+      "terminateReasonCodeHint": "All categories except \"Other\" waive the notice period.",
+      "terminateReasonDetailsLabel": "Reason Details",
+      "terminateReasonCodes": {
+        "mutual_agreement": "Mutual agreement",
+        "lease_violation": "Lease violation",
+        "non_payment": "Non-payment",
+        "property_sale": "Property sale",
+        "emergency": "Emergency",
+        "other": "Other"
+      },
       "previewTitle": "Lease Agreement Preview",
       "renewalTitle": "Lease Renewal",
       "scheduleRenewalTitle": "Schedule Lease Renewal",
       "cancelSignatureTitle": "Cancel Signature Request",
       "cancelSignatureDesc": "Are you sure you want to cancel the signature request? This will change the lease status back to 'draft'.",
       "keepRequest": "No, Keep Request",
-      "yesCancel": "Yes, Cancel"
+      "yesCancel": "Yes, Cancel",
+      "terminateNotice": "Terminating a lease will change its status to 'terminated' and trigger security deposit processing. This action cannot be undone.",
+      "terminationDate": "Termination Date",
+      "terminationDateHint": "Must be between {start} and {end}",
+      "terminateReasonPlaceholder": "Enter the reason for terminating this lease...",
+      "processRefund": "Process Security Deposit Refund",
+      "refundAmount": "Security Deposit Refund Amount",
+      "maxRefund": "Maximum refund: {amount}",
+      "terminateNotes": "Additional Notes (Optional)",
+      "terminateNotesPlaceholder": "Any additional notes about this termination...",
+      "terminating": "Terminating...",
+      "terminateErrors": {
+        "dateRequired": "Termination date is required",
+        "dateOutOfRange": "Termination date must be between lease start and end dates",
+        "reasonRequired": "Termination reason is required",
+        "reasonTooShort": "Termination reason must be at least {min} characters",
+        "reasonTooLong": "Termination reason must be at most {max} characters",
+        "refundNegative": "Refund amount cannot be negative",
+        "refundExceedsDeposit": "Refund amount cannot exceed security deposit"
+      }
     },
     "renewal": {
       "title": "Renew Lease",
@@ -1150,14 +1232,48 @@
       "fundsProcessing": "Funds being processed, not yet available",
       "settlementNote": "Funds typically settle in 2–7 business days",
       "payoutSchedule": "Payout Schedule",
-      "scheduleNote": "Payouts are processed automatically on a weekly basis. Settled funds are transferred to your bank account every Monday.",
+      "scheduleNote": "Weekly payouts are free. Settled funds are sent to your bank account once a week on the day you choose.",
       "payoutHistory": "Payout History",
       "noPayouts": "No payouts yet",
       "noPayoutsDesc": "Payouts are sent automatically each week. Once your first payout is processed, it will appear here.",
       "loadMore": "Load More",
       "gatewayNotSetup": "Payment Gateway Not Connected",
       "gatewayNotSetupDesc": "Connect your payment account in Account Settings to start receiving payouts and viewing your balance.",
-      "setupPayments": "Set Up Payments"
+      "setupPayments": "Set Up Payments",
+      "payoutDay": "Payout day",
+      "saveSchedule": "Save payout day",
+      "weekdays": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      },
+      "instantTitle": "Instant Payout",
+      "instantBadge": "Instant",
+      "instantAvailable": "Available instantly",
+      "instantFee": "Instant payout fee",
+      "instantYouReceive": "You receive",
+      "instantPayNow": "Pay out now",
+      "instantFooter": "Arrives in about 30 minutes. Weekly payouts remain free.",
+      "instantConfirmTitle": "Confirm instant payout",
+      "instantConfirmBody": "Your instantly available balance will be sent to your debit card or bank now. The instant payout fee is deducted from the amount.",
+      "instantCancel": "Cancel",
+      "instantConfirm": "Pay out {amount}",
+      "instantFeePaid": "Fee {fee}",
+      "instantUnavailable": "Instant payout unavailable: {reason}",
+      "instantReasons": {
+        "country_not_supported": "not offered in your payout account's country",
+        "payouts_not_enabled": "payouts are not enabled for this account yet",
+        "payouts_blocked": "payouts are blocked on this account",
+        "payouts_paused": "payouts are paused until your subscription is active",
+        "open_disputes": "this account has an open payment dispute",
+        "no_instant_balance": "no balance is ready for instant payout, or no debit card is linked to your payout account",
+        "pricing_unavailable": "temporarily unavailable"
+      },
+      "instantCappedNote": "Instant payouts are limited to 9,999 per payout. The rest of your balance goes out with your weekly payout."
     },
     "reports": "Reports",
     "search": "Search tenant...",
@@ -1577,7 +1693,8 @@
       "notifySecurityDesc": "Send an alert to on-duty security about the expected visitor",
       "entryNotes": "Entry notes (optional)",
       "deliveryRequired": "At least one delivery method must be selected",
-      "deliveryInfo": "The code will be sent immediately and expires after the selected time window. Your visitor shows it to security at the gate."
+      "deliveryInfo": "The code will be sent immediately and expires after the selected time window. Your visitor shows it to security at the gate.",
+      "hostNotes": "Note for security"
     },
     "detail": {
       "title": "Pass Details",
@@ -1633,7 +1750,17 @@
     "confirm": {
       "revokeTitle": "Revoke Guest Pass",
       "revokeMessage": "Are you sure you want to revoke this pass? The visitor will no longer be able to use this code.",
-      "revokeReason": "Reason for revocation (optional)"
+      "revokeReason": "Reason for revocation (optional)",
+      "revokeReasonPlaceholder": "Briefly explain why this pass is being revoked…",
+      "revokeReasonTooLong": "Reason must be {max} characters or fewer",
+      "revokeReasonCount": "{count}/{max} characters",
+      "revokeConfirm": "Revoke Pass",
+      "revoking": "Revoking…",
+      "keepPass": "Keep Pass",
+      "revokedTitle": "Pass Revoked",
+      "revokedMessage": "Guest pass has been revoked",
+      "revokeFailedTitle": "Error",
+      "revokeFailed": "Failed to revoke pass"
     },
     "live": "Live updates active",
     "liveShort": "Live"
@@ -2260,6 +2387,7 @@
       "cooldownActive": "Please wait a few minutes before generating another report.",
       "cooldownWithTimer": "Please wait {time} before generating another report.",
       "quotaRemaining": "{remaining} of {max} reports remaining this month",
+      "quotaUnlimited": "Unlimited reports on your plan",
       "progressTitle": "Generation Progress",
       "status": "Status",
       "downloadLabel": "Report Ready",
@@ -2445,6 +2573,131 @@
       "smsOn": "You'll now get text message alerts.",
       "smsOffTitle": "Text messages off",
       "smsOff": "You won't get text message alerts."
+    }
+  },
+  "pendingChanges": {
+    "unknownUser": "Unknown User",
+    "fieldsModified": "{count, plural, one {# field modified} other {# fields modified}}",
+    "fieldsChanged": "{count, plural, one {# field changed} other {# fields changed}}",
+    "newFiles": "{count, plural, one {# new file} other {# new files}}",
+    "requestedBy": "Requested by",
+    "by": "by",
+    "viewChanges": "View Changes",
+    "bannerTitle": {
+      "property": "This property has pending changes awaiting approval",
+      "lease": "This lease has pending changes awaiting approval",
+      "unit": "This unit has pending changes awaiting approval",
+      "tenant": "This tenant has pending changes awaiting approval",
+      "other": "This record has pending changes awaiting approval"
+    },
+    "reviewTitle": {
+      "property": "Property Changes Review",
+      "lease": "Lease Changes Review",
+      "unit": "Unit Changes Review",
+      "other": "Changes Review"
+    },
+    "entityName": {
+      "property": "Property",
+      "lease": "Lease",
+      "leaseNumber": "Lease #{number}",
+      "unit": "Unit"
+    },
+    "nameLabel": {
+      "property": "Property Name",
+      "lease": "Lease Name",
+      "unit": "Unit Name"
+    },
+    "current": "Current",
+    "proposed": "Proposed",
+    "notSet": "Not set",
+    "yes": "Yes",
+    "no": "No",
+    "newFilesTitle": "New files (awaiting approval)",
+    "document": "Document",
+    "approvalFailed": "Approval Failed",
+    "approvalFailedMessage": "Failed to approve changes. Please try again.",
+    "rejectionFailed": "Rejection Failed",
+    "rejectionFailedMessage": "Failed to reject changes. Please try again.",
+    "approvalNotes": "Approval Notes (Optional)",
+    "approvalNotesPlaceholder": "Add any notes about this approval...",
+    "rejectionReason": "Rejection Reason (Required)",
+    "rejectionReasonPlaceholder": "Please provide a reason for rejecting these changes...",
+    "cancel": "Cancel",
+    "reject": "Reject Changes",
+    "approve": "Approve Changes",
+    "back": "Back",
+    "confirmRejection": "Confirm Rejection",
+    "fields": {
+      "specifications": {
+        "bedrooms": "Bedrooms",
+        "bathrooms": "Bathrooms",
+        "totalArea": "Total Area",
+        "lotSize": "Lot Size",
+        "floors": "Number of Floors",
+        "garageSpaces": "Garage Spaces",
+        "maxOccupants": "Maximum Occupants"
+      },
+      "fees": {
+        "rentAmount": "Monthly Rent",
+        "managementFees": "Management Fees",
+        "securityDeposit": "Security Deposit",
+        "currency": "Currency",
+        "rentDueDay": "Rent Due Day"
+      },
+      "financialDetails": {
+        "rentAmount": "Monthly Rent",
+        "managementFees": "Management Fees",
+        "securityDeposit": "Security Deposit",
+        "currency": "Currency",
+        "rentDueDay": "Rent Due Day"
+      },
+      "address": {
+        "fullAddress": "Full Address",
+        "street": "Street Address",
+        "city": "City",
+        "state": "State/Province",
+        "country": "Country",
+        "zipCode": "ZIP/Postal Code"
+      },
+      "duration": {
+        "startDate": "Lease Start Date",
+        "endDate": "Lease End Date",
+        "leaseTerm": "Lease Term",
+        "renewalOptions": "Renewal Options"
+      },
+      "tenant": {
+        "fullname": "Tenant Name",
+        "email": "Tenant Email",
+        "phone": "Tenant Phone",
+        "emergencyContact": "Emergency Contact"
+      },
+      "coTenants": {
+        "fullname": "Tenant Name",
+        "email": "Tenant Email",
+        "phone": "Tenant Phone",
+        "emergencyContact": "Emergency Contact"
+      },
+      "property": {
+        "name": "Property Name",
+        "address": "Property Address"
+      },
+      "amenities": {
+        "parking": "Parking Available",
+        "pool": "Swimming Pool",
+        "gym": "Fitness Center",
+        "laundry": "Laundry Facilities",
+        "elevator": "Elevator",
+        "balcony": "Balcony/Patio",
+        "storage": "Storage Unit",
+        "petFriendly": "Pet Friendly"
+      },
+      "description": "Description",
+      "propertyType": "Property Type",
+      "status": "Status",
+      "occupancyStatus": "Occupancy Status",
+      "yearBuilt": "Year Built",
+      "leaseNumber": "Lease Number",
+      "unitNumber": "Unit Number"
     }
   }
 }

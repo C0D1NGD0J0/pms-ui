@@ -6,8 +6,8 @@ import { clientService } from "@services/client";
 import { IClient } from "@interfaces/client.interface";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
-import { validateForm, parseError } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { extractChanges, validateForm, parseError } from "@utils/helpers";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import {
   UpdateClientDetailsFormData,
@@ -19,45 +19,64 @@ interface UseClientFormProps {
   cuid: string;
 }
 
+const toFormValues = (clientData: IClient): UpdateClientDetailsFormData => ({
+  displayName: clientData.displayName || "",
+  dataProcessingConsent: clientData.dataProcessingConsent,
+  companyProfile: clientData.companyProfile,
+  settings: clientData.settings,
+});
+
+/**
+ * Only fields the user edited are sent. Processor-locked and super-admin-only fields are
+ * disabled in the UI, so they never differ from the saved values.
+ */
+export const buildClientUpdatePayload = (
+  savedValues: UpdateClientDetailsFormData,
+  values: UpdateClientDetailsFormData
+): UpdateClientDetailsFormData =>
+  (extractChanges(savedValues, values) ?? {}) as UpdateClientDetailsFormData;
+
 export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   const { openNotification } = useNotification();
   const queryClient = useQueryClient();
   const [lastManualSave, setLastManualSave] = useState<Date | null>(null);
   const [lastAutoSave, setLastAutoSave] = useState<Date | null>(null);
-  const lastSavedValues = useRef<UpdateClientDetailsFormData | null>(null);
+  const savedValues = useRef<UpdateClientDetailsFormData>(
+    toFormValues(clientData)
+  );
 
   const form = useForm<UpdateClientDetailsFormData>({
     validate: zodResolver(updateClientDetailsSchema),
-    initialValues: {
-      displayName: clientData.displayName || "",
-      dataProcessingConsent: clientData.dataProcessingConsent,
-      companyProfile: clientData.companyProfile,
-      settings: clientData.settings,
-    },
+    initialValues: savedValues.current,
     validateInputOnBlur: true,
     validateInputOnChange: true,
   });
 
   useEffect(() => {
     if (clientData.displayName) {
-      form.setValues({
-        displayName: clientData.displayName || "",
-        dataProcessingConsent: clientData.dataProcessingConsent,
-        companyProfile: clientData.companyProfile,
-        settings: clientData.settings,
-      });
-      form.resetDirty();
+      savedValues.current = toFormValues(clientData);
+      form.setValues(savedValues.current);
+      form.resetDirty(savedValues.current);
     }
   }, [clientData.displayName]);
   const hasUnsavedChanges = form.isDirty();
 
+  const markSaved = (values: UpdateClientDetailsFormData) => {
+    savedValues.current = values;
+    form.resetDirty(values);
+  };
+
+  const saveChanges = (values: UpdateClientDetailsFormData) =>
+    clientService.updateClient(
+      cuid,
+      buildClientUpdatePayload(savedValues.current, values)
+    );
+
   const autoSaveMutation = useMutation({
-    mutationFn: (data: UpdateClientDetailsFormData) =>
-      clientService.updateClient(cuid, data),
-    onSuccess: (data, variables) => {
+    mutationFn: saveChanges,
+    onSuccess: (_data, values) => {
       setLastAutoSave(new Date());
-      lastSavedValues.current = variables;
-      form.resetDirty();
+      markSaved(values);
       openNotification("success", "Auto-saved", "Changes saved automatically");
       queryClient.invalidateQueries({
         queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
@@ -71,14 +90,11 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   });
 
   const manualSaveMutation = useMutation({
-    mutationFn: (data: UpdateClientDetailsFormData) =>
-      clientService.updateClient(cuid, data),
-    onSuccess: (data, variables) => {
+    mutationFn: saveChanges,
+    onSuccess: (_data, values) => {
       setLastManualSave(new Date());
       setLastAutoSave(null);
-      lastSavedValues.current = variables;
-
-      form.resetDirty();
+      markSaved(values);
       openNotification(
         "success",
         "Saved Successfully",
@@ -112,7 +128,7 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
       throw new Error("Please fix validation errors before switching tabs");
     }
 
-    return autoSaveMutation.mutateAsync(form.values);
+    return autoSaveMutation.mutateAsync(form.getValues());
   }, [hasUnsavedChanges, form, autoSaveMutation]);
 
   const triggerManualSave = useCallback(async () => {
@@ -131,24 +147,19 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     )
       return;
 
-    return manualSaveMutation.mutateAsync(form.values);
+    return manualSaveMutation.mutateAsync(form.getValues());
   }, [hasUnsavedChanges, form, manualSaveMutation, openNotification]);
 
   const revertChanges = useCallback(() => {
-    form.setValues({
-      displayName: clientData.displayName || "",
-      dataProcessingConsent: clientData.dataProcessingConsent,
-      companyProfile: clientData.companyProfile,
-      settings: clientData.settings,
-    });
-    form.resetDirty();
+    form.setValues(savedValues.current);
+    form.resetDirty(savedValues.current);
     form.clearErrors();
     openNotification(
       "info",
       "Changes Reverted",
       "All unsaved changes have been discarded"
     );
-  }, [form, clientData, openNotification]);
+  }, [form, openNotification]);
 
   const getFieldStatus = useCallback(
     (fieldName: string) => {

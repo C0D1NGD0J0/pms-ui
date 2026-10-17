@@ -1,4 +1,5 @@
 import {
+  DEPARTMENT_NAV_ACCESS,
   canAccessNavigation,
   belongsToDepartment,
   canStaffAccessNav,
@@ -317,6 +318,16 @@ describe("permissions", () => {
       expect(canStaffAccessNav("maintenance", "visitor_requests")).toBe(false);
     });
 
+    it("gives visitor_requests to the security department only", () => {
+      const departments = Object.keys(DEPARTMENT_NAV_ACCESS);
+      const withVisitors = departments.filter((dept) =>
+        canStaffAccessNav(dept, "visitor_requests")
+      );
+
+      expect(withVisitors).toEqual(["security"]);
+      expect(canStaffAccessNav(undefined, "visitor_requests")).toBe(false);
+    });
+
     // ── Accounting ────────────────────────────────────────────────────────
     it("accounting can access payments", () => {
       expect(canStaffAccessNav("accounting", "payments")).toBe(true);
@@ -324,6 +335,14 @@ describe("permissions", () => {
 
     it("accounting can access leases", () => {
       expect(canStaffAccessNav("accounting", "leases")).toBe(true);
+    });
+
+    it("accounting can access properties", () => {
+      expect(canStaffAccessNav("accounting", "properties")).toBe(true);
+    });
+
+    it("accounting cannot access vendors", () => {
+      expect(canStaffAccessNav("accounting", "users.vendors")).toBe(false);
     });
 
     it("accounting cannot access service_requests", () => {
@@ -342,6 +361,7 @@ describe("permissions", () => {
       expect(canStaffAccessNav("operations", "leases")).toBe(true);
       expect(canStaffAccessNav("operations", "payments")).toBe(true);
       expect(canStaffAccessNav("operations", "messages")).toBe(true);
+      expect(canStaffAccessNav("operations", "users.vendors")).toBe(true);
     });
 
     // ── Undefined / unknown department ─────────────────────────────────

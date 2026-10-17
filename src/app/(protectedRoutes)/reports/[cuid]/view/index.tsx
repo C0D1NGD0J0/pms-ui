@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { Icon } from "@components/Icon";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
+import { isUnlimited } from "@utils/planLimits";
 import { useEntitlements } from "@hooks/contexts";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
@@ -82,9 +83,14 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
           {meta ? (
             <Card
               label={t("cards.monthlyQuota")}
-              value={`${meta.usedThisMonth} / ${meta.maxReportsPerMonth}`}
+              value={
+                isUnlimited(meta.maxReportsPerMonth)
+                  ? `${meta.usedThisMonth} / ∞`
+                  : `${meta.usedThisMonth} / ${meta.maxReportsPerMonth}`
+              }
               icon={<Icon name="bx-bar-chart" />}
               color={
+                !isUnlimited(meta.maxReportsPerMonth) &&
                 meta.usedThisMonth >= meta.maxReportsPerMonth
                   ? "danger"
                   : "primary"

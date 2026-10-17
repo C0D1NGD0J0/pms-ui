@@ -3,6 +3,8 @@ import { getPaymentProcessorUrls } from "@utils/helpers";
 import {
   RefundPaymentRequest,
   PaymentListResponse,
+  InstantPayoutQuote,
+  Weekday,
 } from "@interfaces/payment.interface";
 
 class PaymentService {
@@ -45,7 +47,8 @@ class PaymentService {
       success: boolean;
       data: { url: string; expiresAt: number };
     }>(`${this.baseUrl}/${cuid}/payout-account/onboard`, {
-      params: { returnUrl: kycReturnUrl, refreshUrl },
+      returnUrl: kycReturnUrl,
+      refreshUrl,
     });
   }
 
@@ -59,7 +62,8 @@ class PaymentService {
       success: boolean;
       data: { url: string; expiresAt: number };
     }>(`${this.baseUrl}/${cuid}/payout-account/update`, {
-      params: { returnUrl: accountUpdateReturnUrl, refreshUrl },
+      returnUrl: accountUpdateReturnUrl,
+      refreshUrl,
     });
   }
 
@@ -249,15 +253,36 @@ class PaymentService {
     data: {
       available: { amount: number; currency: string }[];
       pending: { amount: number; currency: string }[];
+      instant?: InstantPayoutQuote;
     };
   }> {
     return axios.get(`${this.baseUrl}/${cuid}/payout-account/balance`);
   }
 
+  // Pays out the whole instant-eligible balance; the server decides the amount and fee
+  async requestInstantPayout(cuid: string): Promise<{
+    success: boolean;
+    data: {
+      payoutId: string;
+      amount: number;
+      fee: number;
+      currency: string;
+      arrivalDate: string;
+    };
+    message?: string;
+  }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/payout-account/instant-payout`,
+      {},
+      { formId: `instant-payout-${cuid}` }
+    );
+  }
+
   async getPayoutSchedule(cuid: string): Promise<{
     success: boolean;
     data: {
-      interval: "daily" | "weekly" | "monthly";
+      // Stripe may still report an older daily/monthly schedule until it's saved again
+      interval: "manual" | "daily" | "weekly" | "monthly";
       weeklyAnchor?: string;
       monthlyAnchor?: number;
       delayDays?: number;
@@ -266,9 +291,10 @@ class PaymentService {
     return axios.get(`${this.baseUrl}/${cuid}/payout-account/schedule`);
   }
 
+  // Payouts are weekly (free) or instant (paid) — only the weekday is configurable
   async updatePayoutSchedule(
     cuid: string,
-    data: { interval: "daily" | "weekly" | "monthly"; weeklyAnchor?: string }
+    data: { interval: "weekly"; weeklyAnchor: Weekday }
   ): Promise<{ success: boolean; data: null; message?: string }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/payout-account/schedule`,
@@ -293,14 +319,14 @@ class PaymentService {
         arrivalDate: string;
         createdAt: string;
         description?: string;
+        method?: "standard" | "instant";
+        applicationFeeAmount?: number;
       }[];
       hasMore: boolean;
       nextCursor?: string;
     };
   }> {
-    return axios.get(`${this.baseUrl}/${cuid}/payout-account/history`, {
-      params,
-    });
+    return axios.get(`${this.baseUrl}/${cuid}/payout-account/history`, params);
   }
 
   async payCharge(
@@ -311,6 +337,17 @@ class PaymentService {
       `${this.baseUrl}/${cuid}/${pytuid}/pay`,
       {},
       { formId: `pay-charge-${pytuid}` }
+    );
+  }
+
+  /** Tenant's PDF receipt (with line items) for a paid charge. */
+  async downloadReceipt(cuid: string, pytuid: string): Promise<Blob> {
+    return axios.get<Blob>(
+      `${this.baseUrl}/${cuid}/${pytuid}/receipt`,
+      undefined,
+      {
+        responseType: "blob",
+      }
     );
   }
 
@@ -335,9 +372,7 @@ class PaymentService {
     return axios.get<{
       success: boolean;
       data: any;
-    }>(`${this.baseUrl}/${cuid}/stats`, {
-      params: tenantId ? { tenantId } : undefined,
-    });
+    }>(`${this.baseUrl}/${cuid}/stats`, tenantId ? { tenantId } : undefined);
   }
 
   async getVendorEarnings(

@@ -846,7 +846,6 @@ export function useLeaseFormManagement({
         content: (
           <DocumentsTab
             leaseForm={leaseForm}
-            handleOnChange={handleOnChange}
             existingDocuments={
               mode === FORM_MODE.EDIT
                 ? (((leaseDataResponse as any)?.documents ??

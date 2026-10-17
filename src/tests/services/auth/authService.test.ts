@@ -108,24 +108,28 @@ describe("AuthService", () => {
       expect(response.loginType).toBe("password");
     });
 
-    it("should resolve login type with email-only (step 1 - otp)", async () => {
+    it("should request an SMS code with requestOtp", async () => {
       const mockData = {
         success: true,
         step: "otp_sent",
         loginType: "otp",
-        maskedPhone: "***-***-1234",
-        msg: "Verification code sent.",
+        msg: "If SMS sign-in is set up for this account, we've sent a code.",
       };
 
       mockedAxios.post.mockResolvedValue(mockData);
 
       const response = await authService.login({
         email: "otp-user@example.com",
+        requestOtp: true,
       });
 
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/auth/login",
+        { email: "otp-user@example.com", requestOtp: true },
+        expect.objectContaining({ formId: "login" })
+      );
       expect(response.step).toBe("otp_sent");
       expect(response.loginType).toBe("otp");
-      expect(response.maskedPhone).toBe("***-***-1234");
     });
 
     it("should authenticate with OTP (step 2)", async () => {
@@ -247,6 +251,7 @@ describe("AuthService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/auth/client-123/logout",
+        undefined,
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response?.success).toBe(true);

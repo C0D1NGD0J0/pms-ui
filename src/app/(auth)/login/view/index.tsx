@@ -21,22 +21,21 @@ import {
 interface LoginViewProps {
   form: UseFormReturnType<ILoginForm>;
   loginStep: "email" | "credentials";
-  loginType: "password" | "otp" | "passkey";
-  maskedPhone: string;
+  loginType: "password" | "otp";
   isSubmitting: boolean;
   isModalOpen: boolean;
   isPasskeyPromptActive: boolean;
+  isSmsLoginAvailable: boolean;
   userAccounts: Array<{ cuid: string; clientDisplayName: string }>;
   selectedClient: string;
   handleSubmit: (values: ILoginForm) => void;
   handleSelect: (cuid: string) => void;
   handleModalConfirm: () => void;
-  triggerPasskeyLogin: () => void;
-  handlePasskeyFallback: () => void;
   handleDiscoverablePasskeyLogin: () => void;
   toggleModal: (isOpen: boolean) => void;
   handleBack: () => void;
-  handleResendOTP: () => void;
+  handleRequestOTP: () => void;
+  handleUsePassword: () => void;
 }
 
 const BRAND_FEATURE_KEYS = [
@@ -50,21 +49,20 @@ export function LoginView({
   form,
   loginStep,
   loginType,
-  maskedPhone,
   isModalOpen,
   userAccounts,
   selectedClient,
   handleSelect,
   handleModalConfirm,
-  triggerPasskeyLogin,
-  handlePasskeyFallback,
   handleDiscoverablePasskeyLogin,
   toggleModal,
   handleSubmit,
   handleBack,
-  handleResendOTP,
+  handleRequestOTP,
+  handleUsePassword,
   isSubmitting,
   isPasskeyPromptActive,
+  isSmsLoginAvailable,
 }: LoginViewProps) {
   const t = useTranslations("auth");
   return (
@@ -180,7 +178,7 @@ export function LoginView({
             {loginStep === "credentials" && loginType === "otp" && (
               <>
                 <p className="auth-form-panel__otp-prompt">
-                  {t("login.otpPrompt", { phone: maskedPhone })}
+                  {t("login.otpPrompt")}
                 </p>
                 <AuthIconInput
                   label={t("login.otpLabel")}
@@ -212,48 +210,22 @@ export function LoginView({
                   />
                   <button
                     type="button"
-                    className="btn-text"
-                    onClick={handleResendOTP}
+                    className="btn-text auth-form-panel__link"
+                    onClick={handleRequestOTP}
                     disabled={isSubmitting}
                   >
                     {t("login.resendCode")}
                   </button>
                 </div>
+                <button
+                  type="button"
+                  className="btn-text auth-form-panel__link"
+                  onClick={handleUsePassword}
+                  disabled={isSubmitting}
+                >
+                  {t("login.usePasswordInstead")}
+                </button>
               </>
-            )}
-
-            {loginStep === "credentials" && loginType === "passkey" && (
-              <div className="passkey-prompt">
-                {isPasskeyPromptActive ? (
-                  <div className="passkey-prompt__active">
-                    <Icon name="bx-fingerprint" />
-                    <p>Verifying your identity...</p>
-                    <p className="passkey-prompt__hint">
-                      Follow the prompt from your browser or device.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="passkey-prompt__choice">
-                    <p className="passkey-prompt__title">
-                      How do you want to sign in?
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-primary passkey-prompt__btn"
-                      onClick={triggerPasskeyLogin}
-                    >
-                      <Icon name="bx-fingerprint" /> Sign in with passkey
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-text passkey-prompt__fallback-link"
-                      onClick={handlePasskeyFallback}
-                    >
-                      Use password instead
-                    </button>
-                  </div>
-                )}
-              </div>
             )}
 
             <div className="btn-group">
@@ -291,12 +263,20 @@ export function LoginView({
             </div>
           </Form>
 
-          {loginStep === "email" && (
-            <SocialLoginButtons
-              onPasskeyLogin={handleDiscoverablePasskeyLogin}
-              isLoading={isPasskeyPromptActive}
-            />
-          )}
+          <SocialLoginButtons
+            onPasskeyLogin={handleDiscoverablePasskeyLogin}
+            isLoading={isPasskeyPromptActive}
+            // A code needs the email, so it's offered from the password step only
+            onSmsLogin={
+              isSmsLoginAvailable &&
+              loginStep === "credentials" &&
+              loginType === "password"
+                ? handleRequestOTP
+                : undefined
+            }
+            smsLabel={t("login.useCodeInstead")}
+            isSmsDisabled={isSubmitting}
+          />
         </AuthFormPanel>
       </ModernAuthLayout>
 

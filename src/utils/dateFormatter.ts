@@ -16,9 +16,13 @@ interface DateFormatterOptions {
 }
 
 /** Returns YYYY-MM-DD string suitable for HTML date inputs (local timezone) */
-export const toDateInputString = (date?: Date | string | null): string => {
+/** `utc` keeps the UTC calendar day, for dates stored as UTC midnight. */
+export const toDateInputString = (
+  date?: Date | string | null,
+  options: { utc?: boolean } = {}
+): string => {
   const d = date ? new Date(date) : new Date();
-  return format(d, "yyyy-MM-dd");
+  return options.utc ? d.toISOString().slice(0, 10) : format(d, "yyyy-MM-dd");
 };
 
 export const formatDate = (

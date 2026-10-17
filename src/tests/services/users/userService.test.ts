@@ -477,6 +477,7 @@ describe("UserService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         `/api/v1/users/${mockCuid}/tenants/${mockUid}`,
+        undefined,
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
@@ -514,6 +515,7 @@ describe("UserService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         `/api/v1/users/${mockCuid}/${mockUid}`,
+        undefined,
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);

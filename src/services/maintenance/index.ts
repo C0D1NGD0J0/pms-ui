@@ -54,7 +54,14 @@ export interface MaintenanceListResponse {
   success: boolean;
   data: {
     items: RawMRListItem[];
-    pagination: { total: number; page: number; limit: number; pages: number };
+    // Shape of the API's paginateResult()
+    pagination?: {
+      total: number;
+      perPage: number;
+      totalPages: number;
+      currentPage: number;
+      hasMoreResource: boolean;
+    };
   };
 }
 
@@ -82,6 +89,8 @@ export interface MaintenanceFilters {
   dateTo?: string;
   page?: number;
   limit?: number;
+  search?: string; // matched against title and mruid on the server
+  sort?: string; // e.g. "-createdAt"; whitelisted by the API
   assignedTechnicianSub?: string; // MongoDB _id of technician; filters by assignedTechnician.userId
 }
 
@@ -108,6 +117,8 @@ class MaintenanceService {
     if (filters?.dateTo) params.append("dateTo", filters.dateTo);
     if (filters?.page) params.append("page", filters.page.toString());
     if (filters?.limit) params.append("limit", filters.limit.toString());
+    if (filters?.search) params.append("search", filters.search);
+    if (filters?.sort) params.append("sort", filters.sort);
     if (filters?.assignedTechnicianSub)
       params.append("assignedTechnicianSub", filters.assignedTechnicianSub);
 

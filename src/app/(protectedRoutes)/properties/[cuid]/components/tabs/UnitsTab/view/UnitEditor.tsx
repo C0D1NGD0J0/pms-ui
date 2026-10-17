@@ -9,6 +9,7 @@ import { UNIT_STATUS_BADGE, UnitStatus } from "./unitStatus";
 interface Props {
   title: string;
   status: UnitStatus;
+  isPendingApproval?: boolean;
   isDraft: boolean;
   canDuplicate: boolean;
   onDuplicate: () => void;
@@ -23,6 +24,7 @@ interface Props {
 export function UnitEditor({
   title,
   status,
+  isPendingApproval = false,
   isDraft,
   canDuplicate,
   onDuplicate,
@@ -42,6 +44,9 @@ export function UnitEditor({
         <div className="units-editor__heading">
           <h4 className="units-editor__title">{title}</h4>
           <Badge variant={badge.variant} text={t(badge.labelKey)} />
+          {isPendingApproval && (
+            <Badge variant="warning" text={t("approval.pendingApproval")} />
+          )}
         </div>
         <div className="units-editor__actions">
           <Button

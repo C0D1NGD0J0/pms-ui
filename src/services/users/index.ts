@@ -246,10 +246,43 @@ class UsersService {
     }
   }
 
+  private emailChangeUrl(cuid: string, uid: string) {
+    return `${this.baseUrl}/${cuid}/users/${uid}/email-change`;
+  }
+
+  async requestEmailChange(cuid: string, uid: string, newEmail: string) {
+    try {
+      const result = await axios.post(
+        this.emailChangeUrl(cuid, uid),
+        { newEmail },
+        { ...this.axiosConfig, formId: `email-change-${uid}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error requesting email change:", error);
+      throw error;
+    }
+  }
+
+  async cancelEmailChange(cuid: string, uid: string) {
+    try {
+      const result = await axios.delete(
+        this.emailChangeUrl(cuid, uid),
+        undefined,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error cancelling email change:", error);
+      throw error;
+    }
+  }
+
   async deactivateTenant(cuid: string, uid: string) {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/tenants/${uid}`,
+        undefined,
         { ...this.axiosConfig, formId: `deactivate-tenant-${uid}` }
       );
       return result.data;
@@ -300,10 +333,11 @@ class UsersService {
 
   async removeUser(cuid: string, uid: string) {
     try {
-      const result = await axios.delete(`${this.baseUrl}/${cuid}/${uid}`, {
-        ...this.axiosConfig,
-        formId: `remove-user-${uid}`,
-      });
+      const result = await axios.delete(
+        `${this.baseUrl}/${cuid}/${uid}`,
+        undefined,
+        { ...this.axiosConfig, formId: `remove-user-${uid}` }
+      );
       return result.data;
     } catch (error) {
       console.error("Error removing user:", error);
@@ -444,9 +478,10 @@ class UsersService {
     try {
       const result = await axios.get(
         `${this.baseUrl}/${cuid}/dsar/${uid}/export`,
-        { ...this.axiosConfig, responseType: "blob" }
+        undefined,
+        this.axiosConfig
       );
-      return result.data;
+      return result;
     } catch (error) {
       console.error("Error exporting user data:", error);
       throw error;
@@ -484,7 +519,7 @@ class UsersService {
 
   async resetTours(cuid: string) {
     try {
-      await axios.delete(`${this.baseUrl}/${cuid}/tours`, {
+      await axios.delete(`${this.baseUrl}/${cuid}/tours`, undefined, {
         ...this.axiosConfig,
         formId: "reset-tours",
       });

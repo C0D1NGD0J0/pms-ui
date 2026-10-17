@@ -261,12 +261,10 @@ class VendorService {
       const result = await axios.get(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/reviews`,
         {
-          ...this.axiosConfig,
-          params: {
-            page: params?.page || 1,
-            limit: params?.limit || 10,
-          },
-        }
+          page: params?.page || 1,
+          limit: params?.limit || 10,
+        },
+        this.axiosConfig
       );
       return result as VendorReviewsResponse;
     } catch (error) {

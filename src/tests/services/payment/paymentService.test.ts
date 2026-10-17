@@ -78,12 +78,10 @@ describe("PaymentService", () => {
       expect(mockedAxios.get).toHaveBeenCalledWith(
         `${BASE}/${CUID}/payout-account/onboard`,
         expect.objectContaining({
-          params: {
-            returnUrl:
-              "https://app.example.com/client/test-cuid/account_settings/payment/success",
-            refreshUrl:
-              "https://app.example.com/client/test-cuid/account_settings/payment/refresh",
-          },
+          returnUrl:
+            "https://app.example.com/client/test-cuid/account_settings/payment/success",
+          refreshUrl:
+            "https://app.example.com/client/test-cuid/account_settings/payment/refresh",
         })
       );
       expect(result.success).toBe(true);
@@ -113,12 +111,10 @@ describe("PaymentService", () => {
       expect(mockedAxios.get).toHaveBeenCalledWith(
         `${BASE}/${CUID}/payout-account/update`,
         expect.objectContaining({
-          params: {
-            returnUrl:
-              "https://app.example.com/client/test-cuid/account_settings?activeTab=payment",
-            refreshUrl:
-              "https://app.example.com/client/test-cuid/account_settings/payment/refresh",
-          },
+          returnUrl:
+            "https://app.example.com/client/test-cuid/account_settings?activeTab=payment",
+          refreshUrl:
+            "https://app.example.com/client/test-cuid/account_settings/payment/refresh",
         })
       );
       expect(result.data.url).toBe("https://connect.example.com/update/123");
@@ -316,7 +312,7 @@ describe("PaymentService", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         `${BASE}/${CUID}/stats`,
-        expect.objectContaining({ params: undefined })
+        undefined
       );
       expect(result.data.collected).toBe(350000);
     });

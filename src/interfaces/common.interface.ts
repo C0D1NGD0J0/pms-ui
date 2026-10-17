@@ -62,6 +62,7 @@ export interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
+  clearTheme: () => void;
   brand: BrandConfig;
   brandReady: boolean;
   applyBrand: (config: BrandConfig | null) => void;

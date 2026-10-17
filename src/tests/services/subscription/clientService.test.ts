@@ -224,11 +224,10 @@ describe("ClientService", () => {
 
   describe("initiateIdentityVerification", () => {
     it("should initiate identity verification session", async () => {
+      // The axios wrapper resolves with the response body
       const mockResponse = {
-        data: {
-          success: true,
-          data: { sessionId: "session-abc", url: "https://verify.example.com" },
-        },
+        success: true,
+        data: { sessionId: "session-abc", url: "https://verify.example.com" },
       };
 
       mockedAxios.post.mockResolvedValue(mockResponse);
@@ -240,7 +239,10 @@ describe("ClientService", () => {
         {},
         expect.objectContaining({ formId: "identity-verification" })
       );
-      expect(result.data.sessionId).toBe("session-abc");
+      expect(result).toEqual({
+        sessionId: "session-abc",
+        url: "https://verify.example.com",
+      });
     });
   });
 });

@@ -22,6 +22,7 @@ export const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
   toggleTheme: () => {},
   setTheme: () => {},
+  clearTheme: () => {},
   brand: DEFAULT_BRAND,
   brandReady: false,
   applyBrand: () => {},
@@ -64,6 +65,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     applyTheme(selectedTheme);
   }, []);
 
+  // Logout: forget this user's choice so the next person starts on the default
+  const clearTheme = useCallback(() => {
+    storage.remove("theme", "local");
+    setTheme("light");
+    applyTheme("light");
+  }, []);
+
   // null resets to the default (SCSS) brand — e.g. non-enterprise account.
   const applyBrand = useCallback((config: BrandConfig | null) => {
     if (config) {
@@ -81,6 +89,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
         theme,
         toggleTheme,
         setTheme: applySelectedTheme,
+        clearTheme,
         brand,
         brandReady,
         applyBrand,

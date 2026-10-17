@@ -22,6 +22,9 @@ interface PersonalInfoTabProps {
   phoneVerification?: IPhoneVerification;
   onVerifyPhone?: () => void;
   isVerificationSending?: boolean;
+  /** Only the signed-in user can change their own login email (verified flow) */
+  canEditEmail?: boolean;
+  emailNotice?: React.ReactNode;
 }
 
 export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
@@ -30,7 +33,10 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   phoneVerification,
   onVerifyPhone,
   isVerificationSending,
+  canEditEmail = false,
+  emailNotice,
 }) => {
+  const tEmail = useTranslations("emailChange");
   const t = useTranslations("profile.personalInfo");
   const tp = useTranslations("profile.professionalInfo");
   const tc = useTranslations("common.form");
@@ -103,6 +109,34 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               }
               hasError={!!profileForm.errors["personalInfo.lastName"]}
             />
+          </FormField>
+        </div>
+        <div className="form-fields">
+          <FormField
+            error={{
+              msg: (profileForm.errors["personalInfo.email"] as string) || "",
+              touched: profileForm.isTouched("personalInfo.email"),
+            }}
+          >
+            <FormLabel htmlFor="email" label={tc("email")} />
+            <FormInput
+              id="email"
+              name="personalInfo.email"
+              type="email"
+              value={
+                (profileForm.values.personalInfo as PersonalInfoFormValues)
+                  ?.email || ""
+              }
+              onChange={(e) =>
+                handleNestedChange("personalInfo", "email", e.target.value)
+              }
+              disabled={!canEditEmail}
+              hasError={!!profileForm.errors["personalInfo.email"]}
+            />
+            {!canEditEmail && (
+              <small className="text-muted">{tEmail("readOnlyHint")}</small>
+            )}
+            {emailNotice}
           </FormField>
         </div>
         <div className="form-fields">

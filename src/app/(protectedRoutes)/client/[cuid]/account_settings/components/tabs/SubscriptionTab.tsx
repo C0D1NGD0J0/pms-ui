@@ -124,6 +124,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const selectedPlanData = plansData?.find(
     (p: any) => p.planName === selectedPlan
   );
+  // Set server-side (annualDiscountPercent); 0 means annual is 12x monthly.
+  const annualSavingsPercent: number =
+    selectedPlanData?.pricing?.annual?.savingsPercent ?? 0;
 
   const planOptions = useMemo(
     () =>
@@ -534,20 +537,13 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                     <span className="checkbox-text">
                       <Icon name="bx-calendar-check" size="1rem" />
                       Annual Billing
-                      {selectedPlanData?.pricing?.monthly?.priceInCents &&
-                      selectedPlanData?.pricing?.annual?.priceInCents
-                        ? ` (Save ${Math.round(
-                            (1 -
-                              selectedPlanData.pricing.annual.priceInCents /
-                                12 /
-                                selectedPlanData.pricing.monthly.priceInCents) *
-                              100
-                          )}%)`
+                      {annualSavingsPercent
+                        ? ` (Save ${annualSavingsPercent}%)`
                         : ""}
                     </span>
                   }
                 />
-                {isAnnualBilling && (
+                {isAnnualBilling && annualSavingsPercent > 0 && (
                   <p className="billing-savings-note">
                     Billed annually at a discounted rate
                   </p>

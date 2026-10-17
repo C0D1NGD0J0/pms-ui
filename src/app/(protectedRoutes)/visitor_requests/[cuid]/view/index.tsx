@@ -11,6 +11,7 @@ import { TableColumn, Table } from "@components/Table";
 import type { UseFormReturnType } from "@mantine/form";
 import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { RevokeGuestPassModal } from "@components/GuestPass";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import { TabContainer } from "@components/Tab/components/TabContainer";
 import type {
@@ -22,6 +23,10 @@ import {
   PURPOSE_OPTIONS,
   EXPIRY_OPTIONS,
 } from "@validations/guestPass.validations";
+import {
+  getGuestPassCreatorName,
+  getGuestPassHostName,
+} from "@utils/guestPassHelpers";
 import {
   ModalContent,
   ModalFooter,
@@ -79,6 +84,7 @@ interface VisitorRequestsViewProps {
   hasActiveFilters: boolean;
   statusOptions: { value: string; label: string }[];
   propertyOptions: { value: string; label: string }[];
+  checkInPropertyOptions: { value: string; label: string }[];
   unitOptions: { value: string; label: string }[];
   isCreateModalOpen: boolean;
   isSuccessModalOpen: boolean;
@@ -107,7 +113,11 @@ interface VisitorRequestsViewProps {
   handleCloseCreateModal: () => void;
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
-  handleRevoke: (vpuid: string) => void;
+  handleRevoke: (pass: IGuestPass) => void;
+  revokeTarget: IGuestPass | null;
+  isRevoking: boolean;
+  handleCloseRevoke: () => void;
+  handleConfirmRevoke: (reason?: string) => void;
   handleViewDetail: (pass: IGuestPass) => void;
   handleCloseDetail: () => void;
   handleCodeDigitChange: (index: number, value: string) => void;
@@ -152,10 +162,10 @@ function SecurityView(
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -167,26 +177,27 @@ function SecurityView(
       },
       {
         title: t("table.hostUnit"),
-        dataIndex: "hostName",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.hostName}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = record.propertyUnitId;
+          return (
+            <span>
+              {getGuestPassHostName(record) || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.property"),
-        dataIndex: "property",
+        dataIndex: "propertyId",
         render: (_: unknown, record: IGuestPass) =>
-          record.property?.name || "—",
+          record.propertyId?.name || "—",
       },
       {
         title: t("table.arriving"),
@@ -345,10 +356,10 @@ function AdminView(
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -360,20 +371,21 @@ function AdminView(
       },
       {
         title: t("table.hostUnit"),
-        dataIndex: "hostName",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.hostName}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = record.propertyUnitId;
+          return (
+            <span>
+              {getGuestPassHostName(record) || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.code"),
@@ -388,18 +400,10 @@ function AdminView(
       },
       {
         title: t("table.createdBy"),
-        dataIndex: "creator",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.creator?.fullName || "—"}
-            {record.creator?.role && (
-              <>
-                <br />
-                <span className="gp-role-tag">{record.creator.role}</span>
-              </>
-            )}
-          </span>
-        ),
+        key: "createdByName",
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) =>
+          getGuestPassCreatorName(record) || "—",
       },
       {
         title: t("table.validUntil"),
@@ -449,7 +453,7 @@ function AdminView(
               <button
                 className="gp-clear-btn"
                 title={t("revokePass")}
-                onClick={() => props.handleRevoke(record.vpuid)}
+                onClick={() => props.handleRevoke(record)}
                 type="button"
               >
                 <Icon name="bx-x" />
@@ -467,10 +471,10 @@ function AdminView(
     () => [
       {
         title: t("table.visitor"),
-        dataIndex: "visitorName",
-        render: (value: string, record: IGuestPass) => (
+        dataIndex: "visitorInfo",
+        render: (_: unknown, record: IGuestPass) => (
           <span>
-            <strong>{value}</strong>
+            <strong>{record.visitorInfo.name}</strong>
             {record.purpose && (
               <>
                 <br />
@@ -482,26 +486,27 @@ function AdminView(
       },
       {
         title: t("table.hostUnit"),
-        dataIndex: "hostName",
-        render: (_: unknown, record: IGuestPass) => (
-          <span>
-            {record.hostName}
-            {record.unit && (
-              <>
-                <br />
-                <span className="gp-time-past">
-                  Unit {record.unit.unitNumber}
-                </span>
-              </>
-            )}
-          </span>
-        ),
+        dataIndex: "createdBy",
+        render: (_: unknown, record: IGuestPass) => {
+          const unit = record.propertyUnitId;
+          return (
+            <span>
+              {getGuestPassHostName(record) || "—"}
+              {unit && (
+                <>
+                  <br />
+                  <span className="gp-time-past">Unit {unit.unitNumber}</span>
+                </>
+              )}
+            </span>
+          );
+        },
       },
       {
         title: t("table.property"),
-        dataIndex: "property",
+        dataIndex: "propertyId",
         render: (_: unknown, record: IGuestPass) =>
-          record.property?.name || "—",
+          record.propertyId?.name || "—",
       },
       {
         title: t("table.code"),
@@ -737,6 +742,15 @@ function AdminView(
 
       {/* ── Detail Drawer ────────────────────────────────────────────── */}
       <DetailDrawer {...props} t={t} />
+
+      {/* ── Revoke Confirm ───────────────────────────────────────────── */}
+      <RevokeGuestPassModal
+        isOpen={!!props.revokeTarget}
+        visitorName={props.revokeTarget?.visitorInfo?.name}
+        isRevoking={props.isRevoking}
+        onClose={props.handleCloseRevoke}
+        onConfirm={props.handleConfirmRevoke}
+      />
     </div>
   );
 }
@@ -754,7 +768,7 @@ function CodeValidationPanel(
     validationResult,
     entryNotes,
     isValidating,
-    propertyOptions,
+    checkInPropertyOptions,
   } = props;
 
   const codeComplete = codeDigits.every((d) => d !== "");
@@ -786,7 +800,7 @@ function CodeValidationPanel(
           id="validation-property"
           name="validationProperty"
           placeholder={t("filters.allProperties")}
-          options={propertyOptions}
+          options={checkInPropertyOptions}
           value={props.validationPropertyId}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
             props.setValidationPropertyId(e.target.value)
@@ -811,7 +825,9 @@ function CodeValidationPanel(
           <div className="gp-result__grid">
             <div className="gp-result__item">
               <div className="label">{t("table.visitor")}</div>
-              <div className="value">{validationResult.pass.visitorName}</div>
+              <div className="value">
+                {validationResult.pass.visitorInfo.name}
+              </div>
             </div>
             <div className="gp-result__item">
               <div className="label">{t("form.purpose")}</div>
@@ -819,12 +835,18 @@ function CodeValidationPanel(
                 {validationResult.pass.purpose || "—"}
               </div>
             </div>
+            {validationResult.pass.hostNotes && (
+              <div className="gp-result__item">
+                <div className="label">{t("form.hostNotes")}</div>
+                <div className="value">{validationResult.pass.hostNotes}</div>
+              </div>
+            )}
             <div className="gp-result__item">
               <div className="label">Host</div>
               <div className="value">
-                {validationResult.pass.hostName}
-                {validationResult.pass.unit &&
-                  ` (Unit ${validationResult.pass.unit.unitNumber})`}
+                {getGuestPassHostName(validationResult.pass) || "—"}
+                {validationResult.pass.propertyUnitId &&
+                  ` (Unit ${validationResult.pass.propertyUnitId.unitNumber})`}
               </div>
             </div>
             <div className="gp-result__item">
@@ -1152,14 +1174,15 @@ function CreatePassModal(
 
             <div className="form-fields single-column">
               <FormField>
-                <FormLabel htmlFor="entryNotes" label="Note for security" />
+                <FormLabel htmlFor="hostNotes" label={t("form.hostNotes")} />
                 <TextArea
-                  id="entryNotes"
-                  name="entryNotes"
+                  id="hostNotes"
+                  name="hostNotes"
+                  maxLength={500}
                   rows={2}
-                  value={form.values.entryNotes ?? ""}
+                  value={form.values.hostNotes ?? ""}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    form.setFieldValue("entryNotes", e.target.value)
+                    form.setFieldValue("hostNotes", e.target.value)
                   }
                   placeholder="Any instructions for security staff (optional)"
                   disabled={isSubmitting}
@@ -1226,7 +1249,7 @@ function SuccessModal(
           <div className="gp-success__details">
             <div className="gp-success__row">
               <span className="label">{t("table.visitor")}</span>
-              <span className="value">{createdPass.visitorName}</span>
+              <span className="value">{createdPass.visitorInfo.name}</span>
             </div>
             <div className="gp-success__row">
               <span className="label">{t("table.validUntil")}</span>
@@ -1268,6 +1291,7 @@ function DetailDrawer(
 ) {
   const { t, isDetailOpen, selectedPass } = props;
   if (!isDetailOpen || !selectedPass) return null;
+  const selectedUnit = selectedPass.propertyUnitId;
 
   const badge = GP_STATUS_BADGE_MAP[selectedPass.status];
   const expiryTime = getTimeRemaining(selectedPass.validUntil);
@@ -1315,24 +1339,30 @@ function DetailDrawer(
           </div>
           <div className="gp-detail-row">
             <span className="label">Name</span>
-            <span className="value">{selectedPass.visitorName}</span>
+            <span className="value">{selectedPass.visitorInfo.name}</span>
           </div>
-          {selectedPass.visitorPhone && (
+          {selectedPass.visitorInfo.phone && (
             <div className="gp-detail-row">
               <span className="label">Phone</span>
-              <span className="value">{selectedPass.visitorPhone}</span>
+              <span className="value">{selectedPass.visitorInfo.phone}</span>
             </div>
           )}
-          {selectedPass.visitorEmail && (
+          {selectedPass.visitorInfo.email && (
             <div className="gp-detail-row">
               <span className="label">Email</span>
-              <span className="value">{selectedPass.visitorEmail}</span>
+              <span className="value">{selectedPass.visitorInfo.email}</span>
             </div>
           )}
           {selectedPass.purpose && (
             <div className="gp-detail-row">
               <span className="label">Purpose</span>
               <span className="value">{selectedPass.purpose}</span>
+            </div>
+          )}
+          {selectedPass.hostNotes && (
+            <div className="gp-detail-row">
+              <span className="label">{t("form.hostNotes")}</span>
+              <span className="value">{selectedPass.hostNotes}</span>
             </div>
           )}
         </div>
@@ -1342,18 +1372,20 @@ function DetailDrawer(
           <div className="gp-detail-section__title">{t("detail.hostInfo")}</div>
           <div className="gp-detail-row">
             <span className="label">Host</span>
-            <span className="value">{selectedPass.hostName}</span>
+            <span className="value">
+              {getGuestPassHostName(selectedPass) || "—"}
+            </span>
           </div>
-          {selectedPass.hostPhone && (
+          {selectedPass.hostInfo?.phone && (
             <div className="gp-detail-row">
               <span className="label">Phone</span>
-              <span className="value">{selectedPass.hostPhone}</span>
+              <span className="value">{selectedPass.hostInfo.phone}</span>
             </div>
           )}
-          {selectedPass.unit && (
+          {selectedUnit && (
             <div className="gp-detail-row">
               <span className="label">Unit</span>
-              <span className="value">{selectedPass.unit.unitNumber}</span>
+              <span className="value">{selectedUnit.unitNumber}</span>
             </div>
           )}
         </div>
@@ -1365,7 +1397,9 @@ function DetailDrawer(
           </div>
           <div className="gp-detail-row">
             <span className="label">Name</span>
-            <span className="value">{selectedPass.property?.name || "—"}</span>
+            <span className="value">
+              {selectedPass.propertyId?.name || "—"}
+            </span>
           </div>
         </div>
 
@@ -1433,7 +1467,7 @@ function DetailDrawer(
             label={t("revokePass")}
             className="btn btn-default gp-revoke-btn"
             onClick={() => {
-              props.handleRevoke(selectedPass.vpuid);
+              props.handleRevoke(selectedPass);
               props.handleCloseDetail();
             }}
           />

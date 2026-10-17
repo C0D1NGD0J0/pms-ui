@@ -100,6 +100,33 @@ export interface IUnit {
   };
   totalArea: number;
   description?: string;
+  approvalStatus?: UnitApprovalStatus;
+  pendingChanges?: IUnitPendingChanges | null;
+  // only returned to approvers and to the staff member who submitted the changes
+  pendingChangesPreview?: IUnitPendingChangesPreview;
+}
+
+export type UnitApprovalStatus = "approved" | "pending" | "rejected";
+
+export type IUnitPendingChanges = Partial<
+  Pick<IUnit, "unitNumber" | "unitType" | "status" | "floor" | "isActive">
+> & {
+  fees?: Partial<IUnit["fees"]>;
+  specifications?: Partial<IUnit["specifications"]>;
+  managedBy?: string;
+  updatedAt: string;
+  updatedBy: string;
+  displayName: string;
+};
+
+export interface IUnitPendingChangesPreview {
+  // dot-notation paths, e.g. "fees.rentAmount"
+  changes: Record<string, unknown>;
+  updatedFields: string[];
+  displayName?: string;
+  updatedAt: string;
+  updatedBy: string;
+  summary: string;
 }
 
 export const defaultUnitValues: UnitFormValues = {

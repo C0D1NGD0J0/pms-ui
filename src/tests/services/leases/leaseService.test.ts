@@ -282,7 +282,7 @@ describe("LeaseService", () => {
   it("should terminate a lease", async () => {
     const terminationData = {
       terminationDate: "2025-12-31",
-      reason: "Tenant requested early termination",
+      terminationReason: "Tenant requested early termination",
       refundAmount: 150000,
       notes: "Full security deposit refund",
     };
@@ -318,7 +318,7 @@ describe("LeaseService", () => {
   it("should terminate a lease without refund amount", async () => {
     const terminationData = {
       terminationDate: "2025-12-31",
-      reason: "Lease violation",
+      terminationReason: "Lease violation found",
       notes: "No refund due to damages",
     };
 
@@ -351,7 +351,7 @@ describe("LeaseService", () => {
   it("should handle errors when terminating a lease", async () => {
     const terminationData = {
       terminationDate: "2025-12-31",
-      reason: "Test reason",
+      terminationReason: "Test termination reason",
     };
     const mockError = new Error("Termination failed");
 

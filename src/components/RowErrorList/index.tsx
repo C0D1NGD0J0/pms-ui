@@ -41,7 +41,10 @@ export const RowErrorList: React.FC<RowErrorListProps> = ({
           if (isJobError && error.rowNumber !== undefined) {
             return (
               <li key={idx} className="row-error-list__item">
-                <strong>{t("row", { row: error.rowNumber })}</strong>
+                {/* Row 0 = not tied to a file row (e.g. a property rejected when saving) */}
+                {error.rowNumber > 0 && (
+                  <strong>{t("row", { row: error.rowNumber })}</strong>
+                )}
                 {error.errors && error.errors.length > 0 ? (
                   <ul className="row-error-list__field-errors">
                     {error.errors.map((fieldError, fIdx) => (

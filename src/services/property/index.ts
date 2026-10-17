@@ -106,8 +106,7 @@ class PropertyService {
     try {
       const query = platform ? `?platform=${encodeURIComponent(platform)}` : "";
       const result = await axios.get(
-        `${this.baseUrl}/${cuid}/csv/import-fields${query}`,
-        { formId: "get-property-csv-import-fields" }
+        `${this.baseUrl}/${cuid}/csv/import-fields${query}`
       );
       return result.data;
     } catch (error) {
@@ -371,7 +370,8 @@ class PropertyService {
   async getPendingVerifications(cuid: string, params?: PaginationQuery) {
     const result = await axios.get(
       `${this.baseUrl}/${cuid}/pending-verifications`,
-      { ...this.axiosConfig, params }
+      params,
+      this.axiosConfig
     );
     return result;
   }

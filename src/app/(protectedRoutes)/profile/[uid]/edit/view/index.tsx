@@ -8,7 +8,9 @@ import { Button, Form } from "@components/FormElements";
 import { AccordionContainer } from "@components/Accordion";
 import { IPhoneVerification } from "@interfaces/sms.interface";
 import { AccordionItem } from "@components/Accordion/interface";
+import type { EmailChangeBannerProps } from "@hooks/useEmailChange";
 import { ProfileFormValues } from "@validations/profile.validations";
+import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 
 import {
   PersonalInfoTab,
@@ -36,6 +38,7 @@ export interface ProfileEditViewProps {
   isVerificationSending?: boolean;
   /** Notification preferences are only editable on your own profile. */
   isOwnProfile?: boolean;
+  emailChangeBanner?: EmailChangeBannerProps;
 }
 
 export function ProfileEditView({
@@ -54,6 +57,7 @@ export function ProfileEditView({
   onVerifyPhone,
   isVerificationSending,
   isOwnProfile = false,
+  emailChangeBanner,
 }: ProfileEditViewProps) {
   const [phoneBannerDismissed, setPhoneBannerDismissed] = React.useState(false);
   const accordionItems: AccordionItem[] = React.useMemo(() => {
@@ -85,6 +89,12 @@ export function ProfileEditView({
             phoneVerification={phoneVerification}
             onVerifyPhone={onVerifyPhone}
             isVerificationSending={isVerificationSending}
+            canEditEmail={isOwnProfile}
+            emailNotice={
+              emailChangeBanner && (
+                <EmailChangePendingBanner {...emailChangeBanner} />
+              )
+            }
           />
         ),
       },
@@ -136,6 +146,7 @@ export function ProfileEditView({
     onVerifyPhone,
     isVerificationSending,
     isOwnProfile,
+    emailChangeBanner,
   ]);
 
   if (isDataLoading || !profileData) {

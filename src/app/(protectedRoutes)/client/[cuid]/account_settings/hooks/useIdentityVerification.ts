@@ -1,15 +1,19 @@
+import { EventTypes } from "@services/events";
 import { clientService } from "@services/client";
-import { useMutation } from "@tanstack/react-query";
+import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
+import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 export function useIdentityVerification(cuid: string) {
+  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
   const verifyMutation = useMutation({
     mutationFn: () => clientService.initiateIdentityVerification(cuid),
-    onSuccess: (data) => {
-      window.location.href = data.data.url;
+    onSuccess: (session) => {
+      window.location.href = session.url;
     },
     onError: (error: any) => {
       openNotification(
@@ -19,6 +23,16 @@ export function useIdentityVerification(cuid: string) {
       );
     },
   });
+
+  // Stripe Identity webhooks arrive over SSE — refresh client details in place.
+  // No toast: the server persists a bell notification for the same event.
+  const refreshClientDetails = () =>
+    queryClient.invalidateQueries({
+      queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
+    });
+
+  useEvent(EventTypes.IDENTITY_VERIFIED, refreshClientDetails);
+  useEvent(EventTypes.IDENTITY_REQUIRES_INPUT, refreshClientDetails);
 
   return {
     verifyMutation,
