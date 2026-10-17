@@ -20,6 +20,7 @@ interface Props {
   hasUnsavedChanges: (unit: UnitFormValues) => boolean;
   canAddUnit: boolean;
   onAddUnit: () => void;
+  onImportCsv: () => void;
   hasNextPage?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -37,6 +38,7 @@ export function UnitsList({
   hasUnsavedChanges,
   canAddUnit,
   onAddUnit,
+  onImportCsv,
   hasNextPage,
   isLoadingMore,
   onLoadMore,
@@ -68,14 +70,24 @@ export function UnitsList({
           {t("listTitle")}
           <span className="units-list__count">{units.length}</span>
         </h4>
-        <Button
-          type="button"
-          label={t("addUnit")}
-          className="btn btn-primary btn-sm"
-          icon={<Icon name="bx-plus" />}
-          disabled={!canAddUnit}
-          onClick={onAddUnit}
-        />
+        <div className="units-list__actions">
+          <Button
+            type="button"
+            label={t("importCsv")}
+            className="btn btn-default btn-sm"
+            icon={<Icon name="bx-upload" />}
+            disabled={!canAddUnit}
+            onClick={onImportCsv}
+          />
+          <Button
+            type="button"
+            label={t("addUnit")}
+            className="btn btn-primary btn-sm"
+            icon={<Icon name="bx-plus" />}
+            disabled={!canAddUnit}
+            onClick={onAddUnit}
+          />
+        </div>
       </div>
 
       {numberingOptions.length > 0 && (

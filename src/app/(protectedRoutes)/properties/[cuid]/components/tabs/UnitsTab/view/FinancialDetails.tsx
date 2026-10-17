@@ -44,6 +44,7 @@ export function UnitFinancialInfo({
             options={currencyOptions}
             value={unit.fees.currency}
             placeholder="Select currency"
+            disabled
           />
         </FormField>
       </div>

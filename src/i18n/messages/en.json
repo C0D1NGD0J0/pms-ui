@@ -155,7 +155,8 @@
         "validating": "Validating...",
         "importDirectly": "Import Directly",
         "importing": "Importing...",
-        "backToMapping": "Back to Mapping"
+        "backToMapping": "Back to Mapping",
+        "importValidated": "Import {count, plural, one {# valid row} other {# valid rows}}"
       },
       "confirmImport": {
         "title": "Import without validation?",
@@ -197,6 +198,9 @@
       },
       "results": {
         "pending": "Working on it — this can take a moment for larger files...",
+        "pendingHint": "You can close this window — the result will also appear in your notifications.",
+        "pendingSlow": "This is taking longer than usual. You can close this window — we'll notify you when it finishes.",
+        "pendingOffline": "Live updates are disconnected, so the result may not appear here. Close this window and check your notifications shortly.",
         "failedTitle": "Something went wrong",
         "issuesTitle": "Finished with some issues",
         "doneTitle": "All done",
@@ -884,6 +888,7 @@
     "units": {
       "title": "Units",
       "addUnit": "Add Unit",
+      "importCsv": "Import CSV",
       "editUnit": "Edit Unit",
       "unitNumber": "Unit Number",
       "unitType": "Unit Type",
@@ -919,6 +924,12 @@
         "changesSubmittedDesc": "Unit {number}: a manager must approve the key changes (rent, type, status, layout) before they apply.",
         "approved": "Unit changes approved and applied",
         "rejected": "Unit changes rejected"
+      },
+      "csvUpload": {
+        "title": "Import Units via CSV",
+        "description": "Add many units to this property at once, ready to lease. Every row needs a unit number, type (residential, commercial, storage or other), floor, status, total area, rent and security deposit. Residential units also need bedrooms (0 for a studio) and bathrooms. Units are priced in your account's currency.",
+        "templateName": "Download CSV Template",
+        "sourceLabel": "Spreadsheet"
       }
     },
     "managers": "Property Managers",
@@ -937,7 +948,7 @@
     },
     "csvUpload": {
       "title": "Upload Properties via CSV",
-      "description": "Add many properties at once from a CSV file. The template has just the three required columns — name, type (apartment, house, etc.) and address. Add any of the optional columns listed below if you have that data, or upload your own file and match your columns to ours in the next step.",
+      "description": "Add many properties at once from a CSV file, ready to lease. Every row needs a name, type (apartment, house, etc.), address, number of units, occupancy status and total area. A single-unit property also needs its rent and security deposit, and a single-unit house or townhouse its bedrooms and bathrooms. The template shows both kinds of row; add any optional columns listed below, or upload your own file and match your columns to ours in the next step.",
       "templateName": "Download CSV Template",
       "otherPlatform": "Spreadsheet / Other"
     },

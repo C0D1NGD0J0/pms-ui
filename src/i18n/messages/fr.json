@@ -155,7 +155,8 @@
         "validating": "Validation...",
         "importDirectly": "Importer directement",
         "importing": "Importation...",
-        "backToMapping": "Retour à la correspondance"
+        "backToMapping": "Retour à la correspondance",
+        "importValidated": "Importer {count, plural, one {# ligne valide} other {# lignes valides}}"
       },
       "confirmImport": {
         "title": "Importer sans validation ?",
@@ -197,6 +198,9 @@
       },
       "results": {
         "pending": "Traitement en cours — cela peut prendre un moment pour les gros fichiers...",
+        "pendingHint": "Vous pouvez fermer cette fenêtre — le résultat apparaîtra aussi dans vos notifications.",
+        "pendingSlow": "Cela prend plus de temps que d'habitude. Vous pouvez fermer cette fenêtre — nous vous avertirons une fois terminé.",
+        "pendingOffline": "Les mises à jour en direct sont déconnectées, le résultat risque de ne pas s'afficher ici. Fermez cette fenêtre et consultez vos notifications sous peu.",
         "failedTitle": "Un problème est survenu",
         "issuesTitle": "Terminé avec quelques problèmes",
         "doneTitle": "Terminé",
@@ -712,7 +716,7 @@
     },
     "csvUpload": {
       "title": "Importer des propriétés via CSV",
-      "description": "Ajoutez plusieurs propriétés à la fois depuis un fichier CSV. Le modèle ne contient que les trois colonnes obligatoires — nom, type (appartement, maison, etc.) et adresse. Ajoutez les colonnes facultatives ci-dessous si vous disposez de ces données, ou importez votre propre fichier et associez vos colonnes aux nôtres à l'étape suivante.",
+      "description": "Ajoutez plusieurs propriétés à la fois depuis un fichier CSV, prêtes à louer. Chaque ligne doit contenir un nom, un type (appartement, maison, etc.), une adresse, le nombre d'unités, le statut d'occupation et la superficie totale. Une propriété à unité unique doit aussi indiquer son loyer et son dépôt de garantie, et une maison ou maison de ville à unité unique ses chambres et salles de bain. Le modèle montre les deux types de ligne ; ajoutez les colonnes facultatives ci-dessous, ou importez votre propre fichier et associez vos colonnes aux nôtres à l'étape suivante.",
       "templateName": "Télécharger le modèle CSV",
       "otherPlatform": "Tableur / Autre"
     },
@@ -746,6 +750,7 @@
     "units": {
       "title": "Unités",
       "addUnit": "Ajouter une unité",
+      "importCsv": "Importer un CSV",
       "editUnit": "Modifier l'unité",
       "unitNumber": "Numéro d'unité",
       "unitType": "Type d'unité",
@@ -781,6 +786,12 @@
         "changesSubmittedDesc": "Unité {number} : un gestionnaire doit approuver les modifications importantes (loyer, type, statut, configuration) avant qu'elles ne s'appliquent.",
         "approved": "Modifications de l'unité approuvées et appliquées",
         "rejected": "Modifications de l'unité refusées"
+      },
+      "csvUpload": {
+        "title": "Importer des unités via CSV",
+        "description": "Ajoutez plusieurs unités à cette propriété à la fois, prêtes à louer. Chaque ligne doit contenir un numéro d'unité, un type (résidentiel, commercial, entreposage ou autre), l'étage, le statut, la superficie totale, le loyer et le dépôt de garantie. Les unités résidentielles doivent aussi indiquer les chambres (0 pour un studio) et les salles de bain. Les unités sont facturées dans la devise de votre compte.",
+        "templateName": "Télécharger le modèle CSV",
+        "sourceLabel": "Tableur"
       }
     },
     "banners": {
