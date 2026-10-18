@@ -10,9 +10,15 @@ import { useLeaseFormManagement } from "@leases/hooks";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { LeaseValidationResult, canEditLease } from "@utils/leaseHelpers";
+import {
+  mergeSavedLeaseDocuments,
+  getPickedLeaseFiles,
+  getLeaseMediaKey,
+} from "@leases/utils/leaseMedia";
 
 interface UseLeaseEditLogicProps {
   params: Promise<{
@@ -44,6 +50,16 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const isLimitedEdit = formManagement.isLimitedEdit;
 
   const leaseData = formManagement.leaseData;
+
+  // Seeds the lease detail cache with the saved documents and refetches it (and the lists)
+  const leaseMedia = useOptimisticMedia({
+    queryKey: getLeaseMediaKey(cuid, luid),
+    mergeSaved: mergeSavedLeaseDocuments,
+    invalidateKeys: [
+      LEASE_QUERY_KEYS.getFilteredLeases(cuid),
+      LEASE_QUERY_KEYS.getLeaseStats(cuid),
+    ],
+  });
 
   const [showCoTenantWarning, setShowCoTenantWarning] = useState(false);
   const [showPropertyChangeWarning, setShowPropertyChangeWarning] =
@@ -153,11 +169,13 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
       );
 
       if (changedValues && Object.keys(changedValues).length > 0) {
-        await updateLeaseMutation.mutateAsync({
-          cuid,
-          luid,
-          data: changedValues,
-        });
+        await leaseMedia.upload(getPickedLeaseFiles(changedValues), () =>
+          updateLeaseMutation.mutateAsync({
+            cuid,
+            luid,
+            data: changedValues,
+          })
+        );
       } else {
         openNotification("info", "No Changes", "No changes detected to update");
       }
@@ -170,6 +188,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     formManagement.leaseForm,
     formManagement.originalValues,
     updateLeaseMutation,
+    leaseMedia,
     openNotification,
     router,
   ]);

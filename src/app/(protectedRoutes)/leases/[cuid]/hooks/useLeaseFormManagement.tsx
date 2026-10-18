@@ -25,6 +25,7 @@ import {
   UtilityEnum,
 } from "@interfaces/lease.interface";
 
+import { getLeaseMediaKey } from "../utils/leaseMedia";
 import { useGetLeasePreview } from "./useLeasePreview";
 import { useGetLeaseByLuid } from "./useGetLeaseByLuid";
 import { useAvailableTenants } from "./useAvailableTenants";
@@ -846,6 +847,10 @@ export function useLeaseFormManagement({
         content: (
           <DocumentsTab
             leaseForm={leaseForm}
+            pendingMediaKey={getLeaseMediaKey(
+              cuid,
+              mode === FORM_MODE.EDIT ? luid : undefined
+            )}
             existingDocuments={
               mode === FORM_MODE.EDIT
                 ? (((leaseDataResponse as any)?.documents ??

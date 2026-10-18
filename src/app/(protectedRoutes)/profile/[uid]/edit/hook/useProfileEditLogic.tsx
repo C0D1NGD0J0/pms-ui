@@ -29,6 +29,7 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     isSubmitting,
     handleUpdate,
     emailChangeBanner,
+    avatarUploadStatus,
   } = useProfileEditForm({
     profileForm,
     uid,
@@ -71,5 +72,6 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     isOwnProfile: !!user?.uid && user.uid === uid,
     phoneVerificationModal: phoneVerification,
     emailChangeBanner,
+    avatarUploadStatus,
   };
 }

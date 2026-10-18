@@ -2,6 +2,8 @@ import Image from "next/image";
 import { UseFormReturnType } from "@mantine/form";
 import React, { useEffect, useState } from "react";
 import { FileInput } from "@components/FormElements";
+import { UploadStatusBadge } from "@components/Badge";
+import { PendingMediaStatus } from "@store/pendingMedia.store";
 import { FormSection } from "@components/FormLayout/formSection";
 import {
   PersonalInfoFormValues,
@@ -12,12 +14,15 @@ interface ProfilePhotoTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleProfilePhotoChange: (file: File | null) => void;
   handleNestedChange: (section: string, field: string, value: any) => void;
+  /** Set while the picked photo is being saved with the profile. */
+  uploadStatus?: PendingMediaStatus;
 }
 
 export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
   profileForm,
   handleProfilePhotoChange,
   handleNestedChange,
+  uploadStatus,
 }) => {
   const [imageError, setImageError] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -34,13 +39,9 @@ export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
         setImageError(true);
         return;
       }
-      const previewUrl = URL.createObjectURL(file);
-      setImagePreview(previewUrl);
+      // The preview stays local — a blob: url must never reach the saved avatar
+      setImagePreview(URL.createObjectURL(file));
       setImageError(false);
-      handleNestedChange("personalInfo", "avatar", {
-        ...personalInfo.avatar,
-        url: previewUrl,
-      });
       handleProfilePhotoChange(file);
     } else {
       setImagePreview(null);
@@ -101,6 +102,7 @@ export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
               unoptimized={displayImageSrc.includes("X-Amz-")}
             />
           </div>
+          {uploadStatus && <UploadStatusBadge status={uploadStatus} />}
           <div style={{ flex: 1, minWidth: 0 }}>
             <FileInput
               accept="image/*"
