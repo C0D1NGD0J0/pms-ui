@@ -62,8 +62,10 @@ export function useGetPropertyUnits(
     },
     getNextPageParam: (lastPage) => {
       if (!lastPage || !lastPage.pagination) return undefined;
-      const { page, totalPages } = lastPage.pagination;
-      return page < totalPages ? page + 1 : undefined;
+      // The API reports the page as currentPage
+      const { currentPage, page, totalPages } = lastPage.pagination;
+      const loadedPage = currentPage ?? page;
+      return loadedPage < totalPages ? loadedPage + 1 : undefined;
     },
     initialPageParam: 1,
     enabled: !!cuid && !!pid,

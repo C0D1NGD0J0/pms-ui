@@ -53,23 +53,24 @@ export function createUnitSchema(unitType: UnitType) {
       return true;
     }, `Total area is required for ${unitType} units`),
 
+    // Required for residential units, but 0 is valid (a studio) — same as the API and unit CSV
     bedrooms: isRequired("specifications.bedrooms")
-      ? createNumericField(1, 20, "bedrooms", [
-          `Number of bedrooms is required for ${unitType} units`,
-          "BedBedroom cannot exceed 20",
+      ? createNumericField(0, 20, "bedrooms", [
+          "Bedrooms cannot be negative (use 0 for a studio)",
+          "Bedrooms cannot exceed 20",
         ])
       : createNumericField(0, 20, "bedrooms", [
-          `Bedroom cannot be negative`,
-          "BedBedroom cannot exceed 20",
+          "Bedrooms cannot be negative",
+          "Bedrooms cannot exceed 20",
         ]).default(1),
 
-    bathbedrooms: isRequired("specifications.bathrooms")
-      ? createNumericField(1, 20, "bathrooms", [
-          `Number of bathrooms is required for ${unitType} units`,
+    bathrooms: isRequired("specifications.bathrooms")
+      ? createNumericField(0, 20, "bathrooms", [
+          "Bathrooms cannot be negative",
           "Bathrooms cannot exceed 20",
         ])
       : createNumericField(0, 20, "bathrooms", [
-          `Bathrooms cannot be negative`,
+          "Bathrooms cannot be negative",
           "Bathrooms cannot exceed 20",
         ]).default(1),
 

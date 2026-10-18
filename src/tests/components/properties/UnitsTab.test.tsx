@@ -61,7 +61,12 @@ const savedUnit = {
 };
 
 const baseHookState = {
-  unitForm: { values: { units: [] }, errors: {}, isTouched: jest.fn() },
+  unitForm: {
+    values: { units: [] },
+    errors: {},
+    isTouched: jest.fn(),
+    clearErrors: jest.fn(),
+  },
   isVisible: jest.fn(() => true),
   formConfig: {
     unitTypes: [
@@ -94,6 +99,7 @@ const baseHookState = {
   hasUnsavedChanges: false,
   propertyManagers: [],
   refreshUnits: jest.fn(),
+  setCurrentUnit: jest.fn(),
 };
 
 const property = { pid: "PID1", unitInfo: { canAddUnit: true } } as any;
@@ -155,9 +161,8 @@ describe("UnitsTab", () => {
   });
 
   describe("CSV import", () => {
-    it("opens the unit import from the empty state", () => {
-      render(<UnitsTab property={property} />);
-      fireEvent.click(screen.getByRole("button", { name: "Import CSV" }));
+    it("opens the unit import when the page asks for it", () => {
+      render(<UnitsTab property={property} isCsvImportOpen />);
 
       expect(screen.getByTestId("csv-modal")).toHaveTextContent(
         "Import Units via CSV"
@@ -167,22 +172,13 @@ describe("UnitsTab", () => {
       );
     });
 
-    it("opens the unit import from the list header", () => {
+    it("leaves the import button to the page header", () => {
       withUnits();
       render(<UnitsTab property={property} />);
-      fireEvent.click(
-        within(list()).getByRole("button", { name: "Import CSV" })
-      );
 
-      expect(screen.getByTestId("csv-modal")).toBeInTheDocument();
-    });
-
-    it("shows the upgrade modal instead when the unit limit is reached", () => {
-      mockCanCreate.mockReturnValue(false);
-      render(<UnitsTab property={property} />);
-      fireEvent.click(screen.getByRole("button", { name: "Import CSV" }));
-
-      expect(mockShowUpgradeModal).toHaveBeenCalled();
+      expect(
+        screen.queryByRole("button", { name: "Import CSV" })
+      ).not.toBeInTheDocument();
       expect(screen.queryByTestId("csv-modal")).not.toBeInTheDocument();
     });
 
@@ -194,6 +190,28 @@ describe("UnitsTab", () => {
 
       mockCsvConfig.onJobComplete({ action: "import", stage: "completed" });
       expect(baseHookState.refreshUnits).toHaveBeenCalled();
+    });
+  });
+
+  describe("closing the unit editor", () => {
+    it("closes the open unit back to the select prompt", () => {
+      withUnits({ currentUnit: savedUnit });
+      render(<UnitsTab property={property} />);
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+      expect(baseHookState.setCurrentUnit).toHaveBeenCalledWith(null);
+    });
+
+    it("asks before closing a unit with unsaved changes, then closes on discard", () => {
+      withUnits({ currentUnit: savedUnit, hasUnsavedChanges: true });
+      render(<UnitsTab property={property} />);
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+      expect(baseHookState.setCurrentUnit).not.toHaveBeenCalled();
+      expect(screen.getByText("Unsaved Changes")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Discard Changes" }));
+      expect(baseHookState.setCurrentUnit).toHaveBeenCalledWith(null);
     });
   });
 
