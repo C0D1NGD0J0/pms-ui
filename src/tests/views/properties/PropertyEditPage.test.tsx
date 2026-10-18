@@ -76,6 +76,13 @@ jest.mock("@components/Property", () => ({
   ),
   UnitsList: () => <div data-testid="units-list" />,
 }));
+// The Units tab's Import CSV button checks the plan's unit limit
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({
+    canCreate: jest.fn(() => true),
+    showUpgradeModal: jest.fn(),
+  }),
+}));
 jest.mock("@src/components/PendingChangesBanner", () => ({
   PendingChangesBanner: () => <div data-testid="pending-changes-banner" />,
 }));
@@ -272,8 +279,9 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
+        // The property saves from the bottom Update button (the header has no Save)
         const saveButton = screen.getByRole("button", {
-          name: /save/i,
+          name: /^update$/i,
         });
         expect(saveButton).not.toBeDisabled();
       });
@@ -303,8 +311,9 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
+        // The property saves from the bottom Update button (the header has no Save)
         const saveButton = screen.getByRole("button", {
-          name: /save/i,
+          name: /^update$/i,
         });
         expect(saveButton).toBeDisabled();
       });

@@ -549,7 +549,7 @@ export const PROPERTY_QUERY_KEYS = {
     pid: string,
     pagination: PaginationQuery
   ) => ["/getProperties", cuid, `page=${pagination.page}`, pid],
-  getPropertyByPid: (pid: string, cuid: string) => ["/getProperty", cuid, pid],
+  getPropertyByPid: (cuid: string, pid: string) => ["/getProperty", cuid, pid],
   getPropertyUnits: (pid: string, cuid: string, params?: NestedQueryParams) => [
     "/getPropertyUnits",
     cuid,

@@ -22,6 +22,7 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
 
   const {
     activeTab,
+    setActiveTab,
     formConfig,
     saveAddress,
     hasTabErrors,
@@ -33,8 +34,13 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     propertyTypeOptions,
     propertyStatusOptions,
   } = usePropertyFormBase();
-  const { handleUpdate, propertyData, isDataLoading, isSubmitting } =
-    usePropertyEditForm({ propertyForm, pid });
+  const {
+    handleUpdate,
+    propertyData,
+    isDataLoading,
+    isSubmitting,
+    propertyMedia,
+  } = usePropertyEditForm({ propertyForm, pid });
   const permission = useUnifiedPermissions();
   const { data, refetch } = usePropertyData(pid);
 
@@ -89,12 +95,17 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     router.back();
   }, [router]);
 
+  // Links can open a section directly, e.g. "Add unit" on the property page → ?activeTab=units
+  const initialTab = searchParams.get("activeTab") || "basic";
+
   return {
     pid,
     user,
     data,
     permission,
     activeTab,
+    setActiveTab,
+    initialTab,
     formConfig,
     saveAddress,
     hasTabErrors,
@@ -109,6 +120,7 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     propertyData,
     isDataLoading,
     isSubmitting,
+    propertyMedia,
     canEdit,
     hasLeaseHistory,
     isChangesModalOpen,

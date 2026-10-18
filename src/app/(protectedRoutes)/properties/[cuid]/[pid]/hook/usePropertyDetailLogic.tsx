@@ -3,10 +3,11 @@ import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
-import { propertyTypeRules } from "@utils/constants";
 import React, { useEffect, useState, use } from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
+import { usePendingMedia } from "@hooks/useOptimisticMedia";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { PROPERTY_QUERY_KEYS, propertyTypeRules } from "@utils/constants";
 
 import { useGetPropertyUnits, usePropertyData } from "../../hooks";
 
@@ -35,6 +36,12 @@ export function usePropertyDetailLogic({
   const { data, isLoading, isFetching, error } = usePropertyData(
     pid,
     BASE_INCLUDES
+  );
+
+  // Photos picked on the edit page that are still being saved
+  const pendingImages = usePendingMedia(
+    PROPERTY_QUERY_KEYS.getPropertyByPid(cuid, pid),
+    "images"
   );
 
   const isMultiUnit = data?.property?.propertyType
@@ -135,6 +142,7 @@ export function usePropertyDetailLogic({
     cuid,
     pid,
     data,
+    pendingImages,
     router,
     permission,
     isLoading,

@@ -3,17 +3,23 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
+import { useMutation } from "@tanstack/react-query";
 import { propertyService } from "@services/property";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import {
   EditPropertyFormValues,
+  ClientPropertyResponse,
   PropertyFormValues,
   IPropertyDocument,
 } from "@interfaces/property.interface";
 
 import { usePropertyData } from "../queries/usePropertyData";
+import {
+  mergeSavedPropertyMedia,
+  getPickedPropertyFiles,
+} from "../../utils/propertyMedia";
 
 export function usePropertyEditForm({
   propertyForm,
@@ -24,12 +30,17 @@ export function usePropertyEditForm({
 }) {
   const router = useRouter();
   const { client } = useAuth();
-  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const [originalValues, setOriginalValues] =
     useState<IPropertyDocument | null>(null);
 
   const { data: propertyData, isLoading: isDataLoading } = usePropertyData(pid);
+  // Seeds every cached detail entry (edit + detail page) with the saved media
+  const propertyMedia = useOptimisticMedia<unknown, ClientPropertyResponse>({
+    queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
+    mergeSaved: mergeSavedPropertyMedia,
+    invalidateKeys: [["/getProperties", client?.cuid || ""]],
+  });
 
   useEffect(() => {
     if (propertyData) {
@@ -68,7 +79,9 @@ export function usePropertyEditForm({
       openNotification(
         "error",
         "Update Failed",
-        error.message || "Failed to update property. Please try again."
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update property. Please try again."
       );
     },
   });
@@ -89,8 +102,10 @@ export function usePropertyEditForm({
       let submittedForApproval = false;
       let includesFiles = false;
       if (changedValues) {
-        const response =
-          await updatePropertyMutation.mutateAsync(changedValues);
+        const response = await propertyMedia.upload(
+          getPickedPropertyFiles(changedValues),
+          () => updatePropertyMutation.mutateAsync(changedValues)
+        );
         submittedForApproval = !!response?.data?.pendingChanges;
         includesFiles = !!response?.fileUpload;
       }
@@ -130,10 +145,8 @@ export function usePropertyEditForm({
           "Property has been successfully updated."
         );
       }
-      queryClient.invalidateQueries({
-        queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
-      });
-      router.push(`/properties/${client?.cuid}`);
+      // The detail cache is already seeded from the response — show the result there
+      router.push(`/properties/${client?.cuid}/${pid}`);
     } catch {
       // Error already handled by updatePropertyMutation onError
     }
@@ -147,6 +160,7 @@ export function usePropertyEditForm({
     isSuccess: updatePropertyMutation.isSuccess,
     successResponse: updatePropertyMutation.data,
     isSubmitting: updatePropertyMutation.isPending,
+    propertyMedia,
     handleUpdate: propertyForm.onSubmit(handleUpdateSubmit),
   };
 }

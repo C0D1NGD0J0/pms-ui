@@ -36,7 +36,7 @@ export function usePropertyCreateLogic() {
     propertyStatusOptions,
   } = usePropertyFormBase();
   const permission = useUnifiedPermissions();
-  const { isSubmitting, handleSubmit } = usePropertyCreateForm();
+  const { isSubmitting, handleSubmit, propertyMedia } = usePropertyCreateForm();
 
   const cannotCreateProperty = !canCreate("property");
 
@@ -97,6 +97,7 @@ export function usePropertyCreateLogic() {
     propertyStatusOptions,
     isSubmitting,
     handleSubmit,
+    propertyMedia,
     isCSVModalOpen,
     // The property list is cached; mark it stale so it shows imported properties
     csvUploadConfig: getPropertyCsvUploadConfig(
