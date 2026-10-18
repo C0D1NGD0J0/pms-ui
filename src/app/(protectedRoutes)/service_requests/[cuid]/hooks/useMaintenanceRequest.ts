@@ -46,6 +46,8 @@ export function useMaintenanceRequest(
     },
     enabled: !!cuid && !!mruid,
     throwOnError: false,
+    // Edits and media uploads mark this stale from other pages — refetch on mount
+    refetchOnMount: true,
     meta: {
       onError: () =>
         openNotification(

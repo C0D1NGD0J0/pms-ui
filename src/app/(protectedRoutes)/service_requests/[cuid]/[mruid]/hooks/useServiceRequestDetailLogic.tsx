@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState, useMemo, use } from "react";
 import type { MediaItem } from "@components/ImageGallery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import {
+  pendingMediaToMediaItems,
+  usePendingMedia,
+} from "@hooks/useOptimisticMedia";
 import type {
   CompleteMaintenancePayload,
   CancelMaintenancePayload,
@@ -20,6 +24,7 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 
 import { useMaintenanceRequest } from "../../hooks";
+import { getRequestMediaKey } from "../../utils/maintenanceMedia";
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
 
@@ -86,9 +91,14 @@ export function useServiceRequestDetailLogic({
   const [showWorkOrderViewModal, setShowWorkOrderViewModal] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
 
+  // Files from the edit page that are still being saved show with their upload status
+  const pendingMedia = usePendingMedia(getRequestMediaKey(cuid, mruid));
   const mediaItems = useMemo<MediaItem[]>(
-    () => mrMediaToMediaItem(request?.media ?? []),
-    [request?.media]
+    () => [
+      ...mrMediaToMediaItem(request?.media ?? []),
+      ...pendingMediaToMediaItems(pendingMedia),
+    ],
+    [request?.media, pendingMedia]
   );
 
   const handleBack = () => router.push(`/service_requests/${cuid}`);

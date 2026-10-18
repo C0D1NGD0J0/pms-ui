@@ -2,6 +2,7 @@ import React from "react";
 import { useForm } from "@mantine/form";
 import { render } from "@tests/utils/test-utils";
 import { fireEvent, within, screen } from "@testing-library/react";
+import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import {
   PropertyFormValues,
   OwnershipType,
@@ -43,12 +44,25 @@ jest.mock("@components/FormElements", () => {
 
 let latestValues: PropertyFormValues;
 
+beforeAll(() => {
+  global.URL.createObjectURL = jest.fn(() => "blob:preview-url");
+  global.URL.revokeObjectURL = jest.fn();
+});
+
+afterEach(() => {
+  jest.clearAllMocks();
+});
+
 function Harness({
   ownershipType,
   initialMedia = { documents: [], images: [] },
+  media,
+  onRetryUpload,
 }: {
   ownershipType?: OwnershipType | null;
   initialMedia?: { documents: any[]; images: any[] };
+  media?: UseOptimisticMediaReturn;
+  onRetryUpload?: () => void;
 }) {
   const form = useForm<PropertyFormValues>({
     initialValues: initialMedia as any,
@@ -60,6 +74,8 @@ function Harness({
       propertyForm={form}
       documentTypeOptions={[]}
       ownershipType={ownershipType}
+      media={media}
+      onRetryUpload={onRetryUpload}
     />
   );
 }
@@ -262,6 +278,85 @@ describe("DocumentsTab", () => {
       expect((latestValues.images as any[]).map((img) => img.key)).toEqual([
         "b",
       ]);
+    });
+  });
+
+  describe("new picks before saving", () => {
+    it("previews a new photo from a local object URL", () => {
+      render(<Harness ownershipType={null} />);
+      selectCategory("photo");
+      fireEvent.click(screen.getByTestId("file-input"));
+
+      expect(screen.getByAltText("front.png")).toHaveAttribute(
+        "src",
+        "blob:preview-url"
+      );
+      expect(screen.getByText("Not saved yet")).toBeInTheDocument();
+    });
+
+    it("shows a new document as a named row marked not saved", () => {
+      render(<Harness ownershipType="self_owned" />);
+      selectCategory("proof_of_ownership");
+      fireEvent.click(screen.getByTestId("file-input"));
+
+      const row = screen.getByText("deed.pdf").closest(".file-item")!;
+      expect(
+        within(row as HTMLElement).getByText("Not saved yet")
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    });
+
+    it("revokes the preview URL when the photo is removed", () => {
+      render(<Harness ownershipType={null} />);
+      selectCategory("photo");
+      fireEvent.click(screen.getByTestId("file-input"));
+
+      const item = screen.getByAltText("front.png").closest(".file-item")!;
+      fireEvent.click(within(item as HTMLElement).getByLabelText("Remove"));
+
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-url");
+    });
+
+    it("shows the upload state and a retry action for a failed save", () => {
+      const onRetryUpload = jest.fn();
+      const media = {
+        findByFile: (file?: File | null) =>
+          file ? { id: "p1", status: "failed" as const } : undefined,
+        remove: jest.fn(),
+      } as unknown as UseOptimisticMediaReturn;
+
+      render(
+        <Harness
+          ownershipType={null}
+          media={media}
+          onRetryUpload={onRetryUpload}
+        />
+      );
+      selectCategory("photo");
+      fireEvent.click(screen.getByTestId("file-input"));
+
+      expect(screen.getByText("Upload failed")).toBeInTheDocument();
+      fireEvent.click(screen.getByText("Retry"));
+      expect(onRetryUpload).toHaveBeenCalled();
+
+      const item = screen.getByAltText("front.png").closest(".file-item")!;
+      fireEvent.click(within(item as HTMLElement).getByLabelText("Remove"));
+      expect(media.remove).toHaveBeenCalledWith("p1");
+    });
+
+    it("shows uploading while the save is in flight", () => {
+      const media = {
+        findByFile: (file?: File | null) =>
+          file ? { id: "p1", status: "uploading" as const } : undefined,
+        remove: jest.fn(),
+      } as unknown as UseOptimisticMediaReturn;
+
+      render(<Harness ownershipType={null} media={media} />);
+      selectCategory("photo");
+      fireEvent.click(screen.getByTestId("file-input"));
+
+      expect(screen.getByText("Uploading…")).toBeInTheDocument();
+      expect(screen.queryByText("Retry")).not.toBeInTheDocument();
     });
   });
 });

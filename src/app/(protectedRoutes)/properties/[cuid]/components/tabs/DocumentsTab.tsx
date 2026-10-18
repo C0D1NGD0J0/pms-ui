@@ -1,14 +1,19 @@
 "use client";
-import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
+import React, { useState, useMemo } from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { UploadStatusBadge } from "@components/Badge";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   PropertyFormValues,
   OwnershipType,
 } from "@interfaces/property.interface";
+import {
+  UseOptimisticMediaReturn,
+  useFilePreviewUrls,
+} from "@hooks/useOptimisticMedia";
 import {
   FormField,
   FormLabel,
@@ -72,10 +77,20 @@ interface Props {
   propertyForm: UseFormReturnType<PropertyFormValues>;
   documentTypeOptions: { value: string; label: string }[];
   ownershipType?: OwnershipType | null;
+  /** Upload state of the files being saved (edit page) — drives the status badges. */
+  media?: UseOptimisticMediaReturn;
+  /** Re-submits the form after a failed upload. */
+  onRetryUpload?: () => void;
 }
 
-export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
+export function DocumentsTab({
+  propertyForm: form,
+  ownershipType,
+  media,
+  onRetryUpload,
+}: Props) {
   const t = useTranslations("properties.ownership.verification");
+  const tUpload = useTranslations("common.upload");
   const [skippedVerification, setSkippedVerification] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -120,9 +135,15 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
     }
   };
 
+  const dropPendingUpload = (file?: File) => {
+    const pending = media?.findByFile(file);
+    if (pending) media?.remove(pending.id);
+  };
+
   const handleRemoveDoc = (index: number) => {
     const docs = [...(form.values.documents || [])];
-    docs.splice(index, 1);
+    const [removed] = docs.splice(index, 1) as { file?: File }[];
+    dropPendingUpload(removed?.file);
     form.setFieldValue(
       "documents",
       docs as unknown as typeof form.values.documents
@@ -131,7 +152,8 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
 
   const handleRemoveImage = (index: number) => {
     const imgs = [...(form.values.images || [])];
-    imgs.splice(index, 1);
+    const [removed] = imgs.splice(index, 1) as { file?: File }[];
+    dropPendingUpload(removed?.file);
     form.setFieldValue("images", imgs as unknown as typeof form.values.images);
   };
 
@@ -153,6 +175,35 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
     filename?: string;
   }[];
   const hasUploads = uploadedImages.length > 0 || uploadedDocs.length > 0;
+
+  // New image picks have no url until saved — preview them from a local object URL
+  const pickedImageFiles = useMemo(
+    () =>
+      ((form.values.images || []) as { file?: File }[])
+        .map((img) => img.file)
+        .filter((file): file is File => file instanceof File),
+    [form.values.images]
+  );
+  const previewUrls = useFilePreviewUrls(pickedImageFiles);
+
+  const renderUploadStatus = (file?: File) => {
+    if (!file) return null;
+    const pending = media?.findByFile(file);
+    if (!pending) return <UploadStatusBadge status="unsaved" />;
+    return (
+      <>
+        <UploadStatusBadge status={pending.status} />
+        {pending.status === "failed" && onRetryUpload && (
+          <Button
+            label={tUpload("retry")}
+            onClick={onRetryUpload}
+            className="btn-sm btn-outline"
+            icon={<Icon name="bx-refresh" />}
+          />
+        )}
+      </>
+    );
+  };
 
   return (
     <>
@@ -248,37 +299,45 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
           </h4>
           <div className="selected-files">
             <div className="files-grid">
-              {uploadedImages.map((img, i) => (
-                <div key={`img-${i}`} className="file-item">
-                  {img.url ? (
-                    <div className="file-preview">
-                      <img
-                        src={img.url}
-                        alt={img.filename || `Photo ${i + 1}`}
-                        loading="lazy"
+              {uploadedImages.map((img, i) => {
+                const imageSrc =
+                  img.url || (img.file ? previewUrls.get(img.file) : undefined);
+                return (
+                  <div key={`img-${i}`} className="file-item">
+                    {imageSrc ? (
+                      <div className="file-preview">
+                        <img
+                          src={imageSrc}
+                          alt={
+                            img.file?.name || img.filename || `Photo ${i + 1}`
+                          }
+                          loading="lazy"
+                        />
+                      </div>
+                    ) : (
+                      <div className="file-icon">
+                        <Icon name="bx-image" />
+                      </div>
+                    )}
+                    <div className="file-info">
+                      <span className="file-name">
+                        {img.file?.name || img.filename || `Photo ${i + 1}`}
+                      </span>
+                      <span className="file-size">Photo</span>
+                      {renderUploadStatus(img.file)}
+                    </div>
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        label=""
+                        ariaLabel={tUpload("remove")}
+                        onClick={() => handleRemoveImage(i)}
+                        className="btn-sm btn-rounded btn-primary"
+                        icon={<Icon name="bx-x" />}
                       />
                     </div>
-                  ) : (
-                    <div className="file-icon">
-                      <Icon name="bx-image" />
-                    </div>
-                  )}
-                  <div className="file-info">
-                    <span className="file-name">
-                      {img.file?.name || img.filename || `Photo ${i + 1}`}
-                    </span>
-                    <span className="file-size">Photo</span>
                   </div>
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <Button
-                      label=""
-                      onClick={() => handleRemoveImage(i)}
-                      className="btn-sm btn-rounded btn-primary"
-                      icon={<Icon name="bx-x" />}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
               {uploadedDocs.map((doc, i) => (
                 <div key={`doc-${i}`} className="file-item">
                   <div className="file-icon">
@@ -290,11 +349,15 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
                     </span>
                     <span className="file-size">
                       {DOC_TYPE_LABELS[doc.documentType || ""] || "Document"}
+                      {doc.file &&
+                        ` · ${(doc.file.size / 1024 / 1024).toFixed(2)} MB`}
                     </span>
+                    {renderUploadStatus(doc.file)}
                   </div>
                   <div onClick={(e) => e.stopPropagation()}>
                     <Button
                       label=""
+                      ariaLabel={tUpload("remove")}
                       onClick={() => handleRemoveDoc(i)}
                       className="btn-sm btn-rounded btn-primary"
                       icon={<Icon name="bx-x" />}

@@ -22,6 +22,7 @@ export function useServiceRequestEditLogic({
     form,
     handleSubmit,
     isSubmitting,
+    requestMedia,
     isLoading,
     isLimitedEdit,
     propertyAddress,
@@ -43,6 +44,12 @@ export function useServiceRequestEditLogic({
     setImageError,
     setVideoError,
   } = useMediaUpload();
+
+  // previewItems and mediaFiles share the same order (images, then the video)
+  const previewItemsWithStatus = previewItems.map((item, index) => ({
+    ...item,
+    uploadStatus: requestMedia.findByFile(mediaFiles[index])?.status,
+  }));
 
   const toggleAvailability = (window: MRAvailabilityWindow) => {
     const current = form.values.availability;
@@ -77,7 +84,7 @@ export function useServiceRequestEditLogic({
     videoFile,
     imageError,
     videoError,
-    previewItems,
+    previewItems: previewItemsWithStatus,
     handleImagesChange,
     handleVideoChange,
     handleMediaChange,
