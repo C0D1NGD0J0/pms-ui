@@ -55,6 +55,8 @@ export interface IInspectionMedia {
   uploadedBy?: string;
   description?: string;
   filename?: string;
+  /** UI only — upload state of a picked file while the draft saves (never sent). */
+  uploadStatus?: "uploading" | "failed";
 }
 
 export interface IInspectionRoom {

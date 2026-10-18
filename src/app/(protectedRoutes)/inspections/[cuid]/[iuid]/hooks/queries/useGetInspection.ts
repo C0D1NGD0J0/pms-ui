@@ -23,5 +23,8 @@ export const useGetInspection = (cuid: string, iuid: string) => {
       return payload ?? null;
     },
     enabled: !!cuid && !!iuid,
+    // The generated report arrives via a client-wide `inspection` resource-event;
+    // if it landed while this page was closed, the stale cache refetches on mount.
+    refetchOnMount: true,
   });
 };

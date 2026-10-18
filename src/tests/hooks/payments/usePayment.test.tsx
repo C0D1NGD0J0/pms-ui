@@ -1,5 +1,6 @@
 import React from "react";
 import { paymentService } from "@services/payment";
+import { EventTypes, events } from "@services/events";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { usePayment } from "@app/(protectedRoutes)/payments/[cuid]/hooks/usePayment";
@@ -138,6 +139,52 @@ describe("usePayment", () => {
           "Refund Failed",
           expect.any(String)
         )
+      );
+    });
+  });
+
+  describe("generated invoice PDF", () => {
+    it("refetches the payment when its invoice resource-event arrives", async () => {
+      const { result } = renderUsePayment();
+      await waitFor(() => expect(result.current.payment).not.toBeNull());
+      mockedPaymentService.getPaymentByUid.mockResolvedValue({
+        data: {
+          pytuid: PYTUID,
+          invoiceDocument: { url: "https://s3/inv.pdf" },
+        },
+      } as any);
+
+      act(() => {
+        events.publish(EventTypes.PAYMENT_UPDATED, {
+          resource: "invoice",
+          action: "document-attached",
+          resourceUId: PYTUID,
+        });
+      });
+
+      await waitFor(() =>
+        expect(result.current.payment?.invoiceDocument?.url).toBe(
+          "https://s3/inv.pdf"
+        )
+      );
+    });
+
+    it("ignores invoice events for other payments", async () => {
+      const { result } = renderUsePayment();
+      await waitFor(() => expect(result.current.payment).not.toBeNull());
+      const callsBefore =
+        mockedPaymentService.getPaymentByUid.mock.calls.length;
+
+      act(() => {
+        events.publish(EventTypes.PAYMENT_UPDATED, {
+          resource: "invoice",
+          action: "document-attached",
+          resourceUId: "OTHER",
+        });
+      });
+
+      expect(mockedPaymentService.getPaymentByUid.mock.calls.length).toBe(
+        callsBefore
       );
     });
   });

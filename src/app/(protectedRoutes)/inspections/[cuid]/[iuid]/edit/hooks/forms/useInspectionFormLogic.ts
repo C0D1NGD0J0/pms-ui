@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { TimelineItem } from "@components/Timeline/Timeline";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useInspectionRoomState } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
 import {
@@ -13,6 +14,11 @@ import {
   ConditionRating,
   InspectionType,
 } from "@interfaces/inspection.interface";
+import {
+  mergeSavedInspectionMedia,
+  getInspectionMediaFiles,
+  getSavedInspectionRooms,
+} from "@components/Inspection/inspectionMedia";
 
 import { useGetInspection } from "../../../hooks/queries";
 import { useSaveInspectionDraft, useSubmitInspection } from "../mutations";
@@ -64,7 +70,17 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
   const saveDraftMutation = useSaveInspectionDraft(cuid);
   const submitMutation = useSubmitInspection(cuid);
 
-  const roomState = useInspectionRoomState({ inspection });
+  // Seeds the inspection cache with the saved room media and refetches it (and the list)
+  const inspectionMedia = useOptimisticMedia({
+    queryKey: ["inspection", cuid, iuid],
+    mergeSaved: mergeSavedInspectionMedia,
+    invalidateKeys: [["inspections", cuid]],
+  });
+
+  const roomState = useInspectionRoomState({
+    inspection,
+    pendingMedia: inspectionMedia.pendingMedia,
+  });
 
   const fmt = (d: string) =>
     d ? formatDate(d, { displayFormat: "shortMonth" }) : "Pending";
@@ -132,21 +148,28 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     };
   };
 
-  const handleSaveDraft = () => {
+  // Saves the draft with the picked files, showing them as uploading until it settles
+  const saveDraftWithMedia = async () => {
     const mediaFiles = roomState.getPendingFiles();
-    saveDraftMutation.mutate(
-      {
-        iuid,
-        data: buildSaveData(),
-        mediaFiles: mediaFiles.length > 0 ? mediaFiles : undefined,
-      },
-      {
-        onSuccess: () => {
-          roomState.clearPendingFiles();
-          roomState.clearRemovedMedia();
-        },
-      }
+    const result = await inspectionMedia.upload(
+      getInspectionMediaFiles(mediaFiles),
+      () =>
+        saveDraftMutation.mutateAsync({
+          iuid,
+          data: buildSaveData(),
+          mediaFiles: mediaFiles.length > 0 ? mediaFiles : undefined,
+        })
     );
+    roomState.applySavedRooms(getSavedInspectionRooms(result));
+    roomState.clearPendingFiles();
+    roomState.clearRemovedMedia();
+    return result;
+  };
+
+  const handleSaveDraft = () => {
+    saveDraftWithMedia().catch(() => {
+      // Error already handled by saveDraftMutation onError
+    });
   };
 
   const handleSubmit = () => {
@@ -155,27 +178,20 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     // Upload any pending files before submitting
     const mediaFiles = roomState.getPendingFiles();
     if (mediaFiles.length > 0) {
-      saveDraftMutation.mutate(
-        {
-          iuid,
-          data: buildSaveData(),
-          mediaFiles,
-        },
-        {
-          onSuccess: () => {
-            roomState.clearPendingFiles();
-            roomState.clearRemovedMedia();
-            submitMutation.mutate(
-              { iuid },
-              {
-                onSuccess: () => {
-                  router.push(`/inspections/${cuid}/${iuid}`);
-                },
-              }
-            );
-          },
-        }
-      );
+      saveDraftWithMedia()
+        .then(() =>
+          submitMutation.mutate(
+            { iuid },
+            {
+              onSuccess: () => {
+                router.push(`/inspections/${cuid}/${iuid}`);
+              },
+            }
+          )
+        )
+        .catch(() => {
+          // Error already handled by saveDraftMutation onError
+        });
     } else {
       submitMutation.mutate(
         { iuid },

@@ -6,6 +6,7 @@ import React, { useState, useId } from "react";
 import { MediaLightbox } from "@components/MediaLightbox";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import { ImageGallery, MediaItem } from "@components/ImageGallery";
+import { UploadStatusBadge } from "@components/Badge/UploadStatusBadge";
 import {
   ConditionRating,
   IInspectionRoom,
@@ -114,7 +115,7 @@ function MediaSection({
                 {room.media.map((m, mediaIdx) => (
                   <div
                     key={m.key ?? m.url ?? mediaIdx}
-                    className="inspection-media-grid__item"
+                    className={`inspection-media-grid__item ${m.uploadStatus ? `is-${m.uploadStatus}` : ""}`}
                   >
                     <button
                       type="button"
@@ -135,6 +136,11 @@ function MediaSection({
                         />
                       )}
                     </button>
+                    {m.uploadStatus && (
+                      <span className="media-upload-overlay">
+                        <UploadStatusBadge status={m.uploadStatus} />
+                      </span>
+                    )}
                     {onRemoveMedia && (
                       <button
                         type="button"
