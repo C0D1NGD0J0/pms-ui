@@ -104,8 +104,8 @@ describe("PropertyVerificationBanner", () => {
 
   describe("grace period active", () => {
     it("shows grace period countdown", () => {
-      const futureDate = new Date();
-      futureDate.setDate(futureDate.getDate() + 14);
+      // Exactly 14 × 24h — calendar days (setDate) gain or lose an hour across a DST change
+      const futureDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
 
       render(
         <PropertyVerificationBanner

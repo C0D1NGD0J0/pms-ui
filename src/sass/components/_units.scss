@@ -4,12 +4,12 @@
   padding: 16px;
   border-radius: 6px;
   margin-bottom: 20px;
-  border: 1px solid themeColor('light-grey', 0.6);
+  border: 1px solid themeColor("light-grey", 0.6);
   transition: box-shadow $transition-slow;
-  background-color: themeColor('white');
+  background-color: themeColor("white");
 
   &:hover {
-    box-shadow: 0 4px 8px themeColor('black', 0.1);
+    box-shadow: 0 4px 8px themeColor("black", 0.1);
   }
 
   .unit-header {
@@ -18,25 +18,25 @@
     align-items: center;
     margin-bottom: 16px;
     padding-bottom: 10px;
-    border-bottom: 1px solid themeColor('light-grey', 0.6);
+    border-bottom: 1px solid themeColor("light-grey", 0.6);
 
     h4 {
       margin: 0;
       font-size: 16px;
       font-weight: 600;
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
   }
 }
 
 .help-text {
   font-size: 12px;
-  color: themeColor('grey');
+  color: themeColor("grey");
   margin-top: 8px;
 }
 
 .file-upload-area {
-  border: 2px dashed themeColor('light-grey', 0.6);
+  border: 2px dashed themeColor("light-grey", 0.6);
   padding: 24px;
   text-align: center;
   border-radius: 6px;
@@ -44,19 +44,19 @@
   transition: all $transition-slow;
 
   &:hover {
-    border-color: themeColor('brand-ink', 0.6);
+    border-color: themeColor("brand-ink", 0.6);
   }
 
   i {
     font-size: 32px;
-    color: themeColor('primary', 0.7);
+    color: themeColor("primary", 0.7);
     margin-bottom: 8px;
     display: block;
   }
 
   p {
     margin: 8px 0;
-    color: themeColor('grey', 0.8);
+    color: themeColor("grey", 0.8);
   }
 
   .file-input {
@@ -97,7 +97,7 @@
   }
 
   &__amenity-icon {
-    color: themeColor('success');
+    color: themeColor("success");
   }
 
   &__amenity-label {
@@ -106,13 +106,13 @@
 
   &__rent-value {
     font-weight: $fw-bold;
-    color: themeColor('success');
+    color: themeColor("success");
   }
 
   &__lease-card {
     margin-top: $space-lg;
     padding: $space-md;
-    background: themeColor('off-white');
+    background: themeColor("off-white");
     @include border-radius($border-radius-md);
 
     .unit-detail-modal__section {
@@ -123,9 +123,9 @@
   &__warning-card {
     margin-top: $space-lg;
     padding: $space-md;
-    background: themeColor('warning', 0.1);
+    background: themeColor("warning", 0.1);
     @include border-radius($border-radius-md);
-    color: themeColor('warning');
+    color: themeColor("warning");
   }
 }
 
@@ -140,7 +140,7 @@
   }
 
   &__title--danger {
-    color: themeColor('danger');
+    color: themeColor("danger");
   }
 
   &__text {
@@ -150,12 +150,12 @@
   &__unit-details {
     margin-bottom: $space-xl;
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 
   &__warning-text {
     margin-bottom: $space-xl;
-    color: themeColor('danger');
+    color: themeColor("danger");
     font-size: $fs-sm;
   }
 
@@ -212,12 +212,6 @@
     align-items: center;
     justify-content: space-between;
     gap: $space-sm;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-xs;
   }
 
   &__title {

@@ -423,9 +423,11 @@
   overflow-y: auto;
   overflow-x: hidden;
 
+  // minmax(0, …): a long cell (e.g. a field label in the select) can't widen its track,
+  // so the header and every row keep the same columns
   &__header {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
     gap: $space-md;
     padding: $space-sm $space-md;
     background-color: themeColor("off-white");
@@ -442,7 +444,7 @@
 
   &__row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
     gap: $space-md;
     align-items: center;
     padding: $space-sm $space-md;
@@ -451,6 +453,10 @@
 
     &:first-child {
       border-top: none;
+    }
+
+    .custom-select-wrapper {
+      min-width: 0;
     }
   }
 

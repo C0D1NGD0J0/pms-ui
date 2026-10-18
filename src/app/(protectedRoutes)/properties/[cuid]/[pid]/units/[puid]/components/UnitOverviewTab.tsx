@@ -87,17 +87,15 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
             </span>
           </div>
         )}
-        {unit.specifications?.bedrooms !== undefined &&
-          unit.specifications.bedrooms > 0 && (
-            <div className="metric-card">
-              <span className="metric-value">
-                {unit.specifications.bedrooms}
-              </span>
-              <span className="metric-label">
-                <Icon name="bx-bed" /> Bedrooms
-              </span>
-            </div>
-          )}
+        {/* 0 is a studio, not a missing value */}
+        {unit.specifications?.bedrooms != null && (
+          <div className="metric-card">
+            <span className="metric-value">{unit.specifications.bedrooms}</span>
+            <span className="metric-label">
+              <Icon name="bx-bed" /> Bedrooms
+            </span>
+          </div>
+        )}
         {unit.specifications?.bathrooms !== undefined &&
           unit.specifications.bathrooms > 0 && (
             <div className="metric-card">
