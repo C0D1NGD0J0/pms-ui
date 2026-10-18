@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Modal } from "@components/FormElements";
+import { UploadStatusBadge } from "@components/Badge";
 import { ImageGallery } from "@components/ImageGallery";
 import type { MediaItem } from "@components/ImageGallery";
 import {
@@ -48,7 +49,7 @@ export function SRAttachmentsPanel({
                   <button
                     key={i}
                     type="button"
-                    className="tsr-media-thumb"
+                    className={`tsr-media-thumb ${item.uploadStatus ? `is-${item.uploadStatus}` : ""}`}
                     onClick={() => setShowGalleryModal(true)}
                     title={item.filename ?? `Photo ${i + 1}`}
                   >
@@ -63,6 +64,11 @@ export function SRAttachmentsPanel({
                         src={item.url}
                         alt={item.filename ?? `Photo ${i + 1}`}
                       />
+                    )}
+                    {item.uploadStatus && (
+                      <span className="media-upload-overlay">
+                        <UploadStatusBadge status={item.uploadStatus} />
+                      </span>
                     )}
                   </button>
                 ))}

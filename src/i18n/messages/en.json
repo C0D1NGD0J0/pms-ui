@@ -210,6 +210,13 @@
         "errors": "Errors"
       }
     },
+    "upload": {
+      "uploading": "Uploading…",
+      "failed": "Upload failed",
+      "retry": "Retry",
+      "remove": "Remove",
+      "notSaved": "Not saved yet"
+    },
     "rowErrors": {
       "heading": "Errors ({count}):",
       "row": "Row {row}:",

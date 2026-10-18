@@ -89,4 +89,47 @@ describe("ImageGallery", () => {
       );
     });
   });
+
+  describe("files still being saved", () => {
+    const pending = (status: "uploading" | "failed") => ({
+      id: "p1",
+      file: new File(["x"], "new.png", { type: "image/png" }),
+      url: "blob:new-preview",
+      ownsUrl: true,
+      filename: "new.png",
+      type: "image" as const,
+      status,
+      group: "images",
+    });
+
+    it("shows a picked photo with an uploading badge after the saved images", () => {
+      const { container } = render(
+        <ImageGallery
+          layout="grid"
+          mediaItems={plainItems}
+          pendingMedia={[pending("uploading")]}
+        />
+      );
+
+      expect(screen.getByAltText("new.png")).toHaveAttribute(
+        "src",
+        "blob:new-preview"
+      );
+      expect(screen.getByText("Uploading…")).toBeInTheDocument();
+      expect(container.querySelectorAll(".media-gallery__thumb")).toHaveLength(
+        3
+      );
+    });
+
+    it("renders a gallery for a failed upload even without saved images", () => {
+      const { container } = render(
+        <ImageGallery images={[]} pendingMedia={[pending("failed")]} />
+      );
+
+      expect(screen.getByText("Upload failed")).toBeInTheDocument();
+      expect(container.querySelector(".sidebar-gallery-main")).toHaveClass(
+        "is-failed"
+      );
+    });
+  });
 });

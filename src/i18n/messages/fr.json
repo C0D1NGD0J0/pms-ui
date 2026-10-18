@@ -210,6 +210,13 @@
         "errors": "Erreurs"
       }
     },
+    "upload": {
+      "uploading": "Téléversement…",
+      "failed": "Échec du téléversement",
+      "retry": "Réessayer",
+      "remove": "Retirer",
+      "notSaved": "Pas encore enregistré"
+    },
     "rowErrors": {
       "heading": "Erreurs ({count}) :",
       "row": "Ligne {row} :",
