@@ -116,9 +116,6 @@ export function useUserProfileEditForm({
                 ?.dataProcessingConsent ?? false,
           },
         },
-        documents: {
-          items: [],
-        },
         employeeInfo: {
           jobTitle:
             userType === "employee"

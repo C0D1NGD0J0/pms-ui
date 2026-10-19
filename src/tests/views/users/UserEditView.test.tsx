@@ -190,7 +190,6 @@ jest.mock(
               dataProcessingConsent: false,
             },
           },
-          documents: { items: [] },
           vendorInfo: {
             vendorId: "",
             linkedVendorUid: "",

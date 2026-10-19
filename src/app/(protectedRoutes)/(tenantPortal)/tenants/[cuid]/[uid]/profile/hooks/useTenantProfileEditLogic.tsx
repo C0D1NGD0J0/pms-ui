@@ -45,12 +45,17 @@ export function useTenantProfileEditLogic({
     removeRentalReference,
   } = useTenantFormBase();
 
-  const { isDataLoading, isSubmitting, handleUpdate, emailChangeBanner } =
-    useTenantEditForm({
-      tenantForm,
-      cuid,
-      uid,
-    });
+  const {
+    isDataLoading,
+    isSubmitting,
+    handleUpdate,
+    emailChangeBanner,
+    avatarUploadStatus,
+  } = useTenantEditForm({
+    tenantForm,
+    cuid,
+    uid,
+  });
 
   const pi = tenantForm.values.personalInfo;
   const ec = tenantForm.values.tenantInfo.emergencyContact;
@@ -70,6 +75,7 @@ export function useTenantProfileEditLogic({
           <TenantProfilePhotoTab
             tenantForm={tenantForm}
             handleProfilePhotoChange={handleProfilePhotoChange}
+            uploadStatus={avatarUploadStatus}
           />
         ),
       },
@@ -156,6 +162,7 @@ export function useTenantProfileEditLogic({
       addRentalReference,
       removeRentalReference,
       emailChangeBanner,
+      avatarUploadStatus,
     ]
   );
 

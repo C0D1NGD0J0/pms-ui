@@ -4,17 +4,22 @@ import Image from "next/image";
 import { UseFormReturnType } from "@mantine/form";
 import React, { useEffect, useState } from "react";
 import { FileInput } from "@components/FormElements";
+import { UploadStatusBadge } from "@components/Badge";
+import { PendingMediaStatus } from "@store/pendingMedia.store";
 import { FormSection } from "@components/FormLayout/formSection";
 import { TenantFormValues } from "@validations/tenant.validations";
 
 interface TenantProfilePhotoTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;
   handleProfilePhotoChange: (file: File | null) => void;
+  /** Set while the picked photo is being saved with the profile. */
+  uploadStatus?: PendingMediaStatus;
 }
 
 export const TenantProfilePhotoTab: React.FC<TenantProfilePhotoTabProps> = ({
   tenantForm,
   handleProfilePhotoChange,
+  uploadStatus,
 }) => {
   const [imageError, setImageError] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -29,13 +34,9 @@ export const TenantProfilePhotoTab: React.FC<TenantProfilePhotoTabProps> = ({
         setImageError(true);
         return;
       }
-      const previewUrl = URL.createObjectURL(file);
-      setImagePreview(previewUrl);
+      // The preview stays local — a blob: url must never reach the saved avatar
+      setImagePreview(URL.createObjectURL(file));
       setImageError(false);
-      tenantForm.setFieldValue("personalInfo.avatar", {
-        ...tenantForm.values.personalInfo.avatar,
-        url: previewUrl,
-      });
       handleProfilePhotoChange(file);
     } else {
       setImagePreview(null);
@@ -79,6 +80,7 @@ export const TenantProfilePhotoTab: React.FC<TenantProfilePhotoTabProps> = ({
               onLoad={() => setImageError(false)}
             />
           </div>
+          {uploadStatus && <UploadStatusBadge status={uploadStatus} />}
           <div className="profile-photo-tab__upload">
             <FileInput
               accept="image/*"

@@ -1,12 +1,20 @@
+import { useAuth } from "@store/auth.store";
 import { useEffect, useState } from "react";
 import { userService } from "@services/users";
 import { UseFormReturnType } from "@mantine/form";
-import { USER_QUERY_KEYS } from "@utils/constants";
 import { useEmailChange } from "@hooks/useEmailChange";
 import { useNotification } from "@hooks/useNotification";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { TenantFormValues } from "@validations/tenant.validations";
 import { getApiErrorMessage, extractChanges } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { CURRENT_USER_QUERY_KEY, USER_QUERY_KEYS } from "@utils/constants";
+import {
+  mergeSavedTenantAvatar,
+  getPickedProfileFiles,
+  CachedTenantDetails,
+  getAvatarUrl,
+} from "@app/(protectedRoutes)/profile/utils/profileMedia";
 
 import { useGetClientTenant } from "./tenantHooks";
 
@@ -19,6 +27,7 @@ export function useTenantEditForm({
   cuid: string;
   uid: string;
 }) {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const { message } = useNotification();
   const [originalValues, setOriginalValues] = useState<TenantFormValues | null>(
@@ -31,6 +40,14 @@ export function useTenantEditForm({
   ]);
 
   const isDataLoading = isQueryLoading || !isFormHydrated;
+  const isOwnProfile = !!user?.uid && user.uid === uid;
+
+  // Seeds every cached tenant details entry with the saved avatar; the navbar reads currentUser
+  const avatarMedia = useOptimisticMedia<unknown, CachedTenantDetails>({
+    queryKey: USER_QUERY_KEYS.getClientTenant(cuid, uid),
+    mergeSaved: mergeSavedTenantAvatar,
+    invalidateKeys: isOwnProfile ? [CURRENT_USER_QUERY_KEY] : [],
+  });
 
   const emailChange = useEmailChange({
     cuid,
@@ -59,7 +76,7 @@ export function useTenantEditForm({
           location: tenant.profile.location || "",
           dob: tenant.profile.dob || "",
           avatar: {
-            url: tenant.profile.avatar?.url || "",
+            url: getAvatarUrl(tenant.profile.avatar),
             filename: tenant.profile.avatar?.filename || "",
             key: tenant.profile.avatar?.key || "",
           },
@@ -133,7 +150,10 @@ export function useTenantEditForm({
 
     const result = await emailChange.submitWithEmail(
       changedValues,
-      (changes) => updateTenantMutation.mutateAsync(changes),
+      (changes) =>
+        avatarMedia.upload(getPickedProfileFiles(changes), () =>
+          updateTenantMutation.mutateAsync(changes)
+        ),
       () => tenantForm.setFieldValue("personalInfo.email", currentEmail)
     );
 
@@ -153,6 +173,9 @@ export function useTenantEditForm({
     isDataLoading,
     tenantData: tenant,
     isSubmitting: updateTenantMutation.isPending || emailChange.isRequesting,
+    avatarUploadStatus: avatarMedia.findByFile(
+      tenantForm.values.personalInfo?.avatar?.file
+    )?.status,
     emailChangeBanner: emailChange.bannerProps,
     handleUpdate: tenantForm.onSubmit(handleUpdateSubmit),
   };

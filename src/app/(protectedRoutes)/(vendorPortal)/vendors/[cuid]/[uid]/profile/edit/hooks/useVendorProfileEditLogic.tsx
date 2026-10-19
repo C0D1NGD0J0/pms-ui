@@ -5,22 +5,22 @@ import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
-import { USER_QUERY_KEYS } from "@utils/constants";
 import { useEmailChange } from "@hooks/useEmailChange";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { AccordionItem } from "@components/Accordion/interface";
 import { getApiErrorMessage, validateForm } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import { useGetProfileInfo } from "@app/(protectedRoutes)/profile/hooks";
+import { CURRENT_USER_QUERY_KEY, USER_QUERY_KEYS } from "@utils/constants";
 import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
-import React, {
-  useCallback,
-  useEffect,
-  useState,
-  useMemo,
-  useRef,
-} from "react";
+import {
+  mergeSavedProfileAvatar,
+  getPickedProfileFiles,
+  CachedProfile,
+} from "@app/(protectedRoutes)/profile/utils/profileMedia";
 
 import { VendorProfilePhotoTab, PersonalInfoEditTab } from "../components";
 import {
@@ -107,6 +107,14 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
     cuid,
     user?.uid ?? uid
   );
+  // Always the vendor's own profile — the navbar avatar comes from currentUser
+  const avatarMedia = useOptimisticMedia<unknown, CachedProfile>({
+    queryKey: profileQueryKey,
+    mergeSaved: mergeSavedProfileAvatar,
+    invalidateKeys: [CURRENT_USER_QUERY_KEY],
+  });
+  const [pickedPhoto, setPickedPhoto] = useState<File | null>(null);
+
   const emailChange = useEmailChange({
     cuid,
     uid: user?.uid ?? uid,
@@ -129,9 +137,17 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
     )
       return;
 
+    const personalInfo: VendorPersonalInfoFormValues & {
+      avatar?: { file: File };
+    } = pickedPhoto
+      ? { ...form.values, avatar: { file: pickedPhoto } }
+      : form.values;
     const result = await emailChange.submitWithEmail(
-      { personalInfo: form.values },
-      (changes) => updateProfileMutation.mutateAsync(changes)
+      { personalInfo },
+      (changes) =>
+        avatarMedia.upload(getPickedProfileFiles(changes), () =>
+          updateProfileMutation.mutateAsync(changes)
+        )
     );
     if (!result.allSucceeded) return;
 
@@ -145,10 +161,10 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
 
   const handleBack = () => router.push(`/vendors/${cuid}/${uid}/profile`);
 
-  const pendingPhotoRef = useRef<File | null>(null);
   const handleFileChange = useCallback((file: File | null) => {
-    pendingPhotoRef.current = file;
+    setPickedPhoto(file);
   }, []);
+  const avatarUploadStatus = avatarMedia.findByFile(pickedPhoto)?.status;
 
   const hasTabErrors = (fields: string[]) =>
     fields.some((f) => !!form.errors[f]);
@@ -165,6 +181,7 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
           <VendorProfilePhotoTab
             currentAvatarUrl={vendor?.profile?.avatar?.url}
             onFileChange={handleFileChange}
+            uploadStatus={avatarUploadStatus}
           />
         ),
       },
@@ -193,6 +210,7 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
       form.values,
       vendor?.profile?.avatar?.url,
       handleFileChange,
+      avatarUploadStatus,
       emailChange.bannerProps,
     ]
   );
