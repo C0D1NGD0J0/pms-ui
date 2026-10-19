@@ -22,6 +22,7 @@ export function useTenantServiceRequestEditLogic({
     form,
     handleSubmit,
     isSubmitting,
+    requestMedia,
     isLimitedEdit,
     activeLease,
     isLeaseLoading,
@@ -43,6 +44,12 @@ export function useTenantServiceRequestEditLogic({
     setImageError,
     setVideoError,
   } = useMediaUpload();
+
+  // previewItems and mediaFiles share the same order (images, then the video)
+  const previewItemsWithStatus = previewItems.map((item, index) => ({
+    ...item,
+    uploadStatus: requestMedia.findByFile(mediaFiles[index])?.status,
+  }));
 
   const toggleAvailability = (window: MRAvailabilityWindow) => {
     const current = form.values.availability;
@@ -80,7 +87,7 @@ export function useTenantServiceRequestEditLogic({
     videoFile,
     imageError,
     videoError,
-    previewItems,
+    previewItems: previewItemsWithStatus,
     handleImagesChange,
     handleVideoChange,
     handleMediaChange,

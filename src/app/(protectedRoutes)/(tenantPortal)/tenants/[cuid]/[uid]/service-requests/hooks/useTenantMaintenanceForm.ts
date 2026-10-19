@@ -2,13 +2,15 @@ import { useForm } from "@mantine/form";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { leaseService } from "@services/lease";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
+import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
+import { getRequestMediaKey } from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
@@ -38,6 +40,14 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
   const router = useRouter();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
+  // A new request has no cached detail yet — the detail page fetches it on mount
+  const requestMedia = useOptimisticMedia({
+    queryKey: getRequestMediaKey(cuid),
+    invalidateKeys: [
+      MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      MAINTENANCE_QUERY_KEYS.getStats(cuid),
+    ],
+  });
 
   const { data: leaseData, isLoading: isLeaseLoading } = useQuery({
     queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
@@ -129,7 +139,13 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     }
     const validation = form.validate();
     if (!validation.hasErrors) {
-      mutation.mutate({ values: form.values, mediaFiles });
+      requestMedia
+        .upload(mediaFiles ?? [], () =>
+          mutation.mutateAsync({ values: form.values, mediaFiles })
+        )
+        .catch(() => {
+          // Error already handled by mutation onError
+        });
     }
   };
 
@@ -137,6 +153,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     form,
     handleSubmit,
     isSubmitting: mutation.isPending,
+    requestMedia,
     activeLease,
     isLeaseLoading,
   };
