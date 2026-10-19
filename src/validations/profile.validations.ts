@@ -55,35 +55,6 @@ const settingsSchema = z.object({
     }),
 });
 
-// Documents Schema
-const documentSchema = z.object({
-  id: z.string().optional(),
-  name: z.string().min(1, "Document name is required"),
-  type: z.enum([
-    "passport",
-    "id_card",
-    "drivers_license",
-    "birth_certificate",
-    "social_security",
-    "tax_document",
-    "employment_verification",
-    "other",
-  ]),
-  file: z.instanceof(File).optional(),
-  url: z.string().optional(),
-  filename: z.string().optional(),
-  key: z.string().optional(),
-  uploadedAt: z.date().optional(),
-  expiryDate: z.date().nullable().optional(),
-  status: z
-    .enum(["valid", "expiring", "expired", "uploaded", "pending"])
-    .default("pending"),
-});
-
-const documentsSchema = z.object({
-  items: z.array(documentSchema).default([]).optional(),
-});
-
 // Employee Information Schema
 const employeeInfoSchema = z.object({
   jobTitle: z.string().optional(),
@@ -241,7 +212,6 @@ export const defaultVendorEditValues: VendorEditFormValues = {
 export const profileSchema = z.object({
   personalInfo: personalInfoSchema,
   settings: settingsSchema,
-  documents: documentsSchema,
   employeeInfo: employeeInfoSchema,
   vendorInfo: vendorInfoSchema,
   policies: policiesSchema,
@@ -250,16 +220,12 @@ export const profileSchema = z.object({
 // Export individual schemas for specific use cases
 export const personalInfoValidation = personalInfoSchema;
 export const settingsValidation = settingsSchema;
-export const documentsValidation = documentsSchema;
-export const documentValidation = documentSchema;
 export const employeeInfoValidation = employeeInfoSchema;
 export const vendorInfoValidation = vendorInfoSchema;
 
 // TypeScript types derived from schemas
 export type PersonalInfoFormValues = z.infer<typeof personalInfoSchema>;
 export type SettingsFormValues = z.infer<typeof settingsSchema>;
-export type DocumentFormValues = z.infer<typeof documentSchema>;
-export type DocumentsFormValues = z.infer<typeof documentsSchema>;
 export type EmployeeInfoFormValues = z.infer<typeof employeeInfoSchema>;
 export type VendorInfoFormValues = z.infer<typeof vendorInfoSchema>;
 export type PoliciesFormValues = z.infer<typeof policiesSchema>;
@@ -292,9 +258,6 @@ export const defaultProfileValues: ProfileFormValues = {
     },
     timeZone: "",
     lang: "en",
-  },
-  documents: {
-    items: [],
   },
   employeeInfo: {
     jobTitle: "",
@@ -339,6 +302,5 @@ export const profileTabFields = {
     "policies.tos.accepted",
     "policies.marketing.accepted",
   ],
-  documents: ["documents.items"],
   security: [], // Security settings handled separately
 } as const;

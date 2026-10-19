@@ -16,7 +16,6 @@ import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 import {
   PersonalInfoTab,
   ProfilePhotoTab,
-  DocumentsTab,
   SecurityTab,
   SettingsTab,
 } from "../../components/index";
@@ -113,19 +112,6 @@ export function ProfileEditView({
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
             isOwnProfile={isOwnProfile}
-          />
-        ),
-      },
-      {
-        id: "documents",
-        label: "Documents",
-        subtitle: "View and manage your documents",
-        icon: <Icon name="bx-file" />,
-        hasError: hasTabErrors("documents"),
-        content: (
-          <DocumentsTab
-            profileForm={profileForm}
-            handleNestedChange={handleNestedChange}
           />
         ),
       },

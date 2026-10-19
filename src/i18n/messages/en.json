@@ -849,16 +849,6 @@
       "externalOwner": "External Owner",
       "selfOwned": "Self Owned"
     },
-    "documents": {
-      "passport": "Passport",
-      "idCard": "ID Card",
-      "driversLicense": "Driver's License",
-      "birthCertificate": "Birth Certificate",
-      "socialSecurity": "Social Security Card",
-      "taxDocument": "Tax Document",
-      "employmentVerification": "Employment Verification",
-      "other": "Other"
-    },
     "notifications": {
       "unread": "Unread",
       "maintenance": "Maintenance",

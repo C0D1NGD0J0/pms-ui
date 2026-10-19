@@ -904,41 +904,6 @@ export const PROFILE_TIMEZONE_OPTIONS = [
   { value: "Asia/Tokyo", label: "Japan Standard Time (JST)" },
 ];
 
-export const PROFILE_DOCUMENT_TYPE_OPTIONS = [
-  {
-    value: "passport",
-    label: "Passport",
-    labelKey: "options.documents.passport",
-  },
-  { value: "id_card", label: "ID Card", labelKey: "options.documents.idCard" },
-  {
-    value: "drivers_license",
-    label: "Driver's License",
-    labelKey: "options.documents.driversLicense",
-  },
-  {
-    value: "birth_certificate",
-    label: "Birth Certificate",
-    labelKey: "options.documents.birthCertificate",
-  },
-  {
-    value: "social_security",
-    label: "Social Security Card",
-    labelKey: "options.documents.socialSecurity",
-  },
-  {
-    value: "tax_document",
-    label: "Tax Document",
-    labelKey: "options.documents.taxDocument",
-  },
-  {
-    value: "employment_verification",
-    label: "Employment Verification",
-    labelKey: "options.documents.employmentVerification",
-  },
-  { value: "other", label: "Other", labelKey: "options.documents.other" },
-];
-
 // ─── Status constant objects ──────────────────────────────────────────────────
 // Use these instead of raw strings in comparisons and switch cases.
 

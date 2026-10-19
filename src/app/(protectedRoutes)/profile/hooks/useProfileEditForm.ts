@@ -117,19 +117,6 @@ export function useProfileEditForm({
             accepted: profile.policies?.marketing?.accepted || false,
           },
         },
-        documents: { items: [] },
-        // profile.documents?.map((doc: any) => ({
-        //   id: doc.id || "",
-        //   name: doc.name || "",
-        //   type: doc.type || "",
-        //   file: doc.file || undefined,
-        //   url: doc.url || "",
-        //   filename: doc.filename || "",
-        //   key: doc.key || "",
-        //   uploadedAt: doc.uploadedAt ? new Date(doc.uploadedAt) : null,
-        //   expiryDate: doc.expiryDate ? new Date(doc.expiryDate) : null,
-        //   status: doc.status || "uploaded",
-        // })) || [],
       };
 
       profileForm.setValues(formValues);

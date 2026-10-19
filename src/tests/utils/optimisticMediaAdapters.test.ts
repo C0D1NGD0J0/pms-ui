@@ -3,7 +3,6 @@ import { LeaseDetailResponse } from "@interfaces/lease.interface";
 import { ClientPropertyResponse } from "@interfaces/property.interface";
 import { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 import { mergeSavedInspectionMedia } from "@components/Inspection/inspectionMedia";
-import { mergeSavedProfileAvatar } from "@app/(protectedRoutes)/profile/utils/profileMedia";
 import {
   mergeSavedPropertyMedia,
   getPickedPropertyFiles,
@@ -17,6 +16,13 @@ import {
   getPickedLeaseFiles,
   getLeaseMediaKey,
 } from "@app/(protectedRoutes)/leases/[cuid]/utils/leaseMedia";
+import {
+  mergeSavedProfileAvatar,
+  mergeSavedTenantAvatar,
+  getPickedProfileFiles,
+  getSavedAvatar,
+  getAvatarUrl,
+} from "@app/(protectedRoutes)/profile/utils/profileMedia";
 
 const file = (name: string, type = "image/png") =>
   new File(["x"], name, { type });
@@ -175,5 +181,41 @@ describe("profile avatar", () => {
         data: { personalInfo: { avatar: { url: "" } } },
       })
     ).toBe(cached);
+  });
+
+  it("reads the saved profile the service returns directly", () => {
+    const avatar = { url: "https://s3/me.png", key: "me" };
+    expect(getSavedAvatar({ uid: "u1", personalInfo: { avatar } })).toEqual(
+      avatar
+    );
+  });
+
+  it("stores the saved url in the tenant details, which keep the avatar as a string", () => {
+    const cached = {
+      profile: { firstName: "Ada", avatar: "https://s3/old.png" },
+    };
+    const merged = mergeSavedTenantAvatar(cached, {
+      uid: "u1",
+      personalInfo: { avatar: { url: "https://s3/new.png", key: "new" } },
+    });
+    expect(merged.profile).toEqual({
+      firstName: "Ada",
+      avatar: "https://s3/new.png",
+    });
+  });
+
+  it("collects only the avatar pick", () => {
+    expect(
+      getPickedProfileFiles({
+        personalInfo: { avatar: { file: file("me.png") } },
+      })
+    ).toEqual([{ file: expect.any(File), group: "avatar" }]);
+    expect(getPickedProfileFiles({ personalInfo: { avatar: {} } })).toEqual([]);
+  });
+
+  it("reads the avatar url from either an avatar object or a url string", () => {
+    expect(getAvatarUrl("https://s3/a.png")).toBe("https://s3/a.png");
+    expect(getAvatarUrl({ url: "https://s3/b.png" })).toBe("https://s3/b.png");
+    expect(getAvatarUrl(undefined)).toBe("");
   });
 });
