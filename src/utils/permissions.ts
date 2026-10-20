@@ -265,7 +265,8 @@ export const canPerformAction = (
   // Apply scope-based context checks
   switch (parsed.scope) {
     case "own":
-      return context.resourceOwner === context.userId;
+      // both are user uids (useUnifiedPermissions fills userId with the current user's uid)
+      return isResourceOwner(context.resourceOwner, context.userId);
 
     case "assigned":
       return Boolean(context.assignedTo?.includes(context.userId || ""));

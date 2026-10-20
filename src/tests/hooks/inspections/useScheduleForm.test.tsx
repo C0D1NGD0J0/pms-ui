@@ -87,6 +87,16 @@ jest.mock("@services/lease", () => ({
               managedByUid: "staff-2",
             },
           },
+          {
+            // Legacy row without a public id — must never be offered by its _id
+            _id: "665f1c2b9a1e4b00aaaaaaaa",
+            tenantName: "No Luid",
+            propertyAddress: "1 Legacy Ln",
+            endDate: "2027-03-31",
+            startDate: "2026-04-01",
+            fees: { securityDeposit: 0 },
+            property: { pid: "prop-1", name: "Oak Property" },
+          },
         ],
       });
     }),
@@ -108,6 +118,11 @@ jest.mock("@services/users", () => ({
           uid: "staff-2",
           firstName: "Maria",
           lastName: "Lopez",
+        },
+        {
+          _id: "665f1c2b9a1e4b00bbbbbbbb",
+          firstName: "No",
+          lastName: "Uid",
         },
       ],
     }),
@@ -214,6 +229,26 @@ describe("useScheduleForm", () => {
 
     expect(result.current.inspectorOptions[0]).toHaveProperty("value");
     expect(result.current.inspectorOptions[0]).toHaveProperty("label");
+  });
+
+  it("offers only leases with a luid and inspectors with a uid (never an _id)", async () => {
+    const { result } = renderHook(() => useScheduleForm(true), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.inspectorOptions.length).toBeGreaterThan(0);
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    const leaseValues = result.current.leaseOptions.map((o: any) => o.value);
+    const inspectorValues = result.current.inspectorOptions.map(
+      (o: any) => o.value
+    );
+    expect(leaseValues).toContain("lease-10");
+    expect(leaseValues).not.toContain("665f1c2b9a1e4b00aaaaaaaa");
+    expect(leaseValues).not.toContain(undefined);
+    expect(inspectorValues).toEqual(["staff-1", "staff-2"]);
   });
 
   it("selectedLeaseInfo returns info when a lease is selected", async () => {

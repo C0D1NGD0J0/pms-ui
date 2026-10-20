@@ -56,11 +56,11 @@ export const useGetVendor = (
   };
 };
 
+// PATCH /vendors/:cuid/vendor/:vuid — takes the Vendor's vuid
 export const useUpdateVendor = (cuid: string, vuid: string) => {
   const { updateUser, isUpdating } = useUserMutations({
     entityLabel: "Vendor",
     updateFn: (data: any) => vendorService.updateVendor(cuid, vuid, data),
-    removeFn: () => userService.removeUser(cuid, vuid),
     invalidateOnUpdate: [
       VENDOR_QUERY_KEYS.getVendorByUid(cuid, vuid),
       [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
@@ -71,12 +71,12 @@ export const useUpdateVendor = (cuid: string, vuid: string) => {
   return { ...updateUser, isPending: isUpdating };
 };
 
+// DELETE /users/:cuid/:uid — takes the vendor user's uid
 export const useRemoveVendor = (cuid: string, uid: string) => {
   const { message } = useNotification();
 
   const { removeUser, isRemoving } = useUserMutations({
     entityLabel: "Vendor",
-    updateFn: (data: any) => vendorService.updateVendor(cuid, uid, data),
     removeFn: () => userService.removeUser(cuid, uid),
     invalidateOnUpdate: [],
     invalidateOnRemove: [
@@ -102,11 +102,10 @@ export const useRemoveVendor = (cuid: string, uid: string) => {
   return { ...removeUser, isPending: isRemoving };
 };
 
+// POST /clients/:cuid/users/:uid/reconnect — takes the vendor user's uid
 export const useReconnectVendor = (cuid: string, uid: string) => {
   const { reconnectUser, isReconnecting } = useUserMutations({
     entityLabel: "Vendor",
-    updateFn: (data: any) => vendorService.updateVendor(cuid, uid, data),
-    removeFn: () => userService.removeUser(cuid, uid),
     reconnectFn: () => userService.reconnectUser(cuid, uid),
     invalidateOnUpdate: [],
     invalidateOnRemove: [],
