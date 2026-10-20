@@ -24,6 +24,19 @@ import {
   useGetInvitations,
 } from "../hooks";
 
+// Saved invitations keep role info under metadata; its reportsTo is the supervisor's uid
+const getInvitationEmployeeInfo = (invitation: IInvitationTableData) => {
+  const employeeInfo =
+    invitation.employeeInfo || invitation.metadata?.employeeInfo;
+  if (!employeeInfo) return {};
+  return {
+    ...employeeInfo,
+    startDate: employeeInfo.startDate
+      ? new Date(employeeInfo.startDate)
+      : undefined,
+  };
+};
+
 export function useAddUsersLogic() {
   const tCsv = useTranslations("users.csvUpload");
   const t = useTranslations("users.invitePage");
@@ -42,6 +55,7 @@ export function useAddUsersLogic() {
   const { canCreate, showUpgradeModal } = useEntitlements();
   const cuid = client?.cuid || "";
 
+  // Supervisor options for employeeInfo.reportsTo — values are user uids
   const { propertyManagers: adminOptions } = useGetClientPropertyManagers(
     cuid,
     { role: "admin" }
@@ -285,7 +299,7 @@ export function useAddUsersLogic() {
       metadata: {
         inviteMessage: invitation.metadata?.inviteMessage || "",
       },
-      employeeInfo: invitation.employeeInfo || {},
+      employeeInfo: getInvitationEmployeeInfo(invitation),
       vendorInfo: invitation.vendorInfo || {},
       tenantInfo: invitation.tenantInfo || {},
     });

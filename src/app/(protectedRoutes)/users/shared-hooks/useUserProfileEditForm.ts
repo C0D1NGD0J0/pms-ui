@@ -125,9 +125,8 @@ export function useUserProfileEditForm({
             userType === "employee"
               ? userData.employeeInfo?.department || ""
               : "",
-          // supervisorUid is the stable uid of the supervisor — use it as the
-          // dropdown value. We do NOT fall back to directManager (display name)
-          // because storing a raw name string would corrupt the ObjectId ref on save.
+          // reportsTo is the supervisor's uid (the dropdown value and what the API
+          // accepts) — never directManager, which is only their display name.
           reportsTo:
             userType === "employee"
               ? userData.employeeInfo?.supervisorUid || ""

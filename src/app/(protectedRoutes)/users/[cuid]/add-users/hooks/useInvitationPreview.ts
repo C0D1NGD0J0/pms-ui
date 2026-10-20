@@ -99,7 +99,6 @@ export function useInvitationPreview() {
           jobTitle: formData.employeeInfo.jobTitle || "",
           department: formData.employeeInfo.department || "",
           employeeId: formData.employeeInfo.employeeId || "",
-          reportsTo: formData.employeeInfo.reportsTo || "",
           startDate: startDateFormatted,
         };
       }

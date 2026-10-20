@@ -55,11 +55,17 @@ const settingsSchema = z.object({
     }),
 });
 
+// employeeInfo.reportsTo — the supervisor's user uid (blank when none is picked)
+export const supervisorUidSchema = z
+  .string()
+  .regex(/^[A-Z0-9_-]{12}$/, "Select a supervisor from the list")
+  .or(z.literal(""));
+
 // Employee Information Schema
 const employeeInfoSchema = z.object({
   jobTitle: z.string().optional(),
   department: z.string().optional(),
-  reportsTo: z.string().optional(),
+  reportsTo: supervisorUidSchema.optional(),
   employeeId: z.string().optional(),
   startDate: z.date().nullable().optional(),
   permissions: z.array(z.string()).default([]),

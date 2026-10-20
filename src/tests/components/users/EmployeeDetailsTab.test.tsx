@@ -11,7 +11,7 @@ function makeMockForm(overrides: Record<string, unknown> = {}) {
         employeeId: "EMP-001",
         jobTitle: "Property Manager",
         department: "operations",
-        reportsTo: "sup-uid-mgr",
+        reportsTo: "SUPMGR000001",
         startDate: new Date("2023-06-01"),
         permissions: ["properties", "tenants"],
         ...overrides,
@@ -22,8 +22,8 @@ function makeMockForm(overrides: Record<string, unknown> = {}) {
 }
 
 const defaultManagers = [
-  { value: "sup-uid-mgr", label: "Bob Manager" },
-  { value: "sup-uid-adm", label: "Carol Admin" },
+  { value: "SUPMGR000001", label: "Bob Manager" },
+  { value: "SUPADM000001", label: "Carol Admin" },
 ];
 
 describe("EmployeeDetailsTab", () => {
@@ -235,17 +235,37 @@ describe("EmployeeDetailsTab", () => {
   // ── Reports To dropdown ─────────────────────────────────────────────────
 
   describe("reportsTo field", () => {
-    it("renders a text input when no managers array is provided", () => {
+    it("renders the supervisor Select (never free text) when no managers array is provided", () => {
       render(
         <EmployeeDetailsTab
-          form={makeMockForm() as any}
+          form={makeMockForm({ reportsTo: "" }) as any}
           collapsableSections={false}
         />
       );
 
+      expect(screen.getByText(/select supervisor/i)).toBeInTheDocument();
       expect(
-        screen.getByPlaceholderText(/enter supervisor name/i)
-      ).toBeInTheDocument();
+        screen.queryByPlaceholderText(/enter supervisor name/i)
+      ).not.toBeInTheDocument();
+    });
+
+    it("stores the picked supervisor's uid in employeeInfo.reportsTo", () => {
+      const form = makeMockForm({ reportsTo: "" });
+      render(
+        <EmployeeDetailsTab
+          form={form as any}
+          collapsableSections={false}
+          managers={defaultManagers}
+        />
+      );
+
+      fireEvent.click(document.getElementById("reportsTo")!);
+      fireEvent.click(screen.getByText("Carol Admin"));
+
+      expect(form.setFieldValue).toHaveBeenCalledWith(
+        "employeeInfo.reportsTo",
+        "SUPADM000001"
+      );
     });
 
     it("renders a Select when managers array is provided", () => {

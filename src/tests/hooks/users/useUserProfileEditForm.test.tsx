@@ -43,7 +43,7 @@ const mockEmployeeData = {
     department: "operations",
     position: "manager",
     directManager: "Bob Smith",
-    supervisorUid: "sup-uid-bob",
+    supervisorUid: "SUPBOB000001",
     skills: [],
     officeInfo: { address: "", city: "", workHours: "" },
     emergencyContact: { name: "", relationship: "", phone: "" },
@@ -153,7 +153,7 @@ describe("useUserProfileEditForm", () => {
 
       await waitFor(() =>
         expect(result.current.form.values.employeeInfo.reportsTo).toBe(
-          "sup-uid-bob"
+          "SUPBOB000001"
         )
       );
     });
@@ -265,6 +265,37 @@ describe("useUserProfileEditForm", () => {
       const payload = mockedUserService.updateUserProfile.mock.calls[0][2];
       expect(payload.employeeInfo).not.toHaveProperty("employeeId");
       expect(payload.employeeInfo).not.toHaveProperty("startDate");
+    });
+
+    it("sends the supervisor's uid as employeeInfo.reportsTo", async () => {
+      mockedUserService.updateUserProfile.mockResolvedValue({ success: true });
+
+      const { result } = renderHook(
+        () =>
+          useUserProfileEditForm({
+            cuid: "c1",
+            uid: "u1",
+            userType: "employee",
+            userData: mockEmployeeData,
+          }),
+        { wrapper }
+      );
+
+      await waitFor(() =>
+        expect(result.current.form.values.employeeInfo.reportsTo).toBe(
+          "SUPBOB000001"
+        )
+      );
+
+      act(() => {
+        result.current.handleSubmit();
+      });
+
+      await waitFor(() =>
+        expect(mockedUserService.updateUserProfile).toHaveBeenCalled()
+      );
+      const payload = mockedUserService.updateUserProfile.mock.calls[0][2];
+      expect(payload.employeeInfo.reportsTo).toBe("SUPBOB000001");
     });
 
     it("includes employeeId and startDate when canEditSensitiveFields is true", async () => {

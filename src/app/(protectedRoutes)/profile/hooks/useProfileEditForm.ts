@@ -99,7 +99,8 @@ export function useProfileEditForm({
         employeeInfo: {
           jobTitle: profile.employeeInfo?.jobTitle || "",
           department: profile.employeeInfo?.department || "",
-          reportsTo: profile.employeeInfo?.reportsTo || "",
+          // No supervisor picker here — reportsTo (a supervisor uid) is set from the staff edit form
+          reportsTo: "",
           employeeId: profile.employeeInfo?.employeeId || "",
           startDate: profile.employeeInfo?.startDate
             ? new Date(profile.employeeInfo.startDate)

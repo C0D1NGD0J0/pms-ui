@@ -19,6 +19,7 @@ export interface ManagerOption {
 interface EmployeeDetailsTabProps {
   form: EmployeeForm;
   collapsableSections: boolean;
+  /** Supervisor options for reportsTo — values are user uids. */
   managers?: ManagerOption[];
   /** When true a Role selector is rendered (admin/super-admin edit flow only). */
   allowRoleChange?: boolean;
@@ -149,33 +150,23 @@ export const EmployeeDetailsTab = ({
             label="Reports To"
             tooltip="Direct supervisor — used for approval workflows and organizational hierarchy"
           />
-          {managers ? (
-            <Select
-              id="reportsTo"
-              name="reportsTo"
-              value={getFieldValue("reportsTo")}
-              onChange={(
-                value: string | React.ChangeEvent<HTMLSelectElement>
-              ) =>
-                setEmployeeField(
-                  "reportsTo",
-                  typeof value === "string" ? value : value.target.value
-                )
-              }
-              options={[{ value: "", label: "Select supervisor" }, ...managers]}
-              searchable
-              searchPlaceholder="Search by name..."
-            />
-          ) : (
-            <FormInput
-              id="reportsTo"
-              type="text"
-              name="reportsTo"
-              placeholder="Enter supervisor name"
-              value={getFieldValue("reportsTo")}
-              onChange={(e) => setEmployeeField("reportsTo", e.target.value)}
-            />
-          )}
+          <Select
+            id="reportsTo"
+            name="reportsTo"
+            value={getFieldValue("reportsTo")}
+            onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
+              setEmployeeField(
+                "reportsTo",
+                typeof value === "string" ? value : value.target.value
+              )
+            }
+            options={[
+              { value: "", label: "Select supervisor" },
+              ...(managers ?? []),
+            ]}
+            searchable
+            searchPlaceholder="Search by name..."
+          />
         </FormField>
       </div>
 
