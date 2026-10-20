@@ -12,7 +12,6 @@ import {
   EditPropertyFormValues,
   ClientPropertyResponse,
   PropertyFormValues,
-  IPropertyDocument,
 } from "@interfaces/property.interface";
 
 import { usePropertyData } from "../queries/usePropertyData";
@@ -32,7 +31,7 @@ export function usePropertyEditForm({
   const { client } = useAuth();
   const { openNotification } = useNotification();
   const [originalValues, setOriginalValues] =
-    useState<IPropertyDocument | null>(null);
+    useState<PropertyFormValues | null>(null);
 
   const { data: propertyData, isLoading: isDataLoading } = usePropertyData(pid);
   // Seeds every cached detail entry (edit + detail page) with the saved media
@@ -53,20 +52,24 @@ export function usePropertyEditForm({
           propertyData.property.financialDetails?.purchaseDate || "",
       };
 
-      const normalizedAssignedStaff =
-        propertyData.property.assignedStaff?.map((s: any) => s._id || s) || [];
+      // The manager and staff pickers work in user uids, which the staff endpoints take
+      const assignedStaffUids =
+        propertyData.property.assignedStaff?.map((staff) => staff.uid) || [];
+      const managedByUid = propertyData.property.managedByUid || "";
 
       propertyForm.setValues({
         ...propertyData.property,
+        managedBy: managedByUid,
         financialDetails: normalizedFinancialDetails,
-        assignedStaff: normalizedAssignedStaff,
+        assignedStaff: assignedStaffUids,
         unitInfo: propertyData?.unitInfo,
       });
 
       setOriginalValues({
         ...propertyData.property,
+        managedBy: managedByUid,
         financialDetails: normalizedFinancialDetails,
-        assignedStaff: normalizedAssignedStaff,
+        assignedStaff: assignedStaffUids,
         unitInfo: propertyData?.unitInfo,
       });
     }
@@ -110,22 +113,22 @@ export function usePropertyEditForm({
         includesFiles = !!response?.fileUpload;
       }
 
-      const originalStaff = (originalValues.assignedStaff as string[]) || [];
-      const updatedStaff = (values.assignedStaff as string[]) || [];
+      const originalStaff = originalValues.assignedStaff || [];
+      const updatedStaff = values.assignedStaff || [];
       const toAssign = updatedStaff.filter(
-        (id: string) => !originalStaff.includes(id)
+        (uid: string) => !originalStaff.includes(uid)
       );
       const toUnassign = originalStaff.filter(
-        (id: string) => !updatedStaff.includes(id)
+        (uid: string) => !updatedStaff.includes(uid)
       );
 
       if (toAssign.length || toUnassign.length) {
         await Promise.all([
-          ...toAssign.map((userId: string) =>
-            propertyService.assignStaff(client?.cuid || "", pid, userId)
+          ...toAssign.map((uid: string) =>
+            propertyService.assignStaff(client?.cuid || "", pid, uid)
           ),
-          ...toUnassign.map((userId: string) =>
-            propertyService.unassignStaff(client?.cuid || "", pid, userId)
+          ...toUnassign.map((uid: string) =>
+            propertyService.unassignStaff(client?.cuid || "", pid, uid)
           ),
         ]);
       }

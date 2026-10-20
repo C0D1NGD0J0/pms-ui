@@ -15,6 +15,7 @@ export interface PropertyManagerQueryParams {
   limit?: number;
 }
 
+// Option values are user uids — what managedBy, assignedStaff and reportsTo requests carry.
 export const useGetClientPropertyManagers = (
   cuid: string,
   initialParams?: PropertyManagerQueryParams
@@ -47,11 +48,11 @@ export const useGetClientPropertyManagers = (
   const processData = (data: any) => {
     return (
       data?.items?.map((item: any) => {
-        const name = getPersonName(item) || item._id;
+        const name = getPersonName(item) || item.email;
         const dept = item.employeeInfo?.department || item.department;
         return {
           label: dept ? `${name} (${dept})` : name,
-          value: item._id,
+          value: item.uid,
         };
       }) || []
     );

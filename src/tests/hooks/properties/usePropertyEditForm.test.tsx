@@ -34,6 +34,8 @@ jest.mock("@services/property", () => ({
 
 const mockGetProperty = propertyService.getClientProperty as jest.Mock;
 const mockUpdateProperty = propertyService.updateClientProperty as jest.Mock;
+const mockAssignStaff = propertyService.assignStaff as jest.Mock;
+const mockUnassignStaff = propertyService.unassignStaff as jest.Mock;
 
 const PID = "pid-1";
 const DETAIL_KEY = [
@@ -161,5 +163,58 @@ describe("usePropertyEditForm", () => {
     expect(result.current.propertyMedia.findByFile(file)?.status).toBe(
       "failed"
     );
+  });
+
+  it("prefills the manager and staff by uid and assigns/unassigns staff by uid", async () => {
+    mockGetProperty.mockResolvedValue({
+      ...detailResponse,
+      property: {
+        ...detailResponse.property,
+        managedBy: "507f1f77bcf86cd799439011",
+        managedByUid: "MANAGER00001",
+        assignedStaff: [
+          { uid: "STAFFUID0001", fullName: "Kept" },
+          { uid: "STAFFUID0002", fullName: "Removed" },
+        ],
+      },
+    });
+    mockAssignStaff.mockResolvedValue({});
+    mockUnassignStaff.mockResolvedValue({});
+    const { result, queryClient } = setup();
+    queryClient.removeQueries({ queryKey: DETAIL_KEY });
+
+    await waitFor(() =>
+      expect(result.current.propertyForm.values.managedBy).toBe("MANAGER00001")
+    );
+    expect(result.current.propertyForm.values.assignedStaff).toEqual([
+      "STAFFUID0001",
+      "STAFFUID0002",
+    ]);
+
+    act(() => {
+      result.current.propertyForm.setFieldValue("assignedStaff", [
+        "STAFFUID0001",
+        "STAFFUID0003",
+      ]);
+    });
+    await act(async () => {
+      result.current.handleUpdate();
+    });
+
+    await waitFor(() =>
+      expect(mockAssignStaff).toHaveBeenCalledWith(
+        "client-123",
+        PID,
+        "STAFFUID0003"
+      )
+    );
+    expect(mockUnassignStaff).toHaveBeenCalledWith(
+      "client-123",
+      PID,
+      "STAFFUID0002"
+    );
+    expect(mockAssignStaff).toHaveBeenCalledTimes(1);
+    // An unchanged manager is not resent
+    expect(mockUpdateProperty).not.toHaveBeenCalled();
   });
 });

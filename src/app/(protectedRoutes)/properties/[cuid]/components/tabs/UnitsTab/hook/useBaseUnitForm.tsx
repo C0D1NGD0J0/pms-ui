@@ -68,6 +68,8 @@ export function useBaseUnitForm({
     savedUnitsData?.pages?.flatMap((page) => page?.items || []) || []
   ).map((unit) => ({
     ...unit,
+    // The manager picker and the update request use the manager's user uid
+    managedBy: unit.managedByUid || "",
     fees: {
       ...unit.fees,
       rentAmount: (unit.fees?.rentAmount ?? 0) / 100,

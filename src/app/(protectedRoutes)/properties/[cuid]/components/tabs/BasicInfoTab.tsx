@@ -142,7 +142,7 @@ export function BasicInfoTab({
             <MultiSelect
               id="assignedStaff"
               name="assignedStaff"
-              value={(form.values.assignedStaff as string[]) || []}
+              value={form.values.assignedStaff || []}
               onChange={(val) => form.setFieldValue("assignedStaff", val)}
               options={propertyManagers.filter(
                 (m) => m.value !== (form.values.managedBy as unknown as string)

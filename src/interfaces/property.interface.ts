@@ -222,7 +222,17 @@ export interface IPropertyDocument {
   };
   unitInfo?: IUnitInfo;
   manager?: IPropertyManager | null;
-  assignedStaff?: (string | { _id: string })[];
+  // Public uid of the manager (managedBy holds the internal ref)
+  managedByUid?: string | null;
+  assignedStaff?: IAssignedStaffMember[];
+}
+
+export interface IAssignedStaffMember {
+  uid: string;
+  email?: string;
+  fullName?: string;
+  displayName?: string;
+  department?: string;
 }
 
 export interface IPropertyManager {
@@ -251,8 +261,11 @@ export type ClientPropertyResponse = {
 
 export type PropertyFormValues = Omit<
   IPropertyDocument,
-  MongoDbGeneratedFields
+  MongoDbGeneratedFields | "managedBy" | "assignedStaff"
 > & {
+  // User uids — the pickers' values and what the API requests carry
+  managedBy?: string;
+  assignedStaff?: string[];
   propertyType?: PropertyTypesEnum;
   operationalStatus?: PropertyStatusEnum;
   occupancyStatus?: PropertyOccupancyStatusEnum;
