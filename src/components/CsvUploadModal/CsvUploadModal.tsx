@@ -134,6 +134,7 @@ export function CsvUploadModal({
         createdCount: meta.createdCount,
         errorCount: meta.errorCount,
         errors: meta.errors,
+        leasingRequirements: meta.leasingRequirements,
       });
     }
   }, [notifications, activeProcessId, finishJob]);

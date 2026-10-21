@@ -132,9 +132,11 @@ export function useLeaseFormManagement({
   const filteredCount = propertiesMetadata?.filteredCount || 0;
 
   const propertyOptions = useMemo(() => {
+    // Listed but not selectable until ownership is resolved (e.g. imported and unverified)
     return properties.map((property) => ({
       value: property.pid,
       label: `${property.name} - ${property.address}`,
+      disabled: !!property.leasingBlockedReason,
       property,
     }));
   }, [properties]);

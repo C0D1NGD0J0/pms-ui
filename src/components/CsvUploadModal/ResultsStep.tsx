@@ -105,6 +105,26 @@ export function ResultsStep({
         </div>
       )}
 
+      {!!result.leasingRequirements?.needsVerificationCount && (
+        <div className="csv-results-step__leasing">
+          <Icon name="bx-info-circle" />
+          <div>
+            <strong>
+              {t("leasingVerification", {
+                count: result.leasingRequirements.needsVerificationCount,
+              })}
+            </strong>
+            {result.leasingRequirements.needsAgreementCount > 0 && (
+              <p>
+                {t("leasingAgreement", {
+                  count: result.leasingRequirements.needsAgreementCount,
+                })}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       {hasErrors && result.errors && (
         <RowErrorList
           errors={result.errors}

@@ -598,6 +598,33 @@
   &__errors {
     margin-top: $space-lg;
   }
+
+  // Imported properties still need ownership checks before they can be leased
+  &__leasing {
+    @include flex(row, flex-start, flex-start, $space-sm);
+    margin-top: $space-lg;
+    padding: $space-md;
+    text-align: left;
+    background-color: themeColor("warning", 0.12);
+    border: 1px solid themeColor("warning");
+    @include border-radius($border-radius-md);
+
+    i {
+      flex-shrink: 0;
+      font-size: $fs-lg;
+      color: themeColor("warning");
+    }
+
+    strong {
+      display: block;
+      font-size: $fs-sm;
+    }
+
+    p {
+      margin: $space-xs 0 0;
+      font-size: $fs-sm;
+    }
+  }
 }
 
 .row-error-list {

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
+import React, { useState, useMemo } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import {
   FormField,
@@ -27,6 +28,7 @@ interface Props {
   propertyOptions: {
     value: string;
     label: string;
+    disabled?: boolean;
     property: LeaseableProperty;
   }[];
   unitOptions: { value: string; label: string }[];
@@ -55,8 +57,24 @@ export const PropertySelectionTab = ({
   filteredCount,
   isLimitedEdit = false,
 }: Props) => {
+  const t = useTranslations("leases.form.leasingBlocked");
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
   const [showAllFiltered, setShowAllFiltered] = useState(false);
+
+  // Properties that fail the ownership checks are listed, disabled, with the reason
+  const labelledPropertyOptions = useMemo(
+    () =>
+      propertyOptions.map((option) => {
+        const reason = option.property.leasingBlockedReason;
+        return reason
+          ? { ...option, label: `${option.label} (${t(reason)})` }
+          : option;
+      }),
+    [propertyOptions, t]
+  );
+  const blockedCount = propertyOptions.filter(
+    (option) => option.property.leasingBlockedReason
+  ).length;
 
   const visibleFiltered = showAllFiltered
     ? filteredProperties
@@ -107,6 +125,16 @@ export const PropertySelectionTab = ({
           </div>
         </div>
       )}
+      {blockedCount > 0 && !isLimitedEdit && (
+        <div className="alert-warning">
+          <Icon name="bx-info-circle" />
+          <div>
+            <strong>{t("summary", { count: blockedCount })}</strong>
+            <p>{t("detail")}</p>
+            <Link href={`/properties/${cuid}`}>{t("link")}</Link>
+          </div>
+        </div>
+      )}
       <div className="form-fields">
         <FormField
           error={{
@@ -123,7 +151,7 @@ export const PropertySelectionTab = ({
             ) => {
               handleOnChange(value, "property.pid");
             }}
-            options={propertyOptions}
+            options={labelledPropertyOptions}
             placeholder={
               isLoading ? "Loading properties..." : "Select property"
             }

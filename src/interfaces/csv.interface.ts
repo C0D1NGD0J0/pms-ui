@@ -5,6 +5,13 @@ export interface CsvResultCounts {
   createdCount?: number;
   errorCount?: number;
   errors?: CsvRowError[];
+  /** Property imports: what the new properties still need before they can be leased */
+  leasingRequirements?: CsvLeasingRequirements;
+}
+
+export interface CsvLeasingRequirements {
+  needsVerificationCount: number;
+  needsAgreementCount: number;
 }
 
 /**

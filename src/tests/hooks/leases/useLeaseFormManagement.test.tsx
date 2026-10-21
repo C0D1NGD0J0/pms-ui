@@ -77,6 +77,8 @@ jest.mock(
             name: "Property 2",
             address: "456 Oak Ave",
             propertyType: "commercial",
+            // e.g. imported by CSV and not yet verified
+            leasingBlockedReason: "ownership_unverified",
             units: [],
           },
         ],
@@ -451,6 +453,9 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.propertyOptions[0].value).toBe("prop-1");
     expect(result.current.propertyOptions[0].label).toContain("Property 1");
     expect(result.current.propertyOptions[0].label).toContain("123 Main St");
+    // Properties failing the ownership checks are listed but not selectable
+    expect(result.current.propertyOptions[0].disabled).toBe(false);
+    expect(result.current.propertyOptions[1].disabled).toBe(true);
   });
 
   it("labels assignable managers by real name, not their public display name", async () => {

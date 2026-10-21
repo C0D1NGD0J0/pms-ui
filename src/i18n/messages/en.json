@@ -207,7 +207,9 @@
         "rowsInFile": "Rows in file",
         "valid": "Valid",
         "created": "Created",
-        "errors": "Errors"
+        "errors": "Errors",
+        "leasingVerification": "{count, plural, one {# imported property needs} other {# imported properties need}} ownership verification before leases can be created.",
+        "leasingAgreement": "{count, plural, one {# of them also needs} other {# of them also need}} the owner's management agreement on file."
       }
     },
     "upload": {
@@ -1092,7 +1094,15 @@
       "allowedPetTypes": "Allowed Pet Types",
       "petDeposit": "Pet Deposit",
       "monthlyPetFee": "Monthly Pet Fee",
-      "notes": "Notes"
+      "notes": "Notes",
+      "leasingBlocked": {
+        "not_approved": "awaiting approval",
+        "management_not_authorized": "management agreement required",
+        "ownership_unverified": "ownership verification required",
+        "summary": "{count, plural, one {# property can't} other {# properties can't}} be leased yet",
+        "detail": "They're listed but can't be selected until the issue shown next to each one is resolved.",
+        "link": "Review these properties →"
+      }
     },
     "coTenants": {
       "title": "Co-Tenants (Optional)",

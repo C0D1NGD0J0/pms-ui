@@ -232,11 +232,18 @@ export interface LeasePreviewRequest {
   renewalOptions?: RenewalOptions;
 }
 
+/** Why the API won't lease a property yet (approval, management agreement, ownership check). */
+export type PropertyLeasingBlock =
+  | "not_approved"
+  | "management_not_authorized"
+  | "ownership_unverified";
+
 export interface LeaseableProperty {
   pid: string;
   name: string;
   address: string;
   propertyType: string;
+  leasingBlockedReason?: PropertyLeasingBlock | null;
   financialInfo?: {
     rentAmount?: number;
     securityDeposit?: number;
