@@ -76,7 +76,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
     () =>
       ((propertiesData as any)?.items ?? []).map((p: any) => ({
         label: p.name,
-        value: p._id,
+        value: p.pid,
       })),
     [propertiesData]
   );
@@ -88,7 +88,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
         frequency: schedule.frequency,
         sections: schedule.sections.filter((s) => s !== "executive_summary"),
         emailRecipients: recipients,
-        propertyId: schedule.propertyId ?? "",
+        pid: schedule.pid ?? "",
         isActive: schedule.isActive,
       });
       setEmailInputStr(recipients.join(", "));
@@ -113,7 +113,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
         frequency: values.frequency,
         sections: ["executive_summary", ...values.sections],
         emailRecipients: values.emailRecipients ?? [],
-        propertyId: values.propertyId,
+        pid: values.pid,
         isActive: isEditing ? values.isActive : true,
       },
       {
@@ -187,8 +187,8 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
                   <div className="info-label">{t("generate.property")}</div>
                   <div className="info-value">
                     {propertyOptions.find(
-                      (p: { value: string }) => p.value === schedule.propertyId
-                    )?.label ?? schedule.propertyId}
+                      (p: { value: string }) => p.value === schedule.pid
+                    )?.label ?? schedule.pid}
                   </div>
                 </div>
 
@@ -277,8 +277,8 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
 
                   <FormField
                     error={{
-                      msg: (form.errors.propertyId as string) ?? "",
-                      touched: form.isTouched("propertyId"),
+                      msg: (form.errors.pid as string) ?? "",
+                      touched: form.isTouched("pid"),
                     }}
                   >
                     <FormLabel
@@ -289,13 +289,13 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
                     <Select
                       id="modal-schedulePropertyId"
                       name="modal-schedulePropertyId"
-                      value={values.propertyId ?? ""}
+                      value={values.pid ?? ""}
                       options={[
                         { label: t("generate.selectProperty"), value: "" },
                         ...propertyOptions,
                       ]}
                       onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        form.setFieldValue("propertyId", e.target.value)
+                        form.setFieldValue("pid", e.target.value)
                       }
                       disabled={isUpserting}
                     />

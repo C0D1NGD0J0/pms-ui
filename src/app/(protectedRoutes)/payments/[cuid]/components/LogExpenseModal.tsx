@@ -84,7 +84,7 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
     () =>
       ((propertiesData as any)?.items ?? []).map((p: any) => ({
         label: p.name,
-        value: p._id,
+        value: p.pid,
       })),
     [propertiesData]
   );
@@ -106,21 +106,21 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
           <div className="form-fields">
             <FormField
               error={{
-                msg: (form.errors.propertyId as string) ?? "",
-                touched: form.isTouched("propertyId"),
+                msg: (form.errors.pid as string) ?? "",
+                touched: form.isTouched("pid"),
               }}
             >
-              <FormLabel htmlFor="propertyId" label="Property" required />
+              <FormLabel htmlFor="pid" label="Property" required />
               <Select
-                id="propertyId"
-                name="propertyId"
-                value={values.propertyId}
+                id="pid"
+                name="pid"
+                value={values.pid}
                 placeholder="Select property"
                 options={propertyOptions}
                 searchable
                 searchPlaceholder="Search properties..."
                 onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                  form.setFieldValue("propertyId", e.target.value)
+                  form.setFieldValue("pid", e.target.value)
                 }
                 disabled={isSubmitting}
               />

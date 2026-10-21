@@ -79,7 +79,7 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
     () =>
       ((propertiesData as any)?.items ?? []).map((p: any) => ({
         label: p.name,
-        value: p._id,
+        value: p.pid,
       })),
     [propertiesData]
   );
@@ -287,25 +287,25 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
               <div className="form-row-2">
                 <FormField
                   error={{
-                    msg: (form.errors.propertyId as string) ?? "",
-                    touched: form.isTouched("propertyId"),
+                    msg: (form.errors.pid as string) ?? "",
+                    touched: form.isTouched("pid"),
                   }}
                 >
                   <FormLabel
-                    htmlFor="propertyId"
+                    htmlFor="pid"
                     label={t("generate.property")}
                     required
                   />
                   <Select
-                    id="propertyId"
-                    name="propertyId"
-                    value={values.propertyId ?? ""}
+                    id="pid"
+                    name="pid"
+                    value={values.pid ?? ""}
                     options={[
                       { label: t("generate.selectProperty"), value: "" },
                       ...propertyOptions,
                     ]}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                      form.setFieldValue("propertyId", e.target.value)
+                      form.setFieldValue("pid", e.target.value)
                     }
                     disabled={isFormDisabled}
                   />

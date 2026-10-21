@@ -12,7 +12,7 @@ class ExpenseService {
   async listExpenses(
     cuid: string,
     filters?: {
-      propertyId?: string;
+      pid?: string;
       category?: string;
       from?: string;
       to?: string;
@@ -21,7 +21,7 @@ class ExpenseService {
     }
   ): Promise<ExpenseListResponse> {
     const params = new URLSearchParams();
-    if (filters?.propertyId) params.append("propertyId", filters.propertyId);
+    if (filters?.pid) params.append("pid", filters.pid);
     if (filters?.category) params.append("category", filters.category);
     if (filters?.from) params.append("from", filters.from);
     if (filters?.to) params.append("to", filters.to);

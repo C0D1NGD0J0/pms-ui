@@ -45,7 +45,7 @@ export interface IReportListItem {
   endDate: string;
   sections: ReportSection[];
   emailRecipients?: string[];
-  propertyId: string;
+  pid?: string;
   failedReason?: string;
   aiSummary?: string;
   createdAt: string;
@@ -64,7 +64,7 @@ export interface IReportSchedule {
   frequency: ScheduleFrequency;
   sections: ReportSection[];
   emailRecipients: string[];
-  propertyId: string;
+  pid?: string;
   nextRunAt: string;
   isActive: boolean;
   createdAt: string;
@@ -77,7 +77,7 @@ export interface GenerateReportPayload {
   period: ReportPeriod;
   startDate?: string;
   endDate?: string;
-  propertyId: string;
+  pid: string;
   sections?: ReportSection[];
   emailRecipients?: string[];
 }
@@ -86,7 +86,7 @@ export interface UpsertSchedulePayload {
   frequency: ScheduleFrequency;
   sections?: ReportSection[];
   emailRecipients?: string[];
-  propertyId: string;
+  pid: string;
   isActive?: boolean;
 }
 

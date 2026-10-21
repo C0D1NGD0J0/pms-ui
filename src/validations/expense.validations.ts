@@ -3,7 +3,7 @@ import { z } from "zod";
 // ── Log Expense ──────────────────────────────────────────────────────────────
 
 export const logExpenseSchema = z.object({
-  propertyId: z.string().min(1, "Property is required"),
+  pid: z.string().min(1, "Property is required"),
   category: z.string().min(1, "Category is required"),
   date: z.string().min(1, "Date is required"),
   amount: z
@@ -18,7 +18,7 @@ export const logExpenseSchema = z.object({
 export type LogExpenseFormValues = z.infer<typeof logExpenseSchema>;
 
 export const defaultLogExpenseValues: LogExpenseFormValues = {
-  propertyId: "",
+  pid: "",
   category: "",
   date: new Date().toISOString().split("T")[0],
   amount: 0,

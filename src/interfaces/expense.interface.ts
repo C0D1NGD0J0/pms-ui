@@ -1,15 +1,14 @@
 export interface ExpenseItem {
   expuid: string;
   cuid: string;
-  propertyId:
-    | {
-        _id: string;
-        name: string;
-        address?: string | Record<string, string>;
-        pid?: string;
-      }
-    | string;
-  unitId?: { _id: string; unitNumber: string; puid?: string } | string | null;
+  pid?: string;
+  puid?: string;
+  property: {
+    pid: string;
+    name?: string;
+    address?: string | Record<string, string>;
+  } | null;
+  unit?: { puid: string; unitNumber?: string } | null;
   amount: number;
   currency: string;
   category: string;
@@ -23,17 +22,8 @@ export interface ExpenseItem {
     filename: string;
     key: string;
     uploadedAt: string;
-    uploadedBy: string;
   };
-  createdBy?:
-    | string
-    | {
-        _id: string;
-        email?: string;
-        profile?: {
-          personalInfo?: { firstName?: string; lastName?: string };
-        };
-      };
+  createdBy?: { uid: string; displayName?: string } | null;
   deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -55,8 +45,8 @@ export interface ExpenseListResponse {
 }
 
 export interface CreateExpensePayload {
-  propertyId: string;
-  unitId?: string;
+  pid: string;
+  puid?: string;
   amount: number;
   currency?: string;
   category: string;
@@ -67,18 +57,24 @@ export interface CreateExpensePayload {
   notes?: { html: string; text: string };
 }
 
+export interface PnLPropertyAmount {
+  pid?: string;
+  name: string;
+  amount: number;
+}
+
 export interface PnLSummary {
   period: { from: string; to: string };
   byCurrency: Array<{
     currency: string;
     income: {
       total: number;
-      byProperty: Array<{ propertyId: string; name: string; amount: number }>;
+      byProperty: PnLPropertyAmount[];
     };
     expenses: {
       total: number;
       byCategory: Array<{ category: string; amount: number }>;
-      byProperty: Array<{ propertyId: string; name: string; amount: number }>;
+      byProperty: PnLPropertyAmount[];
     };
     netIncome: number;
   }>;

@@ -99,7 +99,7 @@ export function useGenerateReport(cuid: string) {
         period: values.period,
         startDate: values.period === "custom" ? values.startDate : undefined,
         endDate: values.period === "custom" ? values.endDate : undefined,
-        propertyId: values.propertyId,
+        pid: values.pid,
         sections: ["executive_summary", ...values.sections],
         emailRecipients:
           values.emailRecipients && values.emailRecipients.length > 0
