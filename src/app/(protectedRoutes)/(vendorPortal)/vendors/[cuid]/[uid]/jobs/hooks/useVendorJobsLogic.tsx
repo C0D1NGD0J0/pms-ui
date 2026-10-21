@@ -18,7 +18,7 @@ export interface AssignmentRow {
   propertyAddress: string;
   technicianName: string;
   technicianEmail?: string;
-  technicianUserId?: string; // MongoDB _id of the assigned technician
+  technicianUid?: string;
   createdAt: string;
 }
 
@@ -27,26 +27,26 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
   const [statusFilter, setStatusFilter] = useState("");
 
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
-  const techSub = user?.sub;
+  const techUid = user?.uid;
 
   // Primary vendor: all org jobs; team member: only jobs assigned to them personally
   const queryParams = isPrimaryVendor
     ? { vendorUid: uid }
-    : { assignedTechnicianSub: techSub };
+    : { assignedTechnicianUid: techUid };
 
   const queryFn = isPrimaryVendor
     ? () =>
         maintenanceService.listRequests(cuid, { vendorUid: uid, limit: 100 })
     : () =>
         maintenanceService.listRequests(cuid, {
-          assignedTechnicianSub: techSub,
+          assignedTechnicianUid: techUid,
           limit: 100,
         });
 
   const { data, isLoading } = useQuery({
-    // For team members: delay until the auth store has resolved so techSub is defined
-    // and assignedTechnicianSub is actually sent in the request.
-    enabled: !!cuid && !!uid && (isPrimaryVendor || !!techSub),
+    // For team members: delay until the auth store has resolved so techUid is defined
+    // and assignedTechnicianUid is actually sent in the request.
+    enabled: !!cuid && !!uid && (isPrimaryVendor || !!techUid),
     queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, queryParams),
     queryFn,
   });
@@ -64,7 +64,7 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
           r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
         technicianName: r.assignedTechnician?.name ?? "",
         technicianEmail: r.assignedTechnician?.email,
-        technicianUserId: r.assignedTechnician?.userId,
+        technicianUid: r.assignedTechnician?.uid,
         createdAt: r.createdAt,
       })),
     [data]
@@ -74,14 +74,14 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
     // For team members, always guard client-side: only show MRs where they are
     // the assigned technician, regardless of what the backend returned.
     const scopedRows =
-      !isPrimaryVendor && techSub
-        ? allRows.filter((r) => r.technicianUserId === techSub)
+      !isPrimaryVendor && techUid
+        ? allRows.filter((r) => r.technicianUid === techUid)
         : allRows;
 
     return statusFilter
       ? scopedRows.filter((r) => r.status === statusFilter)
       : scopedRows;
-  }, [allRows, statusFilter, isPrimaryVendor, techSub]);
+  }, [allRows, statusFilter, isPrimaryVendor, techUid]);
 
   useTour(TourId.VENDOR_JOBS, { waitForSelector: ".page-header" });
 

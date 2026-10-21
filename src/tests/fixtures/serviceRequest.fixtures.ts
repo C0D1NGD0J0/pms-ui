@@ -31,7 +31,7 @@ const IDS = {
   vendorId: "user-vendor-001",
   pmId: "user-pm-001",
   staffId: "user-staff-001",
-  technicianId: "user-tech-001",
+  technicianUid: "TECHUID00001",
   invoiceId: "INV-2026-0042",
 };
 
@@ -456,7 +456,7 @@ export const SR_FIXTURES = {
     vendorName: "Joe's Plumbing & Heating",
     workOrder: WORK_ORDERS.pendingReview,
     assignedTechnician: {
-      userId: IDS.technicianId,
+      uid: IDS.technicianUid,
       name: "Mike Rivera",
       phone: "+1 (555) 234-5678",
       email: "mike@joesplumbing.com",
@@ -474,7 +474,7 @@ export const SR_FIXTURES = {
     vendorName: "Joe's Plumbing & Heating",
     workOrder: WORK_ORDERS.approved,
     assignedTechnician: {
-      userId: IDS.technicianId,
+      uid: IDS.technicianUid,
       name: "Mike Rivera",
       phone: "+1 (555) 234-5678",
       email: "mike@joesplumbing.com",

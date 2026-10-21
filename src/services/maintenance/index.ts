@@ -43,7 +43,7 @@ export interface RawMRListItem {
   } | null;
   workOrder?: { status?: string; estimatedCostInCents?: number };
   assignedTechnician?: {
-    userId?: string;
+    uid?: string;
     name: string;
     phone?: string;
     email?: string;
@@ -91,7 +91,7 @@ export interface MaintenanceFilters {
   limit?: number;
   search?: string; // matched against title and mruid on the server
   sort?: string; // e.g. "-createdAt"; whitelisted by the API
-  assignedTechnicianSub?: string; // MongoDB _id of technician; filters by assignedTechnician.userId
+  assignedTechnicianUid?: string; // user UID of the assigned technician
 }
 
 class MaintenanceService {
@@ -119,8 +119,8 @@ class MaintenanceService {
     if (filters?.limit) params.append("limit", filters.limit.toString());
     if (filters?.search) params.append("search", filters.search);
     if (filters?.sort) params.append("sort", filters.sort);
-    if (filters?.assignedTechnicianSub)
-      params.append("assignedTechnicianSub", filters.assignedTechnicianSub);
+    if (filters?.assignedTechnicianUid)
+      params.append("assignedTechnicianUid", filters.assignedTechnicianUid);
 
     const url = `${this.baseUrl}/${cuid}${params.toString() ? `?${params.toString()}` : ""}`;
     return axios.get<MaintenanceListResponse>(url);
@@ -204,7 +204,12 @@ class MaintenanceService {
     payload: {
       action: "accept" | "decline" | "abandon";
       reason?: string;
-      technician?: { name: string; phone?: string; email?: string };
+      technician?: {
+        name: string;
+        phone?: string;
+        email?: string;
+        uid?: string;
+      };
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/assignment`, payload, {

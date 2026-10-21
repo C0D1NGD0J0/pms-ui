@@ -1,5 +1,5 @@
 import React from "react";
-import { renderHook } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useVendorDashboardLogic } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/dashboard/hooks/useVendorDashboardLogic";
 
@@ -25,6 +25,15 @@ jest.mock(
     })),
   })
 );
+
+const mockListRequests = jest.fn();
+const mockGetStats = jest.fn();
+jest.mock("@services/maintenance", () => ({
+  maintenanceService: {
+    listRequests: (...args: unknown[]) => mockListRequests(...args),
+    getStats: (...args: unknown[]) => mockGetStats(...args),
+  },
+}));
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -256,5 +265,34 @@ describe("useVendorDashboardLogic", () => {
       wrapper: makeWrapper(),
     });
     expect(typeof result.current.setShowSetupModal).toBe("function");
+  });
+
+  // ── Team member scoping ────────────────────────────────────────────────────
+
+  it("scopes a team member's recent jobs by their uid, never their _id", async () => {
+    mockListRequests.mockResolvedValue({ success: true, data: { items: [] } });
+    mockGetStats.mockResolvedValue({ success: true, data: {} });
+    mockUseAuth.mockReturnValue({
+      user: {
+        uid: UID,
+        sub: "507f1f77bcf86cd799439011",
+        client: { cuid: CUID },
+        vendorInfo: { vuid: VUID, isPrimaryVendor: false },
+      },
+    });
+
+    renderHook(() => useVendorDashboardLogic(CUID, UID), {
+      wrapper: makeWrapper(),
+    });
+
+    await waitFor(() =>
+      expect(mockListRequests).toHaveBeenCalledWith(CUID, {
+        assignedTechnicianUid: UID,
+        limit: 5,
+      })
+    );
+    expect(JSON.stringify(mockListRequests.mock.calls)).not.toContain(
+      "507f1f77bcf86cd799439011"
+    );
   });
 });

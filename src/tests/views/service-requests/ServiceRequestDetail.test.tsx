@@ -337,6 +337,47 @@ describe("ServiceRequestDetail page", () => {
         expect(screen.getAllByText("Joe's Plumbing").length).toBeGreaterThan(0);
       });
     });
+
+    it("never displays the vendor's internal id when the name is missing", async () => {
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: {
+          ...assignedRequest,
+          vendorId: "665f1c2b9a1e4b0012345678",
+          vendorName: null,
+        },
+      });
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("Reassign")).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText("665f1c2b9a1e4b0012345678")
+      ).not.toBeInTheDocument();
+      expect(screen.getByText("Vendor")).toBeInTheDocument();
+    });
+
+    it("preselects the assigned vendor by vuid when reassigning", async () => {
+      const assignVendor = jest.fn();
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        assignVendor,
+        vendors: [{ value: "VUIDJOE00001", label: "Joe's Plumbing" }],
+        request: {
+          ...assignedRequest,
+          vendorId: "665f1c2b9a1e4b0012345678",
+          vendorVuid: "VUIDJOE00001",
+        },
+      });
+      renderPage();
+
+      fireEvent.click(await screen.findByText("Reassign"));
+      fireEvent.click(screen.getByRole("button", { name: "Assign" }));
+
+      expect(assignVendor).toHaveBeenCalledWith(
+        expect.objectContaining({ vendorId: "VUIDJOE00001" })
+      );
+    });
   });
 
   describe("PM action buttons", () => {

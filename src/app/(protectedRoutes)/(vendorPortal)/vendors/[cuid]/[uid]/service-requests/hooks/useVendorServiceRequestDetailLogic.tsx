@@ -36,7 +36,6 @@ export const buildTimeline = (r: MaintenanceRequest) =>
 
 interface VendorTeamMember {
   uid: string;
-  sub?: string; // MongoDB _id — used to populate assignedTechnician.userId
   firstName: string;
   lastName: string;
   isActive: boolean;
@@ -166,7 +165,7 @@ export function useVendorServiceRequestDetailLogic(
               ...(selectedTechMember.email && {
                 email: selectedTechMember.email,
               }),
-              ...(selectedTechMember.sub && { userId: selectedTechMember.sub }),
+              uid: selectedTechMember.uid,
             }
           : undefined,
       }),
@@ -339,8 +338,8 @@ export function useVendorServiceRequestDetailLogic(
   // specific technician assigned to this job.
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
   const isAssignedTechnician =
-    !!request?.assignedTechnician?.userId &&
-    request.assignedTechnician.userId === user?.sub;
+    !!request?.assignedTechnician?.uid &&
+    request.assignedTechnician.uid === user?.uid;
 
   /** Can create or resubmit a work order, and submit/update an invoice. */
   const canManageWO = isPrimaryVendor || isAssignedTechnician;

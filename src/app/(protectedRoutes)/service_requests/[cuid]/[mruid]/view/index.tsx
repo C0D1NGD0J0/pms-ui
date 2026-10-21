@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { PriorityBadge } from "@components/Badge";
@@ -208,6 +209,7 @@ export function ServiceRequestDetailView({
   isAcceptingAI,
   isDismissingAI,
 }: ServiceRequestDetailViewProps) {
+  const t = useTranslations();
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
     null
   );
@@ -586,7 +588,7 @@ export function ServiceRequestDetailView({
                           </div>
                           <div className="mr-person-card__info">
                             <p className="mr-person-card__name">
-                              {request.vendorName ?? request.vendorId}
+                              {request.vendorName || t("options.roles.vendor")}
                             </p>
                             <p className="mr-person-card__role">
                               Assigned{" "}
@@ -1011,7 +1013,7 @@ export function ServiceRequestDetailView({
 
       <SRAssignVendorModal
         isOpen={showAssignModal}
-        currentVendorId={request.vendorId}
+        currentVendorId={request.vendorVuid ?? undefined}
         vendorOptions={vendors}
         onClose={() => setShowAssignModal(false)}
         onSubmit={handleAssignVendor}

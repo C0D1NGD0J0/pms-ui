@@ -16,7 +16,7 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
   const vuid = user?.vendorInfo?.vuid ?? uid;
 
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
-  const techSub = user?.sub;
+  const techUid = user?.uid;
 
   const showPayoutBanner =
     user?.client?.vendorPayoutMode === "express" &&
@@ -42,14 +42,14 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
 
   // Team member: recent assignments for display only (5 items)
   const { data: myJobsData } = useQuery({
-    enabled: !isPrimaryVendor && !!cuid && !!techSub,
+    enabled: !isPrimaryVendor && !!cuid && !!techUid,
     queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, {
-      assignedTechnicianSub: techSub,
+      assignedTechnicianUid: techUid,
       limit: 5,
     }),
     queryFn: () =>
       maintenanceService.listRequests(cuid, {
-        assignedTechnicianSub: techSub,
+        assignedTechnicianUid: techUid,
         limit: 5,
       }),
   });

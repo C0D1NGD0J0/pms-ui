@@ -188,6 +188,7 @@ export interface MaintenanceRequest {
   // Server-populated display fields (present on detail response):
   tenantName?: string;
   vendorName?: string | null;
+  vendorVuid?: string | null; // assigned vendor's public id — preselects the assign modal
   propertyAddress?: string;
 }
 
@@ -249,7 +250,7 @@ export interface MaintenanceFilters {
 export type MRWorkOrderStatus = "pending_review" | "approved" | "rejected";
 
 export interface MRTechnician {
-  userId?: string;
+  uid?: string; // absent on requests accepted before technician uids were stored
   name: string;
   phone?: string;
   email?: string;
@@ -339,7 +340,7 @@ export interface AcceptAssignmentPayload {
     name: string;
     phone?: string;
     email?: string;
-    userId?: string; // MongoDB _id (sub) of the accepting team member
+    uid?: string; // user UID of the team member doing the work
   };
 }
 
