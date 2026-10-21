@@ -17,8 +17,8 @@ import {
 } from "@interfaces/payment.interface";
 
 export interface UsePaymentsListOptions {
-  /** Scopes the query to a specific tenant (tenant-portal usage). */
-  tenantId?: string;
+  /** Scopes the query to a specific tenant by user uid (tenant portal, PM tenant page). */
+  tenantUid?: string;
   /** Optional lease filter passed to the list endpoint. */
   luid?: string;
   /** Page size — defaults to 10. */
@@ -28,11 +28,11 @@ export interface UsePaymentsListOptions {
 /**
  * Shared payments-list hook used by both the PM portal and the tenant portal.
  *
- * When `tenantId` is supplied the list and stats queries are scoped to that
+ * When `tenantUid` is supplied the list and stats queries are scoped to that
  * tenant, the raw-string query-key prefix changes to `tenant-payments` so
  * caches stay isolated, and `payCharge` / `payingPytuid` are active.
  *
- * When `tenantId` is omitted the hook behaves like the old `usePayments` hook:
+ * When `tenantUid` is omitted the hook behaves like the old `usePayments` hook:
  * PM-scoped query keys, client-side search via `useTableFilter`, and the full
  * filter-options list.
  */
@@ -40,7 +40,7 @@ export function usePaymentsList(
   cuid: string,
   options: UsePaymentsListOptions = {}
 ) {
-  const { tenantId, luid, limit: limitOpt } = options;
+  const { tenantUid, luid, limit: limitOpt } = options;
 
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
@@ -48,7 +48,7 @@ export function usePaymentsList(
   const [limit] = useState(limitOpt ?? 10);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>(
-    tenantId ? "" : "all"
+    tenantUid ? "" : "all"
   );
   const [pendingReview, setPendingReview] = useState(false);
   const [payingPytuid, setPayingPytuid] = useState<string | null>(null);
@@ -63,22 +63,30 @@ export function usePaymentsList(
     const effectiveStatus =
       statusFilter && statusFilter !== "all" ? statusFilter : undefined;
     if (effectiveStatus) f.status = effectiveStatus;
-    if (tenantId) f.tenantId = tenantId;
+    if (tenantUid) f.tenantUid = tenantUid;
     if (luid) f.luid = luid;
     f.sortDirection = sortDirection;
     f.pendingReview = pendingReview || undefined;
     return f;
-  }, [page, limit, statusFilter, tenantId, luid, sortDirection, pendingReview]);
+  }, [
+    page,
+    limit,
+    statusFilter,
+    tenantUid,
+    luid,
+    sortDirection,
+    pendingReview,
+  ]);
 
   // ─── Query keys ──────────────────────────────────────────────────────────
   // Tenant portal uses its own key namespace so PM and tenant caches don't
   // collide when both are mounted in the same browser session.
-  const listKey = tenantId
+  const listKey = tenantUid
     ? ["tenant-payments", cuid, filters]
     : PAYMENT_QUERY_KEYS.getPayments(cuid, filters);
 
-  const statsKey = tenantId
-    ? ["tenant-payment-stats", cuid, tenantId]
+  const statsKey = tenantUid
+    ? ["tenant-payment-stats", cuid, tenantUid]
     : PAYMENT_QUERY_KEYS.getPaymentStats(cuid);
 
   // ─── Parallel queries ────────────────────────────────────────────────────
@@ -101,7 +109,7 @@ export function usePaymentsList(
       },
       {
         queryKey: statsKey,
-        queryFn: () => paymentService.getPaymentStats(cuid, tenantId),
+        queryFn: () => paymentService.getPaymentStats(cuid, tenantUid),
         enabled: !!cuid,
         // Override global refetchOnMount:false — the stats summary (pending/overdue
         // card values) must reflect new payments created by the PM since the last
@@ -121,7 +129,7 @@ export function usePaymentsList(
   useEvent(
     EventTypes.PAYMENT_UPDATED,
     useCallback(() => {
-      if (tenantId) {
+      if (tenantUid) {
         queryClient.invalidateQueries({
           queryKey: ["tenant-payments", cuid],
         });
@@ -136,7 +144,7 @@ export function usePaymentsList(
           queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
         });
       }
-    }, [queryClient, cuid, tenantId])
+    }, [queryClient, cuid, tenantUid])
   );
 
   // ─── Derived data ────────────────────────────────────────────────────────
@@ -227,7 +235,7 @@ export function usePaymentsList(
     mutationFn: (pytuid: string) => paymentService.payCharge(cuid, pytuid),
     onSuccess: () => {
       setPayingPytuid(null);
-      if (tenantId) {
+      if (tenantUid) {
         queryClient.invalidateQueries({ queryKey: ["tenant-payments", cuid] });
         queryClient.invalidateQueries({
           queryKey: ["tenant-payment-stats", cuid],
@@ -266,7 +274,7 @@ export function usePaymentsList(
       payChargeMutation.mutate(pytuid);
     },
 
-    [cuid, tenantId]
+    [cuid, tenantUid]
   );
 
   return {

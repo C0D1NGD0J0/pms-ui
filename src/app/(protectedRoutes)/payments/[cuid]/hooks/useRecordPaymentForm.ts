@@ -262,7 +262,7 @@ export const useRecordPaymentForm = (
       form.setFieldValue("leaseOrTenant", "");
       form.setFieldValue("propertyId", "");
       form.setFieldValue("unitId", "");
-      form.setFieldValue("tenantId", "");
+      form.setFieldValue("tenantUid", "");
       form.setFieldValue("pytuid", "");
     },
     [form]
@@ -384,8 +384,8 @@ export const useRecordPaymentForm = (
         const [, id] = (values.leaseOrTenant || "").split(":");
         formData.append("leaseId", id);
         const lease = leases.find((l: any) => l.luid === id);
-        if (lease?.tenant?.id) {
-          formData.append("tenantId", lease.tenant.id);
+        if (lease?.tenant?.uid) {
+          formData.append("tenantUid", lease.tenant.uid);
         }
       } else {
         // Property mode
@@ -395,8 +395,8 @@ export const useRecordPaymentForm = (
         if (values.unitId) {
           formData.append("unitId", values.unitId);
         }
-        if (values.tenantId) {
-          formData.append("tenantId", values.tenantId);
+        if (values.tenantUid) {
+          formData.append("tenantUid", values.tenantUid);
         }
       }
 

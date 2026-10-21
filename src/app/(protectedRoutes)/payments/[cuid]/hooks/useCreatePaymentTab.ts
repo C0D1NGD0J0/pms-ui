@@ -449,7 +449,7 @@ export const useCreatePaymentTab = (
         leaseId: id,
         dueDate: parsedDue.toISOString(),
       };
-      if (lease?.tenant?.id) payload.tenantId = lease.tenant.id;
+      if (lease?.tenant?.uid) payload.tenantUid = lease.tenant.uid;
 
       if (
         paymentType === PaymentRecordType.RENT ||

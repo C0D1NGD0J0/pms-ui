@@ -239,7 +239,7 @@ describe("Payment Service", () => {
 
       const paymentData = {
         leaseId: "lease_123",
-        tenantId: "tenant_123",
+        tenantUid: "tenant_123",
         paymentType: "rent",
         dueDate: "2024-02-01T00:00:00.000Z",
       };
@@ -272,7 +272,7 @@ describe("Payment Service", () => {
 
       const paymentData = {
         leaseId: "lease_123",
-        tenantId: "tenant_123",
+        tenantUid: "tenant_123",
         paymentType: "rent",
         dueDate: "2024-02-01T00:00:00.000Z",
         notes: "On-time payment",
@@ -302,7 +302,7 @@ describe("Payment Service", () => {
       await expect(
         paymentService.createRentPayment("test-cuid", {
           leaseId: "invalid_lease",
-          tenantId: "tenant_123",
+          tenantUid: "tenant_123",
           paymentType: "rent",
         })
       ).rejects.toEqual(mockError);
@@ -326,7 +326,7 @@ describe("Payment Service", () => {
 
       const formData = new FormData();
       formData.append("leaseId", "lease_123");
-      formData.append("tenantId", "tenant_123");
+      formData.append("tenantUid", "tenant_123");
       formData.append("paymentType", "rent");
       formData.append("paymentMethod", "cash");
       formData.append("amount", "150000");
@@ -368,7 +368,7 @@ describe("Payment Service", () => {
 
       const formData = new FormData();
       formData.append("leaseId", "lease_123");
-      formData.append("tenantId", "tenant_123");
+      formData.append("tenantUid", "tenant_123");
       formData.append("paymentType", "rent");
       formData.append("paymentMethod", "check");
       formData.append("amount", "150000");

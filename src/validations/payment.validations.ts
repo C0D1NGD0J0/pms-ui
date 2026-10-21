@@ -57,7 +57,7 @@ export const recordManualPaymentSchema = z.object({
   leaseOrTenant: z.string().optional(),
   propertyId: z.string().optional(),
   unitId: z.string().optional(),
-  tenantId: z.string().optional(),
+  tenantUid: z.string().optional(),
   paymentType: z.nativeEnum(PaymentRecordType, {
     required_error: "Payment type is required",
   }),
@@ -97,7 +97,7 @@ export const defaultRecordManualPaymentValues: RecordManualPaymentFormValues = {
   leaseOrTenant: "",
   propertyId: "",
   unitId: "",
-  tenantId: "",
+  tenantUid: "",
   paymentType: PaymentRecordType.RENT,
   paymentMethod: PaymentMethod.CASH,
   baseAmount: 0,

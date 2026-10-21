@@ -87,7 +87,7 @@ class PaymentService {
     cuid: string,
     data: {
       leaseId: string;
-      tenantId: string;
+      tenantUid: string;
       paymentType: string;
       dueDate?: string;
       daysLate?: number;
@@ -141,7 +141,7 @@ class PaymentService {
       searchTerm?: string;
       startDate?: string;
       endDate?: string;
-      tenantId?: string;
+      tenantUid?: string;
       luid?: string;
       maintenanceRequestUid?: string;
       sortDirection?: "asc" | "desc";
@@ -158,7 +158,7 @@ class PaymentService {
       queryParams.append("searchTerm", filters.searchTerm);
     if (filters?.startDate) queryParams.append("startDate", filters.startDate);
     if (filters?.endDate) queryParams.append("endDate", filters.endDate);
-    if (filters?.tenantId) queryParams.append("tenantId", filters.tenantId);
+    if (filters?.tenantUid) queryParams.append("tenantUid", filters.tenantUid);
     if (filters?.luid) queryParams.append("luid", filters.luid);
     if (filters?.maintenanceRequestUid)
       queryParams.append(
@@ -364,7 +364,7 @@ class PaymentService {
 
   async getPaymentStats(
     cuid: string,
-    tenantId?: string
+    tenantUid?: string
   ): Promise<{
     success: boolean;
     data: any;
@@ -372,7 +372,7 @@ class PaymentService {
     return axios.get<{
       success: boolean;
       data: any;
-    }>(`${this.baseUrl}/${cuid}/stats`, tenantId ? { tenantId } : undefined);
+    }>(`${this.baseUrl}/${cuid}/stats`, tenantUid ? { tenantUid } : undefined);
   }
 
   async getVendorEarnings(

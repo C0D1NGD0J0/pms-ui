@@ -80,7 +80,11 @@ describe("useRecordPaymentForm — settling open charges", () => {
       items: [
         {
           luid: "LUID-1",
-          tenant: { id: "tenant-user-1", fullName: "John Doe" },
+          tenant: {
+            id: "mongo-tenant-user-1",
+            uid: "TENANT-UID-1",
+            fullName: "John Doe",
+          },
           propertyAddress: "123 Main",
         },
       ],
@@ -152,6 +156,8 @@ describe("useRecordPaymentForm — settling open charges", () => {
     );
     const sent = getSentFormData();
     expect(sent.get("pytuid")).toBe("PYT-RENT-9");
+    expect(sent.get("tenantUid")).toBe("TENANT-UID-1");
+    expect(sent.get("tenantId")).toBeNull();
     expect(sent.get("status")).toBe("paid");
     expect(sent.get("baseAmount")).toBe("150000");
     expect(sent.get("period[month]")).toBe("9");
