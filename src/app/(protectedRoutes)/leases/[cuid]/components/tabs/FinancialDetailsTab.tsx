@@ -181,9 +181,9 @@ export const FinancialDetailsTab = ({
             }
             options={CURRENCY_OPTIONS}
             value={leaseForm.values.fees.currency || "USD"}
-            disabled={isLimitedEdit || !!leaseForm.values.property?.id}
+            disabled={isLimitedEdit || !!leaseForm.values.property?.pid}
           />
-          {leaseForm.values.property?.id && (
+          {leaseForm.values.property?.pid && (
             <span className="field-hint">
               Currency is determined by the property&apos;s country
             </span>

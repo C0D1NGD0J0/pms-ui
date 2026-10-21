@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 
 export interface AvailableTenant {
-  id: string;
+  uid: string;
   email: string;
   fullName: string;
   phoneNumber?: string;

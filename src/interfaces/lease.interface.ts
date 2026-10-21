@@ -44,10 +44,11 @@ export enum UtilityEnum {
   COOLING = "cooling",
 }
 
+// The lease form names the property, unit and manager by public ids (pid, unit puid, user uid)
 export interface LeaseProperty {
-  id: string;
+  pid: string;
   address?: string;
-  unitId?: string;
+  puid?: string;
   propertyType?: string;
   hasUnits?: boolean;
   managedBy?: string;
@@ -98,7 +99,7 @@ export interface RenewalOptions {
 }
 
 export interface LeaseTenantInfo {
-  id?: string;
+  uid?: string; // an existing tenant's user uid
   email?: string;
   firstName?: string;
   lastName?: string;
@@ -142,12 +143,12 @@ export interface LeaseFormValues {
 
 export const defaultLeaseFormValues: LeaseFormValues = {
   property: {
-    id: "",
+    pid: "",
     address: "",
-    unitId: "",
+    puid: "",
   },
   tenantInfo: {
-    id: "",
+    uid: "",
     email: "",
   },
   duration: {
@@ -232,7 +233,7 @@ export interface LeasePreviewRequest {
 }
 
 export interface LeaseableProperty {
-  id: string;
+  pid: string;
   name: string;
   address: string;
   propertyType: string;
@@ -242,7 +243,7 @@ export interface LeaseableProperty {
     currency?: string;
   };
   units?: {
-    id: string;
+    puid: string;
     unitNumber: string;
     status: string;
     financialInfo?: {
@@ -254,7 +255,7 @@ export interface LeaseableProperty {
 }
 
 export interface FilteredProperty {
-  id: string;
+  pid: string;
   name: string;
   propertyType: string;
   reason: string;
@@ -448,7 +449,12 @@ export interface LeaseDetailData {
     unitId?: string;
     address: { fullAddress: string };
     managedBy?: string;
+    // Public ids the edit form preselects and sends back
+    pid?: string | null;
+    puid?: string | null;
+    managedByUid?: string | null;
   };
+  tenantUid?: string | null;
   signingMethod: SigningMethodEnum;
   renewalOptions?: RenewalOptions;
   petPolicy?: PetPolicy;
@@ -662,7 +668,11 @@ export interface LeaseFinancialSummary {
 }
 
 // Lease Renewal Interfaces
+// Body of POST /leases/:cuid/:luid/lease_renewal. The renewal keeps the lease's property, unit
+// and tenant: their public ids are sent back from the renewal form data and checked by the API.
 export interface LeaseRenewalFormValues {
+  property?: Pick<LeaseProperty, "pid" | "puid" | "managedBy">;
+  tenantInfo?: Pick<LeaseTenantInfo, "uid">;
   duration: LeaseDuration;
   fees: LeaseFees;
   renewalOptions?: RenewalOptions & {
@@ -675,10 +685,6 @@ export interface LeaseRenewalFormValues {
   utilitiesIncluded?: UtilityEnum[];
   legalTerms?: string;
   internalNotes?: InternalNote[] | string; // TODO: Migrate to InternalNote[] format after UI update
-}
-
-export interface LeaseRenewalRequest extends LeaseRenewalFormValues {
-  previousLeaseId: string;
 }
 
 export interface LeaseRenewalResponse {
@@ -710,13 +716,19 @@ export interface RenewalMetadata {
     endDate: string;
     moveInDate: string;
   };
+  // Returned by GET /leases/:cuid/:luid/lease_renewal; public ids only
   renewalFormData: {
     property: {
-      id: string;
-      unitId: string;
+      pid: string;
+      puid: string; // "" when the lease is property-level
+      address: string;
+      managedBy: string; // the manager's user uid, "" when none
+    };
+    tenantInfo: {
+      uid: string;
     };
     tenant: {
-      id: string;
+      fullname: string;
     };
     duration: {
       startDate: string;

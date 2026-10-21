@@ -133,7 +133,7 @@ export function useLeaseFormManagement({
 
   const propertyOptions = useMemo(() => {
     return properties.map((property) => ({
-      value: property.id,
+      value: property.pid,
       label: `${property.name} - ${property.address}`,
       property,
     }));
@@ -143,7 +143,7 @@ export function useLeaseFormManagement({
     if (!selectedProperty || !selectedProperty.units) return [];
 
     return selectedProperty.units.map((unit) => ({
-      value: unit.id,
+      value: unit.puid,
       label: unit.unitNumber,
       unit,
     }));
@@ -153,7 +153,7 @@ export function useLeaseFormManagement({
     return [
       { value: "", label: "Select a tenant" },
       ...availableTenants.map((tenant) => ({
-        value: tenant.id,
+        value: tenant.uid,
         label: `${tenant.fullName} - ${tenant.email}`,
       })),
     ];
@@ -164,7 +164,7 @@ export function useLeaseFormManagement({
     return [
       { value: "", label: "No specific manager" },
       ...items.map((m) => ({
-        value: m.id || m._id,
+        value: m.uid,
         label: getPersonName(m),
       })),
     ];
@@ -176,14 +176,14 @@ export function useLeaseFormManagement({
 
       if (type === TENANT_SELECTION_TYPE.EXISTING) {
         leaseForm.setFieldValue("tenantInfo", {
-          id: "",
+          uid: "",
           email: undefined,
           firstName: undefined,
           lastName: undefined,
         });
       } else {
         leaseForm.setFieldValue("tenantInfo", {
-          id: undefined,
+          uid: undefined,
           email: "",
           firstName: "",
           lastName: "",
@@ -214,16 +214,17 @@ export function useLeaseFormManagement({
         actualField = field || name;
       }
 
-      if (actualField === "property.id" && typeof actualValue === "string") {
-        const property = properties.find((p) => p.id === actualValue);
+      if (actualField === "property.pid" && typeof actualValue === "string") {
+        const property = properties.find((p) => p.pid === actualValue);
         setSelectedProperty(property || null);
         if (property) {
           const hasUnits = property.units && property.units.length > 0;
           leaseForm.setFieldValue("property", {
-            id: property.id,
+            ...leaseForm.values.property,
+            pid: property.pid,
             address: property.address,
             propertyType: property.propertyType,
-            unitId: "",
+            puid: "",
             hasUnits,
           });
 
@@ -291,11 +292,10 @@ export function useLeaseFormManagement({
         leaseForm.setFieldValue(actualField as any, actualValue);
       }
 
-      if (
-        actualField === "property.unitId" &&
-        typeof actualValue === "string"
-      ) {
-        const unit = selectedProperty?.units?.find((u) => u.id === actualValue);
+      if (actualField === "property.puid" && typeof actualValue === "string") {
+        const unit = selectedProperty?.units?.find(
+          (u) => u.puid === actualValue
+        );
         if (unit?.financialInfo) {
           if (unit.financialInfo.rentAmount) {
             leaseForm.setFieldValue(
@@ -409,17 +409,17 @@ export function useLeaseFormManagement({
 
       switch (tabId) {
         case "property":
-          if (!values.property.id) return false;
+          if (!values.property.pid) return false;
           if (values.property.propertyType) {
             const requiresUnit =
               selectedProperty?.units && selectedProperty.units.length > 0;
-            if (requiresUnit && !values.property.unitId) return false;
+            if (requiresUnit && !values.property.puid) return false;
           }
           return true;
 
         case "tenant":
           const hasId =
-            values.tenantInfo.id && values.tenantInfo.id.trim() !== "";
+            values.tenantInfo.uid && values.tenantInfo.uid.trim() !== "";
           const hasEmail =
             values.tenantInfo.email && values.tenantInfo.email.trim() !== "";
           const hasFirstName =
@@ -476,9 +476,9 @@ export function useLeaseFormManagement({
         ...duplicateData,
       });
 
-      if (duplicateData.property?.id) {
+      if (duplicateData.property?.pid) {
         const property = properties.find(
-          (p) => p.id === duplicateData.property?.id
+          (p) => p.pid === duplicateData.property?.pid
         );
         setSelectedProperty(property || null);
       }
@@ -495,9 +495,9 @@ export function useLeaseFormManagement({
       const transformedData = transformLeaseForEdit(leaseDataResponse.lease);
 
       let propertyHasUnits = false;
-      if (transformedData.property?.id) {
+      if (transformedData.property?.pid) {
         const property = properties.find(
-          (p) => p.id === transformedData.property?.id
+          (p) => p.pid === transformedData.property?.pid
         );
         setSelectedProperty(property || null);
         propertyHasUnits = Boolean(
@@ -509,9 +509,9 @@ export function useLeaseFormManagement({
         ...defaultLeaseFormValues,
         ...transformedData,
         property: {
-          id: transformedData.property?.id || "",
+          pid: transformedData.property?.pid || "",
           address: transformedData.property?.address,
-          unitId: transformedData.property?.unitId,
+          puid: transformedData.property?.puid,
           propertyType: transformedData.property?.propertyType,
           managedBy: transformedData.property?.managedBy,
           hasUnits: propertyHasUnits,

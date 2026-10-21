@@ -74,22 +74,22 @@ export const TenantInfoTab = ({
         <div className="form-fields">
           <FormField
             error={{
-              msg: (leaseForm.errors["tenantInfo.id"] as string) || "",
-              touched: leaseForm.isTouched("tenantInfo.id"),
+              msg: (leaseForm.errors["tenantInfo.uid"] as string) || "",
+              touched: leaseForm.isTouched("tenantInfo.uid"),
             }}
           >
             <FormLabel htmlFor="tenantId" label={t("form.tenant")} required />
             <Select
               id="tenantId"
-              name="tenantInfo.id"
+              name="tenantInfo.uid"
               onChange={(
                 value: string | React.ChangeEvent<HTMLSelectElement>
-              ) => handleOnChange(value, "tenantInfo.id")}
+              ) => handleOnChange(value, "tenantInfo.uid")}
               options={tenantOptions}
               placeholder={
                 isLoadingTenants ? "Loading tenants..." : "Select tenant"
               }
-              value={leaseForm.values.tenantInfo.id || ""}
+              value={leaseForm.values.tenantInfo.uid || ""}
               disabled={isLoadingTenants || disableFields}
             />
           </FormField>

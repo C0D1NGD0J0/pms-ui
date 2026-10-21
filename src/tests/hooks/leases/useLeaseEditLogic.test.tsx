@@ -20,7 +20,7 @@ jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks", () => ({
       values: {
         type: "fixed",
         property: {
-          id: "prop-1",
+          pid: "prop-1",
           address: "123 Main St",
         },
         fees: { rentAmount: 2000 },
@@ -35,7 +35,7 @@ jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks", () => ({
     originalValues: {
       type: "fixed",
       property: {
-        id: "prop-1",
+        pid: "prop-1",
         address: "123 Main St",
       },
       fees: { rentAmount: 1500 },

@@ -123,8 +123,8 @@ describe("useLeaseDuplication", () => {
     expect(result.current.duplicateSource).toBe("Lease #L-001");
     expect(result.current.duplicateData?.fees?.rentAmount).toBe(250000);
     expect(result.current.duplicateData?.fees?.currency).toBe("USD");
-    expect(result.current.duplicateData?.property?.id).toBe("");
-    expect(result.current.duplicateData?.property?.unitId).toBe("");
+    expect(result.current.duplicateData?.property?.pid).toBe("");
+    expect(result.current.duplicateData?.property?.puid).toBe("");
     expect(result.current.isDuplicating).toBe(false);
   });
 
@@ -196,10 +196,10 @@ describe("useLeaseDuplication", () => {
       expect(result.current.duplicateData).not.toBe(null);
     });
 
-    expect(result.current.duplicateData?.property?.id).toBe("");
-    expect(result.current.duplicateData?.property?.unitId).toBe("");
+    expect(result.current.duplicateData?.property?.pid).toBe("");
+    expect(result.current.duplicateData?.property?.puid).toBe("");
     expect(result.current.duplicateData?.tenantInfo).toEqual({
-      id: "",
+      uid: "",
       email: "",
       firstName: "",
       lastName: "",

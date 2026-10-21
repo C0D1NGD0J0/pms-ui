@@ -216,8 +216,8 @@ describe.skip("useLeaseFormBase", () => {
       type: "fixed_term",
       templateType: "standard",
       property: {
-        id: "",
-        unitId: "",
+        pid: "",
+        puid: "",
         address: "",
       },
     };

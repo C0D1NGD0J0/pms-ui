@@ -78,7 +78,7 @@ export const PropertySelectionTab = ({
             </p>
             <ul>
               {visibleFiltered.map((prop) => (
-                <li key={prop.id}>
+                <li key={prop.pid}>
                   <strong>{prop.name}</strong> ({prop.propertyType})
                 </li>
               ))}
@@ -110,51 +110,51 @@ export const PropertySelectionTab = ({
       <div className="form-fields">
         <FormField
           error={{
-            msg: (leaseForm.errors["property.id"] as string) || "",
-            touched: leaseForm.isTouched("property.id"),
+            msg: (leaseForm.errors["property.pid"] as string) || "",
+            touched: leaseForm.isTouched("property.pid"),
           }}
         >
           <FormLabel htmlFor="property" label="Property" required />
           <Select
             id="property"
-            name="property.id"
+            name="property.pid"
             onChange={(
               value: string | React.ChangeEvent<HTMLSelectElement>
             ) => {
-              handleOnChange(value, "property.id");
+              handleOnChange(value, "property.pid");
             }}
             options={propertyOptions}
             placeholder={
               isLoading ? "Loading properties..." : "Select property"
             }
-            value={leaseForm.values.property.id}
+            value={leaseForm.values.property.pid}
             disabled={isLoading || isLimitedEdit}
             searchable={true}
           />
         </FormField>
       </div>
 
-      {hasUnits && leaseForm.values.property.id && (
+      {hasUnits && leaseForm.values.property.pid && (
         <div className="form-fields">
           <FormField
             error={{
-              msg: (leaseForm.errors["property.unitId"] as string) || "",
-              touched: leaseForm.isTouched("property.unitId"),
+              msg: (leaseForm.errors["property.puid"] as string) || "",
+              touched: leaseForm.isTouched("property.puid"),
             }}
           >
             <FormLabel htmlFor="unit" label="Unit" required />
             <Select
               id="unit"
-              name="property.unitId"
+              name="property.puid"
               onChange={(
                 value: string | React.ChangeEvent<HTMLSelectElement>
               ) => {
-                handleOnChange(value, "property.unitId");
+                handleOnChange(value, "property.puid");
               }}
               options={unitOptions}
               placeholder="Select unit"
               disabled={isLoading || isLimitedEdit}
-              value={leaseForm.values.property.unitId || ""}
+              value={leaseForm.values.property.puid || ""}
               searchable={unitOptions.length > 5}
             />
           </FormField>

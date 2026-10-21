@@ -5,6 +5,7 @@ import {
 import {
   transformLeaseForDuplication,
   transformPetPolicyForForm,
+  buildLeaseRenewalPayload,
   transformLeaseForEdit,
 } from "@utils/leaseHelpers";
 
@@ -113,8 +114,8 @@ describe("transformLeaseForDuplication", () => {
     const result = transformLeaseForDuplication(mockLeaseData);
 
     expect(result.property).toEqual({
-      id: "",
-      unitId: "",
+      pid: "",
+      puid: "",
       address: "",
     });
   });
@@ -123,7 +124,7 @@ describe("transformLeaseForDuplication", () => {
     const result = transformLeaseForDuplication(mockLeaseData);
 
     expect(result.tenantInfo).toEqual({
-      id: "",
+      uid: "",
       email: "",
       firstName: "",
       lastName: "",
@@ -230,5 +231,112 @@ describe("transformLeaseForEdit pet policy", () => {
 
     expect(result.petPolicy?.deposit).toBe(300);
     expect(result.petPolicy?.monthlyFee).toBe(20);
+  });
+});
+
+describe("transformLeaseForEdit public ids", () => {
+  it("prefills the property, unit, manager and tenant from their public ids", () => {
+    const result = transformLeaseForEdit({
+      // ObjectId refs stay internal; the form only uses the public ids beside them
+      property: {
+        id: "507f1f77bcf86cd799439011",
+        unitId: "507f1f77bcf86cd799439012",
+        managedBy: "507f1f77bcf86cd799439013",
+        pid: "PROPERTY0001",
+        puid: "UNIT00000001",
+        managedByUid: "MANAGER00001",
+        address: { fullAddress: "1 Main" },
+      },
+      tenantUid: "TENANT000001",
+      fees: { rentAmount: 100000, securityDeposit: 0, currency: "USD" },
+      duration: {},
+    } as any);
+
+    expect(result.property).toMatchObject({
+      pid: "PROPERTY0001",
+      puid: "UNIT00000001",
+      managedBy: "MANAGER00001",
+    });
+    expect(result.tenantInfo?.uid).toBe("TENANT000001");
+  });
+
+  it("leaves the tenant blank while the lease points at a pending invitation", () => {
+    const result = transformLeaseForEdit({
+      property: { pid: "PROPERTY0001", address: { fullAddress: "1 Main" } },
+      tenantUid: null,
+      fees: { rentAmount: 100000, securityDeposit: 0, currency: "USD" },
+      duration: {},
+    } as any);
+
+    expect(result.tenantInfo).toEqual(defaultLeaseFormValues.tenantInfo);
+    expect(result.property?.puid).toBe("");
+  });
+});
+
+describe("buildLeaseRenewalPayload", () => {
+  // Shape of GET /leases/:cuid/:luid/lease_renewal (the renewal form's initial values)
+  const renewalFormData = {
+    property: {
+      pid: "PROPERTY0001",
+      puid: "UNIT00000001",
+      address: "1 Main St",
+      managedBy: "MANAGER00001",
+    },
+    tenantInfo: { uid: "TENANT000001" },
+    tenant: { fullname: "Ada Lovelace" },
+    duration: {
+      startDate: "2027-01-01",
+      endDate: "2027-12-31",
+      moveInDate: "2027-01-01",
+    },
+    fees: { rentAmount: 1600, currency: "USD", rentDueDay: 1 },
+    type: "fixed_term",
+    signingMethod: "electronic",
+    status: "active",
+    leaseNumber: "L-2026-001",
+    renewalOptions: { autoRenew: false, renewalTermMonths: 12 },
+    petPolicy: { allowed: false },
+    utilitiesIncluded: ["water"],
+    coTenants: [],
+    legalTerms: "",
+  } as any;
+
+  it("sends the lease's public ids back with the renewal terms", () => {
+    const payload = buildLeaseRenewalPayload(renewalFormData);
+
+    expect(payload.property).toEqual({
+      pid: "PROPERTY0001",
+      puid: "UNIT00000001",
+      managedBy: "MANAGER00001",
+    });
+    expect(payload.tenantInfo).toEqual({ uid: "TENANT000001" });
+    expect(payload.duration).toEqual(renewalFormData.duration);
+    expect(payload.fees).toEqual(renewalFormData.fees);
+  });
+
+  it("never sends ObjectId refs or read-only lease fields", () => {
+    const payload = buildLeaseRenewalPayload({
+      ...renewalFormData,
+      property: { ...renewalFormData.property, id: "507f1f77bcf86cd799439011" },
+    });
+
+    expect(payload.property).not.toHaveProperty("id");
+    expect(payload.property).not.toHaveProperty("unitId");
+    for (const field of ["tenant", "type", "status", "leaseNumber"]) {
+      expect(payload).not.toHaveProperty(field);
+    }
+  });
+
+  it("omits a blank unit and manager", () => {
+    const payload = buildLeaseRenewalPayload({
+      ...renewalFormData,
+      property: { pid: "PROPERTY0001", puid: "", managedBy: "", address: "" },
+    });
+
+    expect(payload.property).toEqual({
+      pid: "PROPERTY0001",
+      puid: undefined,
+      managedBy: undefined,
+    });
   });
 });
