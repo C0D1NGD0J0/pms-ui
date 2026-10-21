@@ -980,7 +980,14 @@
       "currentTerm": "Terme actuel",
       "monthlyRent": "Loyer mensuel",
       "securityDeposit": "Dépôt de garantie",
-      "leaseType": "Type de bail"
+      "leaseType": "Type de bail",
+      "reviewTitle": "Examiner le renouvellement",
+      "reviewNotice": "Ce brouillon de renouvellement est prêt à être examiné. Approuvez-le pour générer le contrat et le préparer pour la signature.",
+      "approveRenewal": "Approuver le renouvellement",
+      "approving": "Approbation...",
+      "approvedTitle": "Renouvellement approuvé",
+      "approvedMessage": "Le renouvellement est approuvé et en cours de préparation pour la signature.",
+      "approveFailed": "Échec de l'approbation du renouvellement."
     }
   },
   "payments": {

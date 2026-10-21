@@ -1193,7 +1193,14 @@
       "currentTerm": "Current Term",
       "monthlyRent": "Monthly Rent",
       "securityDeposit": "Security Deposit",
-      "leaseType": "Lease Type"
+      "leaseType": "Lease Type",
+      "reviewTitle": "Review Renewal",
+      "reviewNotice": "This renewal draft is ready for review. Approve it to generate the agreement and prepare it for signature.",
+      "approveRenewal": "Approve Renewal",
+      "approving": "Approving...",
+      "approvedTitle": "Renewal Approved",
+      "approvedMessage": "The renewal is approved and being prepared for signature.",
+      "approveFailed": "Failed to approve the renewal."
     },
     "additionalTerms": {
       "includeManagementFee": "Include Management Fee",
