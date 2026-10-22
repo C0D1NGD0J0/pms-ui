@@ -80,7 +80,7 @@ export function useGenerateReport(cuid: string) {
         openNotification(
           "error",
           t("generationFailed"),
-          reportStatus.failedReason || t("generationFailedDesc")
+          t("generationFailedDesc")
         );
       }
     }

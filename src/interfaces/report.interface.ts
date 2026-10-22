@@ -46,7 +46,6 @@ export interface IReportListItem {
   sections: ReportSection[];
   emailRecipients?: string[];
   pid?: string;
-  failedReason?: string;
   aiSummary?: string;
   createdAt: string;
   completedAt?: string;
