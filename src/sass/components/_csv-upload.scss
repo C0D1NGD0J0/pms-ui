@@ -423,9 +423,11 @@
   overflow-y: auto;
   overflow-x: hidden;
 
+  // minmax(0, …): a long cell (e.g. a field label in the select) can't widen its track,
+  // so the header and every row keep the same columns
   &__header {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
     gap: $space-md;
     padding: $space-sm $space-md;
     background-color: themeColor("off-white");
@@ -442,7 +444,7 @@
 
   &__row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
     gap: $space-md;
     align-items: center;
     padding: $space-sm $space-md;
@@ -451,6 +453,10 @@
 
     &:first-child {
       border-top: none;
+    }
+
+    .custom-select-wrapper {
+      min-width: 0;
     }
   }
 
@@ -591,6 +597,33 @@
 
   &__errors {
     margin-top: $space-lg;
+  }
+
+  // Imported properties still need ownership checks before they can be leased
+  &__leasing {
+    @include flex(row, flex-start, flex-start, $space-sm);
+    margin-top: $space-lg;
+    padding: $space-md;
+    text-align: left;
+    background-color: themeColor("warning", 0.12);
+    border: 1px solid themeColor("warning");
+    @include border-radius($border-radius-md);
+
+    i {
+      flex-shrink: 0;
+      font-size: $fs-lg;
+      color: themeColor("warning");
+    }
+
+    strong {
+      display: block;
+      font-size: $fs-sm;
+    }
+
+    p {
+      margin: $space-xs 0 0;
+      font-size: $fs-sm;
+    }
   }
 }
 

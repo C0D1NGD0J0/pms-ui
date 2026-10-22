@@ -1,16 +1,20 @@
 import { userService } from "@services/users";
+import { vendorService } from "@services/vendors";
 import { useNotification } from "@hooks/useNotification";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import {
   useReconnectVendor,
   useRemoveVendor,
+  useUpdateVendor,
 } from "@app/(protectedRoutes)/users/[cuid]/vendors/hooks/vendorHooks";
 
 jest.mock("@services/users");
+jest.mock("@services/vendors");
 jest.mock("@hooks/useNotification");
 
 const mockedUserService = userService as jest.Mocked<typeof userService>;
+const mockedVendorService = vendorService as jest.Mocked<typeof vendorService>;
 const mockedUseNotification = useNotification as jest.MockedFunction<
   typeof useNotification
 >;
@@ -293,6 +297,28 @@ describe("Vendor Hooks", () => {
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       expect(invalidateQueriesSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe("useUpdateVendor", () => {
+    it("patches the vendor by its vuid and never touches the user endpoints", async () => {
+      const mockVuid = "VUID00000001";
+      mockedVendorService.updateVendor.mockResolvedValue({ success: true });
+
+      const { result } = renderHook(() => useUpdateVendor(mockCuid, mockVuid), {
+        wrapper,
+      });
+
+      result.current.mutate({ companyName: "Fix-It Co" });
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+      expect(mockedVendorService.updateVendor).toHaveBeenCalledWith(
+        mockCuid,
+        mockVuid,
+        { companyName: "Fix-It Co" }
+      );
+      expect(mockedUserService.removeUser).not.toHaveBeenCalled();
     });
   });
 });

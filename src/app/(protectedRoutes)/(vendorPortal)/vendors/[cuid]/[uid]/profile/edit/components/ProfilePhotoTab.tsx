@@ -3,16 +3,21 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { FileInput } from "@components/FormElements";
+import { UploadStatusBadge } from "@components/Badge";
+import { PendingMediaStatus } from "@store/pendingMedia.store";
 import { FormSection } from "@components/FormLayout/formSection";
 
 interface VendorProfilePhotoTabProps {
   currentAvatarUrl?: string;
   onFileChange: (file: File | null) => void;
+  /** Set while the picked photo is being saved with the profile. */
+  uploadStatus?: PendingMediaStatus;
 }
 
 export const VendorProfilePhotoTab: React.FC<VendorProfilePhotoTabProps> = ({
   currentAvatarUrl,
   onFileChange,
+  uploadStatus,
 }) => {
   const [imageError, setImageError] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -28,8 +33,8 @@ export const VendorProfilePhotoTab: React.FC<VendorProfilePhotoTabProps> = ({
         setImageError(true);
         return;
       }
-      const previewUrl = URL.createObjectURL(file);
-      setImagePreview(previewUrl);
+      // The preview stays local — only the file is sent with the profile
+      setImagePreview(URL.createObjectURL(file));
       setImageError(false);
       onFileChange(file);
     } else {
@@ -69,6 +74,7 @@ export const VendorProfilePhotoTab: React.FC<VendorProfilePhotoTabProps> = ({
               onLoad={() => setImageError(false)}
             />
           </div>
+          {uploadStatus && <UploadStatusBadge status={uploadStatus} />}
           <div className="profile-photo-tab__upload">
             <FileInput
               accept="image/*"

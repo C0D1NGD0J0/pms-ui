@@ -6,8 +6,14 @@ import { stripHtml } from "@utils/helpers";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@utils/dateFormatter";
 import { TimelineItem } from "@components/Timeline/Timeline";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useInspectionRoomState } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
+import {
+  mergeSavedInspectionMedia,
+  getInspectionMediaFiles,
+  getSavedInspectionRooms,
+} from "@components/Inspection/inspectionMedia";
 import {
   InspectionStatus,
   ConditionRating,
@@ -94,7 +100,16 @@ export function useTenantInspectionDetailLogic({
   const { form: disputeForm, canSubmitResponse } = useTenantDisputeForm();
 
   // ─── Room state (shared with PM edit hook) ────────────────────────────
-  const roomState = useInspectionRoomState({ inspection });
+  // Seeds the inspection cache with the saved room media and refetches it (and the list)
+  const inspectionMedia = useOptimisticMedia({
+    queryKey: ["inspection", cuid, iuid],
+    mergeSaved: mergeSavedInspectionMedia,
+    invalidateKeys: [["tenant-inspections", cuid]],
+  });
+  const roomState = useInspectionRoomState({
+    inspection,
+    pendingMedia: inspectionMedia.pendingMedia,
+  });
 
   // ─── Derived display values ───────────────────────────────────────────
   const isFillMode = mode === "move_in_fill" || mode === "move_out_fill";
@@ -197,21 +212,28 @@ export function useTenantInspectionDetailLogic({
     };
   };
 
-  const handleSaveDraft = () => {
+  // Saves the draft with the picked files, showing them as uploading until it settles
+  const saveDraftWithMedia = async () => {
     const mediaFiles = roomState.getPendingFiles();
-    saveDraftMutation.mutate(
-      {
-        iuid,
-        data: buildSaveData(),
-        mediaFiles: mediaFiles.length > 0 ? mediaFiles : undefined,
-      },
-      {
-        onSuccess: () => {
-          roomState.clearPendingFiles();
-          roomState.clearRemovedMedia();
-        },
-      }
+    const result = await inspectionMedia.upload(
+      getInspectionMediaFiles(mediaFiles),
+      () =>
+        saveDraftMutation.mutateAsync({
+          iuid,
+          data: buildSaveData(),
+          mediaFiles: mediaFiles.length > 0 ? mediaFiles : undefined,
+        })
     );
+    roomState.applySavedRooms(getSavedInspectionRooms(result));
+    roomState.clearPendingFiles();
+    roomState.clearRemovedMedia();
+    return result;
+  };
+
+  const handleSaveDraft = () => {
+    saveDraftWithMedia().catch(() => {
+      // Error already handled by saveDraftMutation onError
+    });
   };
 
   const handleSubmitMoveIn = () => {
@@ -219,27 +241,20 @@ export function useTenantInspectionDetailLogic({
 
     const mediaFiles = roomState.getPendingFiles();
     if (mediaFiles.length > 0) {
-      saveDraftMutation.mutate(
-        {
-          iuid,
-          data: buildSaveData(),
-          mediaFiles,
-        },
-        {
-          onSuccess: () => {
-            roomState.clearPendingFiles();
-            roomState.clearRemovedMedia();
-            submitMutation.mutate(
-              { iuid },
-              {
-                onSuccess: () => {
-                  router.push(`/tenants/${cuid}/${uid}/inspections`);
-                },
-              }
-            );
-          },
-        }
-      );
+      saveDraftWithMedia()
+        .then(() =>
+          submitMutation.mutate(
+            { iuid },
+            {
+              onSuccess: () => {
+                router.push(`/tenants/${cuid}/${uid}/inspections`);
+              },
+            }
+          )
+        )
+        .catch(() => {
+          // Error already handled by saveDraftMutation onError
+        });
     } else {
       submitMutation.mutate(
         { iuid },

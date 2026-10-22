@@ -75,21 +75,18 @@ export function useTenantDashboardLogic({
   const totalMonthlyRent =
     financialSummary?.rentAmountRaw ?? activeLease?.rentAmount ?? 0;
 
-  const tenantMongoId = tenant?.profile?.id;
-
+  // The API scopes a tenant's payment list to their own payments, so no tenant filter is sent
   const { data: actionablePaymentsData } = useQuery({
-    enabled: !!cuid && !!activeLease && !!tenantMongoId,
+    enabled: !!cuid && !!activeLease,
     queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
       status: "pending,overdue,failed",
       limit: 1,
-      tenantId: tenantMongoId,
       sortDirection: "asc",
     }),
     queryFn: () =>
       paymentService.listPayments(cuid, {
         status: "pending,overdue,failed",
         limit: 1,
-        tenantId: tenantMongoId!,
         sortDirection: "asc",
       }),
   });
@@ -121,14 +118,13 @@ export function useTenantDashboardLogic({
         queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
           status: "pending,overdue,failed",
           limit: 1,
-          tenantId: tenantMongoId,
         }),
       });
       // Refresh tenant metrics (Total Rent Paid, On-Time Rate, etc.)
       queryClient.invalidateQueries({
         queryKey: USER_QUERY_KEYS.getClientTenant(cuid, uid),
       });
-    }, [queryClient, cuid, uid, tenantMongoId])
+    }, [queryClient, cuid, uid])
   );
 
   useEvent(

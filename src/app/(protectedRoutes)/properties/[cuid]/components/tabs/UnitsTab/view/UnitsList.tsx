@@ -14,13 +14,14 @@ interface Option {
 
 interface Props {
   units: UnitFormValues[];
+  // Every unit on the property, including pages not loaded yet
+  totalCount?: number;
   currentUnit: UnitFormValues | null;
   onSelect: (unit: UnitFormValues) => void;
   validateUnit: (unit: UnitFormValues) => { isValid: boolean };
   hasUnsavedChanges: (unit: UnitFormValues) => boolean;
   canAddUnit: boolean;
   onAddUnit: () => void;
-  onImportCsv: () => void;
   hasNextPage?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -32,13 +33,13 @@ interface Props {
 
 export function UnitsList({
   units,
+  totalCount,
   currentUnit,
   onSelect,
   validateUnit,
   hasUnsavedChanges,
   canAddUnit,
   onAddUnit,
-  onImportCsv,
   hasNextPage,
   isLoadingMore,
   onLoadMore,
@@ -68,26 +69,18 @@ export function UnitsList({
       <div className="units-list__header">
         <h4 className="units-list__title">
           {t("listTitle")}
-          <span className="units-list__count">{units.length}</span>
+          <span className="units-list__count">
+            {totalCount ?? units.length}
+          </span>
         </h4>
-        <div className="units-list__actions">
-          <Button
-            type="button"
-            label={t("importCsv")}
-            className="btn btn-default btn-sm"
-            icon={<Icon name="bx-upload" />}
-            disabled={!canAddUnit}
-            onClick={onImportCsv}
-          />
-          <Button
-            type="button"
-            label={t("addUnit")}
-            className="btn btn-primary btn-sm"
-            icon={<Icon name="bx-plus" />}
-            disabled={!canAddUnit}
-            onClick={onAddUnit}
-          />
-        </div>
+        <Button
+          type="button"
+          label={t("addUnit")}
+          className="btn btn-primary btn-sm"
+          icon={<Icon name="bx-plus" />}
+          disabled={!canAddUnit}
+          onClick={onAddUnit}
+        />
       </div>
 
       {numberingOptions.length > 0 && (

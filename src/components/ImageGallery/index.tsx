@@ -3,8 +3,11 @@
 import Image from "next/image";
 import { Icon } from "@components/Icon";
 import React, { useState } from "react";
+import { UploadStatusBadge } from "@components/Badge";
 import { MediaLightbox } from "@components/MediaLightbox";
+import { PendingMediaItem } from "@store/pendingMedia.store";
 import { IPropertyDocument } from "@interfaces/property.interface";
+import { pendingMediaToMediaItems } from "@hooks/useOptimisticMedia";
 
 export interface MediaItem {
   url: string;
@@ -15,6 +18,8 @@ export interface MediaItem {
   uploadedAt?: string;
   uploadedBy?: string;
   _id?: string;
+  /** Set on files still being saved (see useOptimisticMedia). */
+  uploadStatus?: PendingMediaItem["status"];
 }
 
 export interface PropertyImage {
@@ -25,14 +30,24 @@ export interface PropertyImage {
 export interface PropertyGalleryProps {
   images?: IPropertyDocument["images"];
   mediaItems?: MediaItem[];
+  /** Files still being saved — appended after the saved media with their upload status. */
+  pendingMedia?: PendingMediaItem[];
   title?: string;
   layout?: "sidebar" | "grid";
 }
 
-/** Presigned URLs contain query params — skip Next.js image optimizer for those. */
+/**
+ * Presigned URLs contain query params and local previews are blob: URLs — skip the
+ * Next.js image optimizer for both.
+ */
 function isPresignedUrl(url: string): boolean {
-  return url.includes("X-Amz-") || url.includes("x-amz-");
+  return (
+    url.startsWith("blob:") || url.includes("X-Amz-") || url.includes("x-amz-")
+  );
 }
+
+const uploadStateClass = (item: MediaItem) =>
+  item.uploadStatus ? `is-${item.uploadStatus}` : "";
 
 function toMediaItems(
   images: IPropertyDocument["images"] | undefined
@@ -48,19 +63,23 @@ function toMediaItems(
 export function ImageGallery({
   images,
   mediaItems,
+  pendingMedia,
   title,
   layout = "sidebar",
 }: PropertyGalleryProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
-  const items: MediaItem[] = mediaItems ?? toMediaItems(images);
+  const items: MediaItem[] = [
+    ...(mediaItems ?? toMediaItems(images)),
+    ...pendingMediaToMediaItems(pendingMedia),
+  ];
 
   if (!items || items.length === 0) return null;
 
   // ── Sidebar layout (original behaviour) ──────────────────────────────────
   if (layout === "sidebar") {
-    const activeItem = items[activeImageIndex];
+    const activeItem = items[activeImageIndex] ?? items[0];
     const isVideo = activeItem.type === "video";
 
     return (
@@ -68,7 +87,7 @@ export function ImageGallery({
         {title && <h4>{title}</h4>}
         <div className="sidebar-gallery">
           <div
-            className="sidebar-gallery-main"
+            className={`sidebar-gallery-main ${uploadStateClass(activeItem)}`}
             role="button"
             tabIndex={0}
             style={{ cursor: "pointer" }}
@@ -97,13 +116,18 @@ export function ImageGallery({
                 unoptimized={isPresignedUrl(activeItem.url)}
               />
             )}
+            {activeItem.uploadStatus && (
+              <div className="media-upload-overlay">
+                <UploadStatusBadge status={activeItem.uploadStatus} />
+              </div>
+            )}
           </div>
           {items.length > 1 && (
             <div className="sidebar-gallery-thumbnails">
               {items.map((item, index) => (
                 <div
                   key={index}
-                  className={`sidebar-thumbnail ${index === activeImageIndex ? "active" : ""} ${item.type === "video" ? "sr-gallery-thumb-video" : ""}`}
+                  className={`sidebar-thumbnail ${index === activeImageIndex ? "active" : ""} ${item.type === "video" ? "sr-gallery-thumb-video" : ""} ${uploadStateClass(item)}`}
                   onClick={() => setActiveImageIndex(index)}
                 >
                   {item.type === "video" ? (
@@ -155,7 +179,7 @@ export function ImageGallery({
           {items.map((item, idx) => (
             <div
               key={idx}
-              className="media-gallery__thumb"
+              className={`media-gallery__thumb ${uploadStateClass(item)}`}
               role="button"
               tabIndex={0}
               aria-label={item.filename ?? `Media ${idx + 1}`}
@@ -179,6 +203,11 @@ export function ImageGallery({
                     style={{ objectFit: "cover" }}
                     unoptimized={isPresignedUrl(item.url)}
                   />
+                </div>
+              )}
+              {item.uploadStatus && (
+                <div className="media-upload-overlay">
+                  <UploadStatusBadge status={item.uploadStatus} />
                 </div>
               )}
             </div>

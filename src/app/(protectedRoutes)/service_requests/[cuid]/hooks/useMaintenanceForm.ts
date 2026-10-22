@@ -3,20 +3,32 @@ import { useRouter } from "next/navigation";
 import { propertyService } from "@services/property";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { propertyUnitService } from "@services/propertyUnit";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
   maintenanceCreateSchema,
 } from "@validations/maintenanceRequest.validations";
 
+import { getRequestMediaKey } from "../utils/maintenanceMedia";
+
 export type { MaintenanceCreateFormValues };
 
 export function useMaintenanceForm(cuid: string) {
   const router = useRouter();
   const { openNotification } = useNotification();
+  // A new request has no cached detail yet — the detail page fetches it on mount
+  const requestMedia = useOptimisticMedia({
+    queryKey: getRequestMediaKey(cuid),
+    invalidateKeys: [
+      MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      MAINTENANCE_QUERY_KEYS.getStats(cuid),
+    ],
+  });
 
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,
@@ -122,7 +134,13 @@ export function useMaintenanceForm(cuid: string) {
   const handleSubmit = (mediaFiles?: File[]) => {
     const validation = form.validate();
     if (!validation.hasErrors) {
-      mutation.mutate({ values: form.values, mediaFiles });
+      requestMedia
+        .upload(mediaFiles ?? [], () =>
+          mutation.mutateAsync({ values: form.values, mediaFiles })
+        )
+        .catch(() => {
+          // Error already handled by mutation onError
+        });
     }
   };
 
@@ -130,6 +148,7 @@ export function useMaintenanceForm(cuid: string) {
     form,
     handleSubmit,
     isSubmitting: mutation.isPending,
+    requestMedia,
     propertyOptions,
     unitOptions,
     showUnitField,

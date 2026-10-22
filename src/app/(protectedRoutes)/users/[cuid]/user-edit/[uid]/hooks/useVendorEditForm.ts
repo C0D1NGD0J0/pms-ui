@@ -79,11 +79,17 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
 
   const updateVendorMutation = useUpdateVendor(cuid, uid);
 
+  // The route carries the vendor's vuid; the profile belongs to its primary account holder
+  const primaryUserUid = vendor?.profile?.uid ?? "";
+
   const updateProfileMutation = useMutation({
-    mutationFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    mutationFn: (data: any) => {
+      if (!primaryUserUid) throw new Error("Vendor account holder not found");
+      return userService.updateUserProfile(cuid, primaryUserUid, data);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
+        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, primaryUserUid),
       });
     },
     onError: (error: any) => {

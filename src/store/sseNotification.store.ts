@@ -237,6 +237,7 @@ const useSSENotificationStore = create<NotificationState>()(
                 validCount: jobUpdate.validCount,
                 createdCount: jobUpdate.createdCount,
                 totalItems: jobUpdate.totalItems,
+                leasingRequirements: jobUpdate.leasingRequirements,
                 ...jobUpdate.metadata,
               },
             };

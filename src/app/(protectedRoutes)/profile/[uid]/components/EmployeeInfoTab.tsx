@@ -57,18 +57,6 @@ export const EmployeeInfoTab: React.FC<EmployeeInfoTabProps> = ({
               }
             />
           </FormField>
-          <FormField>
-            <FormLabel htmlFor="reportsTo" label="Reports To" />
-            <FormInput
-              id="reportsTo"
-              name="reportsTo"
-              type="text"
-              value={formData.employeeInfo.reportsTo}
-              onChange={(e) =>
-                handleInputChange("employeeInfo", "reportsTo", e.target.value)
-              }
-            />
-          </FormField>
         </div>
         <div className="form-fields">
           <FormField>

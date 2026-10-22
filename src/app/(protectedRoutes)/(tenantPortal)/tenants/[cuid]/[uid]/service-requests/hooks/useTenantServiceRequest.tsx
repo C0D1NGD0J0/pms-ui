@@ -28,15 +28,20 @@ export function useTenantServiceRequest(
 
   const queryKey = MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid);
 
+  // Unwrapped, like the edit form and the PM pages that share this key
   const { data, isLoading, isFetching } = useQuery({
     queryKey,
-    queryFn: () => maintenanceService.getRequest(cuid, mruid),
+    queryFn: async () => {
+      const res = await maintenanceService.getRequest(cuid, mruid);
+      return (res as { data: MaintenanceRequest }).data;
+    },
     enabled: !!cuid && !!mruid,
     throwOnError: false,
+    // Edits and media uploads mark this stale from other pages — refetch on mount
+    refetchOnMount: true,
   });
 
-  const request =
-    (data as { data?: MaintenanceRequest } | undefined)?.data ?? null;
+  const request: MaintenanceRequest | null = data ?? null;
 
   // Refetch when SSE notifies of changes (e.g. vendor accepts, work order submitted).
   // eventData is null when triggered by a my-notifications push (no mruid available),

@@ -197,3 +197,38 @@
     flex-shrink: 0;
   }
 }
+
+// ── Upload state of media still being saved (useOptimisticMedia) ───────────────
+
+.media-upload-overlay {
+  position: absolute;
+  top: $space-sm;
+  left: $space-sm;
+  z-index: 1;
+  @include flex(row, flex-start, center, $space-xs);
+  pointer-events: none;
+}
+
+.inspection-media-grid__item .media-upload-overlay {
+  top: $space-xs;
+  left: $space-xs;
+  font-size: $fs-xsm;
+}
+
+.sidebar-gallery-main,
+.sidebar-thumbnail,
+.media-gallery__thumb,
+.tsr-media-thumb,
+.inspection-media-grid__item {
+  &.is-uploading {
+    img,
+    video {
+      opacity: 0.6;
+    }
+  }
+
+  &.is-failed {
+    outline: 2px solid themeColor("danger");
+    outline-offset: -2px;
+  }
+}

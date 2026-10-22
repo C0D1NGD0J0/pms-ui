@@ -29,6 +29,20 @@ import {
   buildInitialMapping,
 } from "./matchHeaderToField";
 
+const PREVIEW_ROW_COUNT = 20;
+
+/** Each column's first non-blank value, so the mapping step shows a real sample. */
+const firstFilledValues = (
+  headers: string[],
+  rows: Record<string, string>[]
+): Record<string, string> =>
+  Object.fromEntries(
+    headers.map((header) => [
+      header,
+      rows.find((row) => row?.[header]?.trim())?.[header] ?? "",
+    ])
+  );
+
 interface CsvUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -120,6 +134,7 @@ export function CsvUploadModal({
         createdCount: meta.createdCount,
         errorCount: meta.errorCount,
         errors: meta.errors,
+        leasingRequirements: meta.leasingRequirements,
       });
     }
   }, [notifications, activeProcessId, finishJob]);
@@ -148,7 +163,9 @@ export function CsvUploadModal({
       .then(({ default: Papa }) => {
         Papa.parse(file, {
           header: true,
-          preview: 1,
+          // A few rows, not one: a column can be blank on the first row (e.g. rent on a
+          // multi-unit building) but filled further down
+          preview: PREVIEW_ROW_COUNT,
           skipEmptyLines: true,
           complete: (results) => {
             const headers = (results.meta.fields || []).filter(Boolean);
@@ -157,7 +174,12 @@ export function CsvUploadModal({
               return;
             }
             setCsvHeaders(headers);
-            setPreviewValues((results.data[0] as Record<string, string>) || {});
+            setPreviewValues(
+              firstFilledValues(
+                headers,
+                results.data as Record<string, string>[]
+              )
+            );
           },
           error: handleParseError,
         });

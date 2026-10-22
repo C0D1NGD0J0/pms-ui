@@ -18,6 +18,10 @@ import {
   buildServiceRequestTimeline,
   SR_PORTAL_ROLE,
 } from "@utils/timelineBuilders";
+import {
+  pendingMediaToMediaItems,
+  usePendingMedia,
+} from "@hooks/useOptimisticMedia";
 import type {
   CompleteMaintenancePayload,
   DeclineAssignmentPayload,
@@ -32,7 +36,6 @@ export const buildTimeline = (r: MaintenanceRequest) =>
 
 interface VendorTeamMember {
   uid: string;
-  sub?: string; // MongoDB _id — used to populate assignedTechnician.userId
   firstName: string;
   lastName: string;
   isActive: boolean;
@@ -63,6 +66,8 @@ export function useVendorServiceRequestDetailLogic(
     },
     enabled: !!cuid && !!mruid,
     throwOnError: false,
+    // Edits and media uploads mark this stale from other pages — refetch on mount
+    refetchOnMount: true,
   });
 
   const request: MaintenanceRequest | null = data ?? null;
@@ -90,9 +95,11 @@ export function useVendorServiceRequestDetailLogic(
 
   const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
 
+  // Files still being saved for this request show with their upload status
+  const pendingMedia = usePendingMedia(requestKey);
   const mediaItems = useMemo<MediaItem[]>(
-    () =>
-      (request?.media ?? []).map((m: MRMedia) => ({
+    () => [
+      ...(request?.media ?? []).map((m: MRMedia) => ({
         url: m.url,
         type: VIDEO_EXT_RE.test(m.url)
           ? ("video" as const)
@@ -100,7 +107,9 @@ export function useVendorServiceRequestDetailLogic(
         filename: m.filename ?? m.url.split("/").pop(),
         uploadedAt: m.uploadedAt,
       })),
-    [request?.media]
+      ...pendingMediaToMediaItems(pendingMedia),
+    ],
+    [request?.media, pendingMedia]
   );
 
   const invalidateSingle = () =>
@@ -156,7 +165,7 @@ export function useVendorServiceRequestDetailLogic(
               ...(selectedTechMember.email && {
                 email: selectedTechMember.email,
               }),
-              ...(selectedTechMember.sub && { userId: selectedTechMember.sub }),
+              uid: selectedTechMember.uid,
             }
           : undefined,
       }),
@@ -329,8 +338,8 @@ export function useVendorServiceRequestDetailLogic(
   // specific technician assigned to this job.
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
   const isAssignedTechnician =
-    !!request?.assignedTechnician?.userId &&
-    request.assignedTechnician.userId === user?.sub;
+    !!request?.assignedTechnician?.uid &&
+    request.assignedTechnician.uid === user?.uid;
 
   /** Can create or resubmit a work order, and submit/update an invoice. */
   const canManageWO = isPrimaryVendor || isAssignedTechnician;

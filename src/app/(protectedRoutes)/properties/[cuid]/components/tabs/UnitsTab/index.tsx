@@ -26,16 +26,24 @@ import {
 
 interface Props {
   property: PropertyFormValues;
+  // The CSV import is opened from the page header
+  isCsvImportOpen?: boolean;
+  onCsvImportClose?: () => void;
 }
 
-export function UnitsTab({ property }: Props) {
+export function UnitsTab({
+  property,
+  isCsvImportOpen = false,
+  onCsvImportClose,
+}: Props) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
   const tCsv = useTranslations("properties.units.csvUpload");
   const { client } = useAuth();
   const { canCreate, showUpgradeModal } = useEntitlements();
-  const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  // Set while the unsaved-changes prompt is asking about closing the editor, not switching units
+  const [isClosingEditor, setIsClosingEditor] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [unitToDelete, setUnitToDelete] = useState<UnitFormValues | null>(null);
   const [navigationTarget, setNavigationTarget] =
@@ -43,6 +51,7 @@ export function UnitsTab({ property }: Props) {
 
   const {
     unitForm,
+    setCurrentUnit,
     isVisible,
     formConfig,
     customPrefix,
@@ -69,6 +78,7 @@ export function UnitsTab({ property }: Props) {
     hasUnsavedChanges,
     propertyManagers,
     refreshUnits,
+    unitCount,
   } = useUnitForm({ property });
   const canAddMoreUnits = property.unitInfo?.canAddUnit || canAddUnit;
 
@@ -123,23 +133,43 @@ export function UnitsTab({ property }: Props) {
     }
 
     setShowUnsavedModal(false);
-    if (navigationTarget) {
-      handleUnitSelect(navigationTarget);
-      setNavigationTarget(null);
-    }
+    continueNavigation();
   };
 
   const handleDiscardAndSwitch = () => {
     setShowUnsavedModal(false);
-    if (navigationTarget) {
-      handleUnitSelect(navigationTarget);
-      setNavigationTarget(null);
-    }
+    continueNavigation();
   };
 
   const handleCancelNavigation = () => {
     setShowUnsavedModal(false);
     setNavigationTarget(null);
+    setIsClosingEditor(false);
+  };
+
+  // Closing shows the "select a unit" prompt; clicking a unit in the list opens it again
+  const closeEditor = () => {
+    setCurrentUnit(null);
+    unitForm.clearErrors();
+  };
+
+  const continueNavigation = () => {
+    if (isClosingEditor) {
+      setIsClosingEditor(false);
+      closeEditor();
+    } else if (navigationTarget) {
+      handleUnitSelect(navigationTarget);
+      setNavigationTarget(null);
+    }
+  };
+
+  const handleCloseEditor = () => {
+    if (hasUnsavedChanges) {
+      setIsClosingEditor(true);
+      setShowUnsavedModal(true);
+    } else {
+      closeEditor();
+    }
   };
 
   const handleDeleteRequest = (unit: UnitFormValues) => {
@@ -164,20 +194,14 @@ export function UnitsTab({ property }: Props) {
     setUnitToDelete(null);
   };
 
-  const hasUnitCapacity = () => {
-    if (canCreate("unit")) return true;
-    showUpgradeModal(
-      "You've reached your unit limit. Upgrade your plan to add more units."
-    );
-    return false;
-  };
-
   const handleAddUnit = () => {
-    if (hasUnitCapacity()) handleAddAnotherUnit();
-  };
-
-  const handleImportCsv = () => {
-    if (hasUnitCapacity()) setIsCsvModalOpen(true);
+    if (!canCreate("unit")) {
+      showUpgradeModal(
+        "You've reached your unit limit. Upgrade your plan to add more units."
+      );
+      return;
+    }
+    handleAddAnotherUnit();
   };
 
   // Stable config keeps the modal's job-completion callback memoized across renders
@@ -196,8 +220,8 @@ export function UnitsTab({ property }: Props) {
 
   const csvUploadModal = (
     <CsvUploadModal
-      isOpen={isCsvModalOpen}
-      onClose={() => setIsCsvModalOpen(false)}
+      isOpen={isCsvImportOpen}
+      onClose={() => onCsvImportClose?.()}
       config={csvUploadConfig}
     />
   );
@@ -210,22 +234,13 @@ export function UnitsTab({ property }: Props) {
           title={t("units.noUnits")}
           description={t("units.noUnitsDesc")}
           action={
-            <div className="flex-row gap-sm justify-center">
-              <Button
-                type="button"
-                label={t("units.importCsv")}
-                disabled={!canAddMoreUnits}
-                className="btn btn-default"
-                onClick={handleImportCsv}
-              />
-              <Button
-                type="button"
-                label={t("units.addUnit")}
-                disabled={!canAddMoreUnits}
-                className="btn btn-primary"
-                onClick={handleAddUnit}
-              />
-            </div>
+            <Button
+              type="button"
+              label={t("units.addUnit")}
+              disabled={!canAddMoreUnits}
+              className="btn btn-primary"
+              onClick={handleAddUnit}
+            />
           }
         />
         {csvUploadModal}
@@ -257,13 +272,13 @@ export function UnitsTab({ property }: Props) {
       <div className="units-workspace__grid">
         <UnitsList
           units={allUnits}
+          totalCount={unitCount}
           currentUnit={currentUnit}
           onSelect={handleProtectedUnitSelect}
           validateUnit={validateUnit}
           hasUnsavedChanges={checkUnitHasUnsavedChanges}
           canAddUnit={canAddMoreUnits}
           onAddUnit={handleAddUnit}
-          onImportCsv={handleImportCsv}
           hasNextPage={hasNextPage}
           isLoadingMore={isFetchingNextPage}
           onLoadMore={handleLoadMore}
@@ -286,6 +301,7 @@ export function UnitsTab({ property }: Props) {
             canDuplicate={canAddMoreUnits}
             onDuplicate={handleCopyUnit}
             onDelete={() => handleDeleteRequest(currentUnit)}
+            onClose={handleCloseEditor}
             onDiscardDraft={() =>
               currentUnit.puid && handleRemoveUnit(currentUnit.puid)
             }

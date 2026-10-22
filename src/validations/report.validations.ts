@@ -19,7 +19,7 @@ export const generateReportSchema = z
     period: z.enum(["last_30_days", "last_90_days", "custom"]),
     startDate: isoDateString,
     endDate: isoDateString,
-    propertyId: z.string().min(1, "Property is required"),
+    pid: z.string().min(1, "Property is required"),
     sections: z
       .array(z.enum(REPORT_SECTIONS))
       .min(1, "Select at least one section"),
@@ -66,7 +66,7 @@ export const defaultGenerateReportValues: GenerateReportFormValues = {
   period: "last_30_days",
   startDate: "",
   endDate: "",
-  propertyId: "",
+  pid: "",
   sections: [],
   emailRecipients: [],
 };
@@ -84,7 +84,7 @@ export const scheduleSchema = z.object({
     )
     .optional()
     .default([]),
-  propertyId: z.string().min(1, "Property is required"),
+  pid: z.string().min(1, "Property is required"),
   isActive: z.boolean().default(true),
 });
 
@@ -94,6 +94,6 @@ export const defaultScheduleValues: ScheduleFormValues = {
   frequency: "monthly",
   sections: [],
   emailRecipients: [],
-  propertyId: "",
+  pid: "",
   isActive: true,
 };

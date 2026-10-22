@@ -7,6 +7,7 @@ import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal, Form } from "@components/FormElements";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
+import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
@@ -52,6 +53,7 @@ interface CreatePropertyViewProps {
   propertyStatusOptions: { value: string; label: string }[];
   isSubmitting: boolean;
   handleSubmit: (values: EditPropertyFormValues) => void;
+  propertyMedia?: UseOptimisticMediaReturn;
   isCSVModalOpen: boolean;
   csvUploadConfig: CsvUploadConfig;
   handleOpenCSVModal: () => void;
@@ -76,6 +78,7 @@ export function CreatePropertyView({
   propertyStatusOptions,
   isSubmitting,
   handleSubmit,
+  propertyMedia,
   isCSVModalOpen,
   csvUploadConfig,
   handleOpenCSVModal,
@@ -194,6 +197,8 @@ export function CreatePropertyView({
           propertyForm={propertyForm}
           documentTypeOptions={documentTypeOptions}
           ownershipType={ownershipType}
+          media={propertyMedia}
+          onRetryUpload={() => handleSubmit(propertyForm.values)}
         />
       ),
     });

@@ -87,7 +87,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     statusFilter,
     handleStatusFilter,
     payingPytuid,
-  } = usePaymentsList(cuid, { tenantId: uid });
+  } = usePaymentsList(cuid, { tenantUid: uid });
 
   const {
     paymentMethod,

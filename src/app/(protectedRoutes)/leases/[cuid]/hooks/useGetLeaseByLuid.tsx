@@ -23,6 +23,9 @@ export function useGetLeaseByLuid(
       return result;
     },
     staleTime: 2.5 * 60 * 1000,
+    // Saves elsewhere (edit page, generated lease PDF events) mark this stale —
+    // refetch when the detail page mounts instead of showing the old cache.
+    refetchOnMount: true,
   });
 
   return {

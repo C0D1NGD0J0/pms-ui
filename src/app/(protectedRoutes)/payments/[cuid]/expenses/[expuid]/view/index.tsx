@@ -90,20 +90,9 @@ export function ExpenseDetailView({
     );
   }
 
-  const propertyName =
-    typeof expense.propertyId === "object"
-      ? expense.propertyId?.name
-      : expense.propertyId;
-  const unitNumber =
-    typeof expense.unitId === "object" && expense.unitId
-      ? expense.unitId.unitNumber
-      : null;
-  const createdByName =
-    typeof expense.createdBy === "object" && expense.createdBy
-      ? expense.createdBy.profile?.personalInfo
-        ? `${expense.createdBy.profile.personalInfo.firstName || ""} ${expense.createdBy.profile.personalInfo.lastName || ""}`.trim()
-        : expense.createdBy.email
-      : expense.createdBy;
+  const propertyName = expense.property?.name;
+  const unitNumber = expense.unit?.unitNumber ?? null;
+  const createdByName = expense.createdBy?.displayName;
   const currency = expense.currency?.toUpperCase() || "USD";
 
   return (

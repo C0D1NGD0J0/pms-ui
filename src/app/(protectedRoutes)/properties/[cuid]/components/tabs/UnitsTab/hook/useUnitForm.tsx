@@ -48,7 +48,7 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       ),
     });
     queryClient.invalidateQueries({
-      queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(property.pid, client.cuid),
+      queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client.cuid, property.pid),
     });
   }, [client?.cuid, property.pid, queryClient]);
 
@@ -231,8 +231,8 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       });
       queryClient.invalidateQueries({
         queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(
-          property.pid,
-          client.cuid
+          client.cuid,
+          property.pid
         ),
       });
 
@@ -317,14 +317,12 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       return;
     }
 
-    const validation = validateUnit(unit);
+    const validation = baseForm.showUnitErrors(unit);
     if (!validation.isValid) {
       openNotification(
         "error",
         "Validation Error",
-        `Please fix the following errors before updating:\n${validation.errors.join(
-          "\n"
-        )}`
+        "Some fields need fixing — they're highlighted on the form."
       );
       return;
     }
@@ -345,27 +343,22 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       handleUpdateUnit(currentUnit);
     } else {
       const formData = values || unitForm.values;
-      const allValidationErrors: string[] = [];
       const newUnits = formData.units.filter((unit) => {
         if (!unit.propertyId && !unit.id) {
           return true;
         }
       });
-      formData.units.forEach((unit, index) => {
-        const validation = validateUnit(unit);
-        if (!validation.isValid) {
-          allValidationErrors.push(
-            `Unit ${index + 1}: ${validation.errors.join(", ")}`
-          );
-        }
-      });
+      const invalidUnits = formData.units.filter(
+        (unit) => !validateUnit(unit).isValid
+      );
 
-      if (allValidationErrors.length > 0) {
-        const errorMessage = allValidationErrors.join("\n");
+      if (invalidUnits.length > 0) {
+        // Open the first unit that needs fixing, with its fields highlighted
+        handleUnitSelect(invalidUnits[0]);
         openNotification(
           "error",
           "Validation Failed",
-          `Please fix the following errors:\n${errorMessage}`
+          `${invalidUnits.length} unit(s) need fixing — the highlighted fields on unit ${invalidUnits[0].unitNumber || "(no number)"} show what's wrong.`
         );
         return;
       }

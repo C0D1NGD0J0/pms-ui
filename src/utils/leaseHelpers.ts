@@ -1,6 +1,7 @@
 import { UserRole } from "@utils/permissions";
 import { differenceInCalendarDays, startOfToday, parse } from "date-fns";
 import {
+  LeaseRenewalFormValues,
   defaultLeaseFormValues,
   LeaseDetailData,
   LeaseFormValues,
@@ -26,8 +27,8 @@ export function transformLeaseForDuplication(
 ): Partial<LeaseFormValues> {
   return {
     property: {
-      id: "",
-      unitId: "",
+      pid: "",
+      puid: "",
       address: "",
     },
     fees: {
@@ -52,7 +53,7 @@ export function transformLeaseForDuplication(
     renewalOptions:
       rawLeaseData.renewalOptions || defaultLeaseFormValues.renewalOptions,
     tenantInfo: {
-      id: "",
+      uid: "",
       email: "",
       firstName: "",
       lastName: "",
@@ -71,17 +72,18 @@ export function transformLeaseForDuplication(
 export function transformLeaseForEdit(
   rawLeaseData: LeaseDetailData
 ): Partial<LeaseFormValues> {
-  // When includeFormattedData is false, we get tenantId instead of tenant object
+  // The raw lease (includeFormattedData=false) carries the public ids the form sends back:
+  // property pid, unit puid, manager uid and tenant uid
   const tenant = rawLeaseData.tenant;
-  const tenantId = (rawLeaseData as any).tenantId;
+  const tenantUid = rawLeaseData.tenantUid;
 
   return {
     property: {
-      id: rawLeaseData.property.id,
-      unitId: rawLeaseData.property.unitId || "",
+      pid: rawLeaseData.property.pid || "",
+      puid: rawLeaseData.property.puid || "",
       address: rawLeaseData.property.address.fullAddress || "",
       propertyType: (rawLeaseData as any).metadata?.propertyType || "",
-      managedBy: rawLeaseData.property.managedBy || "",
+      managedBy: rawLeaseData.property.managedByUid || "",
     },
     fees: {
       rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
@@ -106,14 +108,14 @@ export function transformLeaseForEdit(
       rawLeaseData.renewalOptions || defaultLeaseFormValues.renewalOptions,
     tenantInfo: tenant
       ? {
-          id: tenant.id || "",
+          uid: tenantUid || "",
           email: tenant.email || "",
           firstName: (tenant as any).firstName || "",
           lastName: (tenant as any).lastName || "",
         }
-      : tenantId
+      : tenantUid
         ? {
-            id: tenantId,
+            uid: tenantUid,
             email: undefined,
             firstName: undefined,
             lastName: undefined,
@@ -141,6 +143,34 @@ export function transformLeaseForEdit(
       moveIn: true,
       moveOut: false,
     },
+  };
+}
+
+/**
+ * The renewal request body: the renewal terms plus the public ids of the lease being renewed
+ * (pid, unit puid, manager and tenant uids) exactly as the renewal form data returned them.
+ */
+export function buildLeaseRenewalPayload(
+  values: LeaseFormValues
+): LeaseRenewalFormValues {
+  return {
+    property: {
+      pid: values.property?.pid ?? "",
+      puid: values.property?.puid || undefined,
+      managedBy: values.property?.managedBy || undefined,
+    },
+    tenantInfo: { uid: values.tenantInfo?.uid || undefined },
+    duration: values.duration,
+    fees: values.fees,
+    renewalOptions: values.renewalOptions,
+    petPolicy: values.petPolicy,
+    coTenants: values.coTenants,
+    utilitiesIncluded: values.utilitiesIncluded,
+    legalTerms: values.legalTerms,
+    // The renewal endpoint takes a single free-text note
+    ...(typeof values.internalNotes === "string" && {
+      internalNotes: values.internalNotes,
+    }),
   };
 }
 

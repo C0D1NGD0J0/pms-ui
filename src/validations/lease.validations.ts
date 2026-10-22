@@ -8,9 +8,10 @@ import {
 } from "@interfaces/lease.interface";
 
 const leasePropertySchema = z.object({
-  id: z.string().min(1, "Property is required"),
+  pid: z.string().min(1, "Property is required"),
   address: z.string().optional(),
-  unitId: z.string().optional(),
+  puid: z.string().optional(),
+  managedBy: z.string().optional(),
   propertyType: z.string().optional(),
   hasUnits: z.boolean().optional(),
 });
@@ -231,7 +232,7 @@ const renewalOptionsSchema = z
   );
 
 const tenantInfoSchema = z.object({
-  id: z.string().optional(),
+  uid: z.string().optional(),
   email: z
     .string()
     .email("Invalid email format")
@@ -283,8 +284,8 @@ export const leaseSchema = z
   })
   .refine(
     (data) => {
-      // Either tenant ID OR (email + firstName + lastName) is required
-      const hasId = data.tenantInfo.id && data.tenantInfo.id.trim() !== "";
+      // Either tenant uid OR (email + firstName + lastName) is required
+      const hasId = data.tenantInfo.uid && data.tenantInfo.uid.trim() !== "";
       const hasEmail =
         data.tenantInfo.email && data.tenantInfo.email.trim() !== "";
       const hasFirstName =
@@ -305,7 +306,7 @@ export const leaseSchema = z
       // If email is provided without ID, firstName and lastName must be provided
       const hasEmail =
         data.tenantInfo.email && data.tenantInfo.email.trim() !== "";
-      const hasId = data.tenantInfo.id && data.tenantInfo.id.trim() !== "";
+      const hasId = data.tenantInfo.uid && data.tenantInfo.uid.trim() !== "";
       const hasFirstName =
         data.tenantInfo.firstName && data.tenantInfo.firstName.trim() !== "";
       const hasLastName =
@@ -368,15 +369,15 @@ export const leaseSchema = z
   )
   .refine(
     (data) => {
-      // Properties with units must have a unitId selected
+      // Properties with units must have a unit selected
       if (data.property.hasUnits) {
-        return data.property.unitId && data.property.unitId.trim() !== "";
+        return data.property.puid && data.property.puid.trim() !== "";
       }
       return true;
     },
     {
       message: "Unit selection is required for this property",
-      path: ["property", "unitId"],
+      path: ["property", "puid"],
     }
   )
   .refine(
@@ -513,9 +514,9 @@ export const leaseRenewalSchema = z
   );
 
 export const leaseTabFields = {
-  property: ["property.id", "property.unitId", "property.propertyType"],
+  property: ["property.pid", "property.puid", "property.propertyType"],
   tenant: [
-    "tenantInfo.id",
+    "tenantInfo.uid",
     "tenantInfo.email",
     "tenantInfo.firstName",
     "tenantInfo.lastName",

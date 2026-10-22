@@ -27,14 +27,23 @@ export const useGetAllLeases = (cuid: string) => {
 
   useEvent(
     EventTypes.LEASE_UPDATED,
-    useCallback(() => {
-      queryClient.invalidateQueries({
-        queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: LEASE_QUERY_KEYS.getLeaseStats(cuid),
-      });
-    }, [queryClient, cuid])
+    useCallback(
+      (event: { resourceUId?: string } | null) => {
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid),
+        });
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getLeaseStats(cuid),
+        });
+        // A generated lease PDF lands on the lease detail — mark its cache stale too
+        if (event?.resourceUId) {
+          queryClient.invalidateQueries({
+            queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, event.resourceUId),
+          });
+        }
+      },
+      [queryClient, cuid]
+    )
   );
 
   const filterOptions = LEASE_FILTER_OPTIONS;

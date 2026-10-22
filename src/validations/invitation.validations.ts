@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { supervisorUidSchema } from "@validations/profile.validations";
 
 // Helper function to transform form data before validation
 export const sanitizeInvitationFormData = (data: any) => {
@@ -252,7 +253,7 @@ export const invitationSchema = z
         department: z.string().optional(),
         permissions: z.array(z.string()).optional(),
         employeeId: z.string().optional(),
-        reportsTo: z.string().optional(),
+        reportsTo: supervisorUidSchema.optional(),
         startDate: z.date().optional(),
       })
       .optional(),

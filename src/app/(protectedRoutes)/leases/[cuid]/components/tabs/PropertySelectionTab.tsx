@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
+import React, { useState, useMemo } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import {
   FormField,
@@ -27,6 +28,7 @@ interface Props {
   propertyOptions: {
     value: string;
     label: string;
+    disabled?: boolean;
     property: LeaseableProperty;
   }[];
   unitOptions: { value: string; label: string }[];
@@ -55,8 +57,24 @@ export const PropertySelectionTab = ({
   filteredCount,
   isLimitedEdit = false,
 }: Props) => {
+  const t = useTranslations("leases.form.leasingBlocked");
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
   const [showAllFiltered, setShowAllFiltered] = useState(false);
+
+  // Properties that fail the ownership checks are listed, disabled, with the reason
+  const labelledPropertyOptions = useMemo(
+    () =>
+      propertyOptions.map((option) => {
+        const reason = option.property.leasingBlockedReason;
+        return reason
+          ? { ...option, label: `${option.label} (${t(reason)})` }
+          : option;
+      }),
+    [propertyOptions, t]
+  );
+  const blockedCount = propertyOptions.filter(
+    (option) => option.property.leasingBlockedReason
+  ).length;
 
   const visibleFiltered = showAllFiltered
     ? filteredProperties
@@ -78,7 +96,7 @@ export const PropertySelectionTab = ({
             </p>
             <ul>
               {visibleFiltered.map((prop) => (
-                <li key={prop.id}>
+                <li key={prop.pid}>
                   <strong>{prop.name}</strong> ({prop.propertyType})
                 </li>
               ))}
@@ -107,54 +125,64 @@ export const PropertySelectionTab = ({
           </div>
         </div>
       )}
+      {blockedCount > 0 && !isLimitedEdit && (
+        <div className="alert-warning">
+          <Icon name="bx-info-circle" />
+          <div>
+            <strong>{t("summary", { count: blockedCount })}</strong>
+            <p>{t("detail")}</p>
+            <Link href={`/properties/${cuid}`}>{t("link")}</Link>
+          </div>
+        </div>
+      )}
       <div className="form-fields">
         <FormField
           error={{
-            msg: (leaseForm.errors["property.id"] as string) || "",
-            touched: leaseForm.isTouched("property.id"),
+            msg: (leaseForm.errors["property.pid"] as string) || "",
+            touched: leaseForm.isTouched("property.pid"),
           }}
         >
           <FormLabel htmlFor="property" label="Property" required />
           <Select
             id="property"
-            name="property.id"
+            name="property.pid"
             onChange={(
               value: string | React.ChangeEvent<HTMLSelectElement>
             ) => {
-              handleOnChange(value, "property.id");
+              handleOnChange(value, "property.pid");
             }}
-            options={propertyOptions}
+            options={labelledPropertyOptions}
             placeholder={
               isLoading ? "Loading properties..." : "Select property"
             }
-            value={leaseForm.values.property.id}
+            value={leaseForm.values.property.pid}
             disabled={isLoading || isLimitedEdit}
             searchable={true}
           />
         </FormField>
       </div>
 
-      {hasUnits && leaseForm.values.property.id && (
+      {hasUnits && leaseForm.values.property.pid && (
         <div className="form-fields">
           <FormField
             error={{
-              msg: (leaseForm.errors["property.unitId"] as string) || "",
-              touched: leaseForm.isTouched("property.unitId"),
+              msg: (leaseForm.errors["property.puid"] as string) || "",
+              touched: leaseForm.isTouched("property.puid"),
             }}
           >
             <FormLabel htmlFor="unit" label="Unit" required />
             <Select
               id="unit"
-              name="property.unitId"
+              name="property.puid"
               onChange={(
                 value: string | React.ChangeEvent<HTMLSelectElement>
               ) => {
-                handleOnChange(value, "property.unitId");
+                handleOnChange(value, "property.puid");
               }}
               options={unitOptions}
               placeholder="Select unit"
               disabled={isLoading || isLimitedEdit}
-              value={leaseForm.values.property.unitId || ""}
+              value={leaseForm.values.property.puid || ""}
               searchable={unitOptions.length > 5}
             />
           </FormField>

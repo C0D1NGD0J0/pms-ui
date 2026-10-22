@@ -20,7 +20,7 @@ describe("ReportService", () => {
       const payload = {
         period: "last_30_days" as const,
         sections: ["executive_summary" as const, "financial_overview" as const],
-        propertyId: "prop-123",
+        pid: "PROPERTYPID1",
       };
 
       const result = await reportService.generateReport("client-1", payload);
@@ -104,7 +104,7 @@ describe("ReportService", () => {
         frequency: "monthly" as const,
         sections: ["executive_summary" as const],
         emailRecipients: ["admin@test.com"],
-        propertyId: "prop-123",
+        pid: "PROPERTYPID1",
       };
 
       const result = await reportService.upsertSchedule("client-1", payload);

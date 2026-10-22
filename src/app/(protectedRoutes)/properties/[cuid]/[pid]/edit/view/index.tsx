@@ -1,16 +1,18 @@
 import { useAuth } from "@store/index";
 import { Icon } from "@components/Icon";
-import React, { useEffect } from "react";
 import { stripHTML } from "@utils/helpers";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
+import React, { useEffect, useState } from "react";
 import { propertyTypeRules } from "@utils/constants";
+import { useEntitlements } from "@src/hooks/contexts";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { PropertyChangesModal } from "@components/Property";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
@@ -31,6 +33,8 @@ interface EditPropertyViewProps {
   data: any;
   permission: ReturnType<typeof useUnifiedPermissions>;
   activeTab: string;
+  setActiveTab: (tab: string) => void;
+  initialTab: string;
   formConfig: any;
   saveAddress: (address: any) => void;
   hasTabErrors: (tab: string) => boolean;
@@ -45,6 +49,7 @@ interface EditPropertyViewProps {
   propertyData: any;
   isDataLoading: boolean;
   isSubmitting: boolean;
+  propertyMedia?: UseOptimisticMediaReturn;
   canEdit: boolean;
   hasLeaseHistory: boolean;
   isChangesModalOpen: boolean;
@@ -60,6 +65,8 @@ export function EditPropertyView({
   data,
   permission,
   activeTab,
+  setActiveTab,
+  initialTab,
   formConfig,
   saveAddress,
   hasTabErrors,
@@ -74,6 +81,7 @@ export function EditPropertyView({
   propertyData,
   isDataLoading,
   isSubmitting,
+  propertyMedia,
   canEdit,
   hasLeaseHistory,
   isChangesModalOpen,
@@ -85,6 +93,21 @@ export function EditPropertyView({
 }: EditPropertyViewProps) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
+
+  const { canCreate, showUpgradeModal } = useEntitlements();
+  const [isUnitCsvImportOpen, setIsUnitCsvImportOpen] = useState(false);
+  // Only on the Units tab, and only while the property can take more units
+  const canImportUnits = activeTab === "units" && !!data?.unitInfo?.canAddUnit;
+
+  const handleImportUnitsCsv = () => {
+    if (!canCreate("unit")) {
+      showUpgradeModal(
+        "You've reached your unit limit. Upgrade your plan to add more units."
+      );
+      return;
+    }
+    setIsUnitCsvImportOpen(true);
+  };
 
   const accordionItems: AccordionItem[] = React.useMemo(() => {
     const allItems = [
@@ -186,6 +209,8 @@ export function EditPropertyView({
                 label: string;
               }[]
             }
+            media={propertyMedia}
+            onRetryUpload={handleUpdate}
           />
         ),
       },
@@ -248,7 +273,13 @@ export function EditPropertyView({
         icon: <Icon name="bx-buildings" />,
         hasError: false,
         isCompleted: !!propertyData,
-        content: <UnitsTab property={propertyForm.values} />,
+        content: (
+          <UnitsTab
+            property={propertyForm.values}
+            isCsvImportOpen={isUnitCsvImportOpen}
+            onCsvImportClose={() => setIsUnitCsvImportOpen(false)}
+          />
+        ),
       });
     }
 
@@ -267,6 +298,7 @@ export function EditPropertyView({
     isTabVisible,
     canEdit,
     hasLeaseHistory,
+    isUnitCsvImportOpen,
   ]);
 
   if (isDataLoading) {
@@ -298,15 +330,12 @@ export function EditPropertyView({
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
             />
-            {activeTab !== "units" && (
+            {canImportUnits && (
               <Button
-                type="submit"
-                form="property-form"
-                label={tc("save")}
-                onClick={handleUpdate}
-                className="btn-primary"
-                icon={<Icon name="bx-save" />}
-                disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
+                className="btn btn-secondary"
+                label={t("units.importCsv")}
+                onClick={handleImportUnitsCsv}
+                icon={<Icon name="bx-upload" />}
               />
             )}
           </div>
@@ -322,33 +351,41 @@ export function EditPropertyView({
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
-            defaultActiveId="basic"
+            // The Units section only exists for multi-unit properties, once the property loads
+            defaultActiveId={
+              accordionItems.some((item) => item.id === initialTab)
+                ? initialTab
+                : "basic"
+            }
             ariaLabel="Edit property form sections"
-            onChange={() => {}}
+            onChange={setActiveTab}
             showPreviewDrawer={false}
           />
 
-          <div className="form-actions">
-            <Button
-              className="btn btn-outline"
-              label={tc("cancel")}
-              icon={<Icon name="bx-x" />}
-              onClick={handleCancel}
-            />
-            <Button
-              type="submit"
-              label={isSubmitting ? `${tc("update")}...` : tc("update")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
-                  }
-                ></i>
-              }
-              className="btn btn-primary"
-              disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
-            />
-          </div>
+          {/* One save per tab: Update saves the property; units have their own save in the unit editor */}
+          {activeTab !== "units" && (
+            <div className="form-actions">
+              <Button
+                className="btn btn-outline"
+                label={tc("cancel")}
+                icon={<Icon name="bx-x" />}
+                onClick={handleCancel}
+              />
+              <Button
+                type="submit"
+                label={isSubmitting ? `${tc("update")}...` : tc("update")}
+                icon={
+                  <i
+                    className={
+                      isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
+                    }
+                  ></i>
+                }
+                className="btn btn-primary"
+                disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
+              />
+            </div>
+          )}
         </Form>
       </div>
 

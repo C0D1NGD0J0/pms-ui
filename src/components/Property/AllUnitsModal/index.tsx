@@ -64,7 +64,8 @@ export function AllUnitsModal({
 
   const formatSpecs = (unit: IUnit) => {
     const parts: string[] = [];
-    if (unit.specifications?.bedrooms)
+    // 0 is a studio, not a missing value
+    if (unit.specifications?.bedrooms != null)
       parts.push(`${unit.specifications.bedrooms}bd`);
     if (unit.specifications?.bathrooms)
       parts.push(`${unit.specifications.bathrooms}ba`);

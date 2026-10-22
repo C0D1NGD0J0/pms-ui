@@ -699,7 +699,7 @@
     "vendorId": "user-vendor-001",
     "vendorName": "Joe's Plumbing & Heating",
     "assignedTechnician": {
-      "userId": "user-tech-002",
+      "uid": "TECHUID00002",
       "name": "Tom Harris",
       "phone": "+1 (555) 876-5432",
       "email": "tom@joesplumbing.com"

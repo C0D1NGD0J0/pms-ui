@@ -46,6 +46,8 @@ export function useMaintenanceRequest(
     },
     enabled: !!cuid && !!mruid,
     throwOnError: false,
+    // Edits and media uploads mark this stale from other pages — refetch on mount
+    refetchOnMount: true,
     meta: {
       onError: () =>
         openNotification(
@@ -90,16 +92,17 @@ export function useMaintenanceRequest(
     )
   );
 
+  // Assignment takes the vendor's vuid; a user uid in its place would be rejected
   const mapVendorToOption = useCallback(
     (v: any) => ({
-      value: v.vendorInfo?.vuid || v.uid,
+      value: v.vendorInfo?.vuid ?? "",
       label: v.vendorInfo?.companyName || v.displayName,
     }),
     []
   );
 
   const {
-    options: vendors,
+    options: vendorOptions,
     hasMore: hasMoreVendors,
     isLoadingMore: isLoadingMoreVendors,
     fetchNextPage: fetchNextVendors,
@@ -110,6 +113,11 @@ export function useMaintenanceRequest(
     mapToOption: mapVendorToOption,
     enabled: !!cuid && !!options?.assignModalOpen,
   });
+  // Vendors without a vendor entity (no vuid) can't be assigned
+  const vendors = useMemo(
+    () => vendorOptions.filter((option) => option.value),
+    [vendorOptions]
+  );
 
   const invalidateSingle = () =>
     queryClient.invalidateQueries({ queryKey: requestKey });

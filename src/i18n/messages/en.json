@@ -207,8 +207,17 @@
         "rowsInFile": "Rows in file",
         "valid": "Valid",
         "created": "Created",
-        "errors": "Errors"
+        "errors": "Errors",
+        "leasingVerification": "{count, plural, one {# imported property needs} other {# imported properties need}} ownership verification before leases can be created.",
+        "leasingAgreement": "{count, plural, one {# of them also needs} other {# of them also need}} the owner's management agreement on file."
       }
+    },
+    "upload": {
+      "uploading": "Uploading…",
+      "failed": "Upload failed",
+      "retry": "Retry",
+      "remove": "Remove",
+      "notSaved": "Not saved yet"
     },
     "rowErrors": {
       "heading": "Errors ({count}):",
@@ -842,16 +851,6 @@
       "externalOwner": "External Owner",
       "selfOwned": "Self Owned"
     },
-    "documents": {
-      "passport": "Passport",
-      "idCard": "ID Card",
-      "driversLicense": "Driver's License",
-      "birthCertificate": "Birth Certificate",
-      "socialSecurity": "Social Security Card",
-      "taxDocument": "Tax Document",
-      "employmentVerification": "Employment Verification",
-      "other": "Other"
-    },
     "notifications": {
       "unread": "Unread",
       "maintenance": "Maintenance",
@@ -1095,7 +1094,15 @@
       "allowedPetTypes": "Allowed Pet Types",
       "petDeposit": "Pet Deposit",
       "monthlyPetFee": "Monthly Pet Fee",
-      "notes": "Notes"
+      "notes": "Notes",
+      "leasingBlocked": {
+        "not_approved": "awaiting approval",
+        "management_not_authorized": "management agreement required",
+        "ownership_unverified": "ownership verification required",
+        "summary": "{count, plural, one {# property can't} other {# properties can't}} be leased yet",
+        "detail": "They're listed but can't be selected until the issue shown next to each one is resolved.",
+        "link": "Review these properties →"
+      }
     },
     "coTenants": {
       "title": "Co-Tenants (Optional)",
@@ -1188,6 +1195,7 @@
       "leaseTerms": "Lease Terms",
       "financialDetails": "Financial Details",
       "scheduleRenewal": "Schedule Renewal",
+      "scheduling": "Scheduling...",
       "currentSummary": "Current Lease Summary",
       "newTerm": "New Term",
       "newRent": "New Rent",
@@ -1196,7 +1204,14 @@
       "currentTerm": "Current Term",
       "monthlyRent": "Monthly Rent",
       "securityDeposit": "Security Deposit",
-      "leaseType": "Lease Type"
+      "leaseType": "Lease Type",
+      "reviewTitle": "Review Renewal",
+      "reviewNotice": "This renewal draft is ready for review. Approve it to generate the agreement and prepare it for signature.",
+      "approveRenewal": "Approve Renewal",
+      "approving": "Approving...",
+      "approvedTitle": "Renewal Approved",
+      "approvedMessage": "The renewal is approved and being prepared for signature.",
+      "approveFailed": "Failed to approve the renewal."
     },
     "additionalTerms": {
       "includeManagementFee": "Include Management Fee",

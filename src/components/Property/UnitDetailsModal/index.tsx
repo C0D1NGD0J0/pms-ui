@@ -71,9 +71,10 @@ export function UnitDetailsModal({
     },
     {
       label: "Bedrooms",
-      value: unit.specifications?.bedrooms || "N/A",
+      // 0 is a studio, not a missing value
+      value: unit.specifications?.bedrooms ?? "N/A",
       icon: "bx-bed",
-      show: unit.specifications?.bedrooms,
+      show: unit.specifications?.bedrooms != null,
     },
     {
       label: "Bathrooms",

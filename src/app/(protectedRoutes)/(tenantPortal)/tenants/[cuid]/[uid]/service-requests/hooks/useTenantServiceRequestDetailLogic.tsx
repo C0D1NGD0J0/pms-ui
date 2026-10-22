@@ -17,6 +17,11 @@ import {
   buildServiceRequestTimeline,
   SR_PORTAL_ROLE,
 } from "@utils/timelineBuilders";
+import {
+  pendingMediaToMediaItems,
+  usePendingMedia,
+} from "@hooks/useOptimisticMedia";
+import { getRequestMediaKey } from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
 import type {
   CancelMaintenancePayload,
   MaintenanceRequest,
@@ -122,9 +127,14 @@ export function useTenantServiceRequestDetailLogic({
   const [selectedNote, setSelectedNote] = useState<NoteEntry | null>(null);
   const [notes, setNotes] = useState<NoteEntry[]>([]);
 
+  // Files from the edit page that are still being saved show with their upload status
+  const pendingMedia = usePendingMedia(getRequestMediaKey(cuid, mruid));
   const mediaItems = useMemo<MediaItem[]>(
-    () => mrMediaToMediaItem(request?.media ?? []),
-    [request?.media]
+    () => [
+      ...mrMediaToMediaItem(request?.media ?? []),
+      ...pendingMediaToMediaItems(pendingMedia),
+    ],
+    [request?.media, pendingMedia]
   );
 
   const timeline = useMemo<TimelineItem[]>(

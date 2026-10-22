@@ -16,8 +16,8 @@ function futureDateISO(daysFromNow: number): string {
 // Build a minimal valid lease payload. Override any field via `overrides`.
 function validLease(overrides: Record<string, unknown> = {}) {
   return {
-    property: { id: "prop-1", hasUnits: false },
-    tenantInfo: { id: "tenant-1" },
+    property: { pid: "prop-1", hasUnits: false },
+    tenantInfo: { uid: "tenant-1" },
     duration: {
       startDate: futureDateISO(1), // tomorrow
       endDate: futureDateISO(120), // 120 days out — satisfies 90-day minimum

@@ -1,5 +1,4 @@
 import { userService } from "@services/users";
-import { propertyService } from "@services/property";
 import { useNotification } from "@hooks/useNotification";
 import { useUserMutations } from "@hooks/useUserMutations";
 import { maintenanceService } from "@services/maintenance";
@@ -186,42 +185,6 @@ export const useGetEmployees = (
     departmentOptions: COMMON_DEPARTMENT_OPTIONS,
     roleOptions: EMPLOYEE_ROLE_OPTIONS,
     statusOptions: COMMON_STATUS_OPTIONS,
-  };
-};
-
-export const useGetManagedProperties = (cuid: string, uid: string) => {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["managedProperties", cuid, uid],
-    queryFn: () =>
-      propertyService.getClientProperties(cuid, {
-        filter: { managedBy: uid },
-        pagination: { page: 1, limit: 100 },
-      }),
-    enabled: !!cuid && !!uid,
-  });
-
-  const raw: any[] = data?.items ?? [];
-
-  const properties = raw.map((p: any) => ({
-    id: p._id ?? p.pid ?? "",
-    name: p.name ?? "",
-    location: p.address?.fullAddress ?? p.address?.city ?? "",
-    units: p.maxAllowedUnits ?? 0,
-    occupancy:
-      typeof p.occupancyRate === "number" ? `${p.occupancyRate}%` : "—",
-    since: p.createdAt
-      ? new Date(p.createdAt).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-        })
-      : "—",
-  }));
-
-  return {
-    properties,
-    totalCount: data?.pagination?.total ?? 0,
-    isLoading,
-    isError,
   };
 };
 

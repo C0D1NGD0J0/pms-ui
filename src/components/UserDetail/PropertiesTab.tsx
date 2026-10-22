@@ -58,7 +58,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
             title: "Actions",
             dataIndex: "pid",
             render: (_: string, row: Property) => {
-              const pid = row.pid || row.id;
+              const pid = row.pid;
               if (!pid) return null;
               return (
                 <Link

@@ -42,8 +42,9 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     return roleMap[roleString] || null;
   }, [currentUser?.client?.role]);
 
+  // Ownership checks compare public uids (callers pass resource owners as uids)
   const getUserContext = useCallback(
-    (key: "id" | "uid" | "sub" = "sub"): PermissionContext => ({
+    (key: "id" | "uid" | "sub" = "uid"): PermissionContext => ({
       userId: key === "sub" ? currentUser?.sub : currentUser?.uid,
       clientId: currentUser?.client?.cuid,
       departments: currentUser?.employeeInfo?.department

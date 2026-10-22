@@ -23,8 +23,10 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
     isLoadingLease,
     isLeaseError,
     isSubmitting,
+    isDraftRenewal,
     validationResult,
     handleCreateRenewal,
+    handleApproveRenewal,
     handleCancel,
   } = useLeaseRenewalLogic({ params });
 
@@ -111,8 +113,10 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
       cuid={cuid}
       luid={luid}
       isSubmitting={isSubmitting}
+      isDraftRenewal={isDraftRenewal}
       handleCancel={handleCancel}
       handleCreateRenewal={handleCreateRenewal}
+      handleApproveRenewal={handleApproveRenewal}
       renewalInitialValues={renewalInitialValues}
     />
   );

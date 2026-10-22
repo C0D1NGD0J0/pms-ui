@@ -30,7 +30,8 @@ const createWrapper = () => {
 };
 
 const mockRenewalData = {
-  tenant: { id: "tenant-123" },
+  property: { pid: "PROPERTY0001", puid: "UNIT00000001" },
+  tenantInfo: { uid: "TENANT000001" },
   fees: { rentAmount: 2000 },
 } as any;
 

@@ -17,6 +17,9 @@ export function usePropertyData(pid: string, include?: string[]) {
       propertyService.getClientProperty(client!.cuid, pid, include),
     staleTime: 2 * 60 * 1000, // 2 min — server-side Redis cache handles freshness (5 min TTL)
     gcTime: 5 * 60 * 1000,
+    // The global default skips mount refetches; a save elsewhere (edit page, units tab)
+    // marks this stale, so refetch when the detail page mounts after a redirect.
+    refetchOnMount: true,
   });
 
   const hasPendingChanges = (): boolean => {

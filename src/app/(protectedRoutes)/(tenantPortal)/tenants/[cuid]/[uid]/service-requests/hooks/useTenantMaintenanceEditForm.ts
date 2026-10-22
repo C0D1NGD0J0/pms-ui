@@ -8,9 +8,17 @@ import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import type { MediaItem } from "@components/ImageGallery";
 import { maintenanceService } from "@services/maintenance";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useCallback, useEffect, useState, useMemo } from "react";
-import type { MRMedia } from "@interfaces/maintenanceRequest.interface";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import type {
+  MaintenanceRequest,
+  MRMedia,
+} from "@interfaces/maintenanceRequest.interface";
+import {
+  mergeSavedRequestMedia,
+  getRequestMediaKey,
+} from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
@@ -33,21 +41,35 @@ export function useTenantMaintenanceEditForm(
   mruid: string
 ) {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
 
+  // Same key and shape as the detail page (useTenantServiceRequest), which shares this cache
   const { data: requestData, isLoading: isRequestLoading } = useQuery({
     queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
-    queryFn: () => maintenanceService.getRequest(cuid, mruid),
+    queryFn: async () => {
+      const res = await maintenanceService.getRequest(cuid, mruid);
+      return (res as { data: MaintenanceRequest }).data;
+    },
     enabled: !!cuid && !!mruid,
     throwOnError: false,
+    refetchOnMount: true,
   });
 
-  const request = useMemo(() => {
-    const res = requestData as { data?: Record<string, unknown> } | undefined;
-    return res?.data ?? null;
-  }, [requestData]);
+  const request = useMemo(
+    () => (requestData ?? null) as Record<string, unknown> | null,
+    [requestData]
+  );
+
+  // Seeds the request detail cache with the saved media and refetches it (and the lists)
+  const requestMedia = useOptimisticMedia({
+    queryKey: getRequestMediaKey(cuid, mruid),
+    mergeSaved: mergeSavedRequestMedia,
+    invalidateKeys: [
+      MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      MAINTENANCE_QUERY_KEYS.getStats(cuid),
+    ],
+  });
 
   const [removedMediaKeys, setRemovedMediaKeys] = useState<string[]>([]);
 
@@ -184,10 +206,6 @@ export function useTenantMaintenanceEditForm(
         "Request Updated",
         "Your service request has been updated successfully."
       );
-      queryClient.invalidateQueries({
-        queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
-      });
-      router.push(`/tenants/${cuid}/${uid}/service-requests/${mruid}`);
     },
     onError: (error) => {
       handleMutationError(error, "Failed to update the request.");
@@ -197,11 +215,22 @@ export function useTenantMaintenanceEditForm(
   const handleSubmit = (mediaFiles?: File[]) => {
     const { hasErrors } = form.validate();
     if (!hasErrors) {
-      mutation.mutate({
-        values: form.values,
-        mediaFiles,
-        limitedEdit: isLimitedEdit,
-      });
+      const uploadedFiles = isLimitedEdit ? [] : (mediaFiles ?? []);
+      requestMedia
+        .upload(uploadedFiles, () =>
+          mutation.mutateAsync({
+            values: form.values,
+            mediaFiles,
+            limitedEdit: isLimitedEdit,
+          })
+        )
+        // Navigate once the detail cache is seeded from the response
+        .then(() =>
+          router.push(`/tenants/${cuid}/${uid}/service-requests/${mruid}`)
+        )
+        .catch(() => {
+          // Error already handled by mutation onError
+        });
     }
   };
 
@@ -209,6 +238,7 @@ export function useTenantMaintenanceEditForm(
     form,
     handleSubmit,
     isSubmitting: mutation.isPending,
+    requestMedia,
     isLimitedEdit,
     activeLease,
     isLeaseLoading: isRequestLoading,

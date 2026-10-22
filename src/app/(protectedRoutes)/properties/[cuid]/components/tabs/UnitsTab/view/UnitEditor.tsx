@@ -14,6 +14,7 @@ interface Props {
   canDuplicate: boolean;
   onDuplicate: () => void;
   onDelete: () => void;
+  onClose: () => void;
   onDiscardDraft: () => void;
   onSave: () => void;
   saveLabel: string;
@@ -29,6 +30,7 @@ export function UnitEditor({
   canDuplicate,
   onDuplicate,
   onDelete,
+  onClose,
   onDiscardDraft,
   onSave,
   saveLabel,
@@ -36,6 +38,7 @@ export function UnitEditor({
   children,
 }: Props) {
   const t = useTranslations("properties.units");
+  const tc = useTranslations("common.actions");
   const badge = UNIT_STATUS_BADGE[status];
 
   return (
@@ -66,6 +69,14 @@ export function UnitEditor({
               onClick={onDelete}
             />
           )}
+          <Button
+            type="button"
+            label=""
+            ariaLabel={tc("close")}
+            className="btn btn-outline btn-sm"
+            icon={<Icon name="bx-x" />}
+            onClick={onClose}
+          />
         </div>
       </header>
 

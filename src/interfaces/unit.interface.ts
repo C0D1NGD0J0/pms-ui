@@ -64,6 +64,8 @@ export interface IUnit {
   id?: string;
   _id?: string;
   puid: string;
+  // Public uid of the unit's manager
+  managedByUid?: string | null;
   unitNumber: string;
   unitType: UnitType;
   status: UnitStatus;

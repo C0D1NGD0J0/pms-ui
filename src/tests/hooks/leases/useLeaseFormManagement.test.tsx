@@ -58,13 +58,13 @@ jest.mock(
       data: {
         properties: [
           {
-            id: "prop-1",
+            pid: "prop-1",
             name: "Property 1",
             address: "123 Main St",
             propertyType: "apartment",
             units: [
-              { id: "unit-1", unitNumber: "101" },
-              { id: "unit-2", unitNumber: "102" },
+              { puid: "unit-1", unitNumber: "101" },
+              { puid: "unit-2", unitNumber: "102" },
             ],
             financialInfo: {
               rentAmount: 200000,
@@ -73,10 +73,12 @@ jest.mock(
             },
           },
           {
-            id: "prop-2",
+            pid: "prop-2",
             name: "Property 2",
             address: "456 Oak Ave",
             propertyType: "commercial",
+            // e.g. imported by CSV and not yet verified
+            leasingBlockedReason: "ownership_unverified",
             units: [],
           },
         ],
@@ -193,11 +195,11 @@ describe("useLeaseFormManagement", () => {
     );
 
     act(() => {
-      result.current.handleOnChange("prop-1", "property.id");
+      result.current.handleOnChange("prop-1", "property.pid");
     });
 
     await waitFor(() => {
-      expect(result.current.leaseForm.values.property.id).toBe("prop-1");
+      expect(result.current.leaseForm.values.property.pid).toBe("prop-1");
       expect(result.current.leaseForm.values.property.address).toBe(
         "123 Main St"
       );
@@ -207,7 +209,7 @@ describe("useLeaseFormManagement", () => {
     });
   });
 
-  it("should reset unitId when property changes", async () => {
+  it("should reset the unit puid when property changes", async () => {
     const { result } = renderHook(
       () =>
         useLeaseFormManagement({
@@ -220,28 +222,28 @@ describe("useLeaseFormManagement", () => {
     );
 
     act(() => {
-      result.current.handleOnChange("prop-1", "property.id");
+      result.current.handleOnChange("prop-1", "property.pid");
     });
 
     await waitFor(() => {
-      expect(result.current.leaseForm.values.property.id).toBe("prop-1");
+      expect(result.current.leaseForm.values.property.pid).toBe("prop-1");
     });
 
     act(() => {
-      result.current.handleOnChange("unit-1", "property.unitId");
+      result.current.handleOnChange("unit-1", "property.puid");
     });
 
     await waitFor(() => {
-      expect(result.current.leaseForm.values.property.unitId).toBe("unit-1");
+      expect(result.current.leaseForm.values.property.puid).toBe("unit-1");
     });
 
     act(() => {
-      result.current.handleOnChange("prop-2", "property.id");
+      result.current.handleOnChange("prop-2", "property.pid");
     });
 
     await waitFor(() => {
-      expect(result.current.leaseForm.values.property.id).toBe("prop-2");
-      expect(result.current.leaseForm.values.property.unitId).toBe("");
+      expect(result.current.leaseForm.values.property.pid).toBe("prop-2");
+      expect(result.current.leaseForm.values.property.puid).toBe("");
     });
   });
 
@@ -258,7 +260,7 @@ describe("useLeaseFormManagement", () => {
     );
 
     act(() => {
-      result.current.handleOnChange("prop-1", "property.id");
+      result.current.handleOnChange("prop-1", "property.pid");
     });
 
     await waitFor(() => {
@@ -266,7 +268,7 @@ describe("useLeaseFormManagement", () => {
     });
 
     act(() => {
-      result.current.handleOnChange("prop-2", "property.id");
+      result.current.handleOnChange("prop-2", "property.pid");
     });
 
     await waitFor(() => {
@@ -294,7 +296,7 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.leaseForm.values.tenantInfo.email).toBe("");
     expect(result.current.leaseForm.values.tenantInfo.firstName).toBe("");
     expect(result.current.leaseForm.values.tenantInfo.lastName).toBe("");
-    expect(result.current.leaseForm.values.tenantInfo.id).toBeUndefined();
+    expect(result.current.leaseForm.values.tenantInfo.uid).toBeUndefined();
   });
 
   it("should add and remove co-tenants", () => {
@@ -451,6 +453,9 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.propertyOptions[0].value).toBe("prop-1");
     expect(result.current.propertyOptions[0].label).toContain("Property 1");
     expect(result.current.propertyOptions[0].label).toContain("123 Main St");
+    // Properties failing the ownership checks are listed but not selectable
+    expect(result.current.propertyOptions[0].disabled).toBe(false);
+    expect(result.current.propertyOptions[1].disabled).toBe(true);
   });
 
   it("labels assignable managers by real name, not their public display name", async () => {
@@ -459,12 +464,17 @@ describe("useLeaseFormManagement", () => {
       .mockResolvedValue({
         items: [
           {
-            id: "u1",
+            uid: "u1",
             fullName: "Sam Douglas",
             displayName: "Nacho Reality Inc.",
             email: "sam@example.com",
           },
-          { id: "u2", fullName: "", displayName: "", email: "ops@example.com" },
+          {
+            uid: "u2",
+            fullName: "",
+            displayName: "",
+            email: "ops@example.com",
+          },
         ],
       } as any);
 
@@ -592,7 +602,7 @@ describe("useLeaseFormManagement", () => {
     );
 
     act(() => {
-      result.current.handleOnChange("prop-1", "property.id");
+      result.current.handleOnChange("prop-1", "property.pid");
     });
 
     await waitFor(() => {
@@ -602,7 +612,7 @@ describe("useLeaseFormManagement", () => {
     });
 
     act(() => {
-      result.current.handleOnChange("prop-2", "property.id");
+      result.current.handleOnChange("prop-2", "property.pid");
     });
 
     await waitFor(() => {

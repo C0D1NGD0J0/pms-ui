@@ -51,3 +51,15 @@ describe("useUnifiedPermissions", () => {
     });
   });
 });
+
+describe("useUnifiedPermissions ownership", () => {
+  it("compares resource owners against the current user's uid by default", () => {
+    mockUserWithRole("staff");
+    const { result } = renderHook(() => useUnifiedPermissions());
+
+    expect(result.current.isOwner("uid", "U1")).toBe(true);
+    // the internal id is never matched against a uid
+    expect(result.current.isOwner("uid", "user-1")).toBe(false);
+    expect(result.current.isOwner("sub", "user-1")).toBe(true);
+  });
+});

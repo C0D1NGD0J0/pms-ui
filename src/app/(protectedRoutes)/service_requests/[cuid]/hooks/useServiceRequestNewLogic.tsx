@@ -27,6 +27,7 @@ export function useServiceRequestNewLogic({
     form,
     handleSubmit,
     isSubmitting,
+    requestMedia,
     propertyOptions,
     unitOptions,
     showUnitField,
@@ -47,6 +48,12 @@ export function useServiceRequestNewLogic({
     setImageError,
     setVideoError,
   } = useMediaUpload();
+
+  // previewItems and mediaFiles share the same order (images, then the video)
+  const previewItemsWithStatus = previewItems.map((item, index) => ({
+    ...item,
+    uploadStatus: requestMedia.findByFile(mediaFiles[index])?.status,
+  }));
 
   useEffect(() => {
     if (permissions.isVendor) {
@@ -88,7 +95,7 @@ export function useServiceRequestNewLogic({
     videoFile,
     imageError,
     videoError,
-    previewItems,
+    previewItems: previewItemsWithStatus,
     locationComplete,
     detailsComplete,
     schedulingComplete,

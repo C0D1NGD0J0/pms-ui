@@ -53,3 +53,39 @@ describe("ResultsStep — while the job is running", () => {
     expect(screen.getByText("All done")).toBeInTheDocument();
   });
 });
+
+describe("ResultsStep — imported properties that can't be leased yet", () => {
+  it("says how many need ownership verification and a management agreement", () => {
+    render(
+      <ResultsStep
+        result={{
+          stage: "completed",
+          createdCount: 3,
+          leasingRequirements: {
+            needsVerificationCount: 3,
+            needsAgreementCount: 1,
+          },
+        }}
+      />
+    );
+
+    expect(
+      screen.getByText(
+        "3 imported properties need ownership verification before leases can be created."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "1 of them also needs the owner's management agreement on file."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("shows nothing about leasing when the import carries no requirements", () => {
+    render(<ResultsStep result={{ stage: "completed", createdCount: 2 }} />);
+
+    expect(
+      screen.queryByText(/ownership verification/i)
+    ).not.toBeInTheDocument();
+  });
+});

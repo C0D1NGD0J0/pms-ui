@@ -1,10 +1,21 @@
 "use client";
 
 import { useMemo, use } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { leaseService } from "@services/lease";
+import { useNotification } from "@hooks/useNotification";
+import { useErrorHandler } from "@hooks/useErrorHandler";
+import { LeaseFormValues } from "@interfaces/lease.interface";
+import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useGetRenewalFormData, useLeaseRenewal } from "@leases/hooks";
-import { LeaseValidationResult, canRenewLease } from "@utils/leaseHelpers";
+import {
+  buildLeaseRenewalPayload,
+  LeaseValidationResult,
+  canRenewLease,
+} from "@utils/leaseHelpers";
 
 interface UseLeaseRenewalLogicProps {
   params: Promise<{
@@ -15,8 +26,12 @@ interface UseLeaseRenewalLogicProps {
 
 export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const t = useTranslations("leases.renewal");
   const { cuid, luid } = use(params);
   const { currentRole } = useUnifiedPermissions();
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const {
     data: renewalResponse,
@@ -29,9 +44,17 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
   const renewalMetadata = renewalResponse?.renewalMetadata;
   const renewalInitialValues = renewalResponse || null;
 
-  const handleCreateRenewal = async (renewalData: any) => {
+  // `status` is the source lease's. An active lease ("Proceed to Renewal") creates its renewal
+  // here; an existing draft renewal can't be edited, only reviewed and approved for signature
+  const isDraftRenewal =
+    renewalInitialValues?.status === LEASE_STATUS.DRAFT_RENEWAL;
+
+  // The form is prefilled from the renewal form data, so it already holds the lease's public ids
+  const handleCreateRenewal = async (values: LeaseFormValues) => {
     try {
-      const result = await renewalMutation.mutateAsync(renewalData);
+      const result = await renewalMutation.mutateAsync(
+        buildLeaseRenewalPayload(values)
+      );
       if (result.data?.luid) {
         router.push(`/leases/${cuid}/${result.data.luid}`);
       }
@@ -40,19 +63,37 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
     }
   };
 
+  const approveRenewalMutation = useMutation({
+    mutationFn: () => leaseService.approveLease(cuid, luid),
+    onSuccess: async () => {
+      // The lease leaves draft_renewal, so the detail page stops redirecting back here
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getRenewalFormData(cuid, luid),
+        }),
+      ]);
+      openNotification("success", t("approvedTitle"), t("approvedMessage"));
+      router.push(`/leases/${cuid}/${luid}`);
+    },
+    onError: (error) => handleMutationError(error, t("approveFailed")),
+  });
+
+  const handleApproveRenewal = async () => {
+    try {
+      await approveRenewalMutation.mutateAsync();
+    } catch {
+      // Error already handled by the mutation's onError
+    }
+  };
+
   const handleCancel = () => {
     router.push(`/leases/${cuid}/${luid}`);
   };
 
   const validationResult: LeaseValidationResult = useMemo(() => {
-    if (renewalInitialValues?.status !== "draft_renewal") {
-      return {
-        canProceed: false,
-        reason: "Lease is not eligible for renewal",
-        action: "error",
-      };
-    }
-
     return renewalInitialValues
       ? canRenewLease(renewalInitialValues, currentRole)
       : {
@@ -75,10 +116,12 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
     renewalInitialValues,
     isLoadingLease: isLoadingRenewal,
     isLeaseError: isRenewalError,
-    isSubmitting: renewalMutation.isPending,
+    isSubmitting: renewalMutation.isPending || approveRenewalMutation.isPending,
+    isDraftRenewal,
     validationResult,
     renewalWindowInfo,
     handleCreateRenewal,
+    handleApproveRenewal,
     handleCancel,
   };
 }

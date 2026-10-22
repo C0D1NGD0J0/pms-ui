@@ -120,7 +120,7 @@ describe("GET call sites send flat query params", () => {
     [
       "getPaymentStats",
       () => paymentService.getPaymentStats(CUID, "t1"),
-      ["tenantId"],
+      ["tenantUid"],
     ],
     [
       "getVendorReviews",
@@ -149,7 +149,7 @@ describe("GET call sites send flat query params", () => {
     }
   );
 
-  it("getPaymentStats sends no query when tenantId is omitted", async () => {
+  it("getPaymentStats sends no query when tenantUid is omitted", async () => {
     await paymentService.getPaymentStats(CUID);
     expect(lastConfig(getSpy).params).toBeUndefined();
   });

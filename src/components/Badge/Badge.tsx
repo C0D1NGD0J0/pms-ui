@@ -1,7 +1,14 @@
 import React from "react";
 
 interface BadgeProps {
-  variant?: "success" | "warning" | "danger" | "primary" | "secondary";
+  variant?:
+    | "success"
+    | "warning"
+    | "danger"
+    | "primary"
+    | "secondary"
+    | "pending"
+    | "neutral";
   text: string;
   className?: string;
 }

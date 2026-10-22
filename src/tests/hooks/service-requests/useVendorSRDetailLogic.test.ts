@@ -8,10 +8,9 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
 
+let mockAuthUser: Record<string, unknown> = { vendorInfo: { vuid: "vuid-1" } };
 jest.mock("@store/auth.store", () => ({
-  useAuth: () => ({
-    user: { vendorInfo: { vuid: "vuid-1" } },
-  }),
+  useAuth: () => ({ user: mockAuthUser }),
 }));
 
 jest.mock("@hooks/useNotification", () => ({
@@ -22,8 +21,9 @@ jest.mock("@hooks/event/useEvent", () => ({
   useEvent: jest.fn(),
 }));
 
+let mockTeamMembers: Record<string, unknown>[] = [];
 jest.mock("@users/vendors/hooks", () => ({
-  useGetVendorTeamMembers: () => ({ teamMembers: [] }),
+  useGetVendorTeamMembers: () => ({ teamMembers: mockTeamMembers }),
 }));
 
 jest.mock("@services/maintenance", () => ({
@@ -93,6 +93,8 @@ function makeWrapperWithClient() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockAuthUser = { vendorInfo: { vuid: "vuid-1" } };
+  mockTeamMembers = [];
 });
 
 describe("useVendorServiceRequestDetailLogic — canAbandon gate", () => {
@@ -327,5 +329,87 @@ describe("buildTimeline (vendor hook) — timeline role filtering", () => {
     const wo = items.find((i) => i.title === "Work Order Submitted");
     expect(wo).toBeDefined();
     expect(wo?.desc).toBeUndefined();
+  });
+});
+
+describe("useVendorServiceRequestDetailLogic — technician identity (uid)", () => {
+  const TECH_UID = "TECHUID00001";
+
+  it("sends the selected team member's uid when accepting", async () => {
+    mockTeamMembers = [
+      {
+        uid: TECH_UID,
+        firstName: "Mike",
+        lastName: "Rivera",
+        isActive: true,
+        email: "mike@example.com",
+      },
+    ];
+    mockGetRequest.mockResolvedValue({ data: makeRequest("assigned") });
+    mockRespondToAssignment.mockResolvedValue({ success: true, data: {} });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => result.current.setSelectedTechUid(TECH_UID));
+    await act(async () => {
+      result.current.handleAcceptConfirm();
+    });
+
+    await waitFor(() =>
+      expect(mockRespondToAssignment).toHaveBeenCalledWith(CUID, MRUID, {
+        action: "accept",
+        technician: {
+          name: "Mike Rivera",
+          email: "mike@example.com",
+          uid: TECH_UID,
+        },
+      })
+    );
+    const payload = mockRespondToAssignment.mock.calls[0][2];
+    expect(payload.technician).not.toHaveProperty("userId");
+  });
+
+  it("lets a team member manage the WO when assignedTechnician.uid is theirs", async () => {
+    mockAuthUser = {
+      uid: TECH_UID,
+      vendorInfo: { vuid: "vuid-1", isPrimaryVendor: false },
+    };
+    mockGetRequest.mockResolvedValue({
+      data: {
+        ...makeRequest("in_progress"),
+        assignedTechnician: { uid: TECH_UID, name: "Mike Rivera" },
+      },
+    });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.canManageWO).toBe(true);
+  });
+
+  it("blocks a team member when the job is assigned to another technician", async () => {
+    mockAuthUser = {
+      uid: TECH_UID,
+      vendorInfo: { vuid: "vuid-1", isPrimaryVendor: false },
+    };
+    mockGetRequest.mockResolvedValue({
+      data: {
+        ...makeRequest("in_progress"),
+        assignedTechnician: { uid: "OTHERTECH001", name: "Someone Else" },
+      },
+    });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.canManageWO).toBe(false);
   });
 });

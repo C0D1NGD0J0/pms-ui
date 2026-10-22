@@ -5,14 +5,20 @@ import { isValidLocale } from "@i18n/config";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
-import { USER_QUERY_KEYS } from "@utils/constants";
 import { useChangeLocale } from "@hooks/useLocale";
 import { useEmailChange } from "@hooks/useEmailChange";
 import { useNotification } from "@hooks/useNotification";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProfileFormValues } from "@validations/profile.validations";
+import { CURRENT_USER_QUERY_KEY, USER_QUERY_KEYS } from "@utils/constants";
 
 import { useGetProfileInfo } from "./useGetUserProfile";
+import {
+  mergeSavedProfileAvatar,
+  getPickedProfileFiles,
+  CachedProfile,
+} from "../utils/profileMedia";
 
 export function useProfileEditForm({
   profileForm,
@@ -39,6 +45,13 @@ export function useProfileEditForm({
     isLoading: isDataLoading,
     error,
   } = useGetProfileInfo(client?.cuid || "", targetUid);
+
+  // Seeds the profile cache with the saved avatar; the navbar avatar comes from currentUser
+  const profileMedia = useOptimisticMedia<unknown, CachedProfile>({
+    queryKey: profileQueryKey,
+    mergeSaved: mergeSavedProfileAvatar,
+    invalidateKeys: isOwnProfile ? [CURRENT_USER_QUERY_KEY] : [],
+  });
 
   const currentEmail = (profileApiData?.personalInfo?.email as string) ?? "";
   const emailChange = useEmailChange({
@@ -86,7 +99,8 @@ export function useProfileEditForm({
         employeeInfo: {
           jobTitle: profile.employeeInfo?.jobTitle || "",
           department: profile.employeeInfo?.department || "",
-          reportsTo: profile.employeeInfo?.reportsTo || "",
+          // No supervisor picker here — reportsTo (a supervisor uid) is set from the staff edit form
+          reportsTo: "",
           employeeId: profile.employeeInfo?.employeeId || "",
           startDate: profile.employeeInfo?.startDate
             ? new Date(profile.employeeInfo.startDate)
@@ -104,19 +118,6 @@ export function useProfileEditForm({
             accepted: profile.policies?.marketing?.accepted || false,
           },
         },
-        documents: { items: [] },
-        // profile.documents?.map((doc: any) => ({
-        //   id: doc.id || "",
-        //   name: doc.name || "",
-        //   type: doc.type || "",
-        //   file: doc.file || undefined,
-        //   url: doc.url || "",
-        //   filename: doc.filename || "",
-        //   key: doc.key || "",
-        //   uploadedAt: doc.uploadedAt ? new Date(doc.uploadedAt) : null,
-        //   expiryDate: doc.expiryDate ? new Date(doc.expiryDate) : null,
-        //   status: doc.status || "uploaded",
-        // })) || [],
       };
 
       profileForm.setValues(formValues);
@@ -138,7 +139,9 @@ export function useProfileEditForm({
       openNotification(
         "error",
         "Update Failed",
-        error.message || "Failed to update profile. Please try again."
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update profile. Please try again."
       );
     },
   });
@@ -170,7 +173,10 @@ export function useProfileEditForm({
 
     const result = await emailChange.submitWithEmail(
       changedValues,
-      (changes) => updateProfileMutation.mutateAsync(changes),
+      (changes) =>
+        profileMedia.upload(getPickedProfileFiles(changes), () =>
+          updateProfileMutation.mutateAsync(changes)
+        ),
       () =>
         profileForm.setFieldValue(
           "personalInfo.email",
@@ -208,6 +214,9 @@ export function useProfileEditForm({
     successResponse: updateProfileMutation.data,
     isSubmitting: updateProfileMutation.isPending || emailChange.isRequesting,
     isOwnProfile,
+    avatarUploadStatus: profileMedia.findByFile(
+      profileForm.values.personalInfo?.avatar?.file
+    )?.status,
     emailChangeBanner: emailChange.bannerProps,
     handleUpdate: profileForm.onSubmit(handleUpdateSubmit),
   };

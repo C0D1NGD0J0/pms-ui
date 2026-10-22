@@ -9,7 +9,6 @@ import {
 } from "@validations/profile.validations";
 import {
   PROFILE_DATA_RETENTION_OPTIONS,
-  PROFILE_DOCUMENT_TYPE_OPTIONS,
   PROFILE_LOGIN_TYPE_OPTIONS,
   PROFILE_LANGUAGE_OPTIONS,
   PROFILE_TIMEZONE_OPTIONS,
@@ -208,6 +207,5 @@ export function useProfileFormBase({
     dataRetentionOptions: PROFILE_DATA_RETENTION_OPTIONS,
     languageOptions: PROFILE_LANGUAGE_OPTIONS,
     timezoneOptions: PROFILE_TIMEZONE_OPTIONS,
-    documentTypeOptions: PROFILE_DOCUMENT_TYPE_OPTIONS,
   };
 }

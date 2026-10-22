@@ -7,7 +7,7 @@ import {
 function validGeneratePayload(overrides: Record<string, unknown> = {}) {
   return {
     period: "last_30_days",
-    propertyId: "prop-123",
+    pid: "PROPERTYPID1",
     sections: [...REPORT_SECTIONS],
     emailRecipients: [],
     ...overrides,
@@ -57,7 +57,7 @@ describe("scheduleSchema", () => {
   it("passes with a valid payload and defaults isActive", () => {
     const result = scheduleSchema.safeParse({
       frequency: "monthly",
-      propertyId: "prop-123",
+      pid: "PROPERTYPID1",
       sections: [...REPORT_SECTIONS],
       emailRecipients: [],
     });

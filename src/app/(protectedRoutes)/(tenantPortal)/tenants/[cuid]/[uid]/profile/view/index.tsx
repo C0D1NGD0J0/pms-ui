@@ -7,6 +7,7 @@ import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
+import { getAvatarUrl } from "@app/(protectedRoutes)/profile/utils/profileMedia";
 
 import {
   EmergencyContactTab,
@@ -124,7 +125,7 @@ export function TenantProfileView({
             personalInfo: {
               fullName,
               initials,
-              avatar: p.avatar?.url,
+              avatar: getAvatarUrl(p.avatar) || undefined,
             },
             status: activeLeases.length > 0 ? "active" : "inactive",
             metaInfo: {

@@ -37,12 +37,8 @@ const EXPENSE_COLORS = [
 const formatCategory = (cat: string) =>
   cat.charAt(0).toUpperCase() + cat.slice(1).replace(/_/g, " ");
 
-const getPropertyName = (propertyId: ExpenseItem["propertyId"]): string => {
-  if (typeof propertyId === "object" && propertyId !== null) {
-    return (propertyId as { name?: string }).name || "N/A";
-  }
-  return "N/A";
-};
+const getPropertyName = (property: ExpenseItem["property"]): string =>
+  property?.name || "N/A";
 
 export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
   const t = useTranslations("payments");
@@ -90,10 +86,9 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
     },
     {
       title: t("table.property"),
-      dataIndex: "propertyId",
+      dataIndex: "property",
       key: "property",
-      render: (propertyId: ExpenseItem["propertyId"]) =>
-        getPropertyName(propertyId),
+      render: (property: ExpenseItem["property"]) => getPropertyName(property),
     },
     {
       title: t("table.category"),

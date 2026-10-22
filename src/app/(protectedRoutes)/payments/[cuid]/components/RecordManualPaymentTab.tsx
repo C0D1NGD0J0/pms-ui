@@ -211,24 +211,25 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
             <div className="form-fields">
               <FormField
                 error={{
-                  msg: (form.errors.tenantId as string) ?? "",
-                  touched: form.isTouched("tenantId") || !!form.errors.tenantId,
+                  msg: (form.errors.tenantUid as string) ?? "",
+                  touched:
+                    form.isTouched("tenantUid") || !!form.errors.tenantUid,
                 }}
               >
-                <FormLabel htmlFor="tenantId" label="Tenant ID" required />
+                <FormLabel htmlFor="tenantUid" label="Tenant ID" required />
                 <FormInput
                   type="text"
-                  id="tenantId"
-                  name="tenantId"
-                  value={values.tenantId ?? ""}
+                  id="tenantUid"
+                  name="tenantUid"
+                  value={values.tenantUid ?? ""}
                   onChange={(e) =>
-                    form.setFieldValue("tenantId", e.target.value)
+                    form.setFieldValue("tenantUid", e.target.value)
                   }
                   placeholder="Enter tenant user ID"
                   disabled={isRecording}
                   hasError={
-                    (!!form.errors.tenantId && form.isTouched("tenantId")) ||
-                    !!form.errors.tenantId
+                    (!!form.errors.tenantUid && form.isTouched("tenantUid")) ||
+                    !!form.errors.tenantUid
                   }
                 />
                 <small className="field-hint">

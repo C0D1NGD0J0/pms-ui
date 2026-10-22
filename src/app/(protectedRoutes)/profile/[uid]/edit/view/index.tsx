@@ -6,6 +6,7 @@ import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { AccordionContainer } from "@components/Accordion";
+import { PendingMediaStatus } from "@store/pendingMedia.store";
 import { IPhoneVerification } from "@interfaces/sms.interface";
 import { AccordionItem } from "@components/Accordion/interface";
 import type { EmailChangeBannerProps } from "@hooks/useEmailChange";
@@ -15,7 +16,6 @@ import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 import {
   PersonalInfoTab,
   ProfilePhotoTab,
-  DocumentsTab,
   SecurityTab,
   SettingsTab,
 } from "../../components/index";
@@ -39,6 +39,7 @@ export interface ProfileEditViewProps {
   /** Notification preferences are only editable on your own profile. */
   isOwnProfile?: boolean;
   emailChangeBanner?: EmailChangeBannerProps;
+  avatarUploadStatus?: PendingMediaStatus;
 }
 
 export function ProfileEditView({
@@ -58,6 +59,7 @@ export function ProfileEditView({
   isVerificationSending,
   isOwnProfile = false,
   emailChangeBanner,
+  avatarUploadStatus,
 }: ProfileEditViewProps) {
   const [phoneBannerDismissed, setPhoneBannerDismissed] = React.useState(false);
   const accordionItems: AccordionItem[] = React.useMemo(() => {
@@ -73,6 +75,7 @@ export function ProfileEditView({
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
             handleProfilePhotoChange={handleProfilePhotoChange}
+            uploadStatus={avatarUploadStatus}
           />
         ),
       },
@@ -113,19 +116,6 @@ export function ProfileEditView({
         ),
       },
       {
-        id: "documents",
-        label: "Documents",
-        subtitle: "View and manage your documents",
-        icon: <Icon name="bx-file" />,
-        hasError: hasTabErrors("documents"),
-        content: (
-          <DocumentsTab
-            profileForm={profileForm}
-            handleNestedChange={handleNestedChange}
-          />
-        ),
-      },
-      {
         id: "security",
         label: "Security",
         subtitle: "Update security settings and password",
@@ -147,6 +137,7 @@ export function ProfileEditView({
     isVerificationSending,
     isOwnProfile,
     emailChangeBanner,
+    avatarUploadStatus,
   ]);
 
   if (isDataLoading || !profileData) {

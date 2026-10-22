@@ -21,8 +21,12 @@ export function MaintenanceLogTab({ cuid, pid }: MaintenanceLogTabProps) {
 
   const maintenanceHistory = data?.maintenanceHistory;
 
-  const records: MaintenanceRecord[] = (maintenanceHistory ?? []).map((r) => ({
-    id: ((r.mruid ?? r._id ?? r.id) as string) || "",
+  const requestsWithMruid = (maintenanceHistory ?? []).filter(
+    (r) => typeof r.mruid === "string" && !!r.mruid
+  );
+
+  const records: MaintenanceRecord[] = requestsWithMruid.map((r) => ({
+    id: r.mruid as string,
     date: r.createdAt
       ? formatDate(r.createdAt as string, { displayFormat: "shortMonth" })
       : "—",

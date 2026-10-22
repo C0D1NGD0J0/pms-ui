@@ -79,7 +79,7 @@ const pendingPayment = {
 };
 
 const mockTenant = {
-  profile: { id: "mongo-tenant-id", firstName: "Alice" },
+  profile: { firstName: "Alice" },
   tenantMetrics: {
     totalRentPaid: 18000,
     onTimePaymentRate: 95,
@@ -277,6 +277,25 @@ describe("useTenantDashboardLogic", () => {
       const { leaseService } = jest.requireMock("@services/lease");
       leaseService.getFilteredLeases.mockResolvedValue({
         items: [activeLeaseItem],
+      });
+    });
+
+    it("lists actionable payments without a tenant id — the API scopes them to the tenant", async () => {
+      mockUseGetClientTenant.mockReturnValue({
+        tenant: { ...mockTenant, profile: { firstName: "Alice" } },
+        isLoading: false,
+      });
+      const { paymentService } = jest.requireMock("@services/payment");
+      renderHook(() => useTenantDashboardLogic({ params }), {
+        wrapper: makeWrapper(),
+      });
+
+      await waitFor(() => {
+        expect(paymentService.listPayments).toHaveBeenCalledWith(CUID, {
+          status: "pending,overdue,failed",
+          limit: 1,
+          sortDirection: "asc",
+        });
       });
     });
 

@@ -147,8 +147,12 @@ export function useScheduleForm(isOpen = false) {
       );
     });
 
-    return [...activeItems, ...endedItems].map((lease: any) => ({
-      value: lease.luid || lease._id,
+    const leasesWithLuid = [...activeItems, ...endedItems].filter(
+      (lease: any) => !!lease.luid
+    );
+
+    return leasesWithLuid.map((lease: any) => ({
+      value: lease.luid,
       label: `${lease.tenant?.fullName || "Unknown"} — ${lease.propertyAddress || lease.property?.name || "Unknown"}${lease.unitNumber ? `, Unit ${lease.unitNumber}` : ""}${ENDED_LEASE_STATUSES.includes(lease.status) ? ` (${lease.status})` : ""}`,
       hasEnded: ENDED_LEASE_STATUSES.includes(lease.status),
       endedOn: lease.terminationDate || lease.endDate || null,
@@ -164,9 +168,11 @@ export function useScheduleForm(isOpen = false) {
   }, [leaseData, expiredLeaseData, terminatedLeaseData]);
 
   const inspectorOptions = useMemo(() => {
-    const items = staffData?.items ?? [];
-    return items.map((user: any) => ({
-      value: user.uid || user._id,
+    const usersWithUid = (staffData?.items ?? []).filter(
+      (user: any) => !!user.uid
+    );
+    return usersWithUid.map((user: any) => ({
+      value: user.uid,
       label:
         `${user.firstName || ""} ${user.lastName || ""}`.trim() ||
         user.displayName ||

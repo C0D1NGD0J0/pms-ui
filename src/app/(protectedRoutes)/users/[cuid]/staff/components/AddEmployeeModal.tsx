@@ -49,7 +49,6 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
       jobTitle: "",
       department: "",
       employeeId: "",
-      reportsTo: "",
       startDate: undefined,
       permissions: [],
     },
@@ -93,7 +92,6 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         jobTitle: "",
         department: "",
         employeeId: "",
-        reportsTo: "",
         startDate: undefined,
         permissions: [],
       },
@@ -231,19 +229,6 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                     )
                   }
                   options={DEPARTMENT_FORM_OPTIONS}
-                />
-              </FormField>
-              <FormField>
-                <FormLabel htmlFor="reportsTo" label="Reports To" />
-                <FormInput
-                  id="reportsTo"
-                  type="text"
-                  name="reportsTo"
-                  placeholder="Enter supervisor name"
-                  value={formData.employeeInfo?.reportsTo || ""}
-                  onChange={(e) =>
-                    handleFieldChange("employeeInfo.reportsTo", e.target.value)
-                  }
                 />
               </FormField>
             </div>

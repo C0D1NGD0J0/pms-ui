@@ -28,7 +28,7 @@ const createWrapper = () => {
 };
 
 const TEST_CUID = "tenant-client-001";
-const TEST_TENANT_ID = "tenant-user-001";
+const TEST_TENANT_UID = "tenant-user-001";
 
 describe("usePaymentsList (tenant) — PAYMENT_UPDATED SSE integration", () => {
   beforeEach(() => {
@@ -49,9 +49,12 @@ describe("usePaymentsList (tenant) — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("refetches listPayments when PAYMENT_UPDATED event fires", async () => {
-    renderHook(() => usePaymentsList(TEST_CUID, { tenantId: TEST_TENANT_ID }), {
-      wrapper: createWrapper(),
-    });
+    renderHook(
+      () => usePaymentsList(TEST_CUID, { tenantUid: TEST_TENANT_UID }),
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     await waitFor(() => {
       expect(mockPaymentService.listPayments).toHaveBeenCalledTimes(1);
@@ -67,9 +70,12 @@ describe("usePaymentsList (tenant) — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("refetches getPaymentStats when PAYMENT_UPDATED event fires", async () => {
-    renderHook(() => usePaymentsList(TEST_CUID, { tenantId: TEST_TENANT_ID }), {
-      wrapper: createWrapper(),
-    });
+    renderHook(
+      () => usePaymentsList(TEST_CUID, { tenantUid: TEST_TENANT_UID }),
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     await waitFor(() => {
       expect(mockPaymentService.getPaymentStats).toHaveBeenCalledTimes(1);
@@ -84,8 +90,28 @@ describe("usePaymentsList (tenant) — PAYMENT_UPDATED SSE integration", () => {
     });
   });
 
+  it("scopes the list and stats requests by tenant uid", async () => {
+    renderHook(
+      () => usePaymentsList(TEST_CUID, { tenantUid: TEST_TENANT_UID }),
+      {
+        wrapper: createWrapper(),
+      }
+    );
+
+    await waitFor(() => {
+      expect(mockPaymentService.listPayments).toHaveBeenCalledWith(
+        TEST_CUID,
+        expect.objectContaining({ tenantUid: TEST_TENANT_UID })
+      );
+    });
+    expect(mockPaymentService.getPaymentStats).toHaveBeenCalledWith(
+      TEST_CUID,
+      TEST_TENANT_UID
+    );
+  });
+
   it("does not fetch when cuid is empty", () => {
-    renderHook(() => usePaymentsList("", { tenantId: TEST_TENANT_ID }), {
+    renderHook(() => usePaymentsList("", { tenantUid: TEST_TENANT_UID }), {
       wrapper: createWrapper(),
     });
     expect(mockPaymentService.listPayments).not.toHaveBeenCalled();

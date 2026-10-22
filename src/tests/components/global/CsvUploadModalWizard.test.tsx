@@ -307,6 +307,32 @@ describe("CsvUploadModal — column mapping wizard", () => {
     expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
   });
 
+  it("samples each column from the first row that has a value", async () => {
+    mockParse.mockImplementation((_file, opts) => {
+      opts.complete({
+        meta: { fields: ["Property Name", "Address"] },
+        data: [
+          { "Property Name": "Kensington Terrace", Address: "" },
+          { "Property Name": "Riverdale Home", Address: "45 Withrow Ave" },
+        ],
+      });
+    });
+
+    render(
+      <CsvUploadModal
+        isOpen={true}
+        onClose={mockOnClose}
+        config={wizardConfig}
+      />
+    );
+    await selectFile();
+    fireEvent.click(screen.getByRole("button", { name: /next/i }));
+    fireEvent.click(screen.getByText("Buildium"));
+
+    expect(await screen.findByText("45 Withrow Ave")).toBeInTheDocument();
+    expect(screen.getByText("Kensington Terrace")).toBeInTheDocument();
+  });
+
   it("lets the user go back to mapping after a failed run without re-uploading", async () => {
     mockValidateCsv.mockRejectedValue(new Error("Server exploded"));
 

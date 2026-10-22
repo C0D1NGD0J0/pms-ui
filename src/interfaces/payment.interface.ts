@@ -289,7 +289,7 @@ export interface RecordManualPaymentRequest {
   baseAmount: number; // Amount in cents
   processingFee?: number; // Fee in cents
   paidAt: string; // ISO date string — cannot be in the future
-  tenantId: string; // Tenant User ID
+  tenantUid: string; // Tenant's user uid
   leaseId?: string; // Optional lease ID
   propertyId?: string; // Property pid — used when no lease
   unitId?: string; // Unit puid — used when no lease

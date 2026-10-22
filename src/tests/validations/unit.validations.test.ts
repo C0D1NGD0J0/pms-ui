@@ -51,3 +51,24 @@ describe("createUnitSchema — rent limit follows the currency", () => {
     ).toBe(true);
   });
 });
+
+describe("createUnitSchema — residential rooms", () => {
+  const parse = (specifications: Record<string, unknown>) =>
+    createUnitSchema(UnitTypeEnum.RESIDENTIAL).safeParse({
+      ...unit({ currency: "CAD", rentAmount: 1400, securityDeposit: 1400 }),
+      specifications: { totalArea: 520, ...specifications },
+    });
+
+  it("accepts a studio with 0 bedrooms, as the API and unit CSV do", () => {
+    expect(parse({ bedrooms: 0, bathrooms: 1 }).success).toBe(true);
+  });
+
+  it("checks bathrooms", () => {
+    const result = parse({ bedrooms: 1, bathrooms: -1 });
+    expect(result.success).toBe(false);
+    expect(
+      !result.success &&
+        result.error.issues.map((issue) => issue.path.join("."))
+    ).toContain("specifications.bathrooms");
+  });
+});

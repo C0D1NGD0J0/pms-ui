@@ -57,7 +57,7 @@ export function useBaseUnitForm({
     hasNextPage,
     isFetchingNextPage,
   } = useGetPropertyUnits(client?.cuid || "", property.pid, {
-    limit: 2,
+    limit: 20,
     page: 1,
     sortBy: "floor",
   });
@@ -68,6 +68,8 @@ export function useBaseUnitForm({
     savedUnitsData?.pages?.flatMap((page) => page?.items || []) || []
   ).map((unit) => ({
     ...unit,
+    // The manager picker and the update request use the manager's user uid
+    managedBy: unit.managedByUid || "",
     fees: {
       ...unit.fees,
       rentAmount: (unit.fees?.rentAmount ?? 0) / 100,
@@ -170,15 +172,19 @@ export function useBaseUnitForm({
     return { isValid: errors.length === 0, errors };
   };
 
-  const validateCurrentUnitAndSetErrors = useCallback(() => {
-    if (!currentUnit) return;
-
-    const validation = validateUnitWithTypeManager(currentUnit);
-    if (!validation.isValid) {
-      setFormErrors(currentUnit, validation.errors);
-    } else {
+  // Marks the unit's invalid fields so each shows its own message
+  const showUnitErrors = (unit: UnitFormValues) => {
+    const validation = validateUnitWithTypeManager(unit);
+    if (validation.isValid) {
       unitForm.clearErrors();
+    } else {
+      setFormErrors(unit, validation.errors);
     }
+    return validation;
+  };
+
+  const validateCurrentUnitAndSetErrors = useCallback(() => {
+    if (currentUnit) showUnitErrors(currentUnit);
   }, [currentUnit, unitForm]);
 
   const setFormErrors = (unit: UnitFormValues, errors: string[]) => {
@@ -324,15 +330,20 @@ export function useBaseUnitForm({
     ]
   );
 
-  const handleUnitSelect = useCallback((unit: UnitFormValues) => {
-    setCurrentUnit(unit);
+  const handleUnitSelect = useCallback(
+    (unit: UnitFormValues) => {
+      setCurrentUnit(unit);
+      // An imported unit can open as "Needs fixing" — show which fields straight away
+      showUnitErrors(unit);
 
-    if (unit.propertyId && unit.id) {
-      setOriginalUnit(unit);
-    } else {
-      setOriginalUnit(null);
-    }
-  }, []);
+      if (unit.propertyId && unit.id) {
+        setOriginalUnit(unit);
+      } else {
+        setOriginalUnit(null);
+      }
+    },
+    [unitForm]
+  );
 
   const handleUnitChange = (updatedUnit: UnitFormValues) => {
     const isSavedUnit = savedUnits.some(
@@ -556,6 +567,11 @@ export function useBaseUnitForm({
     currentUnit,
     setCurrentUnit,
     allUnits: unitForm.values.units,
+    // Saved units on the property (not just the loaded pages) plus unsaved drafts
+    unitCount:
+      (savedUnitsData?.pages?.[0]?.pagination?.total ?? savedUnits.length) +
+      unitForm.values.units.filter((unit) => !unit.id || !unit.propertyId)
+        .length,
     savedUnits,
     newUnits,
     totalUnitsCreated,
@@ -582,6 +598,7 @@ export function useBaseUnitForm({
     createDefaultUnit,
 
     validateUnit: validateUnitWithTypeManager,
+    showUnitErrors,
     validateCurrentUnitAndSetErrors,
     setFormErrors,
 

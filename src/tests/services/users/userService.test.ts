@@ -313,20 +313,20 @@ describe("UserService", () => {
   });
 
   describe("updateUserProfile", () => {
-    it("should update user profile successfully", async () => {
+    it("returns the saved profile from the response body", async () => {
       const updateData = {
         firstName: "Jane",
         lastName: "Doe",
         email: "jane@example.com",
       };
 
+      // The axios wrapper resolves with the response body
       const mockResponse = {
+        success: true,
         data: {
-          success: true,
-          data: {
-            ...updateData,
-            uid: mockUid,
-          },
+          ...updateData,
+          uid: mockUid,
+          personalInfo: { avatar: { url: "https://s3/jane.png" } },
         },
       };
 
@@ -346,7 +346,7 @@ describe("UserService", () => {
           headers: { "Content-Type": "application/json" },
         })
       );
-      expect(result).toEqual(mockResponse.data.data);
+      expect(result).toEqual(mockResponse.data);
     });
   });
 

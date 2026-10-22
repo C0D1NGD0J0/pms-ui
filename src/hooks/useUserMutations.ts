@@ -7,8 +7,9 @@ export interface UserMutationsConfig<
   TRemoveResponse = unknown,
 > {
   entityLabel: string;
-  updateFn: (data: TUpdateData) => Promise<unknown>;
-  removeFn: () => Promise<TRemoveResponse>;
+  // Optional so a hook only wires the operation it exposes (each may need a different id)
+  updateFn?: (data: TUpdateData) => Promise<unknown>;
+  removeFn?: () => Promise<TRemoveResponse>;
   reconnectFn?: () => Promise<unknown>;
   invalidateOnUpdate: QueryKey[];
   invalidateOnRemove: QueryKey[];
@@ -41,7 +42,12 @@ export function useUserMutations<
   } = config;
 
   const updateUser = useMutation({
-    mutationFn: (data: TUpdateData) => updateFn(data),
+    mutationFn: (data: TUpdateData) =>
+      updateFn
+        ? updateFn(data)
+        : Promise.reject(
+            new Error(`Updating ${entityLabel} is not supported here`)
+          ),
     onSuccess: () => {
       message.success(`${entityLabel} updated successfully!`);
       invalidateOnUpdate.forEach((queryKey) => {
@@ -59,7 +65,12 @@ export function useUserMutations<
   });
 
   const removeUser = useMutation({
-    mutationFn: () => removeFn(),
+    mutationFn: () =>
+      removeFn
+        ? removeFn()
+        : Promise.reject(
+            new Error(`Removing ${entityLabel} is not supported here`)
+          ),
     onSuccess: (response) => {
       message.success(`${entityLabel} removed successfully!`);
       invalidateOnRemove.forEach((queryKey) => {

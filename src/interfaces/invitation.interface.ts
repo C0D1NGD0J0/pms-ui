@@ -32,7 +32,7 @@ export interface IInvitationFormData {
     department?: string;
     permissions?: string[];
     employeeId?: string;
-    reportsTo?: string;
+    reportsTo?: string; // supervisor's user uid
     startDate?: Date;
   };
   vendorInfo?: {
@@ -95,7 +95,7 @@ export interface EmployeeInfo {
   permissions?: string[];
   department?: string;
   employeeId?: string;
-  reportsTo?: string;
+  reportsTo?: string; // supervisor's user uid
   jobTitle?: string;
   startDate?: Date;
 }
@@ -205,6 +205,7 @@ export interface IInvitationTableData {
     expectedStartDate?: Date;
     remindersSent: number;
     lastReminderSent?: Date;
+    employeeInfo?: IInvitationFormData["employeeInfo"];
   };
   personalInfo?: {
     firstName: string;

@@ -303,12 +303,13 @@ class PropertyService {
     }
   }
 
-  async assignStaff(cuid: string, pid: string, userId: string) {
+  /** `uid` is the staff member's public user uid. */
+  async assignStaff(cuid: string, pid: string, uid: string) {
     try {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/${pid}/staff`,
-        { userId },
-        { ...this.axiosConfig, formId: `assign-staff-${pid}-${userId}` }
+        { uid },
+        { ...this.axiosConfig, formId: `assign-staff-${pid}-${uid}` }
       );
       return result;
     } catch (error) {
@@ -317,12 +318,13 @@ class PropertyService {
     }
   }
 
-  async unassignStaff(cuid: string, pid: string, userId: string) {
+  /** `uid` is the staff member's public user uid. */
+  async unassignStaff(cuid: string, pid: string, uid: string) {
     try {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/${pid}/staff/remove`,
-        { userId },
-        { ...this.axiosConfig, formId: `unassign-staff-${pid}-${userId}` }
+        { uid },
+        { ...this.axiosConfig, formId: `unassign-staff-${pid}-${uid}` }
       );
       return result;
     } catch (error) {

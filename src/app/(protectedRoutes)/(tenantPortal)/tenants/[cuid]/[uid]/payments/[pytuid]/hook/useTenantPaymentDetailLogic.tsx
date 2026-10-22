@@ -3,13 +3,15 @@
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
-import { useEffect, useState, use } from "react";
+import { EventTypes } from "@services/events";
+import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useCardPayment } from "@hooks/useCardPayment";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState, use } from "react";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -48,7 +50,25 @@ export function useTenantPaymentDetailLogic({
     },
     enabled: !!cuid && !!pytuid,
     throwOnError: false,
+    refetchOnMount: true,
   });
+
+  // The invoice PDF is generated in the background and announced with an `invoice`
+  // resource-event (published as PAYMENT_UPDATED) — refetch this payment when it lands.
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(
+      (event: { resourceUId?: string; pytuid?: string } | null) => {
+        const eventPytuid = event?.resourceUId ?? event?.pytuid;
+        if (!eventPytuid || eventPytuid === pytuid) {
+          queryClient.invalidateQueries({
+            queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+          });
+        }
+      },
+      [queryClient, cuid, pytuid]
+    )
+  );
 
   // Handle Stripe redirect-back params. Show feedback immediately; the webhook
   // will update the payment status asynchronously via SSE + cache invalidation.

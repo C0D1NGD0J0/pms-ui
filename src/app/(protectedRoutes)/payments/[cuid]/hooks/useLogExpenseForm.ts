@@ -32,7 +32,7 @@ export const useLogExpenseForm = (
   const { mutate: submitExpense, isPending: isSubmitting } = useMutation({
     mutationFn: (values: LogExpenseFormValues) =>
       expenseService.createExpense(cuid, {
-        propertyId: values.propertyId,
+        pid: values.pid,
         category: values.category,
         date: values.date,
         amount: Math.round(values.amount * 100),

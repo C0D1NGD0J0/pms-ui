@@ -1,4 +1,7 @@
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
+import { EventTypes } from "@services/events";
+import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { getApiErrorMessage } from "@utils/helpers";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
@@ -23,6 +26,7 @@ export const usePayment = (cuid: string, pytuid: string) => {
     },
     enabled: !!cuid && !!pytuid,
     throwOnError: false,
+    refetchOnMount: true,
     meta: {
       onError: (err: unknown) => {
         console.error("[payments] detail query failed:", err);
@@ -34,6 +38,23 @@ export const usePayment = (cuid: string, pytuid: string) => {
       },
     },
   });
+
+  // The invoice PDF is generated in the background and announced with an `invoice`
+  // resource-event (published as PAYMENT_UPDATED) — refetch this payment when it lands.
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(
+      (event: { resourceUId?: string; pytuid?: string } | null) => {
+        const eventPytuid = event?.resourceUId ?? event?.pytuid;
+        if (!eventPytuid || eventPytuid === pytuid) {
+          queryClient.invalidateQueries({
+            queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+          });
+        }
+      },
+      [queryClient, cuid, pytuid]
+    )
+  );
 
   const cancelMutation = useMutation({
     mutationFn: (reason?: string) =>

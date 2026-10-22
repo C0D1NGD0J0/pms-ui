@@ -38,7 +38,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
     statusFilter,
     filterOptions,
     handleFilterChange,
-  } = usePaymentsList(cuid, { tenantId: uid });
+  } = usePaymentsList(cuid, { tenantUid: uid });
 
   const paymentColumns: TableColumn<PaymentListItem>[] = [
     {

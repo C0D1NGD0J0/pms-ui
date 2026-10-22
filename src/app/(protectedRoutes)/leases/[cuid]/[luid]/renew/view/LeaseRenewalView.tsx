@@ -24,7 +24,10 @@ interface LeaseRenewalViewProps {
   luid: string;
   renewalInitialValues: LeaseFormValues;
   isSubmitting: boolean;
+  // An existing draft renewal is reviewed read-only and approved for signature
+  isDraftRenewal: boolean;
   handleCreateRenewal: (data: LeaseFormValues) => void;
+  handleApproveRenewal: () => void;
   handleCancel: () => void;
 }
 
@@ -32,7 +35,9 @@ export function LeaseRenewalView({
   cuid,
   renewalInitialValues,
   isSubmitting,
+  isDraftRenewal,
   handleCreateRenewal,
+  handleApproveRenewal,
   handleCancel,
 }: LeaseRenewalViewProps) {
   const t = useTranslations("leases");
@@ -106,11 +111,13 @@ export function LeaseRenewalView({
         label: t("renewal.leaseTerms"),
         isCompleted: isTabCompleted("lease-terms"),
         content: (
-          <LeaseTermsTab
-            cuid={cuid}
-            leaseForm={renewalForm}
-            handleOnChange={handleOnChange}
-          />
+          <div inert={isDraftRenewal}>
+            <LeaseTermsTab
+              cuid={cuid}
+              leaseForm={renewalForm}
+              handleOnChange={handleOnChange}
+            />
+          </div>
         ),
       },
       {
@@ -118,10 +125,12 @@ export function LeaseRenewalView({
         label: t("renewal.financialDetails"),
         isCompleted: isTabCompleted("financial-details"),
         content: (
-          <FinancialDetailsTab
-            leaseForm={renewalForm}
-            handleOnChange={handleOnChange}
-          />
+          <div inert={isDraftRenewal}>
+            <FinancialDetailsTab
+              leaseForm={renewalForm}
+              handleOnChange={handleOnChange}
+            />
+          </div>
         ),
       },
       {
@@ -129,15 +138,24 @@ export function LeaseRenewalView({
         label: "Pet Policy",
         isCompleted: isTabCompleted("additional-terms"),
         content: (
-          <AdditionalTermsTab
-            leaseForm={renewalForm}
-            handleOnChange={handleOnChange}
-            handleUtilityToggle={handleUtilityToggle}
-          />
+          <div inert={isDraftRenewal}>
+            <AdditionalTermsTab
+              leaseForm={renewalForm}
+              handleOnChange={handleOnChange}
+              handleUtilityToggle={handleUtilityToggle}
+            />
+          </div>
         ),
       },
     ],
-    [isTabCompleted, renewalForm, handleOnChange, handleUtilityToggle, t]
+    [
+      isTabCompleted,
+      renewalForm,
+      handleOnChange,
+      handleUtilityToggle,
+      isDraftRenewal,
+      t,
+    ]
   );
 
   // Memoize props to prevent unnecessary re-renders of RenewalSummaryCard
@@ -159,7 +177,7 @@ export function LeaseRenewalView({
     <div className="page-container">
       <div className="page add-lease">
         <PageHeader
-          title={`${t("renewal.title")}: ${renewalInitialValues.leaseNumber}`}
+          title={`${t(isDraftRenewal ? "renewal.reviewTitle" : "renewal.title")}: ${renewalInitialValues.leaseNumber}`}
           headerBtn={
             <Button
               label={tc("back")}
@@ -172,6 +190,10 @@ export function LeaseRenewalView({
         />
 
         <RenewalSummaryCard {...renewalSummaryProps} />
+
+        {isDraftRenewal && (
+          <p className="text-muted">{t("renewal.reviewNotice")}</p>
+        )}
 
         <div className="resource-form">
           <Form
@@ -188,6 +210,39 @@ export function LeaseRenewalView({
               showPreviewDrawer={false}
             />
 
+            {!isDraftRenewal && (
+              <div className="form-actions">
+                <Button
+                  className="btn btn-outline"
+                  label={tc("cancel")}
+                  icon={<Icon name="bx-x" />}
+                  onClick={handleCancel}
+                  disabled={isSubmitting}
+                />
+                <Button
+                  className="btn btn-primary"
+                  label={
+                    isSubmitting
+                      ? t("renewal.scheduling")
+                      : t("renewal.scheduleRenewal")
+                  }
+                  icon={
+                    <i
+                      className={
+                        isSubmitting
+                          ? "bx bx-loader-alt bx-spin"
+                          : "bx bx-calendar-check"
+                      }
+                    ></i>
+                  }
+                  type="submit"
+                  disabled={isSubmitting}
+                />
+              </div>
+            )}
+          </Form>
+
+          {isDraftRenewal && (
             <div className="form-actions">
               <Button
                 className="btn btn-outline"
@@ -199,22 +254,20 @@ export function LeaseRenewalView({
               <Button
                 className="btn btn-primary"
                 label={
-                  isSubmitting ? "Scheduling..." : t("renewal.scheduleRenewal")
+                  isSubmitting
+                    ? t("renewal.approving")
+                    : t("renewal.approveRenewal")
                 }
                 icon={
-                  <i
-                    className={
-                      isSubmitting
-                        ? "bx bx-loader-alt bx-spin"
-                        : "bx bx-calendar-check"
-                    }
-                  ></i>
+                  <Icon
+                    name={isSubmitting ? "bx-loader-alt bx-spin" : "bx-check"}
+                  />
                 }
-                type="submit"
+                onClick={handleApproveRenewal}
                 disabled={isSubmitting}
               />
             </div>
-          </Form>
+          )}
         </div>
       </div>
 

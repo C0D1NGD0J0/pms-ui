@@ -7,7 +7,12 @@ import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  getPickedLeaseFiles,
+  getLeaseMediaKey,
+} from "@leases/utils/leaseMedia";
 
 import { useLeaseFormManagement } from "../../hooks";
 
@@ -27,6 +32,15 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   const formManagement = useLeaseFormManagement({
     cuid,
     mode: "create",
+  });
+
+  // A new lease has no cached detail yet — only the lists are refreshed
+  const leaseMedia = useOptimisticMedia({
+    queryKey: getLeaseMediaKey(cuid),
+    invalidateKeys: [
+      LEASE_QUERY_KEYS.getFilteredLeases(cuid),
+      LEASE_QUERY_KEYS.getLeaseStats(cuid),
+    ],
   });
 
   const [showCoTenantWarning, setShowCoTenantWarning] = useState(false);
@@ -103,11 +117,19 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
         ),
       };
 
-      await createLeaseMutation.mutateAsync(leaseData);
+      await leaseMedia.upload(getPickedLeaseFiles(leaseData), () =>
+        createLeaseMutation.mutateAsync(leaseData)
+      );
     } catch {
       // Error already handled by createLeaseMutation onError
     }
-  }, [client, formManagement.leaseForm, createLeaseMutation, openNotification]);
+  }, [
+    client,
+    formManagement.leaseForm,
+    createLeaseMutation,
+    leaseMedia,
+    openNotification,
+  ]);
 
   const proceedToCoTenantCheck = useCallback(() => {
     const hasCoTenants =

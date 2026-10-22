@@ -172,8 +172,9 @@ class UsersService {
         url += `?${queryParams.toString()}`;
       }
 
+      // The axios wrapper returns the body ({ success, data }); data is the saved profile
       const result = await axios.patch(url, requestData, config);
-      return result.data.data;
+      return result.data;
     } catch (error) {
       console.error("Error updating user details:", error);
       throw error;

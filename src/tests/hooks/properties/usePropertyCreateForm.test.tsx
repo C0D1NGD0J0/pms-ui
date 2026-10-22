@@ -93,3 +93,19 @@ describe("usePropertyCreateForm", () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 });
+
+describe("usePropertyCreateForm — response shape", () => {
+  it("reads the pid from the saved property returned as `data`", async () => {
+    mockCreateProperty.mockResolvedValue({
+      success: true,
+      data: { pid: "SAVEDPID", images: [] },
+    });
+    const { result } = renderHook(() => usePropertyCreateForm(), { wrapper });
+
+    await act(() => result.current.handleSubmit({ name: "X" } as any));
+
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith("/properties/client-123/SAVEDPID")
+    );
+  });
+});

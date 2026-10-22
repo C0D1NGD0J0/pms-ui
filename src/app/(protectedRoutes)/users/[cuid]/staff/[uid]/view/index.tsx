@@ -101,15 +101,17 @@ export function StaffDetailView({
           <PropertiesTab
             userType="employee"
             cuid={cuid}
-            properties={(employee.properties || []).map((p: any) => ({
-              id: p.propertyId,
-              pid: p.pid,
-              name: p.name,
-              location: p.location,
-              units: p.units,
-              occupancy: p.occupancy,
-              since: p.since,
-            }))}
+            properties={(employee.properties || [])
+              .filter((p: any) => !!p.pid)
+              .map((p: any) => ({
+                id: p.pid,
+                pid: p.pid,
+                name: p.name,
+                location: p.location,
+                units: p.units,
+                occupancy: p.occupancy,
+                since: p.since,
+              }))}
           />
         ),
       },

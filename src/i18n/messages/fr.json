@@ -207,8 +207,17 @@
         "rowsInFile": "Lignes dans le fichier",
         "valid": "Valides",
         "created": "Créés",
-        "errors": "Erreurs"
+        "errors": "Erreurs",
+        "leasingVerification": "{count, plural, one {# propriété importée nécessite} other {# propriétés importées nécessitent}} une vérification de propriété avant de pouvoir créer des baux.",
+        "leasingAgreement": "{count, plural, one {# d'entre elles nécessite} other {# d'entre elles nécessitent}} aussi le mandat de gestion du propriétaire."
       }
+    },
+    "upload": {
+      "uploading": "Téléversement…",
+      "failed": "Échec du téléversement",
+      "retry": "Réessayer",
+      "remove": "Retirer",
+      "notSaved": "Pas encore enregistré"
     },
     "rowErrors": {
       "heading": "Erreurs ({count}) :",
@@ -872,7 +881,15 @@
       "allowedPetTypes": "Types d'animaux autorisés",
       "petDeposit": "Dépôt pour animal",
       "monthlyPetFee": "Frais mensuels pour animal",
-      "notes": "Notes"
+      "notes": "Notes",
+      "leasingBlocked": {
+        "not_approved": "en attente d'approbation",
+        "management_not_authorized": "mandat de gestion requis",
+        "ownership_unverified": "vérification de propriété requise",
+        "summary": "{count, plural, one {# propriété ne peut} other {# propriétés ne peuvent}} pas encore être louée(s)",
+        "detail": "Elles sont affichées mais ne peuvent pas être sélectionnées tant que le problème indiqué à côté de chacune n'est pas résolu.",
+        "link": "Examiner ces propriétés →"
+      }
     },
     "coTenants": {
       "title": "Co-locataires (optionnel)",
@@ -965,6 +982,7 @@
       "leaseTerms": "Conditions du bail",
       "financialDetails": "Détails financiers",
       "scheduleRenewal": "Planifier le renouvellement",
+      "scheduling": "Planification...",
       "currentSummary": "Résumé du bail actuel",
       "newTerm": "Nouveau terme",
       "newRent": "Nouveau loyer",
@@ -973,7 +991,14 @@
       "currentTerm": "Terme actuel",
       "monthlyRent": "Loyer mensuel",
       "securityDeposit": "Dépôt de garantie",
-      "leaseType": "Type de bail"
+      "leaseType": "Type de bail",
+      "reviewTitle": "Examiner le renouvellement",
+      "reviewNotice": "Ce brouillon de renouvellement est prêt à être examiné. Approuvez-le pour générer le contrat et le préparer pour la signature.",
+      "approveRenewal": "Approuver le renouvellement",
+      "approving": "Approbation...",
+      "approvedTitle": "Renouvellement approuvé",
+      "approvedMessage": "Le renouvellement est approuvé et en cours de préparation pour la signature.",
+      "approveFailed": "Échec de l'approbation du renouvellement."
     }
   },
   "payments": {

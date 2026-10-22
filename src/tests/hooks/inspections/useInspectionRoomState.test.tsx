@@ -224,7 +224,7 @@ describe("useInspectionRoomState", () => {
       expect(result.current.getPendingFiles()).toEqual([]);
     });
 
-    it("returns { roomIndex, file }[] after handleFilesChange", () => {
+    it("returns { roomIndex, file, previewUrl }[] after handleFilesChange", () => {
       const { result } = renderHook(() =>
         useInspectionRoomState({ inspection: MOCK_INSPECTION })
       );
@@ -239,8 +239,16 @@ describe("useInspectionRoomState", () => {
       const pending = result.current.getPendingFiles();
 
       expect(pending).toHaveLength(2);
-      expect(pending[0]).toEqual({ roomIndex: 0, file: file1 });
-      expect(pending[1]).toEqual({ roomIndex: 0, file: file2 });
+      expect(pending[0]).toEqual({
+        roomIndex: 0,
+        file: file1,
+        previewUrl: "blob:mock-url",
+      });
+      expect(pending[1]).toEqual({
+        roomIndex: 0,
+        file: file2,
+        previewUrl: "blob:mock-url",
+      });
     });
 
     it("tracks files per room index when active room changes", () => {
@@ -676,5 +684,62 @@ describe("useInspectionRoomState", () => {
 
       expect(result.current.allRoomsDone).toBe(false);
     });
+  });
+});
+
+describe("useInspectionRoomState — saving picked photos", () => {
+  const savedPhoto = {
+    url: "https://s3.example.com/new.jpg",
+    key: "rooms/new.jpg",
+    status: InspectionMediaStatus.ACTIVE,
+    uploadedAt: "2026-02-01",
+    filename: "new.jpg",
+  };
+
+  it("marks local previews with the upload status of the save", () => {
+    const file = new File(["a"], "new.jpg", { type: "image/jpeg" });
+    const { result, rerender } = renderHook(
+      ({ pendingMedia }) =>
+        useInspectionRoomState({ inspection: MOCK_INSPECTION, pendingMedia }),
+      { initialProps: { pendingMedia: [] as any[] } }
+    );
+    act(() => result.current.handleFilesChange([file]));
+
+    rerender({
+      pendingMedia: [
+        { id: "p1", file, url: "blob:mock-url", status: "failed" },
+      ],
+    });
+
+    const preview = result.current.rooms[0].media[1];
+    expect(preview.uploadStatus).toBe("failed");
+    // The UI-only status never reaches the saved rooms
+    expect(result.current.getRoomsForSave()[0].media).toHaveLength(1);
+  });
+
+  it("swaps submitted previews for the saved media and revokes them", () => {
+    const { result } = renderHook(() =>
+      useInspectionRoomState({ inspection: MOCK_INSPECTION })
+    );
+    act(() =>
+      result.current.handleFilesChange([
+        new File(["a"], "new.jpg", { type: "image/jpeg" }),
+      ])
+    );
+
+    act(() =>
+      result.current.applySavedRooms([
+        {
+          ...MOCK_INSPECTION.rooms[0],
+          media: [MOCK_INSPECTION.rooms[0].media[0], savedPhoto],
+        },
+      ])
+    );
+
+    expect(result.current.rooms[0].media).toEqual([
+      MOCK_INSPECTION.rooms[0].media[0],
+      savedPhoto,
+    ]);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
   });
 });

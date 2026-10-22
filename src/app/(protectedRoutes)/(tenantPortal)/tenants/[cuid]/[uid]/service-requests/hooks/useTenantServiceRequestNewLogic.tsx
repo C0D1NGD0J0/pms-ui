@@ -21,8 +21,14 @@ export function useTenantServiceRequestNewLogic({
   const backUrl = `/tenants/${cuid}/${uid}/service-requests`;
   const isFormerTenant = user?.client?.isFormerTenant ?? false;
 
-  const { form, handleSubmit, isSubmitting, activeLease, isLeaseLoading } =
-    useTenantMaintenanceForm(cuid, uid);
+  const {
+    form,
+    handleSubmit,
+    isSubmitting,
+    requestMedia,
+    activeLease,
+    isLeaseLoading,
+  } = useTenantMaintenanceForm(cuid, uid);
 
   const {
     imageFiles,
@@ -38,6 +44,12 @@ export function useTenantServiceRequestNewLogic({
     setImageError,
     setVideoError,
   } = useMediaUpload();
+
+  // previewItems and mediaFiles share the same order (images, then the video)
+  const previewItemsWithStatus = previewItems.map((item, index) => ({
+    ...item,
+    uploadStatus: requestMedia.findByFile(mediaFiles[index])?.status,
+  }));
 
   useEffect(() => {
     if (isFormerTenant) {
@@ -76,7 +88,7 @@ export function useTenantServiceRequestNewLogic({
     videoFile,
     imageError,
     videoError,
-    previewItems,
+    previewItems: previewItemsWithStatus,
     handleImagesChange,
     handleVideoChange,
     handleMediaChange,

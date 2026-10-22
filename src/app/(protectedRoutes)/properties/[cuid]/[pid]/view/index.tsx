@@ -14,6 +14,7 @@ import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { ILease, IUnit } from "@interfaces/unit.interface";
 import { LEASE_STATUS_BADGE_MAP } from "@utils/statusMaps";
+import { PendingMediaItem } from "@store/pendingMedia.store";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/index";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
@@ -66,6 +67,7 @@ interface PropertyDetailViewProps {
   cuid: string;
   pid: string;
   data: any;
+  pendingImages?: PendingMediaItem[];
   router: AppRouterInstance;
   permission: ReturnType<typeof useUnifiedPermissions>;
   isLoading: boolean;
@@ -97,6 +99,7 @@ export function PropertyDetailView({
   cuid,
   pid,
   data,
+  pendingImages,
   router,
   permission,
   isLoading,
@@ -439,6 +442,7 @@ export function PropertyDetailView({
 
             <ImageGallery
               images={data.property.images}
+              pendingMedia={pendingImages}
               title="Property Gallery"
             />
             {(data.unitInfo?.currentUnits ?? 0) > 0 && isMultiUnit && (

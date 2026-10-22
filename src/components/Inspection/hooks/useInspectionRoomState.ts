@@ -1,7 +1,8 @@
 "use client";
 
 import { stripHtml } from "@utils/helpers";
-import { useEffect, useState, useRef } from "react";
+import { PendingMediaItem } from "@store/pendingMedia.store";
+import { useEffect, useState, useMemo, useRef } from "react";
 import {
   InspectionMediaStatus,
   ConditionRating,
@@ -19,18 +20,22 @@ import {
 
 interface UseInspectionRoomStateParams {
   inspection: IInspection | undefined;
+  /** Files being saved with the draft (useOptimisticMedia) — matched to room media by preview url. */
+  pendingMedia?: PendingMediaItem[];
 }
 
 export function useInspectionRoomState({
   inspection,
+  pendingMedia,
 }: UseInspectionRoomStateParams) {
   const [roomsInitialized, setRoomsInitialized] = useState(false);
-  const [rooms, setRooms] = useState<IInspectionRoom[]>([]);
+  const [roomsState, setRooms] = useState<IInspectionRoom[]>([]);
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
   const [overallCondition, setOverallCondition] = useState("");
   const [overallNotes, setOverallNotes] = useState("");
 
   const blobUrlsRef = useRef<string[]>([]);
+  const previewUrlByFileRef = useRef<Map<File, string>>(new Map());
   const pendingFilesRef = useRef<Map<number, File[]>>(new Map());
   const removedMediaRef = useRef<{ roomIndex: number; mediaIndex: number }[]>(
     []
@@ -58,6 +63,26 @@ export function useInspectionRoomState({
   }, []);
 
   // ─── Computed ──────────────────────────────────────────────────────────
+
+  // Local previews carry the upload state of the save they belong to
+  const rooms = useMemo(() => {
+    if (!pendingMedia?.length) return roomsState;
+    const statusByUrl = new Map(
+      pendingMedia.map((item) => [item.url, item.status])
+    );
+    return roomsState.map((room) =>
+      (room.media || []).some((m) => statusByUrl.has(m.url))
+        ? {
+            ...room,
+            media: room.media.map((m) =>
+              statusByUrl.has(m.url)
+                ? { ...m, uploadStatus: statusByUrl.get(m.url) }
+                : m
+            ),
+          }
+        : room
+    );
+  }, [roomsState, pendingMedia]);
 
   const activeRoom = rooms[activeRoomIndex];
   const completedCount = rooms.filter(isRoomDone).length;
@@ -129,6 +154,7 @@ export function useInspectionRoomState({
     const newMedia = accepted.map((file) => {
       const url = URL.createObjectURL(file);
       blobUrlsRef.current.push(url);
+      previewUrlByFileRef.current.set(file, url);
       return {
         url,
         status: InspectionMediaStatus.PENDING,
@@ -162,8 +188,13 @@ export function useInspectionRoomState({
     // Pending (blob) file — remove from pendingFilesRef and revoke blob URL
     if (item.status === InspectionMediaStatus.PENDING) {
       const pending = pendingFilesRef.current.get(activeRoomIndex) || [];
-      const blobIdx = pending.findIndex((f) => f.name === item.filename);
-      if (blobIdx >= 0) pending.splice(blobIdx, 1);
+      const blobIdx = pending.findIndex(
+        (f) => previewUrlByFileRef.current.get(f) === item.url
+      );
+      if (blobIdx >= 0) {
+        previewUrlByFileRef.current.delete(pending[blobIdx]);
+        pending.splice(blobIdx, 1);
+      }
       if (item.url?.startsWith("blob:")) URL.revokeObjectURL(item.url);
     } else if (item.key) {
       // S3 file — track for backend deletion
@@ -196,12 +227,56 @@ export function useInspectionRoomState({
     }
   };
 
-  const getPendingFiles = (): { roomIndex: number; file: File }[] => {
-    const result: { roomIndex: number; file: File }[] = [];
+  const getPendingFiles = (): {
+    roomIndex: number;
+    file: File;
+    previewUrl?: string;
+  }[] => {
+    const result: { roomIndex: number; file: File; previewUrl?: string }[] = [];
     pendingFilesRef.current.forEach((files, roomIndex) => {
-      files.forEach((file) => result.push({ roomIndex, file }));
+      files.forEach((file) =>
+        result.push({
+          roomIndex,
+          file,
+          previewUrl: previewUrlByFileRef.current.get(file),
+        })
+      );
     });
     return result;
+  };
+
+  /**
+   * Swaps the submitted local previews for the media the server saved (response of the
+   * draft save). Rooms the response has no media for keep their previews.
+   */
+  const applySavedRooms = (savedRooms?: IInspectionRoom[]) => {
+    if (!savedRooms?.length) return;
+    const submittedUrls = new Set(previewUrlByFileRef.current.values());
+    setRooms((prev) =>
+      prev.map((room, roomIndex) => {
+        const savedMedia = savedRooms[roomIndex]?.media;
+        if (!Array.isArray(savedMedia)) return room;
+        const unsubmitted = (room.media || []).filter(
+          (m) =>
+            m.status === InspectionMediaStatus.PENDING &&
+            !submittedUrls.has(m.url)
+        );
+        return {
+          ...room,
+          media: [
+            ...savedMedia.filter(
+              (m) => m.status !== InspectionMediaStatus.DELETED
+            ),
+            ...unsubmitted,
+          ],
+        };
+      })
+    );
+    submittedUrls.forEach((url) => {
+      URL.revokeObjectURL(url);
+      blobUrlsRef.current = blobUrlsRef.current.filter((u) => u !== url);
+    });
+    previewUrlByFileRef.current.clear();
   };
 
   const clearPendingFiles = () => pendingFilesRef.current.clear();
@@ -214,7 +289,7 @@ export function useInspectionRoomState({
 
   /** Returns rooms with blob-URL media entries stripped out (safe for DB persistence). */
   const getRoomsForSave = (): IInspectionRoom[] =>
-    rooms.map((room) => ({
+    roomsState.map((room) => ({
       ...room,
       media: (room.media || []).filter(
         (m) => m.status !== InspectionMediaStatus.PENDING
@@ -249,5 +324,6 @@ export function useInspectionRoomState({
     getRemovedMedia,
     clearRemovedMedia,
     getRoomsForSave,
+    applySavedRooms,
   };
 }
