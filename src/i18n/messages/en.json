@@ -1195,6 +1195,7 @@
       "leaseTerms": "Lease Terms",
       "financialDetails": "Financial Details",
       "scheduleRenewal": "Schedule Renewal",
+      "scheduling": "Scheduling...",
       "currentSummary": "Current Lease Summary",
       "newTerm": "New Term",
       "newRent": "New Rent",

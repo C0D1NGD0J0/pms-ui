@@ -223,7 +223,7 @@ export function LeaseRenewalView({
                   className="btn btn-primary"
                   label={
                     isSubmitting
-                      ? "Scheduling..."
+                      ? t("renewal.scheduling")
                       : t("renewal.scheduleRenewal")
                   }
                   icon={
