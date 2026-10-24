@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
+import { centsToDollarAmount } from "@utils/currencyMapper";
 import { TENANT_SELECTION_TYPE, FORM_MODE } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { transformLeaseForEdit, canEditLease } from "@utils/leaseHelpers";
@@ -254,13 +255,13 @@ export function useLeaseFormManagement({
             if (property.financialInfo.rentAmount) {
               leaseForm.setFieldValue(
                 "fees.rentAmount",
-                property.financialInfo.rentAmount / 100
+                centsToDollarAmount(property.financialInfo.rentAmount)
               );
             }
             if (property.financialInfo.securityDeposit) {
               leaseForm.setFieldValue(
                 "fees.securityDeposit",
-                property.financialInfo.securityDeposit / 100
+                centsToDollarAmount(property.financialInfo.securityDeposit)
               );
             }
           }
@@ -302,13 +303,13 @@ export function useLeaseFormManagement({
           if (unit.financialInfo.rentAmount) {
             leaseForm.setFieldValue(
               "fees.rentAmount",
-              unit.financialInfo.rentAmount / 100
+              centsToDollarAmount(unit.financialInfo.rentAmount)
             );
           }
           if (unit.financialInfo.securityDeposit) {
             leaseForm.setFieldValue(
               "fees.securityDeposit",
-              unit.financialInfo.securityDeposit / 100
+              centsToDollarAmount(unit.financialInfo.securityDeposit)
             );
           }
           if (unit.financialInfo.currency) {

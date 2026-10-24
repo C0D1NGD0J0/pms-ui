@@ -1,4 +1,5 @@
 import { UserRole } from "@utils/permissions";
+import { centsToDollarAmount } from "@utils/currencyMapper";
 import { differenceInCalendarDays, startOfToday, parse } from "date-fns";
 import {
   LeaseRenewalFormValues,
@@ -10,7 +11,7 @@ import {
 } from "@interfaces/lease.interface";
 
 const centsToFormAmount = (cents?: number): number | undefined =>
-  cents != null ? cents / 100 : cents;
+  cents != null ? centsToDollarAmount(cents) : cents;
 
 /** Pet deposit and monthly fee are stored in cents; the lease form edits dollars. */
 export function transformPetPolicyForForm(petPolicy?: PetPolicy): PetPolicy {
@@ -32,13 +33,15 @@ export function transformLeaseForDuplication(
       address: "",
     },
     fees: {
-      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
+      rentAmount: centsToDollarAmount(rawLeaseData.fees.rentAmount ?? 0),
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
-      securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
+      securityDeposit: centsToDollarAmount(
+        rawLeaseData.fees.securityDeposit ?? 0
+      ),
       lateFeeAmount:
         rawLeaseData.fees.lateFeeAmount != null
-          ? rawLeaseData.fees.lateFeeAmount / 100
+          ? centsToDollarAmount(rawLeaseData.fees.lateFeeAmount)
           : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
@@ -86,13 +89,15 @@ export function transformLeaseForEdit(
       managedBy: rawLeaseData.property.managedByUid || "",
     },
     fees: {
-      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
+      rentAmount: centsToDollarAmount(rawLeaseData.fees.rentAmount ?? 0),
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
-      securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
+      securityDeposit: centsToDollarAmount(
+        rawLeaseData.fees.securityDeposit ?? 0
+      ),
       lateFeeAmount:
         rawLeaseData.fees.lateFeeAmount != null
-          ? rawLeaseData.fees.lateFeeAmount / 100
+          ? centsToDollarAmount(rawLeaseData.fees.lateFeeAmount)
           : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,

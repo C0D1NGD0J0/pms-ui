@@ -7,6 +7,7 @@ import React, { ChangeEvent, useEffect } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { CreateExpensePayload, ExpenseItem } from "@src/interfaces";
+import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
 import {
   formatCurrencyDisplay,
   validateCurrencyInput,
@@ -84,7 +85,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
       form.setValues({
         category: expense.category,
         date: expense.date?.split("T")[0] || "",
-        amount: expense.amount / 100,
+        amount: centsToDollarAmount(expense.amount),
         description: expense.description,
         vendor: expense.vendor || "",
         paymentMethod: expense.paymentMethod,
@@ -133,7 +134,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
     updateExpense({
       category: v.category,
       date: v.date,
-      amount: Math.round(v.amount * 100),
+      amount: dollarsToCents(v.amount),
       description: v.description,
       vendor: v.vendor || undefined,
       paymentMethod: v.paymentMethod,

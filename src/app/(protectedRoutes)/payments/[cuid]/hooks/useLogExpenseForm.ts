@@ -2,6 +2,7 @@ import { useForm } from "@mantine/form";
 import React, { useCallback } from "react";
 import { expenseService } from "@services/expense";
 import { getApiErrorMessage } from "@utils/helpers";
+import { dollarsToCents } from "@utils/currencyMapper";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ export const useLogExpenseForm = (
         pid: values.pid,
         category: values.category,
         date: values.date,
-        amount: Math.round(values.amount * 100),
+        amount: dollarsToCents(values.amount),
         description: values.description,
         vendor: values.vendor || undefined,
         paymentMethod: values.paymentMethod,

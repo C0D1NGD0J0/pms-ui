@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { dollarsToCents } from "@utils/currencyMapper";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -168,7 +169,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
 
     if (refundAmount) {
       const amountNumber = parseFloat(refundAmount);
-      const amountInCents = Math.round(amountNumber * 100);
+      const amountInCents = dollarsToCents(amountNumber);
       const isValidNumber = Number.isFinite(amountNumber) && amountNumber > 0;
 
       if (!isValidNumber || amountInCents > refundableAmount) {

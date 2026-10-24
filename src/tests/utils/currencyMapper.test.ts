@@ -1,6 +1,8 @@
 import {
   CURRENCY_DICTIONARY,
+  centsToDollarAmount,
   getCurrencyInfo,
+  dollarsToCents,
   formatCurrency,
 } from "@utils/currencyMapper";
 
@@ -155,10 +157,36 @@ describe("currencyMapper", () => {
     });
 
     describe("negative amounts", () => {
-      it("should handle negative values", () => {
-        expect(formatCurrency(-250000)).toBe("$-2,500.00");
-        expect(formatCurrency(-100000, "EUR")).toBe("€-1,000.00");
+      it("puts the minus sign before the currency symbol", () => {
+        expect(formatCurrency(-250000)).toBe("-$2,500.00");
+        expect(formatCurrency(-100000, "EUR")).toBe("-€1,000.00");
       });
+    });
+  });
+
+  describe("dollarsToCents", () => {
+    it("converts typed dollar amounts to integer cents", () => {
+      expect(dollarsToCents("12.50")).toBe(1250);
+      expect(dollarsToCents(19.99)).toBe(1999);
+      expect(dollarsToCents(3500)).toBe(350000);
+    });
+
+    it("rounds half-cent inputs up like the API (no float error)", () => {
+      // Math.round(1.005 * 100) gives 100 because 1.005 * 100 = 100.49999…
+      expect(dollarsToCents(1.005)).toBe(101);
+      expect(dollarsToCents("1.255")).toBe(126);
+    });
+
+    it("returns 0 for empty or unparseable input", () => {
+      expect(dollarsToCents("")).toBe(0);
+      expect(dollarsToCents("abc")).toBe(0);
+    });
+  });
+
+  describe("centsToDollarAmount", () => {
+    it("converts cents to a dollar number for form fields", () => {
+      expect(centsToDollarAmount(180050)).toBe(1800.5);
+      expect(centsToDollarAmount(0)).toBe(0);
     });
   });
 });

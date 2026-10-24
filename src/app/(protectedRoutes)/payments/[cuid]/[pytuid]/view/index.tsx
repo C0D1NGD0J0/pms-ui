@@ -6,13 +6,17 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Timeline } from "@components/Timeline";
 import { PageHeader } from "@components/PageElements";
-import { getRefundDetails } from "@utils/paymentHelpers";
+import { centsToDollars } from "@utils/currencyMapper";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
 import { AccessRestricted } from "@components/AccessRestricted";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { SRPayVendorModal } from "@components/ServiceRequest/SRPayVendorModal";
+import {
+  getPendingRefundAmount,
+  getRefundDetails,
+} from "@utils/paymentHelpers";
 import {
   PanelsWrapper,
   PanelContent,
@@ -402,7 +406,7 @@ export function PaymentDetailView({
                         type="number"
                         min="0.01"
                         step="0.01"
-                        max={(refundableAmount / 100).toFixed(2)}
+                        max={centsToDollars(refundableAmount)}
                         placeholder={t("detail.refundAmountPlaceholder", {
                           amount: formatCurrency(
                             refundableAmount,
@@ -493,6 +497,13 @@ export function PaymentDetailView({
                 <PanelHeader header={{ title: "Release Deposit Refund" }} />
                 <PanelContent>
                   <div className="resource-form">
+                    <p className="text-muted">
+                      Amount to refund:{" "}
+                      {formatCurrency(
+                        getPendingRefundAmount(payment),
+                        payment.currency
+                      )}
+                    </p>
                     <FormField>
                       <FormLabel
                         htmlFor="releaseReason"

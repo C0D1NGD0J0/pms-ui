@@ -14,9 +14,11 @@ import React, { ChangeEvent, useCallback, useState, useMemo } from "react";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
+  centsToDollarAmount,
   getCurrencyInfo,
   formatCurrency,
   centsToDollars,
+  dollarsToCents,
 } from "@utils/currencyMapper";
 /** Minimum confidence score (0–1) for auto-filling scanned receipt data. */
 const SCAN_CONFIDENCE_THRESHOLD = 0.3;
@@ -184,7 +186,11 @@ export const useRecordPaymentForm = (
       form.setFieldValue("pytuid", pytuid);
       const charge = openCharges.find((c) => c.pytuid === pytuid);
       // The amount must match the charge exactly — partial manual payments are rejected
-      if (charge) form.setFieldValue("baseAmount", charge.baseAmount / 100);
+      if (charge)
+        form.setFieldValue(
+          "baseAmount",
+          centsToDollarAmount(charge.baseAmount)
+        );
     },
     [form, openCharges]
   );
@@ -328,7 +334,10 @@ export const useRecordPaymentForm = (
         return;
 
       if (extracted.amountInCents) {
-        form.setFieldValue("baseAmount", extracted.amountInCents / 100);
+        form.setFieldValue(
+          "baseAmount",
+          centsToDollarAmount(extracted.amountInCents)
+        );
       }
       if (extracted.description) {
         form.setFieldValue("description", extracted.description);
@@ -412,12 +421,12 @@ export const useRecordPaymentForm = (
       }
       formData.append(
         "baseAmount",
-        Math.round(values.baseAmount * 100).toString()
+        dollarsToCents(values.baseAmount).toString()
       );
       if (values.processingFee) {
         formData.append(
           "processingFee",
-          Math.round(values.processingFee * 100).toString()
+          dollarsToCents(values.processingFee).toString()
         );
       }
       formData.append("paidAt", new Date(values.paidAt).toISOString());

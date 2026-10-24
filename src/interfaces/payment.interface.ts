@@ -114,6 +114,7 @@ export enum PaymentErrorCode {
  */
 export interface PaymentRefundInfo {
   amount?: number;
+  pendingAmount?: number; // PENDING_REFUND: staged deposit refund not yet sent; added to amount on release
   refundedAt?: string;
   refundedBy?: string;
   reason?: string;

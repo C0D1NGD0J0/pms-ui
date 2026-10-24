@@ -7,6 +7,7 @@ import {
 import {
   isVendorPayoutReversalRequiredError,
   isVoidableManualPayment,
+  getPendingRefundAmount,
   MANUAL_PAYMENT_ERRORS,
   getManualPaymentError,
   isPartiallyRefunded,
@@ -28,6 +29,27 @@ describe("paymentHelpers", () => {
     it("falls back to the list endpoint's refundAmount, then 0", () => {
       expect(getRefundedAmount({ refundAmount: 1200 })).toBe(1200);
       expect(getRefundedAmount({})).toBe(0);
+    });
+  });
+
+  describe("getPendingRefundAmount", () => {
+    it("uses the staged pendingAmount, not what was already refunded", () => {
+      expect(
+        getPendingRefundAmount({
+          baseAmount: 100000,
+          refund: { amount: 25000, pendingAmount: 75000 },
+        })
+      ).toBe(75000);
+    });
+
+    it("falls back to refund.amount for refunds staged before pendingAmount, then the full deposit", () => {
+      expect(
+        getPendingRefundAmount({
+          baseAmount: 100000,
+          refund: { amount: 90000 },
+        })
+      ).toBe(90000);
+      expect(getPendingRefundAmount({ baseAmount: 100000 })).toBe(100000);
     });
   });
 

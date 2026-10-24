@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
 
 interface UseFormattedInputProps<T> {
   value: T | undefined | null;
@@ -118,9 +119,9 @@ export const validateCurrencyInput = (str: string): boolean =>
 export const formatCentsDisplay = (
   cents: number | undefined | null
 ): string => {
-  return formatCurrencyDisplay((cents ?? 0) / 100);
+  return formatCurrencyDisplay(centsToDollarAmount(cents ?? 0));
 };
 
 /** Parse a dollar string to cents: "4,500.00" → 450000 */
 export const parseCentsInput = (str: string): number =>
-  Math.round(parseCurrencyInput(str) * 100);
+  dollarsToCents(parseCurrencyInput(str));

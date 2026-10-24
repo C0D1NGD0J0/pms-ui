@@ -10,6 +10,18 @@ export const getRefundedAmount = (
   payment: Pick<PaymentRecord, "refund" | "refundAmount">
 ): number => payment.refund?.amount ?? payment.refundAmount ?? 0;
 
+/**
+ * Cents a release will send back for a PENDING_REFUND deposit. Mirrors the API: refunds staged
+ * before `pendingAmount` existed kept the staged amount in `refund.amount`.
+ */
+export const getPendingRefundAmount = (
+  payment: Pick<PaymentRecord, "refund" | "baseAmount">
+): number =>
+  payment.refund?.pendingAmount ??
+  payment.refund?.amount ??
+  payment.baseAmount ??
+  0;
+
 /** Refund details from either the detail (`refund` subdocument) or legacy flat fields */
 export const getRefundDetails = (payment: PaymentRecord) => ({
   amount: getRefundedAmount(payment),
