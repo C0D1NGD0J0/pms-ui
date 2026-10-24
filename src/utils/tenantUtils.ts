@@ -1,3 +1,5 @@
+import { formatCurrency } from "@utils/currencyMapper";
+
 import { calcLeaseDurationMonths, generateLegendColors } from "./calculations";
 
 export { generateLegendColors };
@@ -31,13 +33,12 @@ export const calculateLeaseDuration = calcLeaseDurationMonths;
  * Format monthly rent to currency
  * @param amount - Amount in cents
  */
-export const formatRent = (amount?: number): string => {
+export const formatRent = (
+  amount?: number,
+  currency: string = "USD"
+): string => {
   if (!amount) return "N/A";
-  // Convert cents to dollars and format
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount / 100);
+  return formatCurrency(amount, currency);
 };
 
 /**

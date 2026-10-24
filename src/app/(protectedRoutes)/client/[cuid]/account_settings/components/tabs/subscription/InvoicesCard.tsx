@@ -1,7 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
-import { formatCurrency } from "@utils/currencyMapper";
+import { formatCurrency, dollarsToCents } from "@utils/currencyMapper";
 
 interface Invoice {
   invoiceId: string;
@@ -58,10 +58,7 @@ export function InvoicesCard({ invoices, currency }: InvoicesCardProps) {
                       {formatDate(inv.paidAt, { displayFormat: "shortMonth" })}
                     </td>
                     <td className="settings-invoice-table__amount">
-                      {formatCurrency(
-                        Math.round(inv.amountPaid * 100),
-                        currency
-                      )}
+                      {formatCurrency(dollarsToCents(inv.amountPaid), currency)}
                     </td>
                     <td>
                       <span className="status-badge completed">Paid</span>

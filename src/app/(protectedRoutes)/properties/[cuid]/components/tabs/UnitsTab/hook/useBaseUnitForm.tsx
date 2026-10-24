@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { useForm } from "@mantine/form";
 import { extractChanges } from "@utils/helpers";
+import { centsToDollarAmount } from "@utils/currencyMapper";
 import { useUnitFormStaticData, useAuth } from "@store/index";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { createUnitSchema } from "@validations/unit.validations";
@@ -72,8 +73,8 @@ export function useBaseUnitForm({
     managedBy: unit.managedByUid || "",
     fees: {
       ...unit.fees,
-      rentAmount: (unit.fees?.rentAmount ?? 0) / 100,
-      securityDeposit: (unit.fees?.securityDeposit ?? 0) / 100,
+      rentAmount: centsToDollarAmount(unit.fees?.rentAmount ?? 0),
+      securityDeposit: centsToDollarAmount(unit.fees?.securityDeposit ?? 0),
     },
   }));
 

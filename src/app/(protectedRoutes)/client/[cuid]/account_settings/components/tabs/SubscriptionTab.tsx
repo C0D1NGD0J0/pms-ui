@@ -17,11 +17,12 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
+import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import {
   detectSubscriptionCurrency,
+  centsToDollarAmount,
   formatCurrency,
 } from "@utils/currencyMapper";
-import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import {
   useInitSubscriptionPayment,
   useSubscriptionSync,
@@ -171,7 +172,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       totalAllowed,
       available,
       pricePerSeatCents,
-      pricePerSeat: pricePerSeatCents / 100,
+      pricePerSeat: centsToDollarAmount(pricePerSeatCents),
       maxAdditionalSeats,
       canPurchaseMore,
       availableForPurchase,
@@ -180,8 +181,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       isOverLimit,
       seatsOverLimit,
       usagePercentage: (currentSeats / totalAllowed) * 100,
-      currentMonthlyCost:
-        ((seatInfo?.additionalSeatPriceCents || 0) * additionalSeats) / 100,
+      currentMonthlyCost: centsToDollarAmount(
+        (seatInfo?.additionalSeatPriceCents || 0) * additionalSeats
+      ),
     };
   }, [currentPlan, subscription, seatInfo, usageData]);
 

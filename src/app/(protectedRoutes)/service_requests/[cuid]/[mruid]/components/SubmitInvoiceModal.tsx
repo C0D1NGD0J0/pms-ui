@@ -3,11 +3,11 @@
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
-import { centsToDollars } from "@utils/currencyMapper";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { centsToDollars, dollarsToCents } from "@utils/currencyMapper";
 import type {
   SubmitInvoicePayload,
   MRWorkOrder,
@@ -90,7 +90,7 @@ export function SubmitInvoiceModal({
           .map((l) => ({
             description: l.description,
             quantity: l.quantity,
-            unitPriceInCents: Math.round(parseFloat(l.unitPrice || "0") * 100),
+            unitPriceInCents: dollarsToCents(l.unitPrice || "0"),
             amountInCents: l.amountInCents,
           })),
         attachment,

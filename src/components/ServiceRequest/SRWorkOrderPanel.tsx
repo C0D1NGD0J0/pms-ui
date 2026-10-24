@@ -1,6 +1,7 @@
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
+import { centsToDollars } from "@utils/currencyMapper";
 import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
@@ -508,7 +509,7 @@ export function SRWorkOrderPanel({
                 hasError={!!form.errors.estimatedCost}
                 value={
                   hasLineItems
-                    ? (effectiveCostInCents / 100).toFixed(2)
+                    ? centsToDollars(effectiveCostInCents)
                     : form.values.estimatedCost
                 }
                 onChange={

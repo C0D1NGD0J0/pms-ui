@@ -6,6 +6,7 @@ import { Icon } from "@components/Icon";
 import { Card } from "@components/Cards";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
+import { formatCurrency } from "@utils/currencyMapper";
 import {
   ModalContent,
   ModalHeader,
@@ -27,13 +28,6 @@ export function UnitDetailsModal({
 }: UnitDetailsModalProps) {
   const { client } = useAuth();
   const router = useRouter();
-
-  const formatCurrency = (amountInCents: number, currency: string = "NGN") => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currency,
-    }).format(amountInCents / 100);
-  };
 
   if (!unit) return null;
 
@@ -65,7 +59,10 @@ export function UnitDetailsModal({
     },
     {
       label: "Monthly Rent",
-      value: formatCurrency(unit.fees?.rentAmount || 0, unit.fees?.currency),
+      value: formatCurrency(
+        unit.fees?.rentAmount || 0,
+        unit.fees?.currency ?? "NGN"
+      ),
       icon: "bx-dollar-circle",
       show: true,
     },

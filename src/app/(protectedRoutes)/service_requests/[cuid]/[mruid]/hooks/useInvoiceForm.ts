@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { maintenanceService } from "@services/maintenance";
+import { centsToDollarAmount } from "@utils/currencyMapper";
 import {
   defaultInvoiceSubmitValues,
   InvoiceSubmitFormValues,
@@ -33,7 +34,10 @@ export function useInvoiceForm(cuid: string, mruid: string) {
     onSuccess: (res) => {
       const { extracted, attachment } = res.data;
       form.setFieldValue("description", extracted.description);
-      form.setFieldValue("amount", String(extracted.amountInCents / 100));
+      form.setFieldValue(
+        "amount",
+        String(centsToDollarAmount(extracted.amountInCents))
+      );
       setScanConfidence(extracted.confidence);
       if (attachment) form.setFieldValue("attachment", attachment);
       if (extracted.lineItems?.length) {
@@ -42,7 +46,7 @@ export function useInvoiceForm(cuid: string, mruid: string) {
           extracted.lineItems.map((item) => ({
             description: item.description,
             quantity: item.quantity,
-            unitPrice: String(item.unitPriceInCents / 100),
+            unitPrice: String(centsToDollarAmount(item.unitPriceInCents)),
             amountInCents: item.amountInCents,
           }))
         );

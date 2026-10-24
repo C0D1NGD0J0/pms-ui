@@ -5,6 +5,7 @@ import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
+import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
 import type { LineItemFormValue } from "@validations/maintenanceRequest.validations";
 import {
   defaultWorkOrderValues,
@@ -36,7 +37,7 @@ export function useWorkOrderForm(
             ? initialWorkOrder.scope
             : initialWorkOrder.scope.html || initialWorkOrder.scope.text,
         estimatedCost: initialWorkOrder.estimatedCostInCents
-          ? String(initialWorkOrder.estimatedCostInCents / 100)
+          ? String(centsToDollarAmount(initialWorkOrder.estimatedCostInCents))
           : "",
         notes: initialWorkOrder.notes ?? "",
         // scheduledDate lives on the parent request, not on the workOrder sub-doc
@@ -56,7 +57,7 @@ export function useWorkOrderForm(
     ? initialWorkOrder.lineItems.map((item) => ({
         description: item.description,
         quantity: item.quantity,
-        unitPrice: String(item.unitPriceInCents / 100),
+        unitPrice: String(centsToDollarAmount(item.unitPriceInCents)),
         amountInCents: item.amountInCents,
       }))
     : [];
@@ -77,7 +78,7 @@ export function useWorkOrderForm(
   );
   const effectiveCostInCents = hasLineItems
     ? lineItemsTotal
-    : Math.round(parseFloat(form.values.estimatedCost || "0") * 100);
+    : dollarsToCents(form.values.estimatedCost || "0");
   const lineItemsValid =
     !hasLineItems ||
     activeLineItems.every(
@@ -98,7 +99,7 @@ export function useWorkOrderForm(
       if (extracted.amountInCents)
         form.setFieldValue(
           "estimatedCost",
-          String(extracted.amountInCents / 100)
+          String(centsToDollarAmount(extracted.amountInCents))
         );
       setScanConfidence(extracted.confidence ?? null);
       if (extracted.lineItems?.length) {
@@ -106,7 +107,7 @@ export function useWorkOrderForm(
           extracted.lineItems.map((item: any) => ({
             description: item.description,
             quantity: item.quantity,
-            unitPrice: String(item.unitPriceInCents / 100),
+            unitPrice: String(centsToDollarAmount(item.unitPriceInCents)),
             amountInCents: item.amountInCents,
           }))
         );
@@ -157,7 +158,7 @@ export function useWorkOrderForm(
           field === "unitPrice"
             ? parseFloat(value) || 0
             : parseFloat(item.unitPrice || "0") || 0;
-        updated.amountInCents = Math.round(qty * priceDollars * 100);
+        updated.amountInCents = dollarsToCents(qty * priceDollars);
         return updated;
       })
     );
@@ -201,7 +202,7 @@ export function useWorkOrderForm(
         lineItems: activeLineItems.map((l) => ({
           description: l.description,
           quantity: l.quantity,
-          unitPriceInCents: Math.round(parseFloat(l.unitPrice || "0") * 100),
+          unitPriceInCents: dollarsToCents(l.unitPrice || "0"),
           amountInCents: l.amountInCents,
         })),
         invoiceSource: invoiceSource as MRInvoiceSource,
