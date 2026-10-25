@@ -4,6 +4,7 @@ import { subDays } from "date-fns";
 import { useCallback, useState, useMemo } from "react";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { NOTIFICATION_FILTER_OPTIONS } from "@utils/constants";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   useSSENotificationActions,
   useSSENotifications,
@@ -32,7 +33,12 @@ export function useNotificationsLogic() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const userContext = useMemo(() => ({ uid: user?.uid }), [user]);
+  const { currentRole } = useUnifiedPermissions();
+  // Without the role, tenants would be sent to staff-only lease/payment pages
+  const userContext = useMemo(
+    () => ({ uid: user?.uid, roles: currentRole ? [currentRole] : [] }),
+    [user?.uid, currentRole]
+  );
 
   const cutoff = useMemo(() => subDays(new Date(), WINDOW_DAYS), []);
 

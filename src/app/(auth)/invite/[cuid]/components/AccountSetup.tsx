@@ -7,6 +7,7 @@ import {
   PROFILE_LANGUAGE_OPTIONS,
 } from "@utils/constants";
 import {
+  LocationFieldWithDetect,
   CustomDropdown,
   AuthIconInput,
   Checkbox,
@@ -97,16 +98,10 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
       />
 
       {!isVendorTeamMember && (
-        <AuthIconInput
-          label="Location"
-          type="text"
-          icon="bx-map"
-          placeholder="Enter your location"
-          name="location"
+        <LocationFieldWithDetect
           value={values.location || ""}
-          onChange={handleFieldChange("location")}
+          onChange={(location) => handleDropdownChange(location, "location")}
           error={(errors.location as string) || ""}
-          autoComplete="address-level2"
         />
       )}
 

@@ -46,6 +46,18 @@ jest.mock("@components/FormElements", () => ({
       {error && <div className="error-message">{error}</div>}
     </div>
   ),
+  // Emits the picked location as a string, like the real component
+  LocationFieldWithDetect: ({ value, onChange }: any) => (
+    <div data-testid="form-field">
+      <label>Location</label>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        name="location"
+        data-testid="input-location"
+      />
+    </div>
+  ),
   Checkbox: ({ checked, onChange, label, id, name }: any) => (
     <div>
       <input
@@ -123,6 +135,19 @@ const defaultProps = {
 describe("AccountSetup Component", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("stores the picked location through the location autocomplete", () => {
+    render(<AccountSetup {...defaultProps} />);
+
+    fireEvent.change(screen.getByTestId("input-location"), {
+      target: { value: "Lagos, Lagos, Nigeria" },
+    });
+
+    expect(defaultProps.handleDropdownChange).toHaveBeenCalledWith(
+      "Lagos, Lagos, Nigeria",
+      "location"
+    );
   });
 
   it("should render all form fields", () => {

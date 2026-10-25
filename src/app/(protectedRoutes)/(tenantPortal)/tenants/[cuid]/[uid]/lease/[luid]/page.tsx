@@ -22,6 +22,7 @@ function TenantLeaseDetailPage({ params }: TenantLeaseDetailPageProps) {
       property={logic.property}
       unit={logic.unit}
       financialSummary={logic.financialSummary}
+      documentRows={logic.documentRows}
       leasePayments={logic.leasePayments}
       currentRent={logic.currentRent}
       canPayNow={logic.canPayNow}

@@ -12,6 +12,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { Timeline } from "@components/Timeline/Timeline";
+import { DocumentsTab, DocumentData } from "@components/UserDetail";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type {
   PaymentMethodData,
@@ -54,6 +55,7 @@ interface TenantLeaseDetailViewProps {
   property: LeasePropertyDetail | null;
   unit: LeaseUnitDetails | undefined;
   financialSummary: LeaseFinancialSummary | null;
+  documentRows: DocumentData[];
   leasePayments: PaymentListItem[];
   currentRent: PaymentListItem | null;
   canPayNow: boolean;
@@ -90,6 +92,7 @@ export function TenantLeaseDetailView({
   property,
   unit,
   financialSummary,
+  documentRows,
   currentRent,
   canPayNow,
   daysUntilExpiry,
@@ -897,6 +900,13 @@ export function TenantLeaseDetailView({
               </PanelContent>
             </Panel>
           )}
+
+          {/* DocumentsTab renders its own section title */}
+          <Panel>
+            <PanelContent>
+              <DocumentsTab userType="tenant" documents={documentRows} />
+            </PanelContent>
+          </Panel>
 
           {lease.utilitiesIncluded && lease.utilitiesIncluded.length > 0 && (
             <Panel>
