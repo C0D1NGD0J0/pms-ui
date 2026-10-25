@@ -44,13 +44,13 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     return priority.find((r) => roles.includes(r)) ?? roles[0] ?? "staff";
   }, [employee]);
 
-  // Fetch all managers + admins so the supervisor dropdown includes every
-  // possible supervisor, not just those assigned to properties.
+  // Fetch all managers, admins and the account owner so the supervisor dropdown
+  // includes every possible supervisor, not just those assigned to properties.
   const { data: managersData } = useQuery({
     queryKey: ["all-supervisors", cuid],
     queryFn: () =>
       userService.getFilteredUsers(cuid, {
-        filter: { role: ["manager", "admin"] },
+        filter: { role: ["manager", "admin", "super-admin"] },
         pagination: { page: 1, limit: 100 },
       }),
     enabled: !!cuid,

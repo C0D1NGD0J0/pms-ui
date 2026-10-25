@@ -25,10 +25,7 @@ const defaultInvitation: IInvitationDocument = {
     fullname: "Admin User",
     email: "admin@example.com",
   },
-  clientId: {
-    name: "Test Company",
-    cuid: "client-123",
-  },
+  clientId: { cuid: "client-123" },
   invitationToken: "mock-invitation-token",
   iuid: "invite-123",
   expiresAt: new Date("2024-02-15T10:00:00Z"),
@@ -36,6 +33,8 @@ const defaultInvitation: IInvitationDocument = {
 
 const defaultProps = {
   invitation: defaultInvitation,
+  // The API sends the client's name next to the invitation, not populated on it
+  organizationName: "Test Company",
   onAccept: jest.fn(),
   onDecline: jest.fn(),
 };
@@ -142,18 +141,13 @@ describe("InvitationDetails Component", () => {
     expect(screen.getByText("admin")).toBeInTheDocument();
   });
 
-  it("should fallback to 'Organization' when no client name is provided", () => {
-    const invitationNoClient = {
-      ...defaultProps,
-      invitation: {
-        ...defaultInvitation,
-        clientId: {} as Record<string, any>,
-      },
-    };
+  it("shows a dash, not a placeholder word, when no organization name is known", () => {
+    render(
+      <InvitationDetails {...defaultProps} organizationName={undefined} />
+    );
 
-    render(<InvitationDetails {...invitationNoClient} />);
-
-    expect(screen.getByText("Organization")).toBeInTheDocument();
+    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.queryByText("Organization")).not.toBeInTheDocument();
   });
 
   it("should render buttons with correct class names", () => {

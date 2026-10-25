@@ -205,6 +205,7 @@ export interface IInvitationTableData {
     expectedStartDate?: Date;
     remindersSent: number;
     lastReminderSent?: Date;
+    emailFailedAt?: Date;
     employeeInfo?: IInvitationFormData["employeeInfo"];
   };
   personalInfo?: {

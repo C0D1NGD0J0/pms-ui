@@ -21,7 +21,11 @@ export default function InvitationPage({ params }: InvitationPageProps) {
   const token = searchParams.get("token");
   const [validationState, setValidationState] = useState<{
     status: "idle" | "loading" | "success" | "error" | "rate-limited";
-    data: { invitation: IInvitationDocument } | null;
+    data: {
+      invitation: IInvitationDocument;
+      // Sent alongside the invitation by validate_token (invitation.service.ts)
+      client?: { cuid: string; displayName?: string; companyName?: string };
+    } | null;
     error: null | string;
   }>({
     status: "idle",
@@ -112,6 +116,10 @@ export default function InvitationPage({ params }: InvitationPageProps) {
       cuid={cuid}
       token={token}
       invitation={validationState.data?.invitation || null}
+      organizationName={
+        validationState.data?.client?.displayName ||
+        validationState.data?.client?.companyName
+      }
     />
   );
 }

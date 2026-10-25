@@ -2,6 +2,7 @@ import { useAuth } from "@store/index";
 import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "@utils/dateFormatter";
+import { INVITATION_VALIDITY_MS } from "@utils/constants";
 import { IUserRole } from "@interfaces/invitation.interface";
 import { emailTemplateService } from "@services/email_template";
 import { InvitationFormValues } from "@validations/invitation.validations";
@@ -14,7 +15,11 @@ export function useInvitationPreview() {
   const [currentFormData, setCurrentFormData] =
     useState<InvitationFormValues | null>(null);
   const [currentRole, setCurrentRole] = useState<IUserRole | null>(null);
-  const { client } = useAuth();
+  const { client, user } = useAuth();
+  // Same sources the API uses for the sent email (invitation.service.ts)
+  const inviterName = user?.fullname || user?.email || "Team Member";
+  const companyName =
+    client?.displayName || user?.client?.clientDisplayName || "Company";
 
   const getTemplateTypeForRole = useCallback(
     (role: IUserRole | null): string => {
@@ -80,12 +85,13 @@ export function useInvitationPreview() {
       }
 
       const baseVariables = {
-        companyName: "Property Management System",
+        companyName,
         inviteeName: displayName,
-        inviterName: "System Administrator",
+        inviterName,
         role: selectedRole || "Team Member",
         customMessage: formData.metadata?.inviteMessage || "",
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(Date.now() + INVITATION_VALIDITY_MS).toISOString(),
+        // No link exists until the invitation is sent; the template hides the copy-link line for "#"
         invitationUrl: "#",
         inviteeEmail: formData.inviteeEmail || "recipient@email.com",
         expectedStartDate: startDateFormatted,
@@ -105,9 +111,8 @@ export function useInvitationPreview() {
 
       if (selectedRole === "vendor" && formData.vendorInfo) {
         return {
+          // companyName stays the inviting client — the template names who sent the invite
           ...baseVariables,
-          companyName:
-            formData.vendorInfo.companyName || baseVariables.companyName,
           businessType: formData.vendorInfo.businessType || "",
           serviceArea: formData.vendorInfo.serviceAreas?.maxDistance || "10",
           contactPersonName: formData.vendorInfo.contactPerson?.name || "",
@@ -120,7 +125,7 @@ export function useInvitationPreview() {
 
       return baseVariables;
     },
-    []
+    [companyName, inviterName]
   );
 
   const {

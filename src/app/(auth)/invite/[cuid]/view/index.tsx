@@ -35,12 +35,15 @@ interface InvitationAcceptanceViewProps {
   cuid: string;
   token: string;
   invitation: IInvitationDocument | null;
+  /** The inviting client's name, from the token check (the invitation itself only holds its id) */
+  organizationName?: string;
 }
 
 export function InvitationAcceptanceView({
   cuid,
   token,
   invitation,
+  organizationName,
 }: InvitationAcceptanceViewProps) {
   const t = useTranslations("auth.invite");
   const router = useRouter();
@@ -244,6 +247,7 @@ export function InvitationAcceptanceView({
         return invitation ? (
           <InvitationDetails
             invitation={invitation}
+            organizationName={organizationName}
             onAccept={handleAcceptInvitation}
             onDecline={handleDeclineClick}
           />

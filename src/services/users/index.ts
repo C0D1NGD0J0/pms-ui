@@ -104,7 +104,7 @@ class UsersService {
   async getClientPropertyManagers(
     cuid: string,
     params?: {
-      role?: "admin" | "staff" | "manager" | "all";
+      role?: "super-admin" | "admin" | "staff" | "manager" | "all";
       department?: "maintenance" | "operations" | "accounting" | "management";
       search?: string;
       page?: number;

@@ -73,6 +73,7 @@ jest.mock("@services/events/eventSystem", () => ({
     IDENTITY_VERIFIED: "IDENTITY_VERIFIED",
     IDENTITY_REQUIRES_INPUT: "IDENTITY_REQUIRES_INPUT",
     GUEST_PASS_UPDATED: "GUEST_PASS_UPDATED",
+    INVITATION_UPDATED: "INVITATION_UPDATED",
   },
   events: { publish: jest.fn() },
 }));
@@ -148,6 +149,8 @@ describe("resource-event publishes domain events per the SSE contract", () => {
     ["payment", "payment-method-updated", ["PAYMENT_METHOD_UPDATED"]],
     ["report", "ready", ["REPORT_READY"]],
     ["guestPass", "created", ["GUEST_PASS_UPDATED"]],
+    ["invitation", "sent", ["INVITATION_UPDATED"]],
+    ["invitation", "emailFailed", ["INVITATION_UPDATED"]],
     ["identity", "verified", ["IDENTITY_VERIFIED", "GET_CURRENT_USER"]],
     ["identity", "requires-input", ["IDENTITY_REQUIRES_INPUT"]],
     ["payout", "verified", ["GET_CURRENT_USER"]],
