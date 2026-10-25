@@ -5,6 +5,7 @@ import { prepareRequestData } from "@utils/formDataTransformer";
 import { NestedQueryParams } from "@src/interfaces/common.interface";
 import {
   LeaseablePropertiesMetadata,
+  ManualActivationPayload,
   TerminateLeasePayload,
   LeaseDetailResponse,
   LeaseListResponse,
@@ -16,8 +17,10 @@ import {
 import type {
   SubmitRenewalRequestPayload,
   DecideRenewalRequestPayload,
+  DecideRenewalRequestResult,
   SubmitVacateRequestPayload,
   DecideVacateRequestPayload,
+  PendingRenewalRequest,
   PendingVacateRequest,
   ActiveOffboarding,
   OffboardingStatus,
@@ -201,12 +204,21 @@ class LeaseService {
   async manuallyActivateLease(
     cuid: string,
     luid: string,
-    data: { notes?: string }
+    payload: ManualActivationPayload
   ) {
     try {
+      const formData = new FormData();
+      formData.append("signedDocument", payload.signedDocument);
+      formData.append("signedDate", payload.signedDate);
+      if (payload.moveInDate) formData.append("moveInDate", payload.moveInDate);
+      if (payload.notes) formData.append("notes", payload.notes);
+      if (payload.signedBy?.length) {
+        formData.append("signedBy", JSON.stringify(payload.signedBy));
+      }
+
       const result = await axios.post<IServerResponse<Lease>>(
         `${this.baseUrl}/${cuid}/${luid}/activate`,
-        data,
+        formData,
         { ...this.axiosConfig, formId: `manually-activate-lease-${luid}` }
       );
       return result;
@@ -402,13 +414,20 @@ class LeaseService {
     luid: string,
     payload: DecideRenewalRequestPayload
   ) {
-    return axios.patch<IServerResponse<Lease>>(
+    return axios.patch<IServerResponse<DecideRenewalRequestResult>>(
       `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
       payload,
       {
         ...this.axiosConfig,
         formId: `decide-renewal-request-${luid}`,
       }
+    );
+  }
+
+  async getPendingRenewalRequests(cuid: string) {
+    return axios.get<IServerResponse<PendingRenewalRequest[]>>(
+      `${this.baseUrl}/${cuid}/renewal-requests`,
+      this.axiosConfig
     );
   }
 

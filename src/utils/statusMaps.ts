@@ -91,6 +91,10 @@ export const LEASE_STATUS_BADGE_MAP: Record<
     status: "warning",
     label: "Pending Signature",
   },
+  [LeaseStatusEnum.READY_FOR_SIGNATURE]: {
+    status: "in-progress",
+    label: "Ready for Signature",
+  },
   [LeaseStatusEnum.DRAFT]: { status: "inactive", label: "Draft" },
   [LeaseStatusEnum.DRAFT_RENEWAL]: {
     status: "in-progress",

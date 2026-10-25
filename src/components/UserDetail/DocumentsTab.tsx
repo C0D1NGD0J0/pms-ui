@@ -4,7 +4,7 @@ import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 import { ListItem } from "@src/components/ListItem/ListItem";
 
-interface DocumentData {
+export interface DocumentData {
   id: string;
   title: string;
   type: string;

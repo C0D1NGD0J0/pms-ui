@@ -510,7 +510,10 @@
       "noVacateRequestsDesc": "Les demandes de départ des locataires apparaîtront ici.",
       "activeOffboardings": "Départs actifs",
       "noOffboardings": "Aucun départ actif",
-      "noOffboardingsDesc": "Les départs de bail actifs apparaîtront ici."
+      "noOffboardingsDesc": "Les départs de bail actifs apparaîtront ici.",
+      "pendingRenewalRequests": "Demandes de renouvellement en attente",
+      "noRenewalRequests": "Aucune demande de renouvellement en attente",
+      "noRenewalRequestsDesc": "Les demandes de renouvellement des locataires à traiter apparaîtront ici."
     },
     "table": {
       "title": "Titre",
@@ -526,7 +529,9 @@
       "tenant": "Locataire",
       "moveOut": "Départ",
       "action": "Action",
-      "step": "Étape"
+      "step": "Étape",
+      "requestedTerm": "Durée",
+      "termMonths": "{count, plural, one {# mois} other {# mois}}"
     }
   },
   "loading": {
@@ -908,8 +913,10 @@
       "signedUploadNote": "Une fois le bail signé, les nouveaux téléversements sont enregistrés comme autres documents et ne remplacent jamais le contrat signé.",
       "types": {
         "lease_agreement": "Contrat de bail",
-        "other": "Autre document"
-      }
+        "other": "Autre document",
+        "signed_lease": "Bail signé"
+      },
+      "uploaded": "Téléversé le {date}"
     },
     "signature": {
       "aboutMethods": "À propos des méthodes de signature :",
@@ -937,7 +944,6 @@
     },
     "modals": {
       "sendForSignatureTitle": "Envoyer le bail pour signature",
-      "manualActivationTitle": "Activer manuellement le bail",
       "terminateTitle": "Résilier le bail",
       "terminateReasonCodeLabel": "Catégorie du motif",
       "terminateReasonCodeHint": "Toutes les catégories sauf « Autre » dispensent du préavis.",
@@ -975,6 +981,61 @@
         "reasonTooLong": "Le motif de résiliation ne doit pas dépasser {max} caractères",
         "refundNegative": "Le montant du remboursement ne peut pas être négatif",
         "refundExceedsDeposit": "Le montant du remboursement ne peut pas dépasser le dépôt de garantie"
+      },
+      "manualActivation": {
+        "title": "Activer manuellement le bail",
+        "notice": "Vous êtes sur le point d'activer manuellement ce bail pour {tenant}. Cela enregistre une signature recueillie hors de la plateforme et active immédiatement le bail.",
+        "importantNote": "N'utilisez l'activation manuelle que si le bail a été signé en personne ou sur papier. Le locataire accède immédiatement à son portail.",
+        "signedDate": "Date de signature",
+        "signedDateHint": "La date à laquelle la dernière partie a signé. Elle ne peut pas être dans le futur.",
+        "moveInDate": "Date d'emménagement (facultatif)",
+        "moveInDateHint": "Laissez vide pour conserver la date d'emménagement du bail.",
+        "signedDocument": "Copie du bail signé",
+        "signedDocumentInstructions": "Téléversez le bail signé (PDF, jusqu'à {max} Mo)",
+        "notes": "Notes d'activation (facultatif)",
+        "notesPlaceholder": "ex. Signé en personne au bureau",
+        "notesHint": "Enregistrées dans le journal d'activité du bail.",
+        "activate": "Activer le bail",
+        "activating": "Activation...",
+        "successTitle": "Bail activé",
+        "successMessage": "Le bail est actif et la copie signée a été enregistrée. Le locataire peut maintenant accéder à son portail.",
+        "errorFallback": "Échec de l'activation du bail.",
+        "errors": {
+          "signedDateRequired": "La date de signature est requise",
+          "signedDateInFuture": "La date de signature ne peut pas être dans le futur",
+          "documentRequired": "Téléversez la copie du bail signé",
+          "documentNotPdf": "Le bail signé doit être un PDF",
+          "documentTooLarge": "Le bail signé ne doit pas dépasser {max} Mo",
+          "notesTooLong": "Les notes ne doivent pas dépasser {max} caractères"
+        }
+      },
+      "renewalReview": {
+        "title": "Examiner la demande de renouvellement",
+        "tenant": "Locataire",
+        "lease": "Bail",
+        "requestedTerm": "Durée demandée",
+        "termMonths": "{count, plural, one {# mois} other {# mois}}",
+        "proposedTerm": "Nouvelle durée proposée",
+        "proposedTermValue": "{start} – {end}",
+        "message": "Message du locataire",
+        "noMessage": "Aucun message",
+        "submitted": "Soumise le",
+        "holdUntil": "Date limite de réservation",
+        "rejectionReason": "Motif du refus (requis en cas de refus)",
+        "rejectionReasonPlaceholder": "Expliquez pourquoi le renouvellement ne peut pas être proposé...",
+        "reject": "Refuser",
+        "approve": "Approuver et créer le brouillon",
+        "processing": "Traitement...",
+        "approvedTitle": "Renouvellement approuvé",
+        "approvedMessage": "Un brouillon de bail de renouvellement a été créé.",
+        "rejectedTitle": "Demande de renouvellement refusée",
+        "rejectedMessage": "Le locataire a été informé de votre décision.",
+        "errorFallback": "Échec du traitement de la demande de renouvellement.",
+        "errors": {
+          "reasonRequired": "Un motif de refus est requis",
+          "reasonTooShort": "Le motif de refus doit comporter au moins {min} caractères",
+          "reasonTooLong": "Le motif de refus ne doit pas dépasser {max} caractères"
+        }
       }
     },
     "renewal": {
@@ -999,6 +1060,13 @@
       "approvedTitle": "Renouvellement approuvé",
       "approvedMessage": "Le renouvellement est approuvé et en cours de préparation pour la signature.",
       "approveFailed": "Échec de l'approbation du renouvellement."
+    },
+    "manuallyActivate": "Activer manuellement",
+    "renewalRequestBanner": {
+      "title": "Demande de renouvellement de {tenant}",
+      "description": "Renouvellement demandé de {term} · Soumis le {date}",
+      "holdUntil": " · Logement réservé jusqu'au {date}",
+      "review": "Examiner la demande"
     }
   },
   "payments": {
@@ -1330,7 +1398,19 @@
       "leaseOverview": "Aperçu du bail",
       "financialTerms": "Conditions financières",
       "propertyAndUnit": "Propriété et unité",
-      "includedUtilities": "Services inclus"
+      "includedUtilities": "Services inclus",
+      "renewalRequestModal": {
+        "title": "Demander le renouvellement du bail",
+        "notice": "Vous demandez le renouvellement de votre bail. Votre gestionnaire immobilier examinera cette demande et vous répondra.",
+        "requestedTerm": "Durée demandée",
+        "termRequired": "La durée demandée est requise",
+        "termPlaceholder": "Sélectionnez la durée...",
+        "termOption": "{count} mois",
+        "message": "Message",
+        "messagePlaceholder": "Toute précision utile pour votre gestionnaire immobilier...",
+        "submit": "Envoyer la demande de renouvellement",
+        "submitting": "Envoi..."
+      }
     }
   },
   "vendorPortal": {

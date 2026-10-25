@@ -612,3 +612,58 @@ export const buildTerminateLeaseSchema = ({
 export type TerminateLeaseFormValues = z.infer<
   ReturnType<typeof buildTerminateLeaseSchema>
 >;
+
+// Mirrors the API's manual activation upload and field limits
+export const MANUAL_ACTIVATION_NOTES_MAX_LENGTH = 500;
+export const SIGNED_DOCUMENT_MAX_SIZE_MB = 20;
+const SIGNED_DOCUMENT_MAX_BYTES = SIGNED_DOCUMENT_MAX_SIZE_MB * 1024 * 1024;
+
+const isPdf = (file: File) =>
+  file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+/** Messages are keys under leases.modals.manualActivation.errors. `today` is YYYY-MM-DD. */
+export const buildManualActivationSchema = (today: string) =>
+  z.object({
+    signedDate: z
+      .string()
+      .refine((value) => !!value, "signedDateRequired")
+      .refine((value) => !value || value <= today, "signedDateInFuture"),
+    moveInDate: z.string(),
+    signedDocument: z
+      .custom<File | null>()
+      .refine((file) => file instanceof File, "documentRequired")
+      .refine((file) => !file || isPdf(file), "documentNotPdf")
+      .refine(
+        (file) => !file || file.size <= SIGNED_DOCUMENT_MAX_BYTES,
+        "documentTooLarge"
+      ),
+    notes: z.string().max(MANUAL_ACTIVATION_NOTES_MAX_LENGTH, "notesTooLong"),
+  });
+
+// The refinement narrows signedDocument to File; the form starts with no file chosen
+export type ManualActivationFormValues = Omit<
+  z.infer<ReturnType<typeof buildManualActivationSchema>>,
+  "signedDocument"
+> & { signedDocument: File | null };
+
+// Mirrors the API's renewal decision rejectionReason limits
+export const RENEWAL_REJECTION_REASON_MIN_LENGTH = 10;
+export const RENEWAL_REJECTION_REASON_MAX_LENGTH = 1000;
+
+/** Validated only when rejecting. Messages are keys under leases.modals.renewalReview.errors. */
+export const renewalRejectionSchema = z.object({
+  rejectionReason: z
+    .string()
+    .trim()
+    .refine((value) => value.length > 0, "reasonRequired")
+    .refine(
+      (value) => !value || value.length >= RENEWAL_REJECTION_REASON_MIN_LENGTH,
+      "reasonTooShort"
+    )
+    .refine(
+      (value) => value.length <= RENEWAL_REJECTION_REASON_MAX_LENGTH,
+      "reasonTooLong"
+    ),
+});
+
+export type RenewalRejectionFormValues = z.infer<typeof renewalRejectionSchema>;

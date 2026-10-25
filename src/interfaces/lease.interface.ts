@@ -7,6 +7,7 @@ export enum LeaseStatusEnum {
   DRAFT = "draft",
   DRAFT_RENEWAL = "draft_renewal",
   PENDING_SIGNATURE = "pending_signature",
+  READY_FOR_SIGNATURE = "ready_for_signature",
   ACTIVE = "active",
   EXPIRED = "expired",
   TERMINATED = "terminated",
@@ -214,6 +215,27 @@ export interface TerminateLeasePayload {
   reasonCode?: TerminationReasonCode;
   refundAmount?: number;
   notes?: string;
+}
+
+export type ManualActivationSignerRole =
+  | "tenant"
+  | "co_tenant"
+  | "landlord"
+  | "property_manager";
+
+export interface ManualActivationSigner {
+  name: string;
+  email: string;
+  role: ManualActivationSignerRole;
+}
+
+// Sent as multipart/form-data to POST /leases/:cuid/:luid/activate
+export interface ManualActivationPayload {
+  signedDocument: File;
+  signedDate: string; // YYYY-MM-DD, not in the future
+  moveInDate?: string;
+  notes?: string;
+  signedBy?: ManualActivationSigner[];
 }
 
 export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
@@ -582,8 +604,12 @@ export interface LeaseUser {
   id: string;
 }
 
+export type LeaseDocumentStatus = "active" | "inactive" | "failed" | "deleted";
+
 export interface LeaseDocumentItem {
   documentType: string;
+  // Staff see every version; superseded copies are inactive. Tenants only get active ones.
+  status?: LeaseDocumentStatus;
   url: string;
   key: string;
   filename: string;
