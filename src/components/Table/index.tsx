@@ -125,6 +125,19 @@ const CustomTd = React.forwardRef<HTMLTableCellElement, any>(
   }
 );
 
+/** The badge `isStatus` columns render, for columns that need a custom render around it. */
+export const renderStatusBadge = (status: string) => {
+  if (!status) return null;
+  const s = status.toLowerCase();
+  let cls = "muted";
+
+  if (STATUS_KEYWORDS.success.some((k) => s.includes(k))) cls = "success";
+  else if (STATUS_KEYWORDS.warning.some((k) => s.includes(k))) cls = "warning";
+  else if (STATUS_KEYWORDS.danger.some((k) => s.includes(k))) cls = "danger";
+
+  return <span className={`status ${cls}`}>{status}</span>;
+};
+
 export function Table<T extends object>({
   columns,
   dataSource,
@@ -145,19 +158,6 @@ export function Table<T extends object>({
   maxHeight,
 }: TableProps<T>) {
   const [searchValue, setSearchValue] = useState(searchOpts?.value || "");
-
-  const renderStatusBadge = (status: string) => {
-    if (!status) return null;
-    const s = status.toLowerCase();
-    let cls = "muted";
-
-    if (STATUS_KEYWORDS.success.some((k) => s.includes(k))) cls = "success";
-    else if (STATUS_KEYWORDS.warning.some((k) => s.includes(k)))
-      cls = "warning";
-    else if (STATUS_KEYWORDS.danger.some((k) => s.includes(k))) cls = "danger";
-
-    return <span className={`status ${cls}`}>{status}</span>;
-  };
 
   let tableColumns = columns.map((column, index) => ({
     title: column.title,

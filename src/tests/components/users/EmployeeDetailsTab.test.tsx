@@ -287,6 +287,36 @@ describe("EmployeeDetailsTab", () => {
         screen.queryByPlaceholderText(/enter supervisor name/i)
       ).not.toBeInTheDocument();
     });
+
+    it("marks the field required and shows its error when reportsToRequired", () => {
+      render(
+        <EmployeeDetailsTab
+          form={makeMockForm({ reportsTo: "" }) as any}
+          collapsableSections={false}
+          managers={defaultManagers}
+          reportsToRequired
+          reportsToError="Select who this person reports to"
+        />
+      );
+
+      expect(screen.getByText("Reports To *")).toBeInTheDocument();
+      expect(
+        screen.getByText("Select who this person reports to")
+      ).toBeInTheDocument();
+    });
+
+    it("leaves the field optional by default", () => {
+      render(
+        <EmployeeDetailsTab
+          form={makeMockForm() as any}
+          collapsableSections={false}
+          managers={defaultManagers}
+        />
+      );
+
+      expect(screen.getByText("Reports To")).toBeInTheDocument();
+      expect(screen.queryByText("Reports To *")).not.toBeInTheDocument();
+    });
   });
 
   // ── Always-editable fields ──────────────────────────────────────────────

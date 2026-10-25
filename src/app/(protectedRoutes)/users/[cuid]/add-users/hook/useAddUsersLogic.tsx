@@ -4,6 +4,8 @@ import { useAuth } from "@store/index";
 import { useTour } from "@hooks/useTour";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { EventTypes } from "@services/events";
+import { useEvent } from "@hooks/event/useEvent";
 import { useSearchParams } from "next/navigation";
 import { useEntitlements } from "@hooks/contexts";
 import { getApiErrorMessage } from "@utils/helpers";
@@ -55,7 +57,15 @@ export function useAddUsersLogic() {
   const { canCreate, showUpgradeModal } = useEntitlements();
   const cuid = client?.cuid || "";
 
+  useEvent(EventTypes.INVITATION_UPDATED, () => {
+    queryClient.invalidateQueries({ queryKey: [`/invitations/${cuid}`, cuid] });
+  });
+
   // Supervisor options for employeeInfo.reportsTo — values are user uids
+  const { propertyManagers: superAdminOptions } = useGetClientPropertyManagers(
+    cuid,
+    { role: "super-admin" }
+  );
   const { propertyManagers: adminOptions } = useGetClientPropertyManagers(
     cuid,
     { role: "admin" }
@@ -64,6 +74,14 @@ export function useAddUsersLogic() {
     cuid,
     { role: "manager" }
   );
+  // An admin reports to the account owner, a manager to an admin or the owner,
+  // and staff can also report to a manager
+  const adminSupervisorOptions = superAdminOptions;
+  const managerSupervisorOptions = [...superAdminOptions, ...adminOptions];
+  const staffSupervisorOptions = [
+    ...managerSupervisorOptions,
+    ...managerOptions,
+  ];
 
   const {
     filterOptions,
@@ -87,7 +105,9 @@ export function useAddUsersLogic() {
     templateError,
   } = useInvitationPreview();
 
-  const formBase = useInvitationFormBase();
+  const formBase = useInvitationFormBase({
+    hasSuperAdmin: adminSupervisorOptions.length > 0,
+  });
 
   useTour(TourId.USER_MANAGEMENT, { waitForSelector: ".page-header" });
 
@@ -281,16 +301,17 @@ export function useAddUsersLogic() {
     revokeMutation.mutate({ cuid, iuid, reason });
   };
 
-  const handleEdit = (invitation: IInvitationTableData) => {
-    setEditingInvitation(invitation);
-    setIsEditMode(true);
+  const fillFormFromInvitation = (
+    invitation: IInvitationTableData,
+    status: IInvitationTableData["status"]
+  ) => {
     setIsFormVisible(true);
 
     formBase.handleRoleSelect(invitation.role);
     formBase.invitationForm.setValues({
       inviteeEmail: invitation.inviteeEmail,
       role: invitation.role,
-      status: invitation.status,
+      status,
       personalInfo: {
         firstName: invitation.personalInfo?.firstName || "",
         lastName: invitation.personalInfo?.lastName || "",
@@ -307,6 +328,19 @@ export function useAddUsersLogic() {
     formBase.setActiveTab("details");
   };
 
+  const handleEdit = (invitation: IInvitationTableData) => {
+    setEditingInvitation(invitation);
+    setIsEditMode(true);
+    fillFormFromInvitation(invitation, invitation.status);
+  };
+
+  // A revoked invitation stays final; re-inviting sends a new one prefilled from it
+  const handleReinvite = (invitation: IInvitationTableData) => {
+    setEditingInvitation(null);
+    setIsEditMode(false);
+    fillFormFromInvitation(invitation, INVITATION_STATUS.PENDING);
+  };
+
   return {
     client,
     user,
@@ -320,8 +354,9 @@ export function useAddUsersLogic() {
     isSubmittingForm: isEditMode ? isUpdating : isSubmitting,
     editingInvitation,
     formBase,
-    adminOptions,
-    managerOptions,
+    adminSupervisorOptions,
+    managerSupervisorOptions,
+    staffSupervisorOptions,
     showPreview,
     isTemplateLoading,
     templateError,
@@ -342,6 +377,7 @@ export function useAddUsersLogic() {
     handleResend,
     handleRevoke,
     handleEdit,
+    handleReinvite,
     handlePageChange,
     handleSortByChange,
     handleSortDirectionChange,

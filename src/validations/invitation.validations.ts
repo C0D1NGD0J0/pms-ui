@@ -194,6 +194,21 @@ export const sanitizeInvitationFormData = (data: any) => {
   return sanitized;
 };
 
+export const REPORTS_TO_REQUIRED_MESSAGE = "Select who this person reports to";
+
+/**
+ * An admin reports to the account owner, so their supervisor is required only
+ * when the account has a super-admin to pick. Manager and staff are enforced
+ * by invitationSchema.
+ */
+export const getAdminReportsToError = (
+  values: { role?: string; employeeInfo?: { reportsTo?: string } },
+  hasSuperAdmin: boolean
+): string | undefined =>
+  hasSuperAdmin && values.role === "admin" && !values.employeeInfo?.reportsTo
+    ? REPORTS_TO_REQUIRED_MESSAGE
+    : undefined;
+
 export const invitationSchema = z
   .object({
     personalInfo: z.object({
@@ -362,6 +377,17 @@ export const invitationSchema = z
           path: ["employeeInfo", "department"],
         });
       }
+    }
+
+    if (
+      ["manager", "staff"].includes(data.role) &&
+      !data.employeeInfo?.reportsTo
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: REPORTS_TO_REQUIRED_MESSAGE,
+        path: ["employeeInfo", "reportsTo"],
+      });
     }
 
     // For vendor role, validate vendorInfo

@@ -61,8 +61,9 @@ const InviteUsers: React.FC = () => {
           isSubmitting={logic.isSubmittingForm}
           currentUserRole={logic.user?.client?.role}
           editingInvitation={logic.editingInvitation ?? undefined}
-          adminOptions={logic.adminOptions}
-          managerOptions={logic.managerOptions}
+          adminSupervisorOptions={logic.adminSupervisorOptions}
+          managerSupervisorOptions={logic.managerSupervisorOptions}
+          staffSupervisorOptions={logic.staffSupervisorOptions}
         />
       )}
 
@@ -73,6 +74,7 @@ const InviteUsers: React.FC = () => {
           onResend={logic.handleResend}
           onRevoke={logic.handleRevoke}
           onEdit={logic.handleEdit}
+          onReinvite={logic.handleReinvite}
           filterOptions={logic.filterOptions}
           totalCount={logic.totalCount}
           pagination={logic.pagination}

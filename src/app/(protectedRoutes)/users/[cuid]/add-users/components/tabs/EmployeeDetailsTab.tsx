@@ -21,6 +21,9 @@ interface EmployeeDetailsTabProps {
   collapsableSections: boolean;
   /** Supervisor options for reportsTo — values are user uids. */
   managers?: ManagerOption[];
+  /** When true reportsTo is marked required (manager/staff invitations). */
+  reportsToRequired?: boolean;
+  reportsToError?: string;
   /** When true a Role selector is rendered (admin/super-admin edit flow only). */
   allowRoleChange?: boolean;
   /** When true the admin option is included in the role selector (super-admin only). */
@@ -38,6 +41,8 @@ export const EmployeeDetailsTab = ({
   form,
   collapsableSections = false,
   managers,
+  reportsToRequired = false,
+  reportsToError,
   allowRoleChange = false,
   allowAdminRole = false,
   allowSensitiveFields = true,
@@ -144,10 +149,10 @@ export const EmployeeDetailsTab = ({
       )}
 
       <div className="form-fields">
-        <FormField>
+        <FormField error={{ msg: reportsToError ?? "", touched: true }}>
           <FormLabel
             htmlFor="reportsTo"
-            label="Reports To"
+            label={reportsToRequired ? "Reports To *" : "Reports To"}
             tooltip="Direct supervisor — used for approval workflows and organizational hierarchy"
           />
           <Select
