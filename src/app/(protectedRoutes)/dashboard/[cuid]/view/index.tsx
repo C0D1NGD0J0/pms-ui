@@ -28,6 +28,7 @@ import {
   MR_STATUS_LABEL,
 } from "@utils/statusMaps";
 import type {
+  PendingRenewalRequest,
   PendingVacateRequest,
   ActiveOffboarding,
 } from "@interfaces/offboarding.interface";
@@ -100,6 +101,8 @@ export interface DashboardViewProps {
   upcomingInspectionsLoading: boolean;
   pendingVacateRequests: PendingVacateRequest[];
   pendingVacateLoading: boolean;
+  pendingRenewalRequests: PendingRenewalRequest[];
+  pendingRenewalLoading: boolean;
   activeOffboardings: ActiveOffboarding[];
   activeOffboardingsLoading: boolean;
 }
@@ -139,6 +142,8 @@ export function DashboardView({
   upcomingInspectionsLoading,
   pendingVacateRequests,
   pendingVacateLoading,
+  pendingRenewalRequests,
+  pendingRenewalLoading,
   activeOffboardings,
   activeOffboardingsLoading,
 }: DashboardViewProps) {
@@ -371,6 +376,57 @@ export function DashboardView({
         title: t("table.moveOut"),
         dataIndex: "requestedMoveOutDate",
         key: "moveOut",
+        render: (date: string) =>
+          date ? formatDate(date, { displayFormat: "shortMonth" }) : "—",
+      },
+      {
+        title: t("table.action"),
+        dataIndex: "luid",
+        key: "action",
+        render: (luid: string) => (
+          <Link
+            href={`/leases/${cuid}/${luid}`}
+            className="btn btn-sm btn-outline"
+          >
+            {tc("review")}
+          </Link>
+        ),
+      },
+    ],
+    [cuid, t, tc]
+  );
+
+  const renewalColumns = useMemo<TableColumn<PendingRenewalRequest>[]>(
+    () => [
+      {
+        title: t("table.tenant"),
+        dataIndex: "tenant",
+        key: "tenant",
+        render: (tenant: PendingRenewalRequest["tenant"]) =>
+          renderTruncatedText(tenant?.fullName || "—", "120px"),
+      },
+      {
+        title: t("table.property"),
+        dataIndex: "property",
+        key: "property",
+        render: (property: PendingRenewalRequest["property"]) => {
+          const full = property?.unitNumber
+            ? `${property.name}, ${property.unitNumber}`
+            : property?.name || "—";
+          return renderTruncatedText(full, "150px");
+        },
+      },
+      {
+        title: t("table.requestedTerm"),
+        dataIndex: "requestedTermMonths",
+        key: "requestedTerm",
+        render: (months: number) =>
+          months ? t("table.termMonths", { count: months }) : "—",
+      },
+      {
+        title: t("table.submitted"),
+        dataIndex: "submittedAt",
+        key: "submittedAt",
         render: (date: string) =>
           date ? formatDate(date, { displayFormat: "shortMonth" }) : "—",
       },
@@ -955,6 +1011,31 @@ export function DashboardView({
           </CardGrid>
         </section>
       )}
+
+      {!isStaff &&
+        (pendingRenewalRequests.length > 0 || pendingRenewalLoading) && (
+          <PanelsWrapper>
+            <Panel variant="alt-2">
+              <Table
+                tableVariant="alt-2"
+                columns={renewalColumns}
+                dataSource={pendingRenewalRequests}
+                rowKey="luid"
+                loading={pendingRenewalLoading}
+                withHeader
+                headerTitle={t("sections.pendingRenewalRequests")}
+                pagination={false}
+                emptyText={
+                  <EmptyState
+                    type="info"
+                    title={t("sections.noRenewalRequests")}
+                    description={t("sections.noRenewalRequestsDesc")}
+                  />
+                }
+              />
+            </Panel>
+          </PanelsWrapper>
+        )}
 
       {!isStaff &&
         (pendingVacateRequests.length > 0 ||

@@ -26,6 +26,7 @@ import { SendForSignatureModal } from "@leases/components/SendForSignatureModal"
 import { ManualActivationModal } from "@leases/components/ManualActivationModal";
 import { PendingChangesReviewModal } from "@src/components/PendingChangesReviewModal";
 import { RenewalConfirmationModal } from "@leases/components/RenewalConfirmationModal";
+import { RenewalRequestReviewModal } from "@leases/components/RenewalRequestReviewModal";
 import {
   PanelsWrapper,
   PanelContent,
@@ -33,6 +34,7 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  ManualActivationPayload,
   TerminateLeasePayload,
   LeaseDetailResponse,
   LeaseDetailData,
@@ -55,7 +57,9 @@ interface LeaseDetailViewProps {
   setShowPreviewModal: (show: boolean) => void;
   isSendingSignature: boolean;
   isChangesModalOpen: boolean;
-  isDraftStatus: boolean;
+  canSendForSignature: boolean;
+  canManuallyActivate: boolean;
+  canDecideRenewalRequest: boolean;
   isPendingSignatureStatus: boolean;
   isActiveStatus: boolean;
   isReadOnlyStatus: boolean;
@@ -78,7 +82,7 @@ interface LeaseDetailViewProps {
   handleSendForSignature: () => Promise<void>;
   handlePreviewLease: () => void;
   handleGeneratePreview: () => void;
-  handleManualActivation: (notes?: string) => Promise<void>;
+  handleManualActivation: (payload: ManualActivationPayload) => Promise<void>;
   handleTerminateLease: (data: TerminateLeasePayload) => Promise<void>;
   handleCancelSignatureRequest: () => Promise<void>;
   isManualActivationLoading: boolean;
@@ -94,6 +98,11 @@ interface LeaseDetailViewProps {
     rejectionReason: string;
   }) => Promise<void>;
   isVacateDecisionLoading: boolean;
+  handleApproveRenewalRequest: () => Promise<void>;
+  handleRejectRenewalRequest: (data: {
+    rejectionReason: string;
+  }) => Promise<void>;
+  isRenewalDecisionLoading: boolean;
 }
 
 export function LeaseDetailView({
@@ -105,7 +114,9 @@ export function LeaseDetailView({
   permissions,
   previewHtml,
   responseData,
-  isDraftStatus,
+  canSendForSignature,
+  canManuallyActivate,
+  canDecideRenewalRequest,
   isActiveStatus,
   showPreviewModal,
   isLoadingPreview,
@@ -145,13 +156,20 @@ export function LeaseDetailView({
   handleApproveVacateRequest,
   handleRejectVacateRequest,
   isVacateDecisionLoading,
+  handleApproveRenewalRequest,
+  handleRejectRenewalRequest,
+  isRenewalDecisionLoading,
 }: LeaseDetailViewProps) {
   const { hasFeature, showUpgradeModal } = useEntitlements();
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
 
   const [showVacateReviewModal, setShowVacateReviewModal] = useState(false);
+  const [showRenewalReviewModal, setShowRenewalReviewModal] = useState(false);
   const vacateRequest = lease?.vacateRequest ?? null;
+  const renewalRequest = lease?.renewalRequest ?? null;
+  const showRenewalRequestReview =
+    renewalRequest?.status === "pending" && canDecideRenewalRequest;
   const isTerminatedStatus = lease?.status === LeaseStatusEnum.TERMINATED;
   const daysUntilExpiry = (lease as any)?.daysUntilExpiry ?? null;
   const isExpiringSoon = (lease as any)?.isExpiringSoon ?? false;
@@ -188,7 +206,7 @@ export function LeaseDetailView({
       icon: "bx-send",
       label: t("sendForSignature"),
       variant: "primary" as const,
-      visible: isDraftStatus,
+      visible: canSendForSignature,
       onClick: () => {
         if (!hasFeature("eSignature")) {
           showUpgradeModal(
@@ -198,6 +216,13 @@ export function LeaseDetailView({
         }
         setShowSignatureModal(true);
       },
+    },
+    {
+      icon: "bx-check-circle",
+      label: t("manuallyActivate"),
+      variant: "primary" as const,
+      visible: canManuallyActivate,
+      onClick: () => setShowManualActivationModal(true),
     },
     {
       icon: "bx-x-circle",
@@ -344,6 +369,40 @@ export function LeaseDetailView({
             {
               label: "Review Request",
               onClick: () => setShowVacateReviewModal(true),
+              variant: "primary",
+            },
+          ]}
+        />
+      )}
+
+      {/* ── Pending renewal request banner ─────────────────────────── */}
+      {showRenewalRequestReview && renewalRequest && (
+        <Banner
+          type="info"
+          title={t("renewalRequestBanner.title", {
+            tenant: lease.tenant?.fullname || "Tenant",
+          })}
+          icon="bx-refresh"
+          description={`${t("renewalRequestBanner.description", {
+            term: t("modals.renewalReview.termMonths", {
+              count: renewalRequest.requestedTermMonths,
+            }),
+            date: formatDate(renewalRequest.submittedAt, {
+              displayFormat: "shortMonth",
+            }),
+          })}${
+            renewalRequest.holdUntil
+              ? t("renewalRequestBanner.holdUntil", {
+                  date: formatDate(renewalRequest.holdUntil, {
+                    displayFormat: "shortMonth",
+                  }),
+                })
+              : ""
+          }`}
+          actions={[
+            {
+              label: t("renewalRequestBanner.review"),
+              onClick: () => setShowRenewalReviewModal(true),
               variant: "primary",
             },
           ]}
@@ -585,6 +644,25 @@ export function LeaseDetailView({
           onReject={async (data) => {
             await handleRejectVacateRequest(data);
           }}
+        />
+      )}
+
+      {showRenewalRequestReview && renewalRequest && (
+        <RenewalRequestReviewModal
+          isOpen={showRenewalReviewModal}
+          onClose={() => setShowRenewalReviewModal(false)}
+          renewalRequest={renewalRequest}
+          currentEndDate={lease.duration?.endDate}
+          leaseNumber={lease.leaseNumber}
+          propertyAddress={
+            lease.property?.address?.fullAddress ||
+            responseData?.property?.address?.fullAddress ||
+            "N/A"
+          }
+          tenantName={lease.tenant?.fullname || "Tenant"}
+          isLoading={isRenewalDecisionLoading}
+          onApprove={handleApproveRenewalRequest}
+          onReject={handleRejectRenewalRequest}
         />
       )}
     </div>
