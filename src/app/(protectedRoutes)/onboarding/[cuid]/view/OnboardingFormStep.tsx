@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
@@ -15,7 +14,6 @@ import {
   FormField,
   FormInput,
   FormLabel,
-  Checkbox,
   Button,
   Form,
 } from "@components/FormElements";
@@ -60,11 +58,6 @@ export function OnboardingFormStep({
   const clientName = user?.client?.clientDisplayName ?? "";
 
   const [values, setValues] = useState({
-    tosAccepted: false,
-    privacyAccepted: false,
-    marketingAccepted: false,
-    newPassword: "",
-    confirmPassword: "",
     vendorAddress: { fullAddress: "" },
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -78,13 +71,6 @@ export function OnboardingFormStep({
     setErrors({});
 
     const payload: OnboardingFormValues = {
-      policies: {
-        tos: { accepted: values.tosAccepted as true },
-        privacy: { accepted: values.privacyAccepted as true },
-        marketing: { accepted: values.marketingAccepted },
-      },
-      newPassword: values.newPassword || undefined,
-      confirmPassword: values.confirmPassword || undefined,
       vendorAddress:
         role === "vendor" && values.vendorAddress.fullAddress
           ? { fullAddress: values.vendorAddress.fullAddress }
@@ -170,128 +156,11 @@ export function OnboardingFormStep({
           >
             <div className="onboarding-form-panel__section">
               <h3 className="onboarding-form-panel__section-title">
-                Policies &amp; Consent
-              </h3>
-
-              <Checkbox
-                id="tos"
-                name="tos"
-                checked={values.tosAccepted}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, tosAccepted: e.target.checked }))
-                }
-                required
-                label={
-                  <>
-                    I accept the{" "}
-                    <Link href="/terms" className="link" target="_blank">
-                      Terms of Service
-                    </Link>{" "}
-                    <span className="text-danger">*</span>
-                  </>
-                }
-              />
-              {errors["policies.tos.accepted"] && (
-                <small className="form-error">
-                  {errors["policies.tos.accepted"]}
-                </small>
-              )}
-
-              <Checkbox
-                id="privacy"
-                name="privacy"
-                checked={values.privacyAccepted}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    privacyAccepted: e.target.checked,
-                  }))
-                }
-                required
-                label={
-                  <>
-                    I accept the{" "}
-                    <Link href="/privacy" className="link" target="_blank">
-                      Privacy Policy
-                    </Link>{" "}
-                    <span className="text-danger">*</span>
-                  </>
-                }
-              />
-              {errors["policies.privacy.accepted"] && (
-                <small className="form-error">
-                  {errors["policies.privacy.accepted"]}
-                </small>
-              )}
-
-              <Checkbox
-                id="marketing"
-                name="marketing"
-                checked={values.marketingAccepted}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    marketingAccepted: e.target.checked,
-                  }))
-                }
-                label="I would like to receive product updates and marketing emails (optional)"
-              />
-            </div>
-
-            <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">
-                Set Your Password{" "}
-                <span className="onboarding-form-panel__section-optional">
-                  (optional)
-                </span>
+                You&apos;re almost there
               </h3>
               <p className="onboarding-form-panel__section-hint">
-                A temporary password was sent to your email. You may set a new
-                one now.
+                Your account is ready. Finish setup to open your portal.
               </p>
-
-              <FormField
-                error={
-                  errors.newPassword
-                    ? { msg: errors.newPassword, touched: true }
-                    : undefined
-                }
-              >
-                <FormLabel htmlFor="newPassword" label="New Password" />
-                <FormInput
-                  id="newPassword"
-                  type="password"
-                  name="newPassword"
-                  value={values.newPassword}
-                  onChange={(e) =>
-                    setValues((v) => ({ ...v, newPassword: e.target.value }))
-                  }
-                  hasError={!!errors.newPassword}
-                />
-              </FormField>
-
-              <FormField
-                error={
-                  errors.confirmPassword
-                    ? { msg: errors.confirmPassword, touched: true }
-                    : undefined
-                }
-              >
-                <FormLabel htmlFor="confirmPassword" label="Confirm Password" />
-                <FormInput
-                  id="confirmPassword"
-                  type="password"
-                  name="confirmPassword"
-                  value={values.confirmPassword}
-                  onChange={(e) =>
-                    setValues((v) => ({
-                      ...v,
-                      confirmPassword: e.target.value,
-                    }))
-                  }
-                  hasError={!!errors.confirmPassword}
-                />
-              </FormField>
             </div>
 
             {role === "vendor" && (
@@ -344,9 +213,7 @@ export function OnboardingFormStep({
                 label={isSubmitting ? "Saving..." : "Complete Setup"}
                 className="btn btn-primary btn-full"
                 type="submit"
-                disabled={
-                  !values.tosAccepted || !values.privacyAccepted || isSubmitting
-                }
+                disabled={isSubmitting}
                 loading={isSubmitting}
               />
             </div>

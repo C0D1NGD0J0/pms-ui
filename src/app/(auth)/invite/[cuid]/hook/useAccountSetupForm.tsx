@@ -49,7 +49,6 @@ export function useAccountSetupForm({
     token,
     cuid,
     lang: "en",
-    termsAccepted: false,
     newsletterOptIn: false,
   };
 
@@ -125,7 +124,8 @@ export function useAccountSetupForm({
       location: accountValues.location,
       timeZone: accountValues.timeZone,
       lang: accountValues.lang,
-      termsAccepted: accountValues.termsAccepted,
+      // Submitting the consent step is the agreement to the Terms and Privacy Policy
+      termsAccepted: true,
       newsletterOptIn: accountValues.newsletterOptIn,
       token,
       cuid,

@@ -1106,13 +1106,152 @@
 
 .consent-form {
   &__notice {
-    background: themeColor("brand-ink", 0.04);
-    border: 1px solid themeColor("brand-ink", 0.12);
+    background: themeColor("card-bg");
+    border: 1px solid themeColor("brand-ink", 0.14);
     @include border-radius($border-radius-lg);
-    padding: $space-md $space-lg;
-    margin-bottom: $space-lg;
+    padding: $space-lg;
+    margin-bottom: $space-xl;
+    overflow: hidden;
+
+    // Long legal copy reads better without the global mid-word hyphenation
+    p,
+    h3,
+    h4,
+    span,
+    a {
+      hyphens: manual;
+    }
   }
 
+  &__notice-header {
+    display: flex;
+    gap: $space-md;
+    align-items: center;
+    margin: (-$space-lg) (-$space-lg) $space-lg;
+    padding: $space-lg;
+    background: linear-gradient(135deg, themeColor("brand"), themeColor("brand-deep"));
+    color: themeColor("white");
+  }
+
+  &__notice-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 50%;
+    background: themeColor("white", 0.15);
+    color: themeColor("secondary");
+    font-size: $fs-xlg;
+  }
+
+  &__notice-title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("white");
+    margin: 0 0 $space-xs;
+  }
+
+  &__notice-intro {
+    font-size: $fs-sm;
+    color: themeColor("white", 0.85);
+    line-height: 1.6;
+    margin: 0;
+
+    .consent-form__link {
+      color: themeColor("secondary");
+
+      &:hover {
+        color: themeColor("white");
+      }
+    }
+  }
+
+  &__terms {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-sm;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__term {
+    --term-accent-h: var(--color-brand-ink-h);
+    --term-accent-s: var(--color-brand-ink-s);
+    --term-accent-l: var(--color-brand-ink-l);
+
+    display: flex;
+    gap: $space-sm;
+    align-items: flex-start;
+    padding: $space-md;
+    background: hsla(var(--term-accent-h), var(--term-accent-s), var(--term-accent-l), 0.06);
+    border-left: 3px solid hsla(var(--term-accent-h), var(--term-accent-s), var(--term-accent-l), 1);
+    @include border-radius($border-radius-md);
+
+    @each $accent in ("brand-ink", "secondary", "success", "warning") {
+      &--#{$accent} {
+        --term-accent-h: var(--color-#{$accent}-h);
+        --term-accent-s: var(--color-#{$accent}-s);
+        --term-accent-l: var(--color-#{$accent}-l);
+      }
+    }
+  }
+
+  &__term-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    background: hsla(var(--term-accent-h), var(--term-accent-s), var(--term-accent-l), 0.16);
+    color: hsla(var(--term-accent-h), var(--term-accent-s), var(--term-accent-l), 1);
+    font-size: $fs-md;
+  }
+
+  &__term-title {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    margin: 0 0 0.3rem;
+  }
+
+  &__term-text {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  &__notice-footer {
+    display: flex;
+    gap: $space-sm;
+    align-items: flex-start;
+    margin: $space-lg 0 0;
+    padding: $space-sm $space-md;
+    background: themeColor("success", 0.08);
+    border: 1px solid themeColor("success", 0.25);
+    @include border-radius($border-radius-md);
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+    line-height: 1.6;
+
+    i {
+      flex-shrink: 0;
+      color: themeColor("success");
+      font-size: $fs-md;
+      margin-top: 0.15rem;
+    }
+  }
+
+  // Compact checklist used by account activation (components/ConsentForm)
   &__notice-body {
     font-size: $fs-sm;
     color: themeColor("dark-grey");

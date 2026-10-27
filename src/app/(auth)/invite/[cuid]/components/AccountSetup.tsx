@@ -10,7 +10,6 @@ import {
   LocationFieldWithDetect,
   CustomDropdown,
   AuthIconInput,
-  Checkbox,
   Button,
   Form,
 } from "@components/FormElements";
@@ -127,27 +126,6 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           value={values.lang}
           onChange={(value) => handleDropdownChange(value, "lang")}
           options={PROFILE_LANGUAGE_OPTIONS}
-        />
-      </div>
-
-      <div style={{ marginBottom: "1.5rem" }}>
-        <Checkbox
-          id="terms-checkbox"
-          name="termsAccepted"
-          checked={values.termsAccepted}
-          onChange={handleFieldChange("termsAccepted")}
-          label={
-            <>
-              I agree to the{" "}
-              <a href="/terms" target="_blank" rel="noopener noreferrer">
-                Terms of Service
-              </a>{" "}
-              and{" "}
-              <a href="/privacy" target="_blank" rel="noopener noreferrer">
-                Privacy Policy
-              </a>
-            </>
-          }
         />
       </div>
 
