@@ -36,7 +36,10 @@ const renewalInitialValues = {
   fees: { rentAmount: 1600 },
 } as any;
 
-const renderView = (isDraftRenewal: boolean) => {
+const renderView = (
+  isDraftRenewal: boolean,
+  initialValues = renewalInitialValues
+) => {
   const handlers = {
     handleCreateRenewal: jest.fn(),
     handleApproveRenewal: jest.fn(),
@@ -46,7 +49,7 @@ const renderView = (isDraftRenewal: boolean) => {
     <LeaseRenewalView
       cuid="CLIENT000001"
       luid="LEASE0000001"
-      renewalInitialValues={renewalInitialValues}
+      renewalInitialValues={initialValues}
       isSubmitting={false}
       isDraftRenewal={isDraftRenewal}
       {...handlers}
@@ -80,5 +83,23 @@ describe("LeaseRenewalView", () => {
     expect(
       screen.getByTestId("section-lease-terms").firstElementChild
     ).not.toHaveAttribute("inert");
+  });
+
+  // Regression: an invalid submit used to only console.error, so the click looked dead
+  it("says what's wrong when scheduling fails validation", async () => {
+    const { handleCreateRenewal } = renderView(false, {
+      ...renewalInitialValues,
+      fees: { rentAmount: 0 },
+    });
+
+    expect(
+      screen.queryByText(/before you can schedule this renewal/)
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Schedule Renewal"));
+
+    expect(
+      await screen.findByText(/before you can schedule this renewal/)
+    ).toBeInTheDocument();
+    expect(handleCreateRenewal).not.toHaveBeenCalled();
   });
 });

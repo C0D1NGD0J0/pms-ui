@@ -93,7 +93,6 @@ describe("useAccountSetupForm Hook", () => {
       token: "test-token",
       cuid: "test-cuid",
       lang: "en",
-      termsAccepted: false,
       newsletterOptIn: false,
     });
     expect(result.current.isSubmitting).toBe(false);
@@ -132,9 +131,6 @@ describe("useAccountSetupForm Hook", () => {
       result.current.handleFieldChange("confirmPassword")({
         target: { value: "Secure1pass", type: "text" },
       } as React.ChangeEvent<HTMLInputElement>);
-      result.current.handleFieldChange("termsAccepted")({
-        target: { type: "checkbox", checked: true },
-      } as React.ChangeEvent<HTMLInputElement>);
     });
 
     await act(async () => {
@@ -143,11 +139,11 @@ describe("useAccountSetupForm Hook", () => {
 
     expect(mockAcceptInvitation).not.toHaveBeenCalled();
     expect(mockOnAccountSetupComplete).toHaveBeenCalledWith(
-      expect.objectContaining({ termsAccepted: true, token: "test-token" })
+      expect.objectContaining({ password: "Secure1pass", token: "test-token" })
     );
   });
 
-  it("should call acceptInvitation with merged consent values via submitWithConsent", async () => {
+  it("should accept the terms through the consent step and call acceptInvitation with merged values", async () => {
     const mockResponse = {
       activeAccount: { cuid: "test-cuid", clientDisplayName: "Test Co" },
       accounts: [{ cuid: "test-cuid", clientDisplayName: "Test Co" }],
@@ -166,7 +162,6 @@ describe("useAccountSetupForm Hook", () => {
       location: "Toronto",
       timeZone: "America/Toronto",
       lang: "en",
-      termsAccepted: true,
       newsletterOptIn: false,
       token: "test-token",
       cuid: "test-cuid",
@@ -230,7 +225,6 @@ describe("useAccountSetupForm Hook", () => {
             confirmPassword: "weak",
             timeZone: "UTC",
             lang: "en",
-            termsAccepted: true,
             newsletterOptIn: false,
             token: "t",
             cuid: "c",
@@ -317,12 +311,12 @@ describe("useAccountSetupForm Hook", () => {
     expect(result.current.values.phoneNumber).toBe("123-456-7890");
 
     act(() => {
-      result.current.handleFieldChange("termsAccepted")({
+      result.current.handleFieldChange("newsletterOptIn")({
         target: { type: "checkbox", checked: true },
       } as React.ChangeEvent<HTMLInputElement>);
     });
 
-    expect(result.current.values.termsAccepted).toBe(true);
+    expect(result.current.values.newsletterOptIn).toBe(true);
   });
 
   it("should handle dropdown changes correctly", () => {

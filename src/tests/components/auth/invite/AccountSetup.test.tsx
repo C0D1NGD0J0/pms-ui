@@ -125,7 +125,6 @@ const defaultProps = {
     token: "test-token",
     cuid: "test-cuid",
     lang: "en",
-    termsAccepted: false,
     newsletterOptIn: false,
   } as AccountSetupFormValues,
   errors: {},
@@ -160,7 +159,14 @@ describe("AccountSetup Component", () => {
     expect(screen.getByTestId("input-location")).toBeInTheDocument();
     expect(screen.getByTestId("dropdown-timeZone")).toBeInTheDocument();
     expect(screen.getByTestId("dropdown-lang")).toBeInTheDocument();
-    expect(screen.getByTestId("checkbox-termsAccepted")).toBeInTheDocument();
+  });
+
+  it("leaves the terms agreement to the consent step", () => {
+    render(<AccountSetup {...defaultProps} />);
+
+    expect(
+      screen.queryByTestId("checkbox-termsAccepted")
+    ).not.toBeInTheDocument();
   });
 
   it("should render form fields with correct values", () => {
@@ -202,20 +208,6 @@ describe("AccountSetup Component", () => {
       "America/New_York",
       "timeZone"
     );
-  });
-
-  it("should handle checkbox changes", () => {
-    const mockFieldChange = jest.fn(() => jest.fn());
-    const props = {
-      ...defaultProps,
-      handleFieldChange: mockFieldChange,
-    };
-
-    render(<AccountSetup {...props} />);
-
-    fireEvent.click(screen.getByTestId("checkbox-termsAccepted"));
-
-    expect(mockFieldChange).toHaveBeenCalledWith("termsAccepted");
   });
 
   it("should call handleSubmit when form is submitted", () => {
@@ -309,20 +301,5 @@ describe("AccountSetup Component", () => {
 
     expect(screen.getByText("Back")).toBeInTheDocument();
     expect(screen.getByText("Create Account")).toBeInTheDocument();
-  });
-
-  it("should handle terms acceptance properly", () => {
-    const props = {
-      ...defaultProps,
-      values: {
-        ...defaultProps.values,
-        termsAccepted: true,
-      },
-    };
-
-    render(<AccountSetup {...props} />);
-
-    const termsCheckbox = screen.getByTestId("checkbox-termsAccepted");
-    expect(termsCheckbox).toBeChecked();
   });
 });
