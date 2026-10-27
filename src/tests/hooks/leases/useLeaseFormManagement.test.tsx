@@ -437,6 +437,54 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.isTabCompleted("financial")).toBe(false);
   });
 
+  it("withholds the Lease Terms checkmark when a rule fails, and names it in incompleteSections", () => {
+    const { result } = renderHook(
+      () =>
+        useLeaseFormManagement({
+          cuid: "client-123",
+          mode: "create",
+        }),
+      { wrapper: createWrapper() }
+    );
+
+    // A complete lease, except the term is shorter than 90 days. The cross-field
+    // rules only run once every basic field passes, so the rest must be valid.
+    const ymd = (daysFromNow: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + daysFromNow);
+      return d.toISOString().slice(0, 10);
+    };
+    const fields: Record<string, unknown> = {
+      "property.pid": "prop-1",
+      "tenantInfo.uid": "tenant-1",
+      type: "fixed_term",
+      templateType: "generic",
+      "duration.startDate": ymd(7),
+      "duration.endDate": ymd(37),
+      "fees.rentAmount": 1500,
+      "fees.securityDeposit": 500,
+      "fees.acceptedPaymentMethod": "auto-debit",
+      signingMethod: "manual",
+    };
+    Object.entries(fields).forEach(([field, value]) =>
+      act(() => {
+        result.current.leaseForm.setFieldValue(field as any, value as any);
+      })
+    );
+
+    expect(result.current.isTabCompleted("leaseTerms")).toBe(false);
+    expect(result.current.isFormValid).toBe(false);
+    expect(result.current.incompleteSections).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sectionId: "lease-terms",
+          label: "Lease Terms",
+          message: expect.stringContaining("at least 90 days"),
+        }),
+      ])
+    );
+  });
+
   it("should generate correct property and unit options", () => {
     const { result } = renderHook(
       () =>

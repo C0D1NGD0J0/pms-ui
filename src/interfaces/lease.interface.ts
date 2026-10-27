@@ -406,7 +406,8 @@ export interface LeaseStats {
     cancelled: number;
   };
   averageLeaseDuration: number;
-  totalMonthlyRent: number;
+  // Rent can't be summed across currencies, so the API totals it per currency (cents)
+  monthlyRentByCurrency: { currency: string; total: number }[];
   expiringIn30Days: number;
   expiringIn60Days: number;
   expiringIn90Days: number;

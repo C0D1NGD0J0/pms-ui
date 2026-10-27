@@ -95,7 +95,7 @@ describe("useGetLeaseStats", () => {
     const mockStats = {
       leasesByStatus: { active: 10, draft: 3 },
       expiringIn30Days: 2,
-      totalMonthlyRent: 15000,
+      monthlyRentByCurrency: [{ currency: "CAD", total: 15000 }],
       occupancyRate: 85.5,
     };
 

@@ -3,12 +3,14 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { getFormIssues } from "@utils/formIssues";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { AccordionContainer } from "@components/Accordion";
 import { UseFormReturnType, useForm } from "@mantine/form";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
 import { leaseRenewalSchema } from "@validations/lease.validations";
 import {
@@ -30,6 +32,13 @@ interface LeaseRenewalViewProps {
   handleApproveRenewal: () => void;
   handleCancel: () => void;
 }
+
+// leaseRenewalSchema fields shown in each accordion section
+const RENEWAL_SECTION_FIELDS: Record<string, string[]> = {
+  "lease-terms": ["duration", "type"],
+  "financial-details": ["fees"],
+  "additional-terms": ["petPolicy"],
+};
 
 export function LeaseRenewalView({
   cuid,
@@ -56,14 +65,18 @@ export function LeaseRenewalView({
     validate: zodResolver(leaseRenewalSchema),
   });
 
+  // Schedule stays clickable and validates on submit; a failed submit lists what's
+  // wrong (previously it only logged to the console, so the click seemed to do nothing)
+  const [hasFailedSubmit, setHasFailedSubmit] = React.useState(false);
+  const [openSectionId, setOpenSectionId] = React.useState("lease-terms");
+
   const handleSubmit = renewalForm.onSubmit(
     (values) => {
+      setHasFailedSubmit(false);
       setPendingFormData(values);
       setShowScheduleModal(true);
     },
-    (errors) => {
-      console.error("Form validation failed", errors);
-    }
+    () => setHasFailedSubmit(true)
   );
 
   const handleConfirmSchedule = () => {
@@ -204,11 +217,26 @@ export function LeaseRenewalView({
             <AccordionContainer
               items={accordionItems}
               showSidebar={true}
-              defaultActiveId="lease-terms"
+              defaultActiveId={openSectionId}
               ariaLabel="Lease renewal form sections"
-              onChange={() => {}}
+              onChange={setOpenSectionId}
               showPreviewDrawer={false}
             />
+
+            {hasFailedSubmit && !isDraftRenewal && (
+              <FormIssuesSummary
+                issues={getFormIssues(
+                  renewalForm.errors,
+                  accordionItems.map((item) => ({
+                    id: item.id,
+                    label: item.label as string,
+                    fields: RENEWAL_SECTION_FIELDS[item.id] ?? [],
+                  }))
+                )}
+                onGoToSection={setOpenSectionId}
+                action="schedule this renewal"
+              />
+            )}
 
             {!isDraftRenewal && (
               <div className="form-actions">

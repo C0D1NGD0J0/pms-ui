@@ -1105,7 +1105,7 @@
         "management_not_authorized": "management agreement required",
         "ownership_unverified": "ownership verification required",
         "summary": "{count, plural, one {# property can't} other {# properties can't}} be leased yet",
-        "detail": "They're listed but can't be selected until the issue shown next to each one is resolved.",
+        "detail": "Open a property to resolve its issue, then come back to select it.",
         "link": "Review these properties →"
       }
     },

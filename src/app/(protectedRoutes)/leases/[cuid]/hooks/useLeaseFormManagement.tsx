@@ -14,8 +14,13 @@ import { centsToDollarAmount } from "@utils/currencyMapper";
 import { TENANT_SELECTION_TYPE, FORM_MODE } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { transformLeaseForEdit, canEditLease } from "@utils/leaseHelpers";
-import { leaseTabFields, leaseSchema } from "@validations/lease.validations";
 import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
+import {
+  getLeaseTabForPath,
+  leaseTabFields,
+  leaseSchema,
+  LeaseTabId,
+} from "@validations/lease.validations";
 import {
   defaultLeaseFormValues,
   LeaseableProperty,
@@ -52,6 +57,19 @@ export type LeaseFormManagementProps = {
   mode: LeaseFormMode;
   luid?: string;
   initialValues?: LeaseFormValues;
+};
+
+// leaseTabFields keys → accordion section ids (only Lease Terms differs)
+const LEASE_TAB_SECTION_IDS: Record<LeaseTabId, string> = {
+  property: "property",
+  tenant: "tenant",
+  leaseTerms: "lease-terms",
+  financial: "financial",
+  signature: "signature",
+  renewalOptions: "renewalOptions",
+  additional: "additional",
+  cotenants: "cotenants",
+  documents: "documents",
 };
 
 export function useLeaseFormManagement({
@@ -406,7 +424,24 @@ export function useLeaseFormManagement({
     [leaseForm.errors]
   );
 
-  const isTabCompleted = useCallback(
+  // Same rules the Create button checks (leaseForm.isValid), run quietly so they
+  // can drive the checkmarks and the "still needed" hint without showing errors early
+  const validationIssues = useMemo(() => {
+    const result = leaseSchema.safeParse(leaseForm.values);
+    if (result.success) return [];
+    return result.error.issues.map((issue) => {
+      const path = issue.path.join(".");
+      return { path, message: issue.message, tabId: getLeaseTabForPath(path) };
+    });
+  }, [leaseForm.values]);
+
+  const tabsWithIssues = useMemo(
+    () => new Set(validationIssues.map((issue) => issue.tabId)),
+    [validationIssues]
+  );
+
+  // A tab's required fields are filled in (rules are checked separately above)
+  const areTabFieldsFilled = useCallback(
     (tabId: string): boolean => {
       const values = leaseForm.values;
 
@@ -470,6 +505,12 @@ export function useLeaseFormManagement({
       }
     },
     [leaseForm.values, selectedProperty]
+  );
+
+  const isTabCompleted = useCallback(
+    (tabId: string): boolean =>
+      areTabFieldsFilled(tabId) && !tabsWithIssues.has(tabId as LeaseTabId),
+    [areTabFieldsFilled, tabsWithIssues]
   );
 
   useEffect(() => {
@@ -899,11 +940,31 @@ export function useLeaseFormManagement({
     ]
   );
 
-  const isFormValid = leaseForm.isValid();
+  const isFormValid = validationIssues.length === 0;
+
+  // Sections that still block the Create button, with the first problem in each
+  const incompleteSections = useMemo(() => {
+    const seen = new Set<string>();
+    return validationIssues.flatMap((issue) => {
+      const tabKey = issue.tabId ?? "other";
+      if (seen.has(tabKey)) return [];
+      seen.add(tabKey);
+      const sectionId = issue.tabId ? LEASE_TAB_SECTION_IDS[issue.tabId] : null;
+      const section = accordionItems.find((item) => item.id === sectionId);
+      return [
+        {
+          sectionId: section ? sectionId : null,
+          label: (section?.label as string) ?? "Other details",
+          message: issue.message,
+        },
+      ];
+    });
+  }, [validationIssues, accordionItems]);
 
   return {
     leaseForm,
     isFormValid,
+    incompleteSections,
     setHasAttemptedSubmit,
     accordionItems,
     isLoadingProperties,

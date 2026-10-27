@@ -4,15 +4,9 @@ import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
 import { LEASE_TYPE_OPTIONS } from "@utils/constants";
-import { toDateInputString } from "@utils/dateFormatter";
 import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
+import { toDateInputString, formatDate } from "@utils/dateFormatter";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
-import {
-  differenceInMonths,
-  differenceInDays,
-  addMonths,
-  addDays,
-} from "date-fns";
 import {
   DatePicker,
   FormField,
@@ -20,6 +14,13 @@ import {
   Tooltip,
   Select,
 } from "@components/FormElements";
+import {
+  differenceInMonths,
+  differenceInDays,
+  addMonths,
+  parseISO,
+  addDays,
+} from "date-fns";
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -82,13 +83,14 @@ export const LeaseTermsTab = ({
     ? toDateInputString(leaseForm.values.duration.endDate)
     : null;
 
+  const isMonthToMonth = leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH;
+  const minimumTermLabel = isMonthToMonth ? "1 month" : "90 days";
+
   const minEndDateStr = startDateStr
     ? (() => {
-        const start = new Date(startDateStr);
-        const min =
-          leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
-            ? addMonths(start, 1)
-            : addDays(start, 90);
+        // parseISO reads "YYYY-MM-DD" as a local date (new Date would read it as UTC)
+        const start = parseISO(startDateStr);
+        const min = isMonthToMonth ? addMonths(start, 1) : addDays(start, 90);
         return toDateInputString(min);
       })()
     : null;
@@ -195,11 +197,7 @@ export const LeaseTermsTab = ({
           <div className="lease-term-label-row">
             <FormLabel htmlFor="endDate" label={t("endDate")} required />
             <Tooltip
-              content={
-                leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
-                  ? "Must be at least 1 month after the start date"
-                  : "Must be at least 90 days after the start date"
-              }
+              content={`Must be at least ${minimumTermLabel} after the start date`}
               placement="right"
             >
               <Icon name="bx-info-circle" className="lease-term-lock-icon" />
@@ -220,6 +218,19 @@ export const LeaseTermsTab = ({
           />
         </FormField>
       </div>
+      {/* Below the row, not inside the End Date field, so both date inputs stay aligned */}
+      {!isLimitedEdit && (
+        <p className="lease-term-hint">
+          <Icon name="bx-info-circle" />
+          <span>
+            {minEndDateStr
+              ? `Earliest end date: ${formatDate(minEndDateStr, {
+                  displayFormat: "shortMonth",
+                })} — ${isMonthToMonth ? "month-to-month" : "fixed-term"} leases run at least ${minimumTermLabel}.`
+              : `${isMonthToMonth ? "Month-to-month" : "Fixed-term"} leases run at least ${minimumTermLabel}. Pick a start date first.`}
+          </span>
+        </p>
+      )}
 
       <div className="form-fields">
         <FormField

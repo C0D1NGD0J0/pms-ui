@@ -7,6 +7,7 @@ import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 
 interface LeaseFormViewProps {
   cuid: string;
@@ -16,6 +17,10 @@ interface LeaseFormViewProps {
   >;
   isSubmitting: boolean;
   isFormValid: boolean;
+  incompleteSections: FormIssue[];
+  openSectionId: string;
+  setOpenSectionId: (sectionId: string) => void;
+  handleGoToSection: (sectionId: string) => void;
   accordionItems: AccordionItem[];
   showCoTenantWarning: boolean;
   setShowCoTenantWarning: (show: boolean) => void;
@@ -34,6 +39,10 @@ export function LeaseFormView({
   cuid,
   isSubmitting,
   isFormValid,
+  incompleteSections,
+  openSectionId,
+  setOpenSectionId,
+  handleGoToSection,
   accordionItems,
   showCoTenantWarning,
   setShowCoTenantWarning,
@@ -98,11 +107,19 @@ export function LeaseFormView({
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
-            defaultActiveId="property"
+            defaultActiveId={openSectionId}
             ariaLabel="Create lease form sections"
-            onChange={() => {}}
+            onChange={setOpenSectionId}
             showPreviewDrawer={false}
           />
+
+          {!isSubmitting && !isFormValid && (
+            <FormIssuesSummary
+              issues={incompleteSections}
+              onGoToSection={handleGoToSection}
+              action="create this lease"
+            />
+          )}
 
           <div className="form-actions">
             <Button

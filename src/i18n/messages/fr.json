@@ -892,7 +892,7 @@
         "management_not_authorized": "mandat de gestion requis",
         "ownership_unverified": "vérification de propriété requise",
         "summary": "{count, plural, one {# propriété ne peut} other {# propriétés ne peuvent}} pas encore être louée(s)",
-        "detail": "Elles sont affichées mais ne peuvent pas être sélectionnées tant que le problème indiqué à côté de chacune n'est pas résolu.",
+        "detail": "Ouvrez une propriété pour résoudre son problème, puis revenez la sélectionner.",
         "link": "Examiner ces propriétés →"
       }
     },

@@ -76,9 +76,16 @@ describe("PropertySelectionTab — properties that fail the ownership checks", (
     expect(
       screen.getByText("1 property can't be leased yet")
     ).toBeInTheDocument();
+    // Each blocked property is named with its reason and links to its own page
     expect(
-      screen.getByRole("link", { name: /review these properties/i })
-    ).toHaveAttribute("href", "/properties/CLIENT000001");
+      screen.getByRole("link", { name: "Imported Villa" })
+    ).toHaveAttribute("href", "/properties/CLIENT000001/PROPERTY0002");
+    expect(
+      screen.getByText("— ownership verification required")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Maple Court" })
+    ).not.toBeInTheDocument();
   });
 
   it("shows no notice when every property can be leased", () => {

@@ -560,6 +560,34 @@ export const leaseTabFields = {
   documents: ["leaseDocument"],
 };
 
+export type LeaseTabId = keyof typeof leaseTabFields;
+
+/**
+ * The form tab a validation issue belongs to, from its dotted path (e.g.
+ * "duration.endDate" → leaseTerms, "tenantInfo" → tenant). Exact and nested paths match
+ * first, then the top-level key, so object-level issues land on their tab too.
+ */
+export const getLeaseTabForPath = (path: string): LeaseTabId | null => {
+  const entries = Object.entries(leaseTabFields) as [LeaseTabId, string[]][];
+  for (const [tabId, fields] of entries) {
+    if (
+      fields.some(
+        (field) =>
+          path === field ||
+          path.startsWith(`${field}.`) ||
+          field.startsWith(`${path}.`)
+      )
+    ) {
+      return tabId;
+    }
+  }
+  const topLevel = path.split(".")[0];
+  for (const [tabId, fields] of entries) {
+    if (fields.some((field) => field.split(".")[0] === topLevel)) return tabId;
+  }
+  return null;
+};
+
 // Mirrors the API's TerminateLeaseSchema limits for terminationReason
 export const TERMINATION_REASON_MIN_LENGTH = 10;
 export const TERMINATION_REASON_MAX_LENGTH = 500;

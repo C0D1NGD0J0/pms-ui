@@ -7,6 +7,7 @@ import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import { DocumentPreview } from "@components/DocumentPreview/DocumentPreview";
 import { SendForSignatureModal } from "@leases/components/SendForSignatureModal";
 
@@ -21,6 +22,10 @@ interface LeaseEditViewProps {
   html: string;
   isLoadingPreview: boolean;
   isFormValid: boolean;
+  incompleteSections: FormIssue[];
+  openSectionId: string;
+  setOpenSectionId: (sectionId: string) => void;
+  handleGoToSection: (sectionId: string) => void;
   accordionItems: AccordionItem[];
   showCoTenantWarning: boolean;
   setShowCoTenantWarning: (show: boolean) => void;
@@ -51,6 +56,10 @@ export function LeaseEditView({
   html,
   isLoadingPreview,
   isFormValid,
+  incompleteSections,
+  openSectionId,
+  setOpenSectionId,
+  handleGoToSection,
   accordionItems,
   showCoTenantWarning,
   setShowCoTenantWarning,
@@ -209,9 +218,9 @@ export function LeaseEditView({
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
-            defaultActiveId="property"
+            defaultActiveId={openSectionId}
             ariaLabel="Edit lease form sections"
-            onChange={() => {}}
+            onChange={setOpenSectionId}
             showPreviewDrawer={isFormValid}
             previewTitle="Lease Review"
             renderPreview={() => {
@@ -282,6 +291,15 @@ export function LeaseEditView({
               }
             }}
           />
+
+          {/* Read-only leases already have a banner explaining why */}
+          {!isSubmitting && !isFormValid && !isReadOnlyStatus && (
+            <FormIssuesSummary
+              issues={incompleteSections}
+              onGoToSection={handleGoToSection}
+              action="save these changes"
+            />
+          )}
 
           <div className="form-actions">
             <Button
