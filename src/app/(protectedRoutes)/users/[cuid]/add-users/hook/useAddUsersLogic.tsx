@@ -51,7 +51,7 @@ export function useAddUsersLogic() {
   const [isEditMode, setIsEditMode] = useState(false);
 
   const searchParams = useSearchParams();
-  const { confirm, message } = useNotification();
+  const { message } = useNotification();
   const queryClient = useQueryClient();
   const { client, user } = useAuth();
   const { canCreate, showUpgradeModal } = useEntitlements();
@@ -205,34 +205,32 @@ export function useAddUsersLogic() {
     }
   };
 
+  const [isDiscardOpen, setIsDiscardOpen] = useState(false);
+
+  const closeForm = () => {
+    if (isEditMode) {
+      setIsEditMode(false);
+      setEditingInvitation(null);
+    }
+    setIsFormVisible(false);
+    formBase.resetForm();
+  };
+
   const onCancel = () => {
     const hasChanges = isEditMode || formBase.invitationForm.isDirty();
-
     if (hasChanges) {
-      confirm({
-        title: t("discard.title"),
-        message: t("discard.message"),
-        onConfirm: () => {
-          if (isEditMode) {
-            setIsEditMode(false);
-            setEditingInvitation(null);
-          }
-          setIsFormVisible(false);
-          formBase.resetForm();
-        },
-        confirmText: t("discard.confirm"),
-        cancelText: t("discard.cancel"),
-        type: "warning",
-      });
+      setIsDiscardOpen(true);
     } else {
-      if (isEditMode) {
-        setIsEditMode(false);
-        setEditingInvitation(null);
-      }
-      setIsFormVisible(false);
-      formBase.resetForm();
+      closeForm();
     }
   };
+
+  const discardChanges = () => {
+    setIsDiscardOpen(false);
+    closeForm();
+  };
+
+  const keepEditing = () => setIsDiscardOpen(false);
 
   const onPreview = () => {
     handleShowPreview(formBase.invitationForm.values, formBase.selectedRole);
@@ -373,6 +371,9 @@ export function useAddUsersLogic() {
     onSubmit,
     onSaveDraft,
     onCancel,
+    isDiscardOpen,
+    discardChanges,
+    keepEditing,
     onPreview,
     handleResend,
     handleRevoke,

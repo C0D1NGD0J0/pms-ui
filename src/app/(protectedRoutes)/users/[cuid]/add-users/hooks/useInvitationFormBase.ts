@@ -1,4 +1,5 @@
 import { useForm } from "@mantine/form";
+import { getFormIssues } from "@utils/formIssues";
 import { IUserRole } from "@interfaces/invitation.interface";
 import { shouldUseDefaultData } from "@test-data/properties";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
@@ -385,6 +386,26 @@ export function useInvitationFormBase({
     [selectedRole]
   );
 
+  // The rules Send checks (invitationForm.isValid), run quietly and grouped by tab —
+  // for the "needs attention" summary. Review repeats Details' fields, so it's left out;
+  // the invite message is edited on Details even though tabFields lists it under role.
+  const validationErrors = useMemo(
+    () => customValidation(invitationForm.values),
+    [customValidation, invitationForm.values]
+  );
+  const sectionIssues = useMemo(
+    () =>
+      getFormIssues(validationErrors, [
+        { id: "role", label: getTabLabel("role"), fields: ["role"] },
+        {
+          id: "details",
+          label: getTabLabel("details"),
+          fields: [...tabFields.details, "metadata.inviteMessage"],
+        },
+      ]),
+    [validationErrors, tabFields, getTabLabel]
+  );
+
   return {
     activeTab,
     selectedRole,
@@ -392,6 +413,7 @@ export function useInvitationFormBase({
     showInviteMessage,
     invitationForm,
     hasTabErrors,
+    sectionIssues,
     isTabVisible,
     getTabLabel,
     handleTabChange,

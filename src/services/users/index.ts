@@ -374,6 +374,21 @@ class UsersService {
     }
   }
 
+  /** Admin/super-admin only. A staff member's department sets their permission grants. */
+  async assignDepartment(cuid: string, uid: string, department: string) {
+    try {
+      const result = await axios.patch(
+        `/api/v1/clients/${cuid}/users/${uid}/department`,
+        { department },
+        { ...this.axiosConfig, formId: `assign-department-${uid}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error assigning department:", error);
+      throw error;
+    }
+  }
+
   async sendPhoneVerification(cuid: string, phone: string) {
     try {
       const result = await axios.post(

@@ -14,6 +14,7 @@ import {
 
 import { useAddUsersLogic } from "./hook";
 import {
+  DiscardInvitationModal,
   InvitationPreviewModal,
   InvitationTableView,
   InvitationFormView,
@@ -94,6 +95,12 @@ const InviteUsers: React.FC = () => {
         isLoading={logic.isTemplateLoading}
         formData={logic.formBase.invitationForm.values}
         renderContent={logic.getRenderedEmailContent()}
+      />
+
+      <DiscardInvitationModal
+        isOpen={logic.isDiscardOpen}
+        onKeepEditing={logic.keepEditing}
+        onDiscard={logic.discardChanges}
       />
 
       <CsvUploadModal

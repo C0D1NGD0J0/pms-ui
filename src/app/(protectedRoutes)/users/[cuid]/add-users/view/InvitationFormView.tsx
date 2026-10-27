@@ -2,6 +2,7 @@
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 import { FormSection } from "@components/FormLayout";
+import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { InvitationFormValues } from "@validations/invitation.validations";
 import {
@@ -76,6 +77,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
     showInviteMessage,
     invitationForm,
     hasTabErrors,
+    sectionIssues,
     isTabVisible,
     getTabLabel,
     handleTabChange,
@@ -343,6 +345,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
               <TabContainer
                 onChange={handleTabChange}
                 defaultTab="role"
+                requestedTab={activeTab}
                 mode="new"
               >
                 <TabList>
@@ -376,6 +379,17 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 {activeTab === tab.key && tab.content}
               </PanelContent>
             ))}
+
+            {selectedRole && !isSubmitting && !invitationForm.isValid() && (
+              <FormIssuesSummary
+                issues={sectionIssues}
+                onGoToSection={(tabId) => {
+                  handleTabChange(tabId);
+                  invitationForm.validate();
+                }}
+                action="send this invitation"
+              />
+            )}
 
             <div className="form-actions">
               <Button

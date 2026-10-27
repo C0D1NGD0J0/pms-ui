@@ -336,6 +336,24 @@ describe("EmployeeDetailsTab", () => {
       ).not.toBeDisabled();
     });
 
+    it("enables the department select when allowDepartmentChange is set", () => {
+      render(
+        <EmployeeDetailsTab
+          form={makeMockForm() as any}
+          collapsableSections={false}
+          allowDepartmentChange
+        />
+      );
+
+      const deptSelect = document.getElementById(
+        "department"
+      ) as HTMLSelectElement;
+      expect(deptSelect).not.toBeDisabled();
+      expect(
+        screen.getByText(/sets what this staff member can access/i)
+      ).toBeInTheDocument();
+    });
+
     it("renders department select as disabled", () => {
       render(
         <EmployeeDetailsTab

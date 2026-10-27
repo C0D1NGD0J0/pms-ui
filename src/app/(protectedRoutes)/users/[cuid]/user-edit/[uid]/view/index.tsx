@@ -81,6 +81,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     userData: employee,
     currentRole: employeeCurrentRole,
     canEditSensitiveFields: isSuperAdmin,
+    canChangeDepartment: isAdmin,
     onSuccess: () => router.push(`/users/${cuid}/staff/${uid}`),
   });
 
@@ -229,6 +230,9 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   allowRoleChange={isSuperAdmin}
                   allowAdminRole={isSuperAdmin}
                   allowSensitiveFields={isSuperAdmin}
+                  // Department only scopes staff access, so it shows for staff alone
+                  hideRoleScoping={(pendingRole ?? currentRole) !== "staff"}
+                  allowDepartmentChange={isAdmin}
                   currentRole={currentRole}
                   pendingRole={pendingRole ?? undefined}
                   onRoleChange={setPendingRole}

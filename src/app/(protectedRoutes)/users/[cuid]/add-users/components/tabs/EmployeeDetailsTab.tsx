@@ -32,6 +32,9 @@ interface EmployeeDetailsTabProps {
   allowSensitiveFields?: boolean;
   /** When true, department and permissions are hidden (Manager role). */
   hideRoleScoping?: boolean;
+  /** When true the department can be changed (admin/super-admin editing a staff member).
+   *  The invite form keeps it read-only — department is picked on the role tab there. */
+  allowDepartmentChange?: boolean;
   currentRole?: string;
   pendingRole?: string;
   onRoleChange?: (role: string) => void;
@@ -47,6 +50,7 @@ export const EmployeeDetailsTab = ({
   allowAdminRole = false,
   allowSensitiveFields = true,
   hideRoleScoping = false,
+  allowDepartmentChange = false,
   currentRole,
   pendingRole,
   onRoleChange,
@@ -142,8 +146,14 @@ export const EmployeeDetailsTab = ({
                 )
               }
               options={DEPARTMENT_FORM_OPTIONS}
-              disabled
+              disabled={!allowDepartmentChange}
             />
+            {allowDepartmentChange && (
+              <small className="field-hint">
+                Sets what this staff member can access. Their current session
+                ends so the change applies right away.
+              </small>
+            )}
           </FormField>
         </div>
       )}

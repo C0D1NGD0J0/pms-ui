@@ -596,4 +596,88 @@ describe("useUserProfileEditForm", () => {
       await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     });
   });
+  describe("department change", () => {
+    const renderStaffForm = (
+      canChangeDepartment: boolean,
+      currentRole = "staff"
+    ) =>
+      renderHook(
+        () =>
+          useUserProfileEditForm({
+            cuid: "c1",
+            uid: "u1",
+            userType: "employee",
+            userData: mockEmployeeData, // department: "operations"
+            currentRole,
+            canChangeDepartment,
+          }),
+        { wrapper }
+      );
+
+    const submitWithDepartment = async (
+      result: { current: ReturnType<typeof useUserProfileEditForm> },
+      department: string
+    ) => {
+      await waitFor(() =>
+        expect(result.current.form.values.personalInfo.firstName).toBe("Alice")
+      );
+      act(() => {
+        result.current.form.setFieldValue(
+          "employeeInfo.department",
+          department
+        );
+      });
+      act(() => {
+        result.current.handleSubmit();
+      });
+      await waitFor(() =>
+        expect(mockedUserService.updateUserProfile).toHaveBeenCalled()
+      );
+    };
+
+    beforeEach(() => {
+      mockedUserService.updateUserProfile.mockResolvedValue({ success: true });
+      mockedUserService.assignDepartment.mockResolvedValue({ success: true });
+    });
+
+    it("saves a changed staff department through assignDepartment, not the profile", async () => {
+      const { result } = renderStaffForm(true);
+
+      await submitWithDepartment(result, "accounting");
+
+      await waitFor(() =>
+        expect(mockedUserService.assignDepartment).toHaveBeenCalledWith(
+          "c1",
+          "u1",
+          "accounting"
+        )
+      );
+      const payload = mockedUserService.updateUserProfile.mock.calls[0][2];
+      expect(payload.employeeInfo).not.toHaveProperty("department");
+    });
+
+    it("skips assignDepartment when the department is unchanged", async () => {
+      const { result } = renderStaffForm(true);
+
+      await submitWithDepartment(result, "operations");
+
+      expect(mockedUserService.assignDepartment).not.toHaveBeenCalled();
+    });
+
+    it("skips assignDepartment for someone who can't change departments", async () => {
+      const { result } = renderStaffForm(false);
+
+      await submitWithDepartment(result, "accounting");
+
+      expect(mockedUserService.assignDepartment).not.toHaveBeenCalled();
+    });
+
+    it("skips assignDepartment for non-staff, whose access doesn't use a department", async () => {
+      const { result } = renderStaffForm(true, "manager");
+
+      await submitWithDepartment(result, "accounting");
+
+      expect(mockedUserService.assignDepartment).not.toHaveBeenCalled();
+    });
+  });
 });

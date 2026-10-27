@@ -33,7 +33,7 @@ export const sanitizeInvitationFormData = (data: any) => {
     });
 
     // Keep employeeInfo for staff roles even if mostly empty —
-    // the superRefine enforces jobTitle + department for these roles.
+    // the superRefine enforces jobTitle (and department, for staff) for these roles.
     const isStaffRole = ["manager", "staff", "admin"].includes(sanitized.role);
     if (!isStaffRole) {
       const hasValidEmployeeData = Object.values(sanitized.employeeInfo).some(
@@ -370,10 +370,12 @@ export const invitationSchema = z
           path: ["employeeInfo", "jobTitle"],
         });
       }
-      if (!data.employeeInfo.department) {
+      // Only staff pick a department (role tab) — it scopes their permissions;
+      // managers and admins have no department and no way to choose one
+      if (data.role === "staff" && !data.employeeInfo.department) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Department is required for staff roles",
+          message: "Department is required for staff",
           path: ["employeeInfo", "department"],
         });
       }
@@ -471,9 +473,6 @@ export const accountSetupSchema = z
     location: z.string().optional(),
     timeZone: z.string().min(1, "Please select a timezone"),
     lang: z.string().min(1, "Please select a language"),
-    termsAccepted: z.boolean().refine((val) => val === true, {
-      message: "You must agree to the Terms of Service and Privacy Policy",
-    }),
     newsletterOptIn: z.boolean().default(false),
     cuid: z.string().optional(),
     token: z.string().optional(),

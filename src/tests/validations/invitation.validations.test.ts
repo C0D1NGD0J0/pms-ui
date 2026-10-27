@@ -125,3 +125,37 @@ describe("getAdminReportsToError", () => {
     );
   });
 });
+
+describe("invitationSchema — department", () => {
+  const departmentIssue = (role: string, department: string) => {
+    const result = invitationSchema.safeParse(
+      sanitizeInvitationFormData({
+        ...staffInvite("SUPMGR000001", role),
+        employeeInfo: {
+          jobTitle: "Lead",
+          department,
+          reportsTo: "SUPMGR000001",
+        },
+      })
+    );
+    return result.success
+      ? undefined
+      : result.error.issues.find(
+          (issue) => issue.path.join(".") === "employeeInfo.department"
+        );
+  };
+
+  it("requires a department for staff", () => {
+    expect(departmentIssue("staff", "")?.message).toBe(
+      "Department is required for staff"
+    );
+  });
+
+  // Managers and admins have no department picker; requiring one blocked their invites
+  it.each(["manager", "admin"])(
+    "lets a %s invitation go without one",
+    (role) => {
+      expect(departmentIssue(role, "")).toBeUndefined();
+    }
+  );
+});
