@@ -77,13 +77,14 @@ export function PropertyVerificationBanner({
             ? t("rejectedWithReason", { reason: rejectionReason })
             : t("rejectedDesc")
         }
+        // The API refuses a grace period once rejected; the way out is verifying
         actions={
-          isManagerOrAbove && onGrantGracePeriod
+          isManagerOrAbove && onVerify
             ? [
                 {
-                  label: t("grantGracePeriod"),
-                  onClick: onGrantGracePeriod,
-                  variant: "secondary",
+                  label: t("verifyProperty"),
+                  onClick: onVerify,
+                  variant: "primary",
                 },
               ]
             : undefined
@@ -93,25 +94,27 @@ export function PropertyVerificationBanner({
   }
 
   // Unverified — warning banner
+  // Each action shows when its handler is wired up
+  const availableActions = [
+    onVerify && {
+      label: t("verifyProperty"),
+      onClick: onVerify,
+      variant: "primary" as const,
+    },
+    onReject && {
+      label: t("reject"),
+      onClick: onReject,
+      variant: "outline" as const,
+    },
+    onGrantGracePeriod && {
+      label: t("grantGracePeriod"),
+      onClick: onGrantGracePeriod,
+      variant: "secondary" as const,
+    },
+  ].filter((action) => !!action);
   const adminActions =
-    isManagerOrAbove && onVerify && onReject && onGrantGracePeriod
-      ? [
-          {
-            label: t("verifyProperty"),
-            onClick: onVerify,
-            variant: "primary" as const,
-          },
-          {
-            label: t("reject"),
-            onClick: onReject,
-            variant: "outline" as const,
-          },
-          {
-            label: t("grantGracePeriod"),
-            onClick: onGrantGracePeriod,
-            variant: "secondary" as const,
-          },
-        ]
+    isManagerOrAbove && availableActions.length > 0
+      ? availableActions
       : undefined;
 
   return (

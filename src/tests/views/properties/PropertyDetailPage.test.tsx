@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
-import { waitFor, render, screen } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 import PropertyShow from "@app/(protectedRoutes)/properties/[cuid]/[pid]/page";
 import {
   useGetPropertyUnits,
@@ -28,6 +28,11 @@ jest.mock("@hooks/permissionHOCs", () => ({
 }));
 jest.mock("@app/(protectedRoutes)/properties/[cuid]/hooks");
 jest.mock("@hooks/useUnifiedPermissions");
+jest.mock("@hooks/useNotification", () => ({
+  useNotification: () => ({
+    message: { success: jest.fn(), error: jest.fn() },
+  }),
+}));
 jest.mock("@src/hooks/contexts", () => ({
   useEntitlements: jest.fn(() => ({
     hasFeature: jest.fn().mockReturnValue(true),
@@ -56,6 +61,12 @@ jest.mock("@app/(protectedRoutes)/properties/[cuid]/[pid]/components", () => ({
   PaymentHistoryTab: () => <div data-testid="payment-history-tab" />,
   DocumentsTab: () => <div data-testid="documents-tab" />,
   UnitDetailModal: () => <div data-testid="unit-detail-modal" />,
+  VerifyPropertyModal: ({ isOpen }: { isOpen: boolean }) =>
+    isOpen ? <div data-testid="verify-property-modal" /> : null,
+  RejectVerificationModal: ({ isOpen }: { isOpen: boolean }) =>
+    isOpen ? <div data-testid="reject-verification-modal" /> : null,
+  GrantGracePeriodModal: ({ isOpen }: { isOpen: boolean }) =>
+    isOpen ? <div data-testid="grace-period-modal" /> : null,
 }));
 
 // Mock Property components
@@ -314,6 +325,59 @@ describe("PropertyDetailPage", () => {
       await waitFor(() => {
         expect(screen.getByText("Add Unit")).toBeInTheDocument();
       });
+    });
+  });
+
+  describe("Ownership verification banner", () => {
+    const renderWithProperty = (propertyOverrides: Record<string, unknown>) => {
+      mockUsePropertyData.mockReturnValue({
+        data: {
+          ...mockPropertyData,
+          property: { ...mockPropertyData.property, ...propertyOverrides },
+        },
+        isLoading: false,
+        error: null,
+      } as any);
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+      render(<PropertyShow params={params} />, { wrapper });
+    };
+
+    it("warns that an unverified property can't be leased and opens the Verify dialog", async () => {
+      renderWithProperty({ verificationStatus: "unverified" });
+
+      await waitFor(() =>
+        expect(
+          screen.getByText("Pending Ownership Verification")
+        ).toBeInTheDocument()
+      );
+      fireEvent.click(screen.getByText("Verify Property"));
+      expect(screen.getByTestId("verify-property-modal")).toBeInTheDocument();
+    });
+
+    it("opens the reject and grace period dialogs from the banner", async () => {
+      renderWithProperty({ verificationStatus: "unverified" });
+
+      await waitFor(() =>
+        expect(screen.getByText("Reject")).toBeInTheDocument()
+      );
+      fireEvent.click(screen.getByText("Reject"));
+      expect(
+        screen.getByTestId("reject-verification-modal")
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("Grant Grace Period"));
+      expect(screen.getByTestId("grace-period-modal")).toBeInTheDocument();
+    });
+
+    it("shows nothing once the property is verified", async () => {
+      renderWithProperty({ verificationStatus: "verified" });
+
+      await waitFor(() =>
+        expect(screen.getByText("Test Property")).toBeInTheDocument()
+      );
+      expect(
+        screen.queryByText("Pending Ownership Verification")
+      ).not.toBeInTheDocument();
     });
   });
 

@@ -71,6 +71,19 @@ describe("PropertyVerificationBanner", () => {
       fireEvent.click(screen.getByText("Verify Property"));
       expect(mockVerify).toHaveBeenCalled();
     });
+
+    it("shows only the actions whose handlers are provided", () => {
+      render(
+        <PropertyVerificationBanner
+          verificationStatus="unverified"
+          onVerify={mockVerify}
+        />
+      );
+
+      expect(screen.getByText("Verify Property")).toBeInTheDocument();
+      expect(screen.queryByText("Reject")).not.toBeInTheDocument();
+      expect(screen.queryByText("Grant Grace Period")).not.toBeInTheDocument();
+    });
   });
 
   describe("rejected status", () => {
@@ -90,15 +103,18 @@ describe("PropertyVerificationBanner", () => {
       ).toBeInTheDocument();
     });
 
-    it("shows grant grace period button for admin", () => {
+    it("offers Verify, not a grace period, which the API refuses once rejected", () => {
       render(
         <PropertyVerificationBanner
           verificationStatus="rejected"
+          onVerify={mockVerify}
           onGrantGracePeriod={mockGracePeriod}
         />
       );
 
-      expect(screen.getByText("Grant Grace Period")).toBeInTheDocument();
+      fireEvent.click(screen.getByText("Verify Property"));
+      expect(mockVerify).toHaveBeenCalled();
+      expect(screen.queryByText("Grant Grace Period")).not.toBeInTheDocument();
     });
   });
 
