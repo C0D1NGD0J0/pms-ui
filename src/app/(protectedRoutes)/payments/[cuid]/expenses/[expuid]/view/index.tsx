@@ -15,6 +15,7 @@ import {
 
 import { formatCategory } from "../hook/useExpenseDetailLogic";
 import { EditExpenseModal } from "../components/EditExpenseModal";
+import { AttachReceiptModal } from "../components/AttachReceiptModal";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   bank_transfer: "Bank Transfer",
@@ -41,6 +42,11 @@ interface ExpenseDetailViewProps {
   handleBack: () => void;
   handleDelete: () => void;
   handleViewReceipt: () => void;
+  showReceiptModal: boolean;
+  setShowReceiptModal: (v: boolean) => void;
+  attachReceipt: (file: File) => void;
+  isUploadingReceipt: boolean;
+  handleReceiptFileError: (message: string) => void;
   ExternalLinkModal: React.ReactNode;
 }
 
@@ -60,6 +66,11 @@ export function ExpenseDetailView({
   handleBack,
   handleDelete,
   handleViewReceipt,
+  showReceiptModal,
+  setShowReceiptModal,
+  attachReceipt,
+  isUploadingReceipt,
+  handleReceiptFileError,
   ExternalLinkModal,
 }: ExpenseDetailViewProps) {
   if (isLoading) {
@@ -100,6 +111,17 @@ export function ExpenseDetailView({
       <div className="page payment-detail-page">
         {ExternalLinkModal}
 
+        {canEdit && (
+          <AttachReceiptModal
+            isOpen={showReceiptModal}
+            hasReceipt={hasReceipt}
+            isUploading={isUploadingReceipt}
+            onClose={() => setShowReceiptModal(false)}
+            onUpload={attachReceipt}
+            onError={handleReceiptFileError}
+          />
+        )}
+
         {canEdit && expense && (
           <EditExpenseModal
             cuid={cuid}
@@ -127,6 +149,14 @@ export function ExpenseDetailView({
                   className="btn btn-default"
                   onClick={handleViewReceipt}
                   icon={<Icon name="bx-file" />}
+                />
+              )}
+              {canEdit && (
+                <Button
+                  label={hasReceipt ? "Replace Receipt" : "Attach Receipt"}
+                  className="btn btn-default"
+                  onClick={() => setShowReceiptModal(true)}
+                  icon={<Icon name="bx-paperclip" />}
                 />
               )}
               {canEdit && (

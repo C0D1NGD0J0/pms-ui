@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { ChangeEvent, useMemo } from "react";
 import { propertyService } from "@services/property";
+import { useNotification } from "@hooks/useNotification";
 import {
   formatCurrencyDisplay,
   validateCurrencyInput,
@@ -11,6 +12,7 @@ import {
 } from "@hooks/useFormattedInput";
 import {
   DatePicker,
+  FileInput,
   FormField,
   FormInput,
   FormLabel,
@@ -58,10 +60,9 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { form, isSubmitting, handleSubmit, handleReset } = useLogExpenseForm(
-    cuid,
-    { onSuccess: onClose }
-  );
+  const { openNotification } = useNotification();
+  const { form, isSubmitting, handleSubmit, handleReset, setReceiptFile } =
+    useLogExpenseForm(cuid, { onSuccess: onClose });
 
   const values = form.values;
 
@@ -268,6 +269,27 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
                   form.setFieldValue("notes", e.target.value)
                 }
                 placeholder="Additional notes (optional)"
+                disabled={isSubmitting}
+              />
+            </FormField>
+          </div>
+
+          <div className="form-fields">
+            <FormField error={{ msg: "", touched: false }}>
+              <FormLabel htmlFor="receipt" label="Receipt (optional)" />
+              <FileInput
+                accept="image/jpeg,image/png,image/webp,.pdf"
+                fileType="document"
+                totalSizeAllowed={10}
+                instructionText="JPG, PNG, WEBP or PDF, up to 10MB"
+                onChange={(picked) =>
+                  setReceiptFile(
+                    Array.isArray(picked) ? (picked[0] ?? null) : picked
+                  )
+                }
+                onError={(message) =>
+                  openNotification("error", "Invalid File", message)
+                }
                 disabled={isSubmitting}
               />
             </FormField>

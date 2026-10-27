@@ -1,5 +1,4 @@
 import { useForm } from "@mantine/form";
-import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
 import { formatDate } from "@utils/dateFormatter";
 import { paymentService } from "@services/payment";
@@ -87,10 +86,7 @@ export const useRecordPaymentForm = (
   const t = useTranslations("payments");
   const tStatus = useTranslations("common.status");
   const locale = useLocale();
-  const { client } = useAuth();
   const { onSuccess: onSuccessCallback } = options ?? {};
-  const clientCurrency = (client as any)?.settings?.currency || "USD";
-  const currencySymbol = getCurrencyInfo(clientCurrency).symbol;
 
   const form = useForm<RecordManualPaymentFormValues>({
     validate: zodResolver(recordManualPaymentSchema),
@@ -164,17 +160,25 @@ export const useRecordPaymentForm = (
     [openChargesData, form.values.paymentType]
   );
 
+  // The lease's currency (= its property's = the account's) — the logged-in user
+  // data doesn't carry the account currency
+  const selectedLease = leases.find(
+    (lease: any) => lease.luid === selectedLuid
+  );
+  const leaseCurrency: string =
+    (selectedLease as any)?.currency || openCharges[0]?.currency || "USD";
+
   const chargeOptions = useMemo(
     () =>
       openCharges.map((charge) => ({
         value: charge.pytuid,
-        label: getChargeOptionLabel(charge, clientCurrency, {
+        label: getChargeOptionLabel(charge, leaseCurrency, {
           t,
           tStatus,
           locale,
         }),
       })),
-    [openCharges, clientCurrency, t, tStatus, locale]
+    [openCharges, leaseCurrency, t, tStatus, locale]
   );
 
   const selectedCharge = openCharges.find(
@@ -245,6 +249,15 @@ export const useRecordPaymentForm = (
   const selectedProperty = (propertiesData ?? []).find(
     (p: any) => p.pid === selectedPropertyId
   );
+
+  // Symbol for the amount field: whatever is being paid sets the currency
+  const entryCurrency: string =
+    selectedCharge?.currency ||
+    (entryMode === "property"
+      ? (selectedProperty as any)?.fees?.currency
+      : leaseCurrency) ||
+    "USD";
+  const currencySymbol = getCurrencyInfo(entryCurrency).symbol;
 
   const showUnitField =
     entryMode === "property" &&

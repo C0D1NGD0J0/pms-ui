@@ -31,6 +31,7 @@ export function useExpenseDetailLogic({ params }: ExpenseDetailLogicParams) {
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
 
   const detailQueryKey = ["expense", cuid, expuid] as const;
 
@@ -71,6 +72,32 @@ export function useExpenseDetailLogic({ params }: ExpenseDetailLogicParams) {
     },
   });
 
+  // ── Receipt upload ───────────────────────────────────────────────────────
+
+  const { mutate: attachReceipt, isPending: isUploadingReceipt } = useMutation({
+    mutationFn: (file: File) =>
+      expenseService.attachReceipt(cuid, expuid, file),
+    onSuccess: async () => {
+      setShowReceiptModal(false);
+      await queryClient.invalidateQueries({ queryKey: detailQueryKey });
+      openNotification(
+        "success",
+        "Receipt Attached",
+        "The receipt is saved on this expense."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Upload Failed",
+        getApiErrorMessage(error, "Failed to upload the receipt.")
+      );
+    },
+  });
+
+  const handleReceiptFileError = (message: string) =>
+    openNotification("error", "Invalid File", message);
+
   // ── Handlers ─────────────────────────────────────────────────────────────
 
   const handleBack = () => router.push(`/payments/${cuid}`);
@@ -110,6 +137,11 @@ export function useExpenseDetailLogic({ params }: ExpenseDetailLogicParams) {
     handleBack,
     handleDelete,
     handleViewReceipt,
+    showReceiptModal,
+    setShowReceiptModal,
+    attachReceipt,
+    isUploadingReceipt,
+    handleReceiptFileError,
     ExternalLinkModal,
   };
 }
