@@ -1,5 +1,7 @@
 import { useForm } from "@mantine/form";
+import { getFormIssues } from "@utils/formIssues";
 import { zodResolver } from "mantine-form-zod-resolver";
+import type { FormIssue } from "@components/FormIssuesSummary";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { usePropertyFormStaticData, useAuth } from "@store/index";
 import { propertySchema } from "@validations/property.validations";
@@ -268,6 +270,24 @@ export function usePropertyFormBase({
     [currentPropertyType, currentmaxAllowedUnits]
   );
 
+  // The rules Create/Update check (propertyForm.isValid), run quietly and grouped by the
+  // sections the page shows — for the "needs attention" summary
+  const validationErrors = useMemo(
+    () => zodResolver(propertySchema)(propertyForm.values),
+    [propertyForm.values]
+  );
+  const getSectionIssues = useCallback(
+    (sections: { id: string; label: string }[]): FormIssue[] =>
+      getFormIssues(
+        validationErrors,
+        sections.map((section) => ({
+          ...section,
+          fields: tabFields[section.id as keyof typeof tabFields] ?? [],
+        }))
+      ),
+    [validationErrors, tabFields]
+  );
+
   const hasTabErrors = useCallback(
     (tabId: string): boolean => {
       const relevantFields = tabFields[tabId as keyof typeof tabFields] || [];
@@ -465,6 +485,7 @@ export function usePropertyFormBase({
     validateAll,
     propertyForm,
     hasTabErrors,
+    getSectionIssues,
     isTabVisible,
     isFieldVisible,
     isFieldRequired,

@@ -21,6 +21,7 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     handleProfilePhotoChange,
     setActiveTab,
     hasTabErrors,
+    getSectionIssues,
   } = useProfileFormBase();
 
   const {
@@ -62,6 +63,7 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     handleProfilePhotoChange,
     setActiveTab,
     hasTabErrors,
+    getSectionIssues,
     isDataLoading,
     isSubmitting,
     handleUpdate,

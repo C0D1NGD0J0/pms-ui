@@ -1,6 +1,8 @@
 import { useForm } from "@mantine/form";
+import { getFormIssues } from "@utils/formIssues";
 import { zodResolver } from "mantine-form-zod-resolver";
-import { useCallback, ChangeEvent, useState } from "react";
+import type { FormIssue } from "@components/FormIssuesSummary";
+import { useCallback, ChangeEvent, useState, useMemo } from "react";
 import { ProfileFormValues } from "@validations/profile.validations";
 import {
   defaultProfileValues,
@@ -29,6 +31,27 @@ export function useProfileFormBase({
     validateInputOnChange: true,
     validate: zodResolver(profileSchema),
   });
+
+  // The rules Save checks (profileForm.isValid), run quietly and grouped by the
+  // sections the page shows — for the "needs attention" summary
+  const validationErrors = useMemo(
+    () => zodResolver(profileSchema)(profileForm.values),
+    [profileForm.values]
+  );
+  const getSectionIssues = useCallback(
+    (sections: { id: string; label: string }[]): FormIssue[] =>
+      getFormIssues(
+        validationErrors,
+        sections.map((section) => ({
+          ...section,
+          fields: [
+            ...(profileTabFields[section.id as keyof typeof profileTabFields] ??
+              []),
+          ],
+        }))
+      ),
+    [validationErrors]
+  );
 
   // Check if tab has validation errors using direct field access
   const hasTabErrors = useCallback(
@@ -197,6 +220,7 @@ export function useProfileFormBase({
     profileForm,
     validateAll,
     hasTabErrors,
+    getSectionIssues,
     handleOnChange,
     handleNestedChange,
     handleProfilePhotoChange,

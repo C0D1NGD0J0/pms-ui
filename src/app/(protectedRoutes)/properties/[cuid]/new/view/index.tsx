@@ -10,6 +10,7 @@ import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
 import {
   PanelsWrapper,
@@ -44,6 +45,7 @@ interface CreatePropertyViewProps {
   saveAddress: (address: any) => void;
   setActiveTab: (tab: string) => void;
   hasTabErrors: (tab: string) => boolean;
+  getSectionIssues: (sections: { id: string; label: string }[]) => FormIssue[];
   propertyForm: UseFormReturnType<EditPropertyFormValues>;
   handleOnChange: (e: any, field?: string) => void;
   propertyManagers: any[];
@@ -69,6 +71,7 @@ export function CreatePropertyView({
   saveAddress,
   setActiveTab,
   hasTabErrors,
+  getSectionIssues,
   propertyForm,
   handleOnChange,
   propertyManagers,
@@ -395,6 +398,25 @@ export function CreatePropertyView({
                       {tab.content}
                     </PanelContent>
                   ))}
+
+                  {/* On the last step, where Create is, say what still blocks it */}
+                  {activeTab === lastTabKey &&
+                    !isSubmitting &&
+                    !propertyForm.isValid() && (
+                      <FormIssuesSummary
+                        issues={getSectionIssues(
+                          tabs.map((tab) => ({
+                            id: tab.key,
+                            label: tab.tabLabel,
+                          }))
+                        )}
+                        onGoToSection={(tabKey) => {
+                          setActiveTab(tabKey);
+                          propertyForm.validate();
+                        }}
+                        action="create this property"
+                      />
+                    )}
 
                   <div className="form-actions form-actions--inset">
                     <Button

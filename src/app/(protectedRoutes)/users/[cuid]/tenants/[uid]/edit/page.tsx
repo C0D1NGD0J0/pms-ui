@@ -10,6 +10,7 @@ import { Button, Form } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { withPageAccess } from "@src/components/PageAccessHOC";
+import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 
 import { useTenantFormBase, useTenantEditForm } from "../../hooks";
@@ -36,6 +37,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     tenantForm,
     activeTab,
     setActiveTab,
+    getSectionIssues,
     addEmployerInfo,
     removeEmployerInfo,
     addRentalReference,
@@ -147,10 +149,26 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
             variant="profile"
             tabItems={tabItems}
             defaultTab={activeTab}
+            requestedTab={activeTab}
             onChange={setActiveTab}
             scrollOnChange={false}
             ariaLabel="Tenant information tabs"
           />
+          {!isSubmitting && !tenantForm.isValid() && (
+            <FormIssuesSummary
+              issues={getSectionIssues(
+                tabItems.map((tab) => ({
+                  id: tab.id,
+                  label: tab.label as string,
+                }))
+              )}
+              onGoToSection={(tabId) => {
+                setActiveTab(tabId);
+                tenantForm.validate();
+              }}
+              action="save these changes"
+            />
+          )}
           <div className="form-actions">
             <Button
               className="btn btn-default btn-grow"

@@ -11,6 +11,7 @@ import { IPhoneVerification } from "@interfaces/sms.interface";
 import { AccordionItem } from "@components/Accordion/interface";
 import type { EmailChangeBannerProps } from "@hooks/useEmailChange";
 import { ProfileFormValues } from "@validations/profile.validations";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 
 import {
@@ -28,6 +29,7 @@ export interface ProfileEditViewProps {
   handleNestedChange: (section: string, field: string, value: unknown) => void;
   handleProfilePhotoChange: (file: File | null) => void;
   setActiveTab: (tab: string) => void;
+  getSectionIssues: (sections: { id: string; label: string }[]) => FormIssue[];
   hasTabErrors: (tabId: string) => boolean;
   isDataLoading: boolean;
   isSubmitting: boolean;
@@ -49,6 +51,7 @@ export function ProfileEditView({
   handleNestedChange,
   handleProfilePhotoChange,
   setActiveTab,
+  getSectionIssues,
   hasTabErrors,
   isDataLoading,
   isSubmitting,
@@ -204,6 +207,21 @@ export function ProfileEditView({
             showSidebar={true}
             ariaLabel="Profile settings"
           />
+          {!isSubmitting && !profileForm.isValid() && (
+            <FormIssuesSummary
+              issues={getSectionIssues(
+                accordionItems.map((item) => ({
+                  id: item.id,
+                  label: item.label as string,
+                }))
+              )}
+              onGoToSection={(sectionId) => {
+                setActiveTab(sectionId);
+                profileForm.validate();
+              }}
+              action="save your profile"
+            />
+          )}
           <div className="form-actions">
             <Button
               className="btn btn-default btn-grow"

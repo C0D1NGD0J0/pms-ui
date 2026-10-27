@@ -17,6 +17,7 @@ import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import {
   PropertyInfoTab,
   BasicInfoTab,
@@ -35,6 +36,10 @@ interface EditPropertyViewProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   initialTab: string;
+  openSectionId: string;
+  handleSectionChange: (sectionId: string) => void;
+  handleGoToSection: (sectionId: string) => void;
+  getSectionIssues: (sections: { id: string; label: string }[]) => FormIssue[];
   formConfig: any;
   saveAddress: (address: any) => void;
   hasTabErrors: (tab: string) => boolean;
@@ -65,8 +70,10 @@ export function EditPropertyView({
   data,
   permission,
   activeTab,
-  setActiveTab,
-  initialTab,
+  openSectionId,
+  handleSectionChange,
+  handleGoToSection,
+  getSectionIssues,
   formConfig,
   saveAddress,
   hasTabErrors,
@@ -353,16 +360,32 @@ export function EditPropertyView({
             showSidebar={true}
             // The Units section only exists for multi-unit properties, once the property loads
             defaultActiveId={
-              accordionItems.some((item) => item.id === initialTab)
-                ? initialTab
+              accordionItems.some((item) => item.id === openSectionId)
+                ? openSectionId
                 : "basic"
             }
             ariaLabel="Edit property form sections"
-            onChange={setActiveTab}
+            onChange={handleSectionChange}
             showPreviewDrawer={false}
           />
 
           {/* One save per tab: Update saves the property; units have their own save in the unit editor */}
+          {activeTab !== "units" &&
+            canEdit &&
+            !isSubmitting &&
+            !propertyForm.isValid() && (
+              <FormIssuesSummary
+                issues={getSectionIssues(
+                  accordionItems.map((item) => ({
+                    id: item.id,
+                    label: item.label as string,
+                  }))
+                )}
+                onGoToSection={handleGoToSection}
+                action="save these changes"
+              />
+            )}
+
           {activeTab !== "units" && (
             <div className="form-actions">
               <Button

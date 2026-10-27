@@ -8,6 +8,7 @@ import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
 import { Modal } from "@components/FormElements/Modal";
 import { CsvUploadModal } from "@components/CsvUploadModal";
+import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
 
@@ -260,6 +261,24 @@ export function UnitsTab({
     formConfig?.prefixOptions?.map(({ value, label }) => ({ value, label })) ||
     [];
 
+  // "Save & Switch" saves the current unit, so it needs the same check Save runs
+  // (unitForm has no validate option, so unitForm.isValid() can't tell)
+  const currentUnitValidation = currentUnit
+    ? validateUnit(currentUnit)
+    : { isValid: true, errors: [] as string[] };
+  const currentUnitIssues = currentUnitValidation.errors
+    .slice(0, 3)
+    .map((error) => ({
+      sectionId: null,
+      label: currentUnit?.unitNumber
+        ? `Unit ${currentUnit.unitNumber}`
+        : "This unit",
+      // validateUnit reports "path: message"
+      message: error.includes(": ")
+        ? error.split(": ").slice(1).join(": ")
+        : error,
+    }));
+
   const currentUnitIndex = currentUnit
     ? allUnits.findIndex((unit) => unit.puid === currentUnit.puid)
     : -1;
@@ -374,6 +393,10 @@ export function UnitsTab({
             You have unsaved changes to unit {currentUnit?.unitNumber}. What
             would you like to do?
           </p>
+          <FormIssuesSummary
+            issues={currentUnitIssues}
+            action="save this unit"
+          />
           <div className="units-modal__actions">
             <Button
               label={tc("cancel")}
@@ -389,7 +412,7 @@ export function UnitsTab({
               label="Save & Switch"
               onClick={handleSaveAndSwitch}
               className="btn btn-primary"
-              disabled={!unitForm.isValid}
+              disabled={!currentUnitValidation.isValid}
             />
           </div>
         </div>
