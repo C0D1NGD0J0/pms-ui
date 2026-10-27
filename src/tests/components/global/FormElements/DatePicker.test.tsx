@@ -116,6 +116,33 @@ describe("DatePicker Component", () => {
     });
   });
 
+  describe("opening when empty", () => {
+    const monthLabel = () =>
+      document.querySelector(".date-picker-panel__month-label")?.textContent;
+
+    it("opens on the minDate's month when that month is in the future", async () => {
+      const nextYear = new Date().getFullYear() + 1;
+      const { container } = render(
+        <DatePicker {...defaultProps} minDate={`${nextYear}-03-15`} />
+      );
+      await userEvent.click(container.querySelector(".date-picker__trigger")!);
+
+      expect(monthLabel()).toBe(`March ${nextYear}`);
+    });
+
+    it("opens on the current month when minDate has already passed", async () => {
+      const now = new Date();
+      const { container } = render(
+        <DatePicker {...defaultProps} minDate="2020-01-01" />
+      );
+      await userEvent.click(container.querySelector(".date-picker__trigger")!);
+
+      expect(monthLabel()).toBe(
+        `${now.toLocaleString("en-US", { month: "long" })} ${now.getFullYear()}`
+      );
+    });
+  });
+
   // ── maxDate ───────────────────────────────────────────────────────────────
 
   describe("maxDate prop", () => {

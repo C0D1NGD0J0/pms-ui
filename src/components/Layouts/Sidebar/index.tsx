@@ -9,17 +9,62 @@ import { useAuth } from "@store/auth.store";
 import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import { EventTypes } from "@services/events";
+import { userService } from "@services/users";
 import React, { useEffect, useState } from "react";
 import { useMenuItems } from "@hooks/useMenuItems";
+import { getApiErrorMessage } from "@utils/helpers";
+import { useNotification } from "@hooks/useNotification";
+import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 export const Sidebar = () => {
   const t = useTranslations("nav");
   const logout = useLogout();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user, client } = useAuth();
   const [isUsersDropdownOpen, setIsUsersDropdownOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+
+  // The profile is the theme's source of truth on load (AppBootstrap), so the
+  // toggle saves there too — localStorage alone was overwritten on refresh.
+  // A toggle made while a save is in flight is saved once that one settles
+  const queuedThemeRef = React.useRef<"light" | "dark" | null>(null);
+  const saveThemeMutation = useMutation({
+    mutationFn: (newTheme: "light" | "dark") =>
+      userService.updateUserProfile(client!.cuid, user!.uid, {
+        settings: { theme: newTheme },
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
+    onSettled: (_data, _error, savedTheme) => {
+      const queued = queuedThemeRef.current;
+      queuedThemeRef.current = null;
+      if (queued && queued !== savedTheme) saveThemeMutation.mutate(queued);
+    },
+    onError: (error: any) =>
+      openNotification(
+        "error",
+        "Theme Not Saved",
+        getApiErrorMessage(
+          error,
+          "Your theme changed, but it couldn't be saved to your profile."
+        )
+      ),
+  });
+
+  const handleThemeToggle = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    toggleTheme();
+    if (!client?.cuid || !user?.uid) return;
+    if (saveThemeMutation.isPending) {
+      queuedThemeRef.current = newTheme;
+    } else {
+      saveThemeMutation.mutate(newTheme);
+    }
+  };
   const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
   const sidebarRef = React.useRef<HTMLElement>(null);
   const pathname = usePathname();
@@ -295,7 +340,7 @@ export const Sidebar = () => {
                     id="theme-toggle"
                     className="toggle-checkbox"
                     checked={theme === "dark"}
-                    onChange={toggleTheme}
+                    onChange={handleThemeToggle}
                   />
                   <span className="switch"></span>
                 </label>

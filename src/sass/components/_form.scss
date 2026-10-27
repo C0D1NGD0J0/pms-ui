@@ -67,8 +67,10 @@
 // Field hint/description text
 .field-hint {
   display: block;
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
+  margin-top: $space-xs;
+  // 1rem is 10px here, so 0.75rem rendered ~7.5px — use the small-text token
+  font-size: $fs-sm;
+  line-height: 1.5;
   color: themeColor("grey");
 }
 

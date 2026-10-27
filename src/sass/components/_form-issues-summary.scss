@@ -1,0 +1,59 @@
+@use "../abstract/index" as *;
+
+// "What's still missing" box next to a disabled submit button (FormIssuesSummary)
+.form-issues-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+  margin: $space-md 0;
+  padding: $space-md;
+  background-color: themeColor("warning", 0.12);
+  border: 1px solid themeColor("warning");
+  @include border-radius($border-radius-md);
+
+  &__icon {
+    flex-shrink: 0;
+    font-size: $fs-lg;
+    color: themeColor("warning");
+  }
+
+  &__body {
+    flex: 1;
+    font-size: $fs-sm;
+  }
+
+  &__title {
+    display: block;
+    margin-bottom: $space-xs;
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: $space-lg;
+    list-style: disc;
+
+    li {
+      margin-bottom: $space-xs;
+      line-height: 1.5;
+    }
+  }
+
+  &__link {
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-weight: $fw-bold;
+    color: themeColor("brand-ink");
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover {
+      color: themeColor("brand-ink", 0.8);
+    }
+  }
+
+  &__label {
+    font-weight: $fw-bold;
+  }
+}
