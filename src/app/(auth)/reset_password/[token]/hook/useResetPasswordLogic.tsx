@@ -3,7 +3,7 @@ import { useForm } from "@mantine/form";
 import { authService } from "@services/auth";
 import { errorFormatter } from "@utils/helpers";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { IResetPasswordForm } from "@interfaces/auth.interface";
 import { ResetPasswordSchema } from "@validations/auth.validations";
@@ -23,7 +23,7 @@ export function useResetPasswordLogic({
       token: "",
     },
     validateInputOnChange: true,
-    validate: zodResolver(ResetPasswordSchema) as any,
+    validate: zod4Resolver(ResetPasswordSchema) as any,
   });
 
   const { mutateAsync, isPending } = useMutation({

@@ -4,7 +4,7 @@ import { useErrorHandler } from "@src/hooks";
 import { errorFormatter } from "@utils/helpers";
 import { useEffect, useState, use } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
@@ -52,7 +52,7 @@ export function useAccountActivationLogic({
       consentDate: "",
     },
     validateInputOnChange: true,
-    validate: zodResolver(AccountActivationSchema) as any,
+    validate: zod4Resolver(AccountActivationSchema) as any,
   });
 
   useEffect(() => {

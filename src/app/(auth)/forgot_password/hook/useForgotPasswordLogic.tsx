@@ -2,7 +2,7 @@ import { useForm } from "@mantine/form";
 import { authService } from "@services/auth";
 import { errorFormatter } from "@utils/helpers";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { ForgotPasswordSchema } from "@validations/auth.validations";
 
@@ -21,7 +21,7 @@ export function useForgotPasswordLogic() {
       email: "",
     },
     validateInputOnChange: true,
-    validate: zodResolver(ForgotPasswordSchema) as any,
+    validate: zod4Resolver(ForgotPasswordSchema) as any,
   });
 
   const handleSubmit = async (values: ForgotPasswordForm) => {

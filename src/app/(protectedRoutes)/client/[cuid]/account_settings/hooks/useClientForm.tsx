@@ -4,7 +4,7 @@ import { useForm } from "@mantine/form";
 import { CLIENT_QUERY_KEYS } from "@src/utils";
 import { clientService } from "@services/client";
 import { IClient } from "@interfaces/client.interface";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { extractChanges, validateForm, parseError } from "@utils/helpers";
@@ -46,7 +46,7 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   );
 
   const form = useForm<UpdateClientDetailsFormData>({
-    validate: zodResolver(updateClientDetailsSchema),
+    validate: zod4Resolver(updateClientDetailsSchema),
     initialValues: savedValues.current,
     validateInputOnBlur: true,
     validateInputOnChange: true,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm } from "@mantine/form";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import {
   tenantDisputeSchema,
   TenantDisputeValues,
@@ -15,7 +15,7 @@ const defaultValues: TenantDisputeValues = {
 export function useTenantDisputeForm() {
   const form = useForm<TenantDisputeValues>({
     initialValues: defaultValues,
-    validate: zodResolver(tenantDisputeSchema),
+    validate: zod4Resolver(tenantDisputeSchema),
   });
 
   const canSubmitResponse =

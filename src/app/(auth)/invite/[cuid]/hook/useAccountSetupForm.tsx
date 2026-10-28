@@ -1,7 +1,7 @@
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { invitationService } from "@src/services/invite";
 import { useErrorHandler, useNotification } from "@hooks/index";
 import {
@@ -56,7 +56,7 @@ export function useAccountSetupForm({
     initialValues,
     validateInputOnBlur: true,
     validateInputOnChange: true,
-    validate: zodResolver(accountSetupSchema),
+    validate: zod4Resolver(accountSetupSchema),
   });
 
   const setupAccountMutation = useMutation<

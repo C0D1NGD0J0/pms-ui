@@ -2,7 +2,7 @@ import Link from "next/link";
 import React, { useMemo } from "react";
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { AuthIconInput, Button, Form } from "@components/FormElements";
 import {
   invitationConsentSchema,
@@ -61,7 +61,7 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
       consentDate: today,
     },
     validateInputOnBlur: true,
-    validate: zodResolver(invitationConsentSchema),
+    validate: zod4Resolver(invitationConsentSchema),
   });
 
   return (

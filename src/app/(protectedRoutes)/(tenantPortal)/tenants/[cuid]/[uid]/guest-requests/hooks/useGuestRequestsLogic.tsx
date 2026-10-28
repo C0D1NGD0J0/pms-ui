@@ -8,7 +8,7 @@ import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { getApiErrorMessage } from "@utils/helpers";
 import { guestPassService } from "@services/guestPass";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useCallback, useState, useMemo, use } from "react";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
@@ -108,7 +108,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
 
   // ── Form ────────────────────────────────────────────────────────────────────
   const form = useForm<CreateGuestPassFormValues>({
-    validate: zodResolver(createGuestPassSchema),
+    validate: zod4Resolver(createGuestPassSchema),
     initialValues: defaultGuestPassValues,
     validateInputOnBlur: true,
   });

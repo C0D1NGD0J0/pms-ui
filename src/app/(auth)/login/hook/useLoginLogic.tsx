@@ -5,8 +5,8 @@ import { isValidLocale } from "@i18n/config";
 import { useCallback, useState } from "react";
 import { EventTypes } from "@services/events";
 import { useAuthActions } from "@store/auth.store";
-import { zodResolver } from "mantine-form-zod-resolver";
 import { ILoginForm } from "@interfaces/auth.interface";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useErrorHandler, usePublish } from "@hooks/index";
@@ -73,7 +73,7 @@ export function useLoginLogic() {
       rememberMe: false,
     },
     validateInputOnChange: true,
-    validate: zodResolver(LoginSchema),
+    validate: zod4Resolver(LoginSchema),
   });
 
   const getPostLoginDestination = (cuid: string) =>
