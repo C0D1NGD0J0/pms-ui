@@ -564,6 +564,7 @@ export function NewServiceRequestView({
               className="btn btn-outline"
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
+              disabled={isSubmitting}
             />
           }
         />
@@ -595,6 +596,7 @@ export function NewServiceRequestView({
               label="Cancel"
               icon={<Icon name="bx-x" />}
               onClick={handleBack}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"

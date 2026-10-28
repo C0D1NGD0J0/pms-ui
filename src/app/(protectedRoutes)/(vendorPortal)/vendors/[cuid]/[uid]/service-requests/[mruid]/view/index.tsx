@@ -90,6 +90,7 @@ interface VendorSRDetailViewProps {
   showDeclineConfirm: boolean;
   setShowDeclineConfirm: (open: boolean) => void;
   handleDeclineConfirm: (payload: DeclineAssignmentPayload) => void;
+  isDeclining: boolean;
   // Abandon (after WO rejection)
   handleAbandon: () => void;
   isAbandoning: boolean;
@@ -100,6 +101,7 @@ interface VendorSRDetailViewProps {
   showCompleteModal: boolean;
   setShowCompleteModal: (open: boolean) => void;
   handleMarkWorkDone: (payload: CompleteMaintenancePayload) => void;
+  isMarkingWorkDone: boolean;
   // Submit invoice
   showInvoiceModal: boolean;
   setShowInvoiceModal: (open: boolean) => void;
@@ -148,6 +150,7 @@ export function VendorSRDetailView({
   showDeclineConfirm,
   setShowDeclineConfirm,
   handleDeclineConfirm,
+  isDeclining,
   handleAbandon,
   isAbandoning,
   submitWorkOrder,
@@ -155,12 +158,21 @@ export function VendorSRDetailView({
   showCompleteModal,
   setShowCompleteModal,
   handleMarkWorkDone,
+  isMarkingWorkDone,
   showInvoiceModal,
   setShowInvoiceModal,
   handleSubmitInvoice,
+  isSubmittingInvoice,
   handleBack,
 }: VendorSRDetailViewProps) {
   const t = useTranslations("vendorPortal.serviceRequests");
+  const isActionPending =
+    isAccepting ||
+    isDeclining ||
+    isAbandoning ||
+    isSubmittingWorkOrder ||
+    isMarkingWorkDone ||
+    isSubmittingInvoice;
 
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
     null
@@ -327,6 +339,7 @@ export function VendorSRDetailView({
             className="btn btn-primary"
             icon={<Icon name="bx-receipt" />}
             onClick={() => setShowInvoiceModal(true)}
+            disabled={isActionPending}
           />
         ) : undefined
       }
@@ -419,6 +432,7 @@ export function VendorSRDetailView({
                 className="btn btn-outline-danger"
                 icon={<Icon name="bx-x" />}
                 onClick={() => setShowDeclineConfirm(true)}
+                disabled={isActionPending}
               />
             )}
             {canAccept && (
@@ -427,6 +441,7 @@ export function VendorSRDetailView({
                 className="btn btn-primary"
                 icon={<Icon name="bx-check" />}
                 onClick={() => setShowAcceptConfirm(true)}
+                disabled={isActionPending}
               />
             )}
             {canManageWO &&
@@ -437,6 +452,7 @@ export function VendorSRDetailView({
                   className="btn btn-primary"
                   icon={<Icon name="bx-file-plus" />}
                   onClick={() => setRequestedTab("work-order")}
+                  disabled={isActionPending}
                 />
               )}
             {canManageInvoice && canSubmitInvoice && (
@@ -445,6 +461,7 @@ export function VendorSRDetailView({
                 className="btn btn-outline"
                 icon={<Icon name="bx-receipt" />}
                 onClick={() => setShowInvoiceModal(true)}
+                disabled={isActionPending}
               />
             )}
             {canMarkWorkDone && (
@@ -453,6 +470,7 @@ export function VendorSRDetailView({
                 className="btn btn-primary"
                 icon={<Icon name="bx-check-circle" />}
                 onClick={() => setShowCompleteModal(true)}
+                disabled={isActionPending}
               />
             )}
             {canAbandon && (
@@ -461,7 +479,7 @@ export function VendorSRDetailView({
                 className="btn btn-outline-danger"
                 icon={<Icon name="bx-log-out" />}
                 loading={isAbandoning}
-                disabled={isAbandoning}
+                disabled={isActionPending}
                 onClick={handleAbandon}
               />
             )}
@@ -606,6 +624,7 @@ export function VendorSRDetailView({
           isOpen={showDeclineConfirm}
           onClose={() => setShowDeclineConfirm(false)}
           onSubmit={handleDeclineConfirm}
+          isSubmitting={isDeclining}
         />
 
         {/* Mark Work Done Modal */}
@@ -613,6 +632,7 @@ export function VendorSRDetailView({
           isOpen={showCompleteModal}
           onClose={() => setShowCompleteModal(false)}
           onSubmit={handleMarkWorkDone}
+          isSubmitting={isMarkingWorkDone}
           title="Mark Work as Done"
         />
 
@@ -620,6 +640,7 @@ export function VendorSRDetailView({
           isOpen={showInvoiceModal}
           onClose={() => setShowInvoiceModal(false)}
           onSubmit={handleSubmitInvoice}
+          isSubmitting={isSubmittingInvoice}
           cuid={cuid}
           mruid={mruid}
           workOrder={request?.workOrder}

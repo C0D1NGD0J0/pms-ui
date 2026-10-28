@@ -85,6 +85,7 @@ interface TenantSRDetailViewProps {
     comment?: string;
   }) => void;
   isSubmittingFeedback: boolean;
+  isCancelling: boolean;
   handleBack: () => void;
   showPayNow: boolean;
   linkedPayment: PaymentListItem | null;
@@ -123,6 +124,7 @@ export function TenantSRDetailView({
   setShowFeedbackModal,
   submitFeedback,
   isSubmittingFeedback,
+  isCancelling,
   handleBack,
   showPayNow,
   linkedPayment,
@@ -227,6 +229,7 @@ export function TenantSRDetailView({
                   className="btn btn-outline"
                   icon={<Icon name="bx-edit" />}
                   onClick={handleEditRequest}
+                  disabled={isCancelling}
                 />
               )}
               {canCancel && (
@@ -235,6 +238,8 @@ export function TenantSRDetailView({
                   className="btn btn-outline-danger"
                   icon={<Icon name="bx-x-circle" />}
                   onClick={() => setShowCancelModal(true)}
+                  disabled={isCancelling}
+                  loading={isCancelling}
                 />
               )}
               <Button
@@ -242,6 +247,7 @@ export function TenantSRDetailView({
                 className="btn btn-outline"
                 icon={<Icon name="bx-arrow-back" />}
                 onClick={handleBack}
+                disabled={isCancelling}
               />
             </div>
           }
@@ -838,6 +844,7 @@ export function TenantSRDetailView({
           isOpen={showCancelModal}
           onClose={() => setShowCancelModal(false)}
           onSubmit={handleConfirmCancel}
+          isSubmitting={isCancelling}
         />
         {/* Pay Now Modal */}
         <PayConfirmModal

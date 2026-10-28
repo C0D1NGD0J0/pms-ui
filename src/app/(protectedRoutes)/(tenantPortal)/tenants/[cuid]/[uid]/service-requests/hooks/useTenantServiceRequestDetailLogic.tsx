@@ -107,6 +107,7 @@ export function useTenantServiceRequestDetailLogic({
     request,
     isLoading,
     cancelRequest,
+    isCancelling,
     linkedPayment,
     paymentMethod,
     confirmPayment,
@@ -214,6 +215,7 @@ export function useTenantServiceRequestDetailLogic({
     setShowViewNoteModal,
     handleAddNote,
     handleConfirmCancel,
+    isCancelling,
     // Feedback
     showFeedbackModal,
     setShowFeedbackModal,
