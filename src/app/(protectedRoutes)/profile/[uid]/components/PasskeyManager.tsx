@@ -201,6 +201,7 @@ export const PasskeyManager: React.FC<PasskeyManagerProps> = ({ cuid }) => {
                         setDeleteTarget(null);
                         setDeletePassword("");
                       }}
+                      disabled={deleteMutation.isPending}
                     >
                       {t("security.cancel")}
                     </button>

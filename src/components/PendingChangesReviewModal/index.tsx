@@ -199,6 +199,7 @@ export const PendingChangesReviewModal: React.FC<
   };
 
   const handleCancel = () => {
+    if (isLoading) return;
     setNotes("");
     setRejectReason("");
     setShowRejectForm(false);
@@ -310,7 +311,7 @@ export const PendingChangesReviewModal: React.FC<
                 <Button
                   label={t("approve")}
                   onClick={handleApprove}
-                  disabled={isLoading}
+                  loading={isLoading}
                   className="btn-primary"
                 />
               </>
@@ -327,7 +328,8 @@ export const PendingChangesReviewModal: React.FC<
             <Button
               label={t("confirmRejection")}
               onClick={handleReject}
-              disabled={!rejectReason.trim() || isLoading}
+              disabled={!rejectReason.trim()}
+              loading={isLoading}
               className="btn-danger"
             />
           </>

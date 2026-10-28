@@ -42,6 +42,10 @@ export default function SetPasswordModal({
     cpassword.length > 0 &&
     password === cpassword;
 
+  const handleClose = () => {
+    if (!isPending) onClose();
+  };
+
   const handleSubmit = () => {
     const result = formContext.validate();
     if (!result.hasErrors) {
@@ -50,8 +54,8 @@ export default function SetPasswordModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small">
-      <Modal.Header title="Set Your Password" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="small">
+      <Modal.Header title="Set Your Password" onClose={handleClose} />
       <Modal.Content>
         <p className="set-password-modal__hint">
           Almost there! Create a secure password to protect your account.
@@ -83,14 +87,17 @@ export default function SetPasswordModal({
       <Modal.Footer>
         <Button
           label="Back"
-          onClick={onClose}
+          onClick={handleClose}
           className="btn-outline btn-full"
           icon={<Icon name="bx-arrow-back" />}
+          disabled={isPending}
         />
         <Button
-          label={isPending ? "Creating account..." : "Create Account"}
+          label="Create Account"
           onClick={handleSubmit}
           disabled={!isPasswordValid || isPending}
+          loading={isPending}
+          loadingText="Creating account..."
           className="btn-primary btn-full"
           iconPosition="right"
           icon={<Icon name="bxs-user-account" />}

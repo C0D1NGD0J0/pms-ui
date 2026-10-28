@@ -8,6 +8,7 @@ const mockProps = {
   loginStep: "email" as "email" | "credentials",
   loginType: "password" as "password" | "otp",
   isSubmitting: false,
+  isSwitchingAccount: false,
   isModalOpen: false,
   userAccounts: [] as { cuid: string; clientDisplayName: string }[],
   selectedClient: "",

@@ -159,6 +159,7 @@ export function ProfileEditView({
               label="Back"
               icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
+              disabled={isSubmitting}
             />
             <Button
               type="submit"
@@ -168,6 +169,7 @@ export function ProfileEditView({
               className="btn-primary"
               icon={<Icon name="bx-save" />}
               disabled={!profileForm.isValid() || isSubmitting}
+              loading={isSubmitting}
             />
           </div>
         }
@@ -191,6 +193,7 @@ export function ProfileEditView({
                       label: "Verify Now",
                       onClick: onVerifyPhone,
                       variant: "primary" as const,
+                      loading: isVerificationSending,
                     },
                   ]
                 : []
@@ -207,33 +210,37 @@ export function ProfileEditView({
             showSidebar={true}
             ariaLabel="Profile settings"
           />
-          {!isSubmitting && !profileForm.isValid() && (
-            <FormIssuesSummary
-              issues={getSectionIssues(
-                accordionItems.map((item) => ({
-                  id: item.id,
-                  label: item.label as string,
-                }))
-              )}
-              onGoToSection={(sectionId) => {
-                setActiveTab(sectionId);
-                profileForm.validate();
-              }}
-              action="save your profile"
-            />
-          )}
           <div className="form-actions">
             <Button
               className="btn btn-default btn-grow"
               label="Cancel"
               onClick={handleBack}
             />
-            <Button
-              type="submit"
-              label="Save Profile"
-              className="btn btn-primary btn-grow"
-              disabled={!profileForm.isValid() || isSubmitting}
-            />
+            <FormIssuesSummary
+              grow
+              issues={
+                isSubmitting || profileForm.isValid()
+                  ? []
+                  : getSectionIssues(
+                      accordionItems.map((item) => ({
+                        id: item.id,
+                        label: item.label as string,
+                      }))
+                    )
+              }
+              onGoToSection={(sectionId) => {
+                setActiveTab(sectionId);
+                profileForm.validate();
+              }}
+              action="save your profile"
+            >
+              <Button
+                type="submit"
+                label="Save Profile"
+                className="btn btn-primary btn-grow"
+                disabled={!profileForm.isValid() || isSubmitting}
+              />
+            </FormIssuesSummary>
           </div>
         </Form>
       </div>

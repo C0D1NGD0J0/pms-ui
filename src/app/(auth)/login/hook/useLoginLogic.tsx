@@ -247,30 +247,38 @@ export function useLoginLogic() {
     setSelectedClient(cuid);
   };
 
-  const handleModalConfirm = async () => {
+  const switchAccountMutation = useMutation({
+    mutationFn: (cuid: string) => authService.switchClientAccount(cuid),
+    onSuccess: (res) => {
+      const clientData = {
+        cuid: res.activeAccount.cuid,
+        displayName: res.activeAccount.clientDisplayName,
+        isConnected: true,
+      };
+      setClient(clientData);
+      publish(EventTypes.ACCOUNT_SWITCHED, clientData);
+      router.push(getPostLoginDestination(res.activeAccount.cuid));
+      setIsModalOpen(false);
+    },
+    onError: () => {
+      openNotification(
+        "error",
+        "Account Switch",
+        "Failed to switch account. Please try again."
+      );
+      setIsModalOpen(false);
+    },
+  });
+
+  const handleModalConfirm = () => {
     const selectedAccount = userAccounts.find(
       (account) => account.cuid === selectedClient
     );
     if (selectedAccount) {
-      try {
-        const res = await authService.switchClientAccount(selectedAccount.cuid);
-        const clientData = {
-          cuid: res.activeAccount.cuid,
-          displayName: res.activeAccount.clientDisplayName,
-          isConnected: true,
-        };
-        setClient(clientData);
-        publish(EventTypes.ACCOUNT_SWITCHED, clientData);
-        router.push(getPostLoginDestination(res.activeAccount.cuid));
-      } catch {
-        openNotification(
-          "error",
-          "Account Switch",
-          "Failed to switch account. Please try again."
-        );
-      }
+      switchAccountMutation.mutate(selectedAccount.cuid);
+    } else {
+      setIsModalOpen(false);
     }
-    setIsModalOpen(false);
   };
 
   return {
@@ -278,6 +286,7 @@ export function useLoginLogic() {
     loginStep,
     loginType,
     isSubmitting: isPending,
+    isSwitchingAccount: switchAccountMutation.isPending,
     isModalOpen,
     userAccounts,
     selectedClient,

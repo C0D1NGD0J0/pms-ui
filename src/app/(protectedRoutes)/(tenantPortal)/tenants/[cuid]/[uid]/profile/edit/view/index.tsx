@@ -41,6 +41,7 @@ export function TenantProfileEditView({
               className="btn btn-outline"
               onClick={handleBack}
               icon={<Icon name="bx-x" />}
+              disabled={isSubmitting}
             />
             <Button
               label={isSubmitting ? "Saving..." : "Save Changes"}

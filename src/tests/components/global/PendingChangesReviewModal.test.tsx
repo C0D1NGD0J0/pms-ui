@@ -609,7 +609,7 @@ describe("PendingChangesReviewModal", () => {
         screen.getByRole("button", { name: "Reject Changes" })
       ).toBeDisabled();
       expect(
-        screen.getByRole("button", { name: "Approve Changes" })
+        screen.getByRole("button", { name: "Processing..." })
       ).toBeDisabled();
     });
   });
