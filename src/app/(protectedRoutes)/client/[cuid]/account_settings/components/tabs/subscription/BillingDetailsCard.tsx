@@ -12,6 +12,7 @@ interface BillingDetailsCardProps {
   extraSeatsCount: number;
   totalMonthly: string;
   onSync: () => void;
+  isSyncing?: boolean;
 }
 
 function getStatusBadge(status: string) {
@@ -39,6 +40,7 @@ export function BillingDetailsCard({
   extraSeatsCount,
   totalMonthly,
   onSync,
+  isSyncing = false,
 }: BillingDetailsCardProps) {
   const badge = getStatusBadge(status);
 
@@ -87,6 +89,7 @@ export function BillingDetailsCard({
           label="Refresh Billing"
           icon={<Icon name="bx-refresh" />}
           onClick={onSync}
+          loading={isSyncing}
         />
       </div>
     </div>

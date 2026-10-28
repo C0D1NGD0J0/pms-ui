@@ -63,6 +63,7 @@ export function ClosureConfirmModal({
   };
 
   const handleClose = () => {
+    if (isLoading) return;
     onClose();
   };
 

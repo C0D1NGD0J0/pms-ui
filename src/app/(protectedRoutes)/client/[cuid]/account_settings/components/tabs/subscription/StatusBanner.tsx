@@ -8,6 +8,7 @@ interface StatusBannerProps {
   planName: string;
   expiredDate?: string;
   onReactivate: () => void;
+  isReactivating?: boolean;
 }
 
 export function StatusBanner({
@@ -15,6 +16,7 @@ export function StatusBanner({
   planName,
   expiredDate,
   onReactivate,
+  isReactivating = false,
 }: StatusBannerProps) {
   if (
     status === SUBSCRIPTION_STATUS.ACTIVE ||
@@ -49,6 +51,7 @@ export function StatusBanner({
         className="btn btn-primary"
         label="Reactivate Now"
         onClick={onReactivate}
+        loading={isReactivating}
       />
     </div>
   );

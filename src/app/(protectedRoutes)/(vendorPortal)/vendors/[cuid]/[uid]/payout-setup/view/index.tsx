@@ -51,6 +51,7 @@ export function VendorPayoutSetupView({
               label="Back to Payments"
               icon={<Icon name="bx-arrow-back" />}
               onClick={handleBackToPayments}
+              disabled={isSyncing}
             />
           </div>
         }
@@ -86,6 +87,7 @@ export function VendorPayoutSetupView({
             label="Back to Payments"
             icon={<Icon name="bx-arrow-back" />}
             onClick={handleBackToPayments}
+            disabled={isSyncing}
           />
         </div>
       }

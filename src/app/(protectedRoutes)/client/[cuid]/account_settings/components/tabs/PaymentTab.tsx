@@ -211,7 +211,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                                 if (result.countryCode)
                                   setCountryCode(result.countryCode);
                               }}
-                              disabled={isDetecting}
+                              disabled={isDetecting || isLoading}
                               loading={isDetecting}
                               icon={<Icon name="bx-current-location" />}
                             />

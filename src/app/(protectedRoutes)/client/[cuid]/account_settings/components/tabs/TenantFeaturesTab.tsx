@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useState, useRef } from "react";
 interface TenantFeaturesTabProps {
   clientInfo: IClient;
   onDirtyChange?: (isDirty: boolean) => void;
+  onPendingChange?: (isPending: boolean) => void;
   saveRef?: React.MutableRefObject<(() => Promise<void>) | null>;
 }
 
@@ -73,6 +74,7 @@ const buildDefaults = (clientInfo: IClient): FeaturesState => ({
 export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
   clientInfo,
   onDirtyChange,
+  onPendingChange,
   saveRef,
 }) => {
   const queryClient = useQueryClient();
@@ -115,6 +117,10 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
       );
     },
   });
+
+  useEffect(() => {
+    onPendingChange?.(isPending);
+  }, [isPending, onPendingChange]);
 
   const handleSave = useCallback(async () => {
     await mutateAsync(pendingFeatures);
