@@ -116,6 +116,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               className="btn btn-outline"
               onClick={() => router.back()}
               icon={<Icon name="bx-arrow-back" />}
+              disabled={isSubmitting}
             />
           }
         />
@@ -961,6 +962,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                 label="Back"
                 onClick={() => router.back()}
                 icon={<Icon name="bx-arrow-back" />}
+                disabled={isSubmitting}
               />
               <Button
                 label="Save Changes"
@@ -968,6 +970,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                 className="btn-primary"
                 icon={<Icon name="bx-save" />}
                 disabled={isSubmitting}
+                loading={isSubmitting}
+                loadingText="Updating..."
               />
             </div>
           }
@@ -989,6 +993,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               label="Cancel"
               icon={<Icon name="bx-x" />}
               onClick={() => router.back()}
+              disabled={isSubmitting}
             />
             <Button
               label={isSubmitting ? "Updating..." : "Update Vendor"}

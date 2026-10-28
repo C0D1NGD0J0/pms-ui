@@ -129,6 +129,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               label="Back"
               icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
+              disabled={isSubmitting}
             />
             <Button
               type="submit"
@@ -138,6 +139,8 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               className="btn-primary"
               icon={<Icon name="bx-save" />}
               disabled={!tenantForm.isValid() || isSubmitting}
+              loading={isSubmitting}
+              loadingText="Saving..."
             />
           </div>
         }
@@ -154,34 +157,38 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
             scrollOnChange={false}
             ariaLabel="Tenant information tabs"
           />
-          {!isSubmitting && !tenantForm.isValid() && (
-            <FormIssuesSummary
-              issues={getSectionIssues(
-                tabItems.map((tab) => ({
-                  id: tab.id,
-                  label: tab.label as string,
-                }))
-              )}
-              onGoToSection={(tabId) => {
-                setActiveTab(tabId);
-                tenantForm.validate();
-              }}
-              action="save these changes"
-            />
-          )}
           <div className="form-actions">
             <Button
               className="btn btn-default btn-grow"
               label="Cancel"
               onClick={handleBack}
             />
-            <Button
-              type="submit"
-              className="btn btn-primary btn-grow"
-              label={isSubmitting ? "Saving..." : "Save Changes"}
-              disabled={!tenantForm.isValid() || isSubmitting}
-              icon={<Icon name="bx-save" />}
-            />
+            <FormIssuesSummary
+              grow
+              issues={
+                isSubmitting || tenantForm.isValid()
+                  ? []
+                  : getSectionIssues(
+                      tabItems.map((tab) => ({
+                        id: tab.id,
+                        label: tab.label as string,
+                      }))
+                    )
+              }
+              onGoToSection={(tabId) => {
+                setActiveTab(tabId);
+                tenantForm.validate();
+              }}
+              action="save these changes"
+            >
+              <Button
+                type="submit"
+                className="btn btn-primary btn-grow"
+                label={isSubmitting ? "Saving..." : "Save Changes"}
+                disabled={!tenantForm.isValid() || isSubmitting}
+                icon={<Icon name="bx-save" />}
+              />
+            </FormIssuesSummary>
           </div>
         </Form>
       </div>

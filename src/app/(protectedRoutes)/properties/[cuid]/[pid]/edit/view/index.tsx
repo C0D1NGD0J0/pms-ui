@@ -336,6 +336,7 @@ export function EditPropertyView({
               label={tc("back")}
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
+              disabled={isSubmitting}
             />
             {canImportUnits && (
               <Button
@@ -343,6 +344,7 @@ export function EditPropertyView({
                 label={t("units.importCsv")}
                 onClick={handleImportUnitsCsv}
                 icon={<Icon name="bx-upload" />}
+                disabled={isSubmitting}
               />
             )}
           </div>
@@ -370,22 +372,6 @@ export function EditPropertyView({
           />
 
           {/* One save per tab: Update saves the property; units have their own save in the unit editor */}
-          {activeTab !== "units" &&
-            canEdit &&
-            !isSubmitting &&
-            !propertyForm.isValid() && (
-              <FormIssuesSummary
-                issues={getSectionIssues(
-                  accordionItems.map((item) => ({
-                    id: item.id,
-                    label: item.label as string,
-                  }))
-                )}
-                onGoToSection={handleGoToSection}
-                action="save these changes"
-              />
-            )}
-
           {activeTab !== "units" && (
             <div className="form-actions">
               <Button
@@ -394,19 +380,36 @@ export function EditPropertyView({
                 icon={<Icon name="bx-x" />}
                 onClick={handleCancel}
               />
-              <Button
-                type="submit"
-                label={isSubmitting ? `${tc("update")}...` : tc("update")}
-                icon={
-                  <i
-                    className={
-                      isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
-                    }
-                  ></i>
+              <FormIssuesSummary
+                issues={
+                  !canEdit || isSubmitting || propertyForm.isValid()
+                    ? []
+                    : getSectionIssues(
+                        accordionItems.map((item) => ({
+                          id: item.id,
+                          label: item.label as string,
+                        }))
+                      )
                 }
-                className="btn btn-primary"
-                disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
-              />
+                onGoToSection={handleGoToSection}
+                action="save these changes"
+              >
+                <Button
+                  type="submit"
+                  label={isSubmitting ? `${tc("update")}...` : tc("update")}
+                  icon={
+                    <i
+                      className={
+                        isSubmitting
+                          ? "bx bx-loader-alt bx-spin"
+                          : "bx bx-check"
+                      }
+                    ></i>
+                  }
+                  className="btn btn-primary"
+                  disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
+                />
+              </FormIssuesSummary>
             </div>
           )}
         </Form>

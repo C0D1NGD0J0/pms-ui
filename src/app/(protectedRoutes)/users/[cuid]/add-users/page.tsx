@@ -39,6 +39,7 @@ const InviteUsers: React.FC = () => {
                 ></i>
               }
               onClick={logic.toggleFormVisibility}
+              disabled={logic.isSubmittingForm}
             />
             <Button
               label={t("uploadList")}
