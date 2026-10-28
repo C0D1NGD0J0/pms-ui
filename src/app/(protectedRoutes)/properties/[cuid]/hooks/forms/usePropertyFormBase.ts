@@ -1,6 +1,6 @@
 import { useForm } from "@mantine/form";
 import { getFormIssues } from "@utils/formIssues";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import type { FormIssue } from "@components/FormIssuesSummary";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { usePropertyFormStaticData, useAuth } from "@store/index";
@@ -38,7 +38,7 @@ export function usePropertyFormBase({
   const propertyForm = useForm<EditPropertyFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validate: zodResolver(propertySchema),
+    validate: zod4Resolver(propertySchema),
   });
 
   const getPropertyTypeOptions = useCallback(() => {
@@ -273,7 +273,7 @@ export function usePropertyFormBase({
   // The rules Create/Update check (propertyForm.isValid), run quietly and grouped by the
   // sections the page shows — for the "needs attention" summary
   const validationErrors = useMemo(
-    () => zodResolver(propertySchema)(propertyForm.values),
+    () => zod4Resolver(propertySchema)(propertyForm.values),
     [propertyForm.values]
   );
   const getSectionIssues = useCallback(
@@ -333,7 +333,7 @@ export function usePropertyFormBase({
 
   const validateAll = useCallback(() => {
     setHasAttemptedSubmit(true);
-    const validator = zodResolver(propertySchema);
+    const validator = zod4Resolver(propertySchema);
     const errors = validator(propertyForm.values);
     propertyForm.setErrors(errors);
     return Object.keys(errors).length === 0;

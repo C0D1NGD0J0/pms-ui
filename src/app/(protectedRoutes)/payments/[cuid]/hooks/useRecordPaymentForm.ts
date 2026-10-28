@@ -5,7 +5,7 @@ import { paymentService } from "@services/payment";
 import { propertyService } from "@services/property";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useTranslations, useLocale } from "next-intl";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { propertyUnitService } from "@services/propertyUnit";
 import { getManualPaymentError } from "@utils/paymentHelpers";
@@ -89,7 +89,7 @@ export const useRecordPaymentForm = (
   const { onSuccess: onSuccessCallback } = options ?? {};
 
   const form = useForm<RecordManualPaymentFormValues>({
-    validate: zodResolver(recordManualPaymentSchema),
+    validate: zod4Resolver(recordManualPaymentSchema),
     initialValues: { ...defaultRecordManualPaymentValues },
     validateInputOnBlur: true,
   });

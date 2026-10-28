@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { getFormIssues } from "@utils/formIssues";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { AccordionContainer } from "@components/Accordion";
 import { UseFormReturnType, useForm } from "@mantine/form";
 import { LeaseFormValues } from "@interfaces/lease.interface";
@@ -62,7 +62,7 @@ export function LeaseRenewalView({
     initialValues: renewalInitialValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(leaseRenewalSchema),
+    validate: zod4Resolver(leaseRenewalSchema),
   });
 
   // Schedule stays clickable and validates on submit; a failed submit lists what's

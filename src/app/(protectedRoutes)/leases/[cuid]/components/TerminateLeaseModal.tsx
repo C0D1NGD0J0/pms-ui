@@ -3,7 +3,7 @@ import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import {
   centsToDollarAmount,
   dollarsToCents,
@@ -84,7 +84,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
 
   const form = useForm<TerminateLeaseFormValues>({
     initialValues,
-    validate: zodResolver(schema),
+    validate: zod4Resolver(schema),
   });
 
   const errorMessage = (field: keyof TerminateLeaseFormValues) => {

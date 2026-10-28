@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { authService } from "@services/auth";
 import { useErrorHandler } from "@hooks/index";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
 import {
@@ -40,7 +40,7 @@ export const SecurityTab: React.FC = () => {
       newPassword: "",
       confirmPassword: "",
     },
-    validate: zodResolver(ChangePasswordSchema),
+    validate: zod4Resolver(ChangePasswordSchema),
     validateInputOnBlur: true,
   });
 

@@ -8,7 +8,7 @@ import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { propertyService } from "@services/property";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { propertyUnitService } from "@services/propertyUnit";
 import { InspectionType } from "@interfaces/inspection.interface";
 import { differenceInDays, parseISO, addDays, format } from "date-fns";
@@ -39,7 +39,7 @@ export function useScheduleForm(isOpen = false) {
 
   const form = useForm<ScheduleInspectionValues>({
     initialValues: defaultValues,
-    validate: zodResolver(scheduleInspectionSchema),
+    validate: zod4Resolver(scheduleInspectionSchema),
   });
 
   // Ceiling of 100 covers most clients; migrate to useInfiniteSelectOptions

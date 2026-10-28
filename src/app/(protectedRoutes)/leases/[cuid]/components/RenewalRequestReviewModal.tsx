@@ -4,7 +4,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { ListItem } from "@components/ListItem";
 import { formatDate } from "@utils/dateFormatter";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { getProposedRenewalTerm } from "@utils/leaseHelpers";
 import type { RenewalRequest } from "@interfaces/offboarding.interface";
 import {
@@ -52,7 +52,7 @@ export const RenewalRequestReviewModal: React.FC<
 
   const form = useForm<RenewalRejectionFormValues>({
     initialValues: { rejectionReason: "" },
-    validate: zodResolver(renewalRejectionSchema),
+    validate: zod4Resolver(renewalRejectionSchema),
   });
 
   const proposedTerm = currentEndDate

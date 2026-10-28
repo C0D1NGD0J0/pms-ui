@@ -3,7 +3,7 @@ import { expenseService } from "@services/expense";
 import { getApiErrorMessage } from "@utils/helpers";
 import React, { useCallback, useState } from "react";
 import { dollarsToCents } from "@utils/currencyMapper";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -28,7 +28,7 @@ export const useLogExpenseForm = (
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
 
   const form = useForm<LogExpenseFormValues>({
-    validate: zodResolver(logExpenseSchema),
+    validate: zod4Resolver(logExpenseSchema),
     initialValues: { ...defaultLogExpenseValues },
     validateInputOnBlur: true,
   });

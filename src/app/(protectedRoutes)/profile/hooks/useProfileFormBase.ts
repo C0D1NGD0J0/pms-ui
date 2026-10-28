@@ -1,6 +1,6 @@
 import { useForm } from "@mantine/form";
 import { getFormIssues } from "@utils/formIssues";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import type { FormIssue } from "@components/FormIssuesSummary";
 import { useCallback, ChangeEvent, useState, useMemo } from "react";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -29,13 +29,13 @@ export function useProfileFormBase({
   const profileForm = useForm<ProfileFormValues>({
     initialValues,
     validateInputOnChange: true,
-    validate: zodResolver(profileSchema),
+    validate: zod4Resolver(profileSchema),
   });
 
   // The rules Save checks (profileForm.isValid), run quietly and grouped by the
   // sections the page shows — for the "needs attention" summary
   const validationErrors = useMemo(
-    () => zodResolver(profileSchema)(profileForm.values),
+    () => zod4Resolver(profileSchema)(profileForm.values),
     [profileForm.values]
   );
   const getSectionIssues = useCallback(

@@ -9,7 +9,7 @@ import { getPersonName } from "@utils/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { centsToDollarAmount } from "@utils/currencyMapper";
 import { TENANT_SELECTION_TYPE, FORM_MODE } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -100,7 +100,7 @@ export function useLeaseFormManagement({
   const leaseForm = useForm<LeaseFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validate: zodResolver(leaseSchema),
+    validate: zod4Resolver(leaseSchema),
   });
 
   const {

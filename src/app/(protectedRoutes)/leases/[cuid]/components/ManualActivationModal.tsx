@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { toDateInputString } from "@utils/dateFormatter";
 import type { ManualActivationPayload } from "@interfaces/lease.interface";
 import {
@@ -49,7 +49,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
       signedDocument: null,
       notes: "",
     },
-    validate: zodResolver(schema),
+    validate: zod4Resolver(schema),
   });
 
   const errorMessage = (field: keyof ManualActivationFormValues) => {
