@@ -59,21 +59,21 @@ export const recordManualPaymentSchema = z.object({
   unitId: z.string().optional(),
   tenantUid: z.string().optional(),
   paymentType: z.nativeEnum(PaymentRecordType, {
-    required_error: "Payment type is required",
+    error: "Payment type is required",
   }),
   // Online payments only come from the payment gateway — never from a manual entry
   paymentMethod: z
     .nativeEnum(PaymentMethod, {
-      required_error: "Payment method is required",
+      error: "Payment method is required",
     })
     .refine((method) => method !== PaymentMethod.ONLINE, {
       message: "Online payments are recorded automatically",
     }),
   baseAmount: z
-    .number({ invalid_type_error: "Amount must be a number" })
+    .number({ error: "Amount must be a number" })
     .min(0.01, "Amount must be greater than 0"),
   processingFee: z
-    .number({ invalid_type_error: "Fee must be a number" })
+    .number({ error: "Fee must be a number" })
     .min(0, "Fee cannot be negative")
     .optional(),
   paidAt: z

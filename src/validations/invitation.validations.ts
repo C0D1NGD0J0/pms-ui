@@ -232,12 +232,12 @@ export const invitationSchema = z
         "super-admin",
       ],
       {
-        required_error: "Please select a role",
+        error: "Please select a role",
       }
     ),
     status: z
       .enum(["pending", "accepted", "expired", "revoked", "sent", "draft"], {
-        errorMap: () => ({ message: "Invalid status value" }),
+        error: "Invalid status value",
       })
       .optional()
       .default("pending"),

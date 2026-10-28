@@ -15,7 +15,7 @@ const belongsTo = (path: string, field: string) =>
 
 /**
  * Groups a form's validation errors (the field → message object Mantine's `validate`
- * returns, e.g. from zodResolver) by section, keeping the first message per section
+ * returns, e.g. from zod4Resolver) by section, keeping the first message per section
  * in section order. Errors outside every section are listed under `fallbackLabel`.
  */
 export const getFormIssues = (

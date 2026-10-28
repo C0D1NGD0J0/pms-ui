@@ -83,7 +83,7 @@ const leaseFeesSchema = z.object({
     })
     .optional(),
   acceptedPaymentMethod: z.nativeEnum(PaymentMethodEnum, {
-    errorMap: () => ({ message: "Payment method is required" }),
+    error: "Payment method is required",
   }),
 });
 
@@ -258,11 +258,10 @@ export const leaseSchema = z
     duration: leaseDurationSchema,
     fees: leaseFeesSchema,
     type: z.nativeEnum(LeaseTypeEnum, {
-      required_error: "Lease type is required",
+      error: "Lease type is required",
     }),
     signingMethod: z.nativeEnum(SigningMethodEnum, {
-      required_error: "Signing method is required",
-      invalid_type_error: "Signing method is required",
+      error: "Signing method is required",
     }),
     utilitiesIncluded: z.array(z.nativeEnum(UtilityEnum)).optional(),
     coTenants: z.array(coTenantSchema).optional(),

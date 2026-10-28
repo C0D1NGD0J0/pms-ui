@@ -80,7 +80,7 @@ export function OnboardingFormStep({
     const result = onboardingSchema.safeParse(payload);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         fieldErrors[err.path.join(".")] = err.message;
       });
       setErrors(fieldErrors);

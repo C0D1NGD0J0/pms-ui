@@ -148,7 +148,7 @@ export function createUnitSchema(unitType: UnitType) {
       .min(1, "Unit number is required")
       .max(10, "Unit number cannot exceed 50 characters"),
     unitType: z.nativeEnum(UnitTypeEnum, {
-      required_error: "Unit type is required",
+      error: "Unit type is required",
     }),
     status: z.nativeEnum(UnitStatusEnum).default(UnitStatusEnum.AVAILABLE),
     floor: createNumericField(-4, 100, "floor"),
@@ -179,7 +179,7 @@ export const unitSchema = z.object({
     .min(1, "Unit number is required")
     .max(50, "Unit number cannot exceed 50 characters"),
   unitType: z.nativeEnum(UnitTypeEnum, {
-    required_error: "Unit type is required",
+    error: "Unit type is required",
   }),
   status: z.nativeEnum(UnitStatusEnum).default(UnitStatusEnum.AVAILABLE),
   floor: z

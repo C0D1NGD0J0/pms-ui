@@ -13,7 +13,7 @@ export const propertySchema = z
     name: z.string().min(5, "Property name is required"),
     propertyType: z
       .nativeEnum(PropertyTypesEnum, {
-        required_error: "Property type is required",
+        error: "Property type is required",
       })
       .optional(),
     operationalStatus: z.nativeEnum(PropertyStatusEnum).optional(),
@@ -84,7 +84,7 @@ export const propertySchema = z
         message: "Max allowed units must be a valid number",
       })
       .transform((val) => Number(val))
-      .pipe(z.number().min(0).max(MAX_TOTAL_UNITS).default(1)),
+      .pipe(z.number().min(0).max(MAX_TOTAL_UNITS)),
 
     interiorAmenities: z.object({
       airConditioning: z.boolean().default(false),

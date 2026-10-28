@@ -16,7 +16,7 @@ export const maintenanceCreateSchema = z.object({
     .max(120, "Title too long"),
   description: z.string().min(10, "Please provide a detailed description"),
   category: z.enum(MR_CATEGORIES, {
-    errorMap: () => ({ message: "Category is required" }),
+    error: "Category is required",
   }),
   priority: z.enum(MR_PRIORITIES).default("medium"),
   permissionToEnter: z.boolean(),

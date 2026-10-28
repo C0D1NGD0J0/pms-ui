@@ -21,7 +21,7 @@ export type ScheduleInspectionValues = z.infer<typeof scheduleInspectionSchema>;
 export const tenantDisputeSchema = z
   .object({
     responseType: z.enum(["acknowledge", "dispute"], {
-      required_error: "Please select a response",
+      error: "Please select a response",
     }),
     disputeNotes: z.string().optional(),
   })

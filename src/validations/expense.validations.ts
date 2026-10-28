@@ -7,7 +7,7 @@ export const logExpenseSchema = z.object({
   category: z.string().min(1, "Category is required"),
   date: z.string().min(1, "Date is required"),
   amount: z
-    .number({ invalid_type_error: "Amount must be a number" })
+    .number({ error: "Amount must be a number" })
     .min(0.01, "Amount must be greater than 0"),
   description: z.string().min(1, "Description is required"),
   vendor: z.string().optional(),
