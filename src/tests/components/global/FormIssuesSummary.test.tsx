@@ -5,38 +5,82 @@ import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 describe("FormIssuesSummary", () => {
-  it("lists each section with its problem and opens the section on click", () => {
-    const onGoToSection = jest.fn();
+  const leaseIssues = [
+    {
+      sectionId: "lease-terms",
+      label: "Lease Terms",
+      message: "Fixed-term leases require at least 90 days",
+    },
+    { sectionId: null, label: "Signature Settings", message: "Required" },
+  ];
+
+  const renderPopover = (issues = leaseIssues, onGoToSection = jest.fn()) =>
     render(
       <FormIssuesSummary
         action="create this lease"
-        issues={[
-          {
-            sectionId: "lease-terms",
-            label: "Lease Terms",
-            message: "Fixed-term leases require at least 90 days",
-          },
-          { sectionId: null, label: "Signature Settings", message: "Required" },
-        ]}
+        issues={issues}
         onGoToSection={onGoToSection}
-      />
+      >
+        <button type="button">Create New Lease</button>
+      </FormIssuesSummary>
     );
 
+  it("stays hidden while there's nothing to show, leaving just the button", () => {
+    renderPopover([]);
+
+    expect(screen.getByText("Create New Lease")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens above the button, listing each section and opening it on click", () => {
+    const onGoToSection = jest.fn();
+    renderPopover(leaseIssues, onGoToSection);
+
     expect(
-      screen.getByText(
-        "2 items need attention before you can create this lease"
-      )
+      screen.getByRole("dialog", {
+        name: "Still needed before you can create this lease",
+      })
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Lease Terms" }));
     expect(onGoToSection).toHaveBeenCalledWith("lease-terms");
+    // A section the user can't open is named without a link
     expect(
       screen.queryByRole("button", { name: "Signature Settings" })
     ).not.toBeInTheDocument();
   });
 
-  it("renders nothing when nothing is missing", () => {
-    const { container } = render(<FormIssuesSummary issues={[]} />);
-    expect(container).toBeEmptyDOMElement();
+  it("closes on click-away and Escape, and reopens when the problems change", () => {
+    const { rerender } = renderPopover();
+
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    rerender(
+      <FormIssuesSummary action="create this lease" issues={[leaseIssues[0]]}>
+        <button type="button">Create New Lease</button>
+      </FormIssuesSummary>
+    );
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("can be dismissed with its close button", () => {
+    renderPopover();
+
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("renders in place when inline", () => {
+    render(
+      <FormIssuesSummary inline action="save this unit" issues={leaseIssues} />
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Still needed before you can save this unit"
+    );
   });
 });
 

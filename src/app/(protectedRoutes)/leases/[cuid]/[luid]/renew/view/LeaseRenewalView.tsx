@@ -223,21 +223,6 @@ export function LeaseRenewalView({
               showPreviewDrawer={false}
             />
 
-            {hasFailedSubmit && !isDraftRenewal && (
-              <FormIssuesSummary
-                issues={getFormIssues(
-                  renewalForm.errors,
-                  accordionItems.map((item) => ({
-                    id: item.id,
-                    label: item.label as string,
-                    fields: RENEWAL_SECTION_FIELDS[item.id] ?? [],
-                  }))
-                )}
-                onGoToSection={setOpenSectionId}
-                action="schedule this renewal"
-              />
-            )}
-
             {!isDraftRenewal && (
               <div className="form-actions">
                 <Button
@@ -247,25 +232,42 @@ export function LeaseRenewalView({
                   onClick={handleCancel}
                   disabled={isSubmitting}
                 />
-                <Button
-                  className="btn btn-primary"
-                  label={
-                    isSubmitting
-                      ? t("renewal.scheduling")
-                      : t("renewal.scheduleRenewal")
+                <FormIssuesSummary
+                  issues={
+                    hasFailedSubmit
+                      ? getFormIssues(
+                          renewalForm.errors,
+                          accordionItems.map((item) => ({
+                            id: item.id,
+                            label: item.label as string,
+                            fields: RENEWAL_SECTION_FIELDS[item.id] ?? [],
+                          }))
+                        )
+                      : []
                   }
-                  icon={
-                    <i
-                      className={
-                        isSubmitting
-                          ? "bx bx-loader-alt bx-spin"
-                          : "bx bx-calendar-check"
-                      }
-                    ></i>
-                  }
-                  type="submit"
-                  disabled={isSubmitting}
-                />
+                  onGoToSection={setOpenSectionId}
+                  action="schedule this renewal"
+                >
+                  <Button
+                    className="btn btn-primary"
+                    label={
+                      isSubmitting
+                        ? t("renewal.scheduling")
+                        : t("renewal.scheduleRenewal")
+                    }
+                    icon={
+                      <i
+                        className={
+                          isSubmitting
+                            ? "bx bx-loader-alt bx-spin"
+                            : "bx bx-calendar-check"
+                        }
+                      ></i>
+                    }
+                    type="submit"
+                    disabled={isSubmitting}
+                  />
+                </FormIssuesSummary>
               </div>
             )}
           </Form>

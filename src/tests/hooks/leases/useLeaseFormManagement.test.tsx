@@ -485,6 +485,21 @@ describe("useLeaseFormManagement", () => {
     );
   });
 
+  it("keeps the missing-items list empty until every section looks filled in", () => {
+    const { result } = renderHook(
+      () =>
+        useLeaseFormManagement({
+          cuid: "client-123",
+          mode: "create",
+        }),
+      { wrapper: createWrapper() }
+    );
+
+    // Blank form: invalid, but the unchecked sections already show what's left
+    expect(result.current.isFormValid).toBe(false);
+    expect(result.current.incompleteSections).toEqual([]);
+  });
+
   it("should generate correct property and unit options", () => {
     const { result } = renderHook(
       () =>

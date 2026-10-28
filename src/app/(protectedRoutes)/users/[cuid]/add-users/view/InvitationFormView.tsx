@@ -380,17 +380,6 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
               </PanelContent>
             ))}
 
-            {selectedRole && !isSubmitting && !invitationForm.isValid() && (
-              <FormIssuesSummary
-                issues={sectionIssues}
-                onGoToSection={(tabId) => {
-                  handleTabChange(tabId);
-                  invitationForm.validate();
-                }}
-                action="send this invitation"
-              />
-            )}
-
             <div className="form-actions">
               <Button
                 label="Cancel"
@@ -414,12 +403,28 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 onClick={handleSaveDraft}
                 label={isSubmitting ? "Saving..." : "Save as Draft"}
               />
-              <Button
-                type="submit"
-                label={isSubmitting ? "Sending..." : "Send Invitation"}
-                className="btn-primary"
-                disabled={!invitationForm.isValid() || isSubmitting}
-              />
+              {/* Review is the last step, after the user has been through every section */}
+              <FormIssuesSummary
+                issues={
+                  activeTab === "review" &&
+                  !isSubmitting &&
+                  !invitationForm.isValid()
+                    ? sectionIssues
+                    : []
+                }
+                onGoToSection={(tabId) => {
+                  handleTabChange(tabId);
+                  invitationForm.validate();
+                }}
+                action="send this invitation"
+              >
+                <Button
+                  type="submit"
+                  label={isSubmitting ? "Sending..." : "Send Invitation"}
+                  className="btn-primary"
+                  disabled={!invitationForm.isValid() || isSubmitting}
+                />
+              </FormIssuesSummary>
             </div>
           </Form>
         </Panel>

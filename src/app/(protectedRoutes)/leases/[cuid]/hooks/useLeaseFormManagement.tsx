@@ -942,8 +942,23 @@ export function useLeaseFormManagement({
 
   const isFormValid = validationIssues.length === 0;
 
-  // Sections that still block the Create button, with the first problem in each
+  // Every visible section has its required fields filled in — the point where a user
+  // expects Create to work, so only then is a remaining rule worth calling out
+  const allSectionsFilled = useMemo(
+    () =>
+      accordionItems.every((item) => {
+        const tabId = (Object.keys(LEASE_TAB_SECTION_IDS) as LeaseTabId[]).find(
+          (key) => LEASE_TAB_SECTION_IDS[key] === item.id
+        );
+        return !tabId || areTabFieldsFilled(tabId);
+      }),
+    [accordionItems, areTabFieldsFilled]
+  );
+
+  // Sections that still block the Create button, with the first problem in each —
+  // empty until every section looks filled in (unchecked sections already show what's left)
   const incompleteSections = useMemo(() => {
+    if (!allSectionsFilled) return [];
     const seen = new Set<string>();
     return validationIssues.flatMap((issue) => {
       const tabKey = issue.tabId ?? "other";
@@ -959,7 +974,7 @@ export function useLeaseFormManagement({
         },
       ];
     });
-  }, [validationIssues, accordionItems]);
+  }, [validationIssues, accordionItems, allSectionsFilled]);
 
   return {
     leaseForm,

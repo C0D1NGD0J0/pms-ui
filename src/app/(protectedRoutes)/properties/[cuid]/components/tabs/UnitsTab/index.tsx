@@ -394,6 +394,7 @@ export function UnitsTab({
             would you like to do?
           </p>
           <FormIssuesSummary
+            inline
             issues={currentUnitIssues}
             action="save this unit"
           />
