@@ -98,7 +98,7 @@ export function useStaffLogic(cuid: string) {
       name: employee.fullName || employee.displayName || employee.email,
     });
     try {
-      await reconnectEmployeeMutation.mutateAsync();
+      await reconnectEmployeeMutation.mutateAsync(employee.uid);
       setSelectedEmployee(null);
     } catch {
       // Error already handled by useReconnectEmployee mutation onError
@@ -146,6 +146,7 @@ export function useStaffLogic(cuid: string) {
     showDeactivateModal,
     selectedEmployee,
     removeEmployeeMutation,
+    isReconnectingEmployee: reconnectEmployeeMutation.isPending ?? false,
     handleEditEmployee,
     handleViewEmployeeDetails,
     handleDeactivateEmployee,

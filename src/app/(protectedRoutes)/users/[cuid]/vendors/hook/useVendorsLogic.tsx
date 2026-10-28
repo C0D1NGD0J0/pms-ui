@@ -108,7 +108,7 @@ export function useVendorsLogic(cuid: string) {
       isPrimaryVendor: false,
     });
     try {
-      await reconnectVendorMutation.mutateAsync();
+      await reconnectVendorMutation.mutateAsync(vendor.uid);
       setSelectedVendor(null);
     } catch {}
   };
@@ -155,6 +155,7 @@ export function useVendorsLogic(cuid: string) {
     vendorWarnings,
     selectedVendor,
     removeVendorMutation,
+    isReconnectingVendor: reconnectVendorMutation.isPending ?? false,
     handleEditVendor,
     handleViewVendorDetails,
     handleDeactivateVendor,

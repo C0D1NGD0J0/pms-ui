@@ -10,7 +10,8 @@ export interface UserMutationsConfig<
   // Optional so a hook only wires the operation it exposes (each may need a different id)
   updateFn?: (data: TUpdateData) => Promise<unknown>;
   removeFn?: () => Promise<TRemoveResponse>;
-  reconnectFn?: () => Promise<unknown>;
+  /** Takes the user to reconnect when known at click time (see mutate(targetUid)) */
+  reconnectFn?: (targetUid?: string) => Promise<unknown>;
   invalidateOnUpdate: QueryKey[];
   invalidateOnRemove: QueryKey[];
   invalidateOnReconnect?: QueryKey[];
@@ -96,8 +97,12 @@ export function useUserMutations<
   // When no reconnectFn is provided the mutationFn resolves immediately and
   // the mutation result is excluded from the returned object.
   const reconnectMutation = useMutation({
-    mutationFn: () =>
-      reconnectFn ? reconnectFn() : Promise.resolve(undefined),
+    // Pass the uid to mutate() when the row is picked in the same click — a uid captured at
+    // render time is still the previous selection then
+    mutationFn: (targetUid: string | void) =>
+      reconnectFn
+        ? reconnectFn(targetUid || undefined)
+        : Promise.resolve(undefined),
     onSuccess: () => {
       if (!reconnectFn) return;
       message.success(`${entityLabel} reconnected successfully!`);

@@ -24,6 +24,8 @@ interface VendorTableViewProps {
   totalCount: number;
   permissions: ReturnType<typeof useUnifiedPermissions>;
   emptyText?: string | ReactNode;
+  isReconnecting?: boolean;
+  reconnectingUid?: string;
 }
 
 export const VendorTableView: React.FC<VendorTableViewProps> = ({
@@ -42,6 +44,8 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
   totalCount,
   permissions,
   emptyText,
+  isReconnecting = false,
+  reconnectingUid,
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
@@ -117,40 +121,48 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
     {
       title: "Actions",
       dataIndex: "actions",
-      render: (_, record) => (
-        <div className="table-actions vendor-actions">
-          <Button
-            className="btn-sm btn-default"
-            onClick={() => onViewDetails(record)}
-            title="View vendor details"
-            label="View"
-          />
-          {permissions.isAdmin && record.isConnected && (
+      render: (_, record) => {
+        const isReconnectingThis =
+          isReconnecting && reconnectingUid === record.uid;
+
+        return (
+          <div className="table-actions vendor-actions">
             <Button
-              className="btn-sm btn-primary"
-              onClick={() => onEdit(record)}
-              title="Edit vendor information"
-              label="Edit"
+              className="btn-sm btn-default"
+              onClick={() => onViewDetails(record)}
+              title="View vendor details"
+              label="View"
+              disabled={isReconnectingThis}
             />
-          )}
-          {permissions.canRemoveUser() &&
-            (record.isConnected ? (
+            {permissions.isAdmin && record.isConnected && (
               <Button
-                label="Remove"
-                className="btn-sm btn-danger"
-                onClick={() => onDeactivate(record)}
-                title="Remove vendor (disconnect)"
+                className="btn-sm btn-primary"
+                onClick={() => onEdit(record)}
+                title="Edit vendor information"
+                label="Edit"
               />
-            ) : (
-              <Button
-                label="Reconnect"
-                className="btn-sm btn-success"
-                onClick={() => onReconnect(record)}
-                title="Reconnect vendor"
-              />
-            ))}
-        </div>
-      ),
+            )}
+            {permissions.canRemoveUser() &&
+              (record.isConnected ? (
+                <Button
+                  label="Remove"
+                  className="btn-sm btn-danger"
+                  onClick={() => onDeactivate(record)}
+                  title="Remove vendor (disconnect)"
+                />
+              ) : (
+                <Button
+                  label="Reconnect"
+                  className="btn-sm btn-success"
+                  onClick={() => onReconnect(record)}
+                  title="Reconnect vendor"
+                  loading={isReconnectingThis}
+                  disabled={isReconnecting}
+                />
+              ))}
+          </div>
+        );
+      },
     },
   ];
 

@@ -106,7 +106,8 @@ export const useRemoveVendor = (cuid: string, uid: string) => {
 export const useReconnectVendor = (cuid: string, uid: string) => {
   const { reconnectUser, isReconnecting } = useUserMutations({
     entityLabel: "Vendor",
-    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    reconnectFn: (targetUid?: string) =>
+      userService.reconnectUser(cuid, targetUid || uid),
     invalidateOnUpdate: [],
     invalidateOnRemove: [],
     invalidateOnReconnect: [

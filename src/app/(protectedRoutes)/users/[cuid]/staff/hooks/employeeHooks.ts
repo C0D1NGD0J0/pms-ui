@@ -101,7 +101,8 @@ export const useReconnectEmployee = (cuid: string, uid: string) => {
     entityLabel: "Employee",
     updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
     removeFn: () => userService.removeUser(cuid, uid),
-    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    reconnectFn: (targetUid?: string) =>
+      userService.reconnectUser(cuid, targetUid || uid),
     invalidateOnUpdate: [],
     invalidateOnRemove: [],
     invalidateOnReconnect: [

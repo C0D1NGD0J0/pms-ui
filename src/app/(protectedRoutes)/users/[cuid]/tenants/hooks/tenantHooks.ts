@@ -77,7 +77,8 @@ export const useReconnectTenant = (cuid: string, uid: string) => {
     entityLabel: "Tenant",
     updateFn: (data: any) => userService.updateTenant(cuid, uid, data),
     removeFn: () => userService.removeUser(cuid, uid),
-    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    reconnectFn: (targetUid?: string) =>
+      userService.reconnectUser(cuid, targetUid || uid),
     invalidateOnUpdate: [],
     invalidateOnRemove: [],
     invalidateOnReconnect: [

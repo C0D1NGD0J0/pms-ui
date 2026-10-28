@@ -30,6 +30,7 @@ function VendorsPage({ params }: VendorsPageProps) {
       vendorWarnings={logic.vendorWarnings}
       selectedVendor={logic.selectedVendor}
       removeVendorMutation={logic.removeVendorMutation}
+      isReconnectingVendor={logic.isReconnectingVendor}
       onEditVendor={logic.handleEditVendor}
       onViewVendorDetails={logic.handleViewVendorDetails}
       onDeactivateVendor={logic.handleDeactivateVendor}

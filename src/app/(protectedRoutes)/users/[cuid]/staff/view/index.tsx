@@ -38,6 +38,7 @@ interface StaffViewProps {
   showDeactivateModal: boolean;
   selectedEmployee: { uid: string; name: string } | null;
   removeEmployeeMutation: { isPending: boolean };
+  isReconnectingEmployee: boolean;
   onEditEmployee: (employee: FilteredUserTableData) => void;
   onViewEmployeeDetails: (employee: FilteredUserTableData) => void;
   onDeactivateEmployee: (employee: FilteredUserTableData) => void;
@@ -68,6 +69,7 @@ export function StaffView({
   showDeactivateModal,
   selectedEmployee,
   removeEmployeeMutation,
+  isReconnectingEmployee,
   onEditEmployee,
   onViewEmployeeDetails,
   onDeactivateEmployee,
@@ -159,6 +161,8 @@ export function StaffView({
                 totalCount={totalCount}
                 permissions={permission}
                 emptyText={staffEmptyState}
+                isReconnecting={isReconnectingEmployee}
+                reconnectingUid={selectedEmployee?.uid}
               />
             </Panel>
           </PanelsWrapper>

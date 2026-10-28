@@ -104,6 +104,9 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
     );
   };
 
+  const isMemberActionPending =
+    updateMutation.isPending || toggleStatusMutation.isPending;
+
   const handleEditUser = (record: VendorUserData) => {
     setEditingMember(record);
   };
@@ -194,7 +197,7 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
                 className="btn-sm btn-outline"
                 onClick={() => handleEditUser(record)}
                 title="Edit team member information"
-                disabled={updateMutation.isPending}
+                disabled={isMemberActionPending}
               />
             )}
 
@@ -208,7 +211,7 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
                     ? "Deactivate team member"
                     : "Activate team member"
                 }
-                disabled={toggleStatusMutation.isPending}
+                disabled={isMemberActionPending}
               />
             )}
           </div>
