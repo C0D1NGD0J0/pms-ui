@@ -13,20 +13,27 @@ interface AcceptAssignmentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (p: AcceptAssignmentPayload) => void;
+  isSubmitting?: boolean;
 }
 
 export function SRAcceptAssignmentModal({
   isOpen,
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: AcceptAssignmentModalProps) {
   const [techName, setTechName] = useState("");
   const [techPhone, setTechPhone] = useState("");
   const [techEmail, setTechEmail] = useState("");
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
-      <Modal.Header title="Accept Assignment" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="medium" destroyOnHidden>
+      <Modal.Header title="Accept Assignment" onClose={handleClose} />
       <Modal.Content>
         <p className="mr-modal-info">
           Confirm you are accepting this assignment. Optionally name the
@@ -72,10 +79,16 @@ export function SRAcceptAssignmentModal({
         </fieldset>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Cancel" className="btn btn-outline" onClick={onClose} />
+        <Button
+          label="Cancel"
+          className="btn btn-outline"
+          onClick={handleClose}
+          disabled={isSubmitting}
+        />
         <Button
           label="Accept Assignment"
           className="btn btn-primary"
+          loading={isSubmitting}
           onClick={() => {
             onSubmit({
               action: "accept",

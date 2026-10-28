@@ -16,9 +16,14 @@ export function SRFinalizeCompletionModal({
   isLoading = false,
   hasNoInvoice,
 }: SRFinalizeCompletionModalProps) {
+  const handleClose = () => {
+    if (isLoading) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
-      <Modal.Header title="Finalize & Complete Request" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="medium" destroyOnHidden>
+      <Modal.Header title="Finalize & Complete Request" onClose={handleClose} />
       <Modal.Content>
         <p>Completing this request will:</p>
         <ul>
@@ -38,7 +43,7 @@ export function SRFinalizeCompletionModal({
         <Button
           label="Cancel"
           className="btn btn-outline"
-          onClick={onClose}
+          onClick={handleClose}
           disabled={isLoading}
         />
         <Button

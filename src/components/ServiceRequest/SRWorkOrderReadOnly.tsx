@@ -87,6 +87,7 @@ export function SRWorkOrderReadOnly({
                   onClick={handleClose}
                   title="Close"
                   type="button"
+                  disabled={isReviewing}
                 >
                   <Icon name="bx-x" />
                 </button>

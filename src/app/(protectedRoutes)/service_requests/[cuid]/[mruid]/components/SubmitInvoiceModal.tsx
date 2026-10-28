@@ -26,6 +26,7 @@ interface SubmitInvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (p: SubmitInvoicePayload) => void;
+  isSubmitting?: boolean;
   cuid: string;
   mruid: string;
   workOrder?: MRWorkOrder;
@@ -47,6 +48,7 @@ export function SubmitInvoiceModal({
   isOpen,
   onClose,
   onSubmit,
+  isSubmitting = false,
   cuid,
   mruid,
   workOrder,
@@ -303,13 +305,15 @@ export function SubmitInvoiceModal({
           className="btn btn-outline"
           onClick={handleClose}
           type="button"
+          disabled={isSubmitting}
         />
         <Button
           label="Submit Invoice"
           className="btn btn-primary"
           type="submit"
           formId="submit-invoice-form"
-          disabled={blocked}
+          disabled={blocked || isScanning}
+          loading={isSubmitting}
         />
       </Modal.Footer>
     </Modal>

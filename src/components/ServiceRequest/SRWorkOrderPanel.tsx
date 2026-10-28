@@ -223,6 +223,7 @@ export function SRWorkOrderPanel({
                       className="btn btn-outline btn-sm"
                       type="button"
                       onClick={resetScan}
+                      disabled={isSubmitting}
                     />
                   </div>
                   <div className="mr-ai-scan-preview__body">
@@ -289,6 +290,7 @@ export function SRWorkOrderPanel({
                     fileType="document"
                     onChange={handleScanDocument}
                     instructionText="JPG, PNG, WEBP or PDF"
+                    disabled={isSubmitting}
                   />
                   <p className="mr-ai-disclosure">
                     <Icon name="bx-info-circle" />
@@ -526,14 +528,14 @@ export function SRWorkOrderPanel({
                   label="Cancel"
                   className="btn btn-default"
                   onClick={() => setShowForm(false)}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isScanning}
                 />
               )}
               <Button
                 label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
                 className="btn btn-primary"
                 icon={<Icon name="bx-check" />}
-                disabled={!isSubmittable || isSubmitting}
+                disabled={!isSubmittable || isSubmitting || isScanning}
                 loading={isSubmitting}
                 onClick={handleSubmit}
               />

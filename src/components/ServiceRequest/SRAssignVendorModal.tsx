@@ -16,6 +16,7 @@ interface AssignVendorModalProps {
   vendorOptions: { value: string; label: string }[];
   onClose: () => void;
   onSubmit: (p: AssignVendorPayload) => void;
+  isSubmitting?: boolean;
 }
 
 export function SRAssignVendorModal({
@@ -24,14 +25,20 @@ export function SRAssignVendorModal({
   vendorOptions,
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: AssignVendorModalProps) {
   const [vendorId, setVendorId] = useState(currentVendorId ?? "");
   const [scheduledDate, setScheduledDate] = useState<string | null>(null);
   const [estimatedCost, setEstimatedCost] = useState("");
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
-      <Modal.Header title="Assign Vendor" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="medium" destroyOnHidden>
+      <Modal.Header title="Assign Vendor" onClose={handleClose} />
       <Modal.Content>
         <FormField>
           <FormLabel htmlFor="av-vendor" label="Vendor" required />
@@ -67,11 +74,17 @@ export function SRAssignVendorModal({
         </FormField>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Cancel" className="btn btn-outline" onClick={onClose} />
+        <Button
+          label="Cancel"
+          className="btn btn-outline"
+          onClick={handleClose}
+          disabled={isSubmitting}
+        />
         <Button
           label="Assign"
           className="btn btn-primary"
           disabled={!vendorId}
+          loading={isSubmitting}
           onClick={() => {
             if (!vendorId) return;
             onSubmit({

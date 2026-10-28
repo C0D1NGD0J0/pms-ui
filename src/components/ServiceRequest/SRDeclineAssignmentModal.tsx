@@ -12,18 +12,25 @@ interface DeclineAssignmentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (p: DeclineAssignmentPayload) => void;
+  isSubmitting?: boolean;
 }
 
 export function SRDeclineAssignmentModal({
   isOpen,
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: DeclineAssignmentModalProps) {
   const [reason, setReason] = useState("");
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
-      <Modal.Header title="Decline Assignment" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="small" destroyOnHidden>
+      <Modal.Header title="Decline Assignment" onClose={handleClose} />
       <Modal.Content>
         <p className="mr-modal-warning">
           Are you sure you want to decline this assignment? The request will
@@ -45,11 +52,13 @@ export function SRDeclineAssignmentModal({
         <Button
           label="Keep Assignment"
           className="btn btn-outline"
-          onClick={onClose}
+          onClick={handleClose}
+          disabled={isSubmitting}
         />
         <Button
           label="Decline Assignment"
           className="btn btn-danger"
+          loading={isSubmitting}
           onClick={() => {
             onSubmit({ reason: reason.trim() || undefined });
             setReason("");
