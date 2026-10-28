@@ -141,6 +141,7 @@ export function ExpenseDetailView({
                 label="Back"
                 className="btn btn-default"
                 onClick={handleBack}
+                disabled={isDeleting}
                 icon={<Icon name="bx-arrow-back" />}
               />
               {hasReceipt && (
@@ -148,6 +149,7 @@ export function ExpenseDetailView({
                   label="View Receipt"
                   className="btn btn-default"
                   onClick={handleViewReceipt}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-file" />}
                 />
               )}
@@ -156,6 +158,7 @@ export function ExpenseDetailView({
                   label={hasReceipt ? "Replace Receipt" : "Attach Receipt"}
                   className="btn btn-default"
                   onClick={() => setShowReceiptModal(true)}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-paperclip" />}
                 />
               )}
@@ -164,6 +167,7 @@ export function ExpenseDetailView({
                   label="Edit"
                   className="btn btn-primary"
                   onClick={() => setShowEditModal(true)}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-edit" />}
                 />
               )}
@@ -172,6 +176,7 @@ export function ExpenseDetailView({
                   label="Delete"
                   className="btn btn-danger"
                   onClick={() => setShowDeleteConfirm(true)}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-trash" />}
                 />
               )}

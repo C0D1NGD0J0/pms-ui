@@ -88,6 +88,8 @@ interface LeaseDetailViewProps {
   isManualActivationLoading: boolean;
   isTerminateLoading: boolean;
   isCancelSignatureLoading: boolean;
+  isApproveLoading: boolean;
+  isRejectLoading: boolean;
   offboardingStatus:
     | import("@interfaces/offboarding.interface").OffboardingStatus
     | null;
@@ -152,6 +154,8 @@ export function LeaseDetailView({
   isManualActivationLoading,
   isTerminateLoading,
   isCancelSignatureLoading,
+  isApproveLoading,
+  isRejectLoading,
   offboardingStatus,
   handleApproveVacateRequest,
   handleRejectVacateRequest,
@@ -612,7 +616,7 @@ export function LeaseDetailView({
           onCancel={closeChangesModal}
           onApprove={handleApproveChanges}
           onReject={handleRejectChanges}
-          isLoading={false}
+          isLoading={isApproveLoading || isRejectLoading}
         />
       )}
 

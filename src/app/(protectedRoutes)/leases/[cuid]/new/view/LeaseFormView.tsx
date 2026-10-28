@@ -69,6 +69,7 @@ export function LeaseFormView({
               label={tc("back")}
               className="btn btn-outline"
               onClick={handleCancel}
+              disabled={isSubmitting}
               icon={<Icon name="bx-arrow-back" />}
             />
           }
@@ -85,6 +86,7 @@ export function LeaseFormView({
               label="Start Fresh"
               className="btn btn-sm btn-primary"
               onClick={() => (window.location.href = `/leases/${cuid}/new`)}
+              disabled={isSubmitting}
             />
           </div>
         )}
@@ -113,34 +115,33 @@ export function LeaseFormView({
             showPreviewDrawer={false}
           />
 
-          {!isSubmitting && !isFormValid && (
-            <FormIssuesSummary
-              issues={incompleteSections}
-              onGoToSection={handleGoToSection}
-              action="create this lease"
-            />
-          )}
-
           <div className="form-actions">
             <Button
               className="btn btn-outline"
               label={tc("cancel")}
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
+              disabled={isSubmitting}
             />
-            <Button
-              className="btn btn-primary"
-              label={isSubmitting ? "Creating..." : t("createNewLease")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
-                  }
-                ></i>
-              }
-              onClick={handleCreateLease}
-              disabled={isSubmitting || !isFormValid}
-            />
+            <FormIssuesSummary
+              issues={isSubmitting || isFormValid ? [] : incompleteSections}
+              onGoToSection={handleGoToSection}
+              action="create this lease"
+            >
+              <Button
+                className="btn btn-primary"
+                label={isSubmitting ? "Creating..." : t("createNewLease")}
+                icon={
+                  <i
+                    className={
+                      isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
+                    }
+                  ></i>
+                }
+                onClick={handleCreateLease}
+                disabled={isSubmitting || !isFormValid}
+              />
+            </FormIssuesSummary>
           </div>
         </div>
 
@@ -174,6 +175,7 @@ export function LeaseFormView({
               className="btn btn-outline"
               label="Go Back"
               onClick={() => setShowAutoRenewalWarning(false)}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"
@@ -214,6 +216,7 @@ export function LeaseFormView({
               className="btn btn-outline"
               label="Go Back"
               onClick={() => setShowCoTenantWarning(false)}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"

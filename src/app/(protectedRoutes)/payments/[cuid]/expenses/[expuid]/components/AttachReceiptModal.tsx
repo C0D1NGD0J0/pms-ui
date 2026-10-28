@@ -54,7 +54,12 @@ export const AttachReceiptModal: React.FC<AttachReceiptModalProps> = ({
         </div>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Cancel" className="btn-outline" onClick={onClose} />
+        <Button
+          label="Cancel"
+          className="btn-outline"
+          onClick={onClose}
+          disabled={isUploading}
+        />
         <Button
           label={isUploading ? "Uploading..." : "Upload Receipt"}
           className="btn-primary"

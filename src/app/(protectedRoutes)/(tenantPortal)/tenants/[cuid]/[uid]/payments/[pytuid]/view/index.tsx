@@ -99,6 +99,8 @@ export function TenantPaymentDetailView({
 }: TenantPaymentDetailViewProps) {
   const t = useTranslations("tenantPortal.payments");
   const timelineItems = payment ? buildPaymentTimeline(payment) : [];
+  const isPaymentInFlight = isPaying || isRedirecting;
+  const isMutating = isPaymentInFlight || isDownloadingReceipt;
 
   if (isLoading) {
     return <Loading size="regular" description={t("processing")} />;
@@ -176,7 +178,7 @@ export function TenantPaymentDetailView({
                     className={`btn ${isRetry ? "btn-warning" : "btn-primary"}`}
                     type="button"
                     onClick={handlePay}
-                    disabled={!onlinePaymentsEnabled || isPaying}
+                    disabled={!onlinePaymentsEnabled || isMutating}
                     loading={isPaying}
                     icon={<Icon name="bx-credit-card" />}
                   />
@@ -188,7 +190,7 @@ export function TenantPaymentDetailView({
               className="btn btn-outline"
               onClick={handleDownloadReceipt}
               icon={<Icon name="bx-download" />}
-              disabled={!canDownloadReceipt}
+              disabled={!canDownloadReceipt || isPaymentInFlight}
               loading={isDownloadingReceipt}
             />
             <Button
@@ -196,6 +198,7 @@ export function TenantPaymentDetailView({
               className="btn btn-default"
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
+              disabled={isMutating}
             />
           </div>
         }

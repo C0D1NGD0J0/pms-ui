@@ -166,6 +166,12 @@ export function PaymentDetailView({
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
   const timelineItems = payment ? buildPaymentTimeline(payment) : [];
+  const isMutating =
+    isCancelling ||
+    isRefunding ||
+    isReleasingDeposit ||
+    isReviewing ||
+    isPayingVendor;
 
   if (!permission.canViewPayments()) {
     return (
@@ -236,7 +242,7 @@ export function PaymentDetailView({
                   className="btn btn-warning"
                   onClick={() => setShowRefundForm(true)}
                   icon={<Icon name="bx-revision" />}
-                  disabled={isRefunding}
+                  disabled={isMutating}
                 />
               )}
               {canReleaseDeposit && !showReleaseForm && !showCancelConfirm && (
@@ -245,7 +251,7 @@ export function PaymentDetailView({
                   className="btn btn-warning"
                   onClick={() => setShowReleaseForm(true)}
                   icon={<Icon name="bx-export" />}
-                  disabled={isReleasingDeposit}
+                  disabled={isMutating}
                 />
               )}
               {canReview && !showReviewForm && !showCancelConfirm && (
@@ -254,7 +260,7 @@ export function PaymentDetailView({
                   className="btn btn-primary"
                   onClick={() => setShowReviewForm(true)}
                   icon={<Icon name="bx-check-shield" />}
-                  disabled={isReviewing}
+                  disabled={isMutating}
                 />
               )}
               {canCancel && !showCancelConfirm && !showRefundForm && (
@@ -267,7 +273,7 @@ export function PaymentDetailView({
                   className="btn btn-danger"
                   onClick={() => setShowCancelConfirm(true)}
                   icon={<Icon name="bx-x-circle" />}
-                  disabled={isCancelling}
+                  disabled={isMutating}
                 />
               )}
               {showCancelConfirm && !isVoidingManualPayment && (
@@ -295,13 +301,14 @@ export function PaymentDetailView({
                 className="btn btn-primary"
                 onClick={handleDownloadReceipt}
                 icon={<Icon name="bx-download" />}
-                disabled={!canDownloadReceipt}
+                disabled={!canDownloadReceipt || isMutating}
               />
               <Button
                 label={t("backToPayments")}
                 className="btn btn-default"
                 onClick={handleBack}
                 icon={<Icon name="bx-arrow-back" />}
+                disabled={isMutating}
               />
             </div>
           }
@@ -1047,7 +1054,7 @@ export function PaymentDetailView({
                           className="btn btn-primary"
                           onClick={() => setShowPayVendorModal(true)}
                           icon={<Icon name="bx-transfer" />}
-                          disabled={isPayingVendor}
+                          disabled={isMutating}
                         />
                       </div>
                     )}

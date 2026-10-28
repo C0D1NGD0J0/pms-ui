@@ -88,6 +88,7 @@ export function LeaseEditView({
   const tc = useTranslations("common.actions");
   const { hasFeature } = useEntitlements();
   const canUseESignature = hasFeature("eSignature");
+  const isMutating = isSubmitting || isSignatureRequestLoading;
 
   const isReadOnlyStatus =
     leaseStatus &&
@@ -141,6 +142,7 @@ export function LeaseEditView({
               label={tc("back")}
               className="btn btn-outline"
               onClick={handleCancel}
+              disabled={isMutating}
               icon={<Icon name="bx-arrow-back" />}
             />
           }
@@ -260,6 +262,7 @@ export function LeaseEditView({
                         label="Refresh Preview"
                         icon={<Icon name="bx-refresh" />}
                         onClick={handlePreviewClick}
+                        disabled={isMutating}
                       />
                     </div>
                     <DocumentPreview
@@ -281,7 +284,7 @@ export function LeaseEditView({
                   label="Update Lease"
                   icon={<Icon name="bx-check" />}
                   onClick={handleUpdateLease}
-                  disabled={isSubmitting || !isFormValid}
+                  disabled={isMutating || !isFormValid}
                 />
               ) : null
             }
@@ -292,21 +295,13 @@ export function LeaseEditView({
             }}
           />
 
-          {/* Read-only leases already have a banner explaining why */}
-          {!isSubmitting && !isFormValid && !isReadOnlyStatus && (
-            <FormIssuesSummary
-              issues={incompleteSections}
-              onGoToSection={handleGoToSection}
-              action="save these changes"
-            />
-          )}
-
           <div className="form-actions">
             <Button
               className="btn btn-outline"
               label={tc("cancel")}
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
+              disabled={isMutating}
             />
             {canUseESignature && (
               <Button
@@ -326,22 +321,33 @@ export function LeaseEditView({
                   ></i>
                 }
                 onClick={() => setShowSignatureModal(true)}
-                disabled={isSignatureRequestLoading || !isFormValid}
+                disabled={isMutating || !isFormValid}
               />
             )}
-            <Button
-              className="btn btn-primary"
-              label={isSubmitting ? "Updating..." : t("editLease")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
-                  }
-                ></i>
+            {/* Read-only leases already have a banner explaining why */}
+            <FormIssuesSummary
+              issues={
+                isMutating || isFormValid || isReadOnlyStatus
+                  ? []
+                  : incompleteSections
               }
-              onClick={handleUpdateLease}
-              disabled={isSubmitting || !isFormValid || !!isReadOnlyStatus}
-            />
+              onGoToSection={handleGoToSection}
+              action="save these changes"
+            >
+              <Button
+                className="btn btn-primary"
+                label={isSubmitting ? "Updating..." : t("editLease")}
+                icon={
+                  <i
+                    className={
+                      isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
+                    }
+                  ></i>
+                }
+                onClick={handleUpdateLease}
+                disabled={isMutating || !isFormValid || !!isReadOnlyStatus}
+              />
+            </FormIssuesSummary>
           </div>
         </div>
 
@@ -375,6 +381,7 @@ export function LeaseEditView({
               className="btn btn-outline"
               label="Go Back"
               onClick={() => setShowCoTenantWarning(false)}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"
@@ -420,6 +427,7 @@ export function LeaseEditView({
               className="btn btn-outline"
               label="Cancel"
               onClick={() => setShowPropertyChangeWarning(false)}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"

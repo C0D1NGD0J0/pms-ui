@@ -62,6 +62,7 @@ interface TenantPaymentsViewProps {
   handleAddCard: () => void;
   handleRemoveMethod: () => void;
   isUpdatingMethod: boolean;
+  isRemoving: boolean;
   pmName?: string;
   gracePeriodDays: number;
 }
@@ -92,6 +93,7 @@ export function TenantPaymentsView({
   handleAddCard,
   handleRemoveMethod,
   isUpdatingMethod,
+  isRemoving,
   pmName,
   gracePeriodDays,
 }: TenantPaymentsViewProps) {
@@ -344,7 +346,7 @@ export function TenantPaymentsView({
           onUpdate={handleUpdateMethod}
           onAddCard={handleAddCard}
           onRemove={handleRemoveMethod}
-          isUpdating={isUpdatingMethod}
+          isUpdating={isUpdatingMethod || isRemoving}
           onlinePaymentsEnabled={onlinePaymentsEnabled}
         />
 
