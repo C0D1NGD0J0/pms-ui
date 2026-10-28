@@ -2,7 +2,7 @@
 
 import { useForm } from "@mantine/form";
 import React, { ChangeEvent, useEffect } from "react";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import {
   EditTeamMemberFormValues,
   editTeamMemberSchema,
@@ -43,7 +43,7 @@ export const EditTeamMemberModal: React.FC<EditTeamMemberModalProps> = ({
   isLoading = false,
 }) => {
   const form = useForm<EditTeamMemberFormValues>({
-    validate: zodResolver(editTeamMemberSchema),
+    validate: zod4Resolver(editTeamMemberSchema),
     initialValues: {
       firstName: "",
       lastName: "",

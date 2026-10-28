@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "@mantine/form";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
@@ -49,7 +49,7 @@ export function useWorkOrderForm(
 
   const form = useForm({
     initialValues,
-    validate: zodResolver(workOrderSchema),
+    validate: zod4Resolver(workOrderSchema),
     validateInputOnBlur: true,
   });
 

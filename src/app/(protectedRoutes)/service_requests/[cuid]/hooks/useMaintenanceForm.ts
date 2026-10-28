@@ -1,7 +1,7 @@
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
 import { propertyService } from "@services/property";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
@@ -33,7 +33,7 @@ export function useMaintenanceForm(cuid: string) {
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,
     validateInputOnBlur: true,
-    validate: zodResolver(maintenanceCreateSchema),
+    validate: zod4Resolver(maintenanceCreateSchema),
   });
 
   const selectedPropertyId = form.values.propertyId;

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "@mantine/form";
 import { useLineItems } from "@hooks/useLineItems";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { maintenanceService } from "@services/maintenance";
 import { centsToDollarAmount } from "@utils/currencyMapper";
@@ -19,7 +19,7 @@ export function useInvoiceForm(cuid: string, mruid: string) {
 
   const form = useForm<InvoiceSubmitFormValues>({
     initialValues: { ...defaultInvoiceSubmitValues },
-    validate: zodResolver(invoiceSubmitSchema),
+    validate: zod4Resolver(invoiceSubmitSchema),
     validateInputOnBlur: true,
   });
 

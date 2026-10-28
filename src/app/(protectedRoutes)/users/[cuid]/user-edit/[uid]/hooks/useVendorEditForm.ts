@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -105,7 +105,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     initialValues: defaultVendorEditValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(vendorEditSchema),
+    validate: zod4Resolver(vendorEditSchema),
   });
 
   useEffect(() => {

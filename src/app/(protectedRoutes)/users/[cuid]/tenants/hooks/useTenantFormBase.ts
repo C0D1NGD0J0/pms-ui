@@ -1,7 +1,7 @@
 import { useForm } from "@mantine/form";
 import { getFormIssues } from "@utils/formIssues";
 import { useCallback, useState, useMemo } from "react";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import type { FormIssue } from "@components/FormIssuesSummary";
 import {
   defaultTenantFormValues,
@@ -44,13 +44,13 @@ export function useTenantFormBase({
     initialValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(tenantFormSchema),
+    validate: zod4Resolver(tenantFormSchema),
   });
 
   // The rules Save checks (tenantForm.isValid), run quietly and grouped by tab —
   // for the "needs attention" summary
   const validationErrors = useMemo(
-    () => zodResolver(tenantFormSchema)(tenantForm.values),
+    () => zod4Resolver(tenantFormSchema)(tenantForm.values),
     [tenantForm.values]
   );
   const getSectionIssues = useCallback(

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { isUnlimited } from "@utils/planLimits";
 import { useQuery } from "@tanstack/react-query";
 import { propertyService } from "@services/property";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import type { IReportMeta } from "@interfaces/report.interface";
 import { SELECTABLE_SECTIONS } from "@interfaces/report.interface";
 import {
@@ -52,7 +52,7 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
   const [emailInputStr, setEmailInputStr] = useState("");
 
   const form = useForm<GenerateReportFormValues>({
-    validate: zodResolver(generateReportSchema),
+    validate: zod4Resolver(generateReportSchema),
     initialValues: { ...defaultGenerateReportValues },
     validateInputOnBlur: true,
   });

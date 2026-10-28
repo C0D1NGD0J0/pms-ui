@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { getApiErrorMessage } from "@utils/helpers";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -68,7 +68,7 @@ export function useUserProfileEditForm({
     initialValues: defaultProfileValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(employeeEditSchema.partial()),
+    validate: zod4Resolver(employeeEditSchema.partial()),
   });
 
   useEffect(() => {
