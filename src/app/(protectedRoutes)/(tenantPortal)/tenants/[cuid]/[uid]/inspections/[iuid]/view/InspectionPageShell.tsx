@@ -11,6 +11,7 @@ interface InspectionPageShellProps {
   subtitle: string;
   isMobile: boolean;
   handleBack: () => void;
+  isBackDisabled?: boolean;
   children: React.ReactNode;
 }
 
@@ -30,6 +31,7 @@ export function InspectionPageShell({
   subtitle,
   isMobile,
   handleBack,
+  isBackDisabled = false,
   children,
 }: InspectionPageShellProps) {
   const headerActions = (
@@ -38,6 +40,7 @@ export function InspectionPageShell({
       className="btn btn-outline"
       icon={<Icon name="bx-arrow-back" />}
       onClick={handleBack}
+      disabled={isBackDisabled}
     />
   );
 

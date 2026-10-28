@@ -217,5 +217,7 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     ...roomState,
     handleSaveDraft,
     handleSubmit,
+    isSavingDraft: saveDraftMutation.isPending,
+    isSubmitting: submitMutation.isPending,
   };
 }

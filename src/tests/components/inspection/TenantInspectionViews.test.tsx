@@ -225,11 +225,14 @@ const baseViewProps = {
   handleRemoveMedia: jest.fn(),
   handleSaveDraft: jest.fn(),
   handleSubmitMoveIn: jest.fn(),
+  isSavingDraft: false,
+  isSubmittingInspection: false,
   handleAddNote: jest.fn(),
   isAddingNote: false,
   disputeForm: mockDisputeForm,
   canSubmitResponse: true,
   handleSubmitResponse: jest.fn(),
+  isSubmittingResponse: false,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

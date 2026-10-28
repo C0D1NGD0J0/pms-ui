@@ -51,6 +51,8 @@ interface InspectionFormViewProps {
   handleNext: () => void;
   handleSaveDraft: () => void;
   handleSubmit: () => void;
+  isSavingDraft: boolean;
+  isSubmitting: boolean;
   setOverallCondition: (value: string) => void;
   setOverallNotes: (value: string) => void;
 }
@@ -84,6 +86,8 @@ export function InspectionFormView({
   handleNext,
   handleSaveDraft,
   handleSubmit,
+  isSavingDraft,
+  isSubmitting,
   setOverallCondition,
   setOverallNotes,
 }: InspectionFormViewProps) {
@@ -126,6 +130,8 @@ export function InspectionFormView({
           handlePrev={handlePrev}
           handleNext={handleNext}
           handleSubmit={handleSubmit}
+          isSavingDraft={isSavingDraft}
+          isSubmitting={isSubmitting}
           setOverallCondition={setOverallCondition}
           setOverallNotes={setOverallNotes}
         />
@@ -157,6 +163,8 @@ export function InspectionFormView({
         handleNext={handleNext}
         handleSaveDraft={handleSaveDraft}
         handleSubmit={handleSubmit}
+        isSavingDraft={isSavingDraft}
+        isSubmitting={isSubmitting}
         setOverallCondition={setOverallCondition}
         setOverallNotes={setOverallNotes}
       />

@@ -77,6 +77,7 @@ interface InspectionListViewProps {
   handleOpenModal: () => void;
   handleCloseModal: () => void;
   handleSchedule: () => void;
+  isScheduling: boolean;
   setScheduleType: (value: string) => void;
   setScheduleLease: (value: string) => void;
   setScheduleDate: (value: string) => void;
@@ -123,6 +124,7 @@ export function InspectionListView({
   handleOpenModal,
   handleCloseModal,
   handleSchedule,
+  isScheduling,
   setScheduleType,
   setScheduleLease,
   setScheduleDate,
@@ -523,11 +525,13 @@ export function InspectionListView({
               label="Cancel"
               className="btn btn-secondary"
               onClick={handleCloseModal}
+              disabled={isScheduling}
             />
             <Button
               label="Schedule"
               className="btn btn-primary"
               onClick={handleSchedule}
+              loading={isScheduling}
             />
           </ModalFooter>
         </Modal>

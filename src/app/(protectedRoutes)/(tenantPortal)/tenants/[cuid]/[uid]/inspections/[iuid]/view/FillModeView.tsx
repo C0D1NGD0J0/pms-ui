@@ -55,6 +55,8 @@ interface FillModeViewProps {
   handleRemoveMedia: (mediaIndex: number) => void;
   handleSaveDraft: () => void;
   handleSubmitMoveIn: () => void;
+  isSavingDraft: boolean;
+  isSubmittingInspection: boolean;
   handleAddNote: (note: string, onSuccess?: () => void) => void;
   isAddingNote: boolean;
 }
@@ -87,6 +89,8 @@ export function FillModeView({
   handleRemoveMedia,
   handleSaveDraft,
   handleSubmitMoveIn,
+  isSavingDraft,
+  isSubmittingInspection,
   handleAddNote,
   isAddingNote,
 }: FillModeViewProps) {
@@ -96,6 +100,7 @@ export function FillModeView({
   const subtitle = `${typeLabel} \u00B7 ${getPropertyTitle(inspection)}, Unit ${getUnitNumber(inspection)}`;
 
   const overallConditionLabel = getOverallConditionLabel(overallCondition);
+  const isMutating = isSavingDraft || isSubmittingInspection;
 
   const notesExtraPill = {
     label: "Notes",
@@ -119,6 +124,7 @@ export function FillModeView({
       subtitle={subtitle}
       isMobile={isMobile}
       handleBack={handleBack}
+      isBackDisabled={isMutating}
     >
       {!bannerDismissed && (
         <Banner
@@ -191,6 +197,7 @@ export function FillModeView({
                 label="Prev"
                 className="btn btn-secondary"
                 onClick={handlePrev}
+                disabled={isMutating}
               />
             ) : (
               <span />
@@ -200,13 +207,15 @@ export function FillModeView({
                 label="Next"
                 className="btn btn-primary"
                 onClick={handleNext}
+                disabled={isMutating}
               />
             ) : (
               <Button
                 label="Submit"
                 className="btn btn-primary"
                 onClick={handleSubmitMoveIn}
-                disabled={!canSubmit}
+                disabled={!canSubmit || isMutating}
+                loading={isSubmittingInspection}
               />
             )}
           </div>
@@ -257,12 +266,15 @@ export function FillModeView({
                   label="Save Draft"
                   className="btn btn-secondary"
                   onClick={handleSaveDraft}
+                  disabled={isMutating}
+                  loading={isSavingDraft}
                 />
                 <Button
                   label="Submit Inspection"
                   className="btn btn-primary"
                   onClick={handleSubmitMoveIn}
-                  disabled={!canSubmit}
+                  disabled={!canSubmit || isMutating}
+                  loading={isSubmittingInspection}
                 />
               </div>
             </div>

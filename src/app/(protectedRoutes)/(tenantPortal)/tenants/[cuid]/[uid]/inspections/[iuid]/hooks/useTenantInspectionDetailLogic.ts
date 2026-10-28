@@ -343,6 +343,8 @@ export function useTenantInspectionDetailLogic({
     handleRemoveMedia: roomState.handleRemoveMedia,
     handleSaveDraft,
     handleSubmitMoveIn,
+    isSavingDraft: saveDraftMutation.isPending,
+    isSubmittingInspection: submitMutation.isPending,
 
     // Notes
     handleAddNote,
@@ -352,5 +354,7 @@ export function useTenantInspectionDetailLogic({
     disputeForm,
     canSubmitResponse,
     handleSubmitResponse,
+    isSubmittingResponse:
+      acknowledgeMutation.isPending || disputeMutation.isPending,
   };
 }
