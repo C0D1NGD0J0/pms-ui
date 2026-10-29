@@ -143,6 +143,8 @@ export function LeaseFormView({
               />
             </FormIssuesSummary>
           </div>
+
+          <p className="form-legal-disclaimer">{t("legalDisclaimer")}</p>
         </div>
 
         <Modal

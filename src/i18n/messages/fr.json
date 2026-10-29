@@ -32,6 +32,11 @@
     "metaKeywords": "PropertyDesk, gestion immobilière, propriétaire, locataire, gestion locative"
   },
   "common": {
+    "legal": {
+      "nonDiscrimination": "Nous soutenons un accès égal et équitable au logement pour tous les candidats et résidents.",
+      "terms": "Conditions d'utilisation",
+      "privacy": "Politique de confidentialité"
+    },
     "actions": {
       "save": "Enregistrer",
       "cancel": "Annuler",
@@ -837,6 +842,7 @@
     }
   },
   "leases": {
+    "legalDisclaimer": "Ce logiciel fournit des outils pour gérer des propriétés. Vous êtes responsable du respect de toutes les lois applicables. Ceci ne constitue pas un avis juridique — consultez un avocat agréé dans votre juridiction.",
     "pageTitle": "Baux",
     "newLease": "Nouveau bail",
     "editLease": "Modifier le bail",

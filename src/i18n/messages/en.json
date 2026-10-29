@@ -32,6 +32,11 @@
     "metaKeywords": "PropertyDesk, property management, landlord, tenant, rental management"
   },
   "common": {
+    "legal": {
+      "nonDiscrimination": "We support equal and fair access to housing for all applicants and residents.",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    },
     "actions": {
       "save": "Save",
       "cancel": "Cancel",
@@ -1050,6 +1055,7 @@
     }
   },
   "leases": {
+    "legalDisclaimer": "This software provides tools to manage properties. You are responsible for compliance with all applicable laws. This is not legal advice — consult a licensed attorney in your jurisdiction.",
     "pageTitle": "Leases",
     "newLease": "New Lease",
     "editLease": "Edit Lease",

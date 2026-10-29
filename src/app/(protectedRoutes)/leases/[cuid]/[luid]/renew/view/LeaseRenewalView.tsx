@@ -298,6 +298,8 @@ export function LeaseRenewalView({
               />
             </div>
           )}
+
+          <p className="form-legal-disclaimer">{t("legalDisclaimer")}</p>
         </div>
       </div>
 
