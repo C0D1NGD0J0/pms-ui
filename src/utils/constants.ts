@@ -610,6 +610,15 @@ export const LEASE_QUERY_KEYS = {
     "/getPendingVacateRequests",
     cuid,
   ],
+  getPendingRenewalRequests: (cuid: string) => [
+    "/getPendingRenewalRequests",
+    cuid,
+  ],
+  getLeasePayments: (cuid: string, luid: string) => [
+    "lease-payments",
+    cuid,
+    luid,
+  ],
   getActiveOffboardings: (cuid: string) => ["/getActiveOffboardings", cuid],
   getOffboardingStatus: (cuid: string, luid: string) => [
     "/getOffboardingStatus",
@@ -913,6 +922,7 @@ export const LEASE_STATUS = {
   ACTIVE: "active",
   GRACE_PERIOD: "grace_period",
   PENDING_SIGNATURE: "pending_signature",
+  READY_FOR_SIGNATURE: "ready_for_signature",
   TERMINATED: "terminated",
   EXPIRED: "expired",
   CANCELLED: "cancelled",
@@ -998,6 +1008,9 @@ export const INVITATION_STATUS = {
   REVOKED: "revoked",
   EXPIRED: "expired",
 } as const;
+
+// How long an invitation link stays valid; matches the API (invitationDAO, resend extension)
+export const INVITATION_VALIDITY_MS = 24 * 60 * 60 * 1000;
 
 // ─── Role / permission constants ──────────────────────────────────────────────
 

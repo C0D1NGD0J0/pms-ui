@@ -16,11 +16,19 @@ import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
 import { useGetLeaseStats, useGetAllLeases } from "../../hooks";
 
+/** One total per lease currency, each in its own symbol ("—" when there's no rent yet). */
+export const formatMonthlyRentTotals = (
+  totals: { currency: string; total: number }[] = []
+): string =>
+  totals
+    .filter((entry) => entry.total > 0)
+    .map((entry) => formatCurrency(entry.total, entry.currency))
+    .join(" + ") || "—";
+
 export function useLeasesListLogic() {
-  const { user, client } = useAuth();
+  const { user } = useAuth();
   const permissions = useUnifiedPermissions();
   const cuid = user?.client?.cuid || "";
-  const currency = (client as any)?.settings?.currency || "USD";
 
   const {
     leases,
@@ -91,7 +99,7 @@ export function useLeasesListLogic() {
       {
         id: "total-monthly-rent",
         title: "Total Monthly Rent",
-        value: formatCurrency(statsData.data?.totalMonthlyRent || 0, currency),
+        value: formatMonthlyRentTotals(statsData.data?.monthlyRentByCurrency),
         icon: <Icon name="bx-dollar-circle" />,
         color: "revenue" as const,
       },

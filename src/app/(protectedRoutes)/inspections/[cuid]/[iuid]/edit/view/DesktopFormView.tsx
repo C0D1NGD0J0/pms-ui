@@ -50,6 +50,8 @@ interface DesktopFormViewProps {
   handleNext: () => void;
   handleSaveDraft: () => void;
   handleSubmit: () => void;
+  isSavingDraft: boolean;
+  isSubmitting: boolean;
   setOverallCondition: (value: string) => void;
   setOverallNotes: (value: string) => void;
 }
@@ -78,6 +80,8 @@ export function DesktopFormView({
   handleNext,
   handleSaveDraft,
   handleSubmit,
+  isSavingDraft,
+  isSubmitting,
   setOverallCondition,
   setOverallNotes,
 }: DesktopFormViewProps) {
@@ -195,12 +199,15 @@ export function DesktopFormView({
                 label="Save Draft"
                 className="btn btn-secondary"
                 onClick={handleSaveDraft}
+                disabled={isSubmitting}
+                loading={isSavingDraft}
               />
               <Button
                 label="Submit Inspection"
                 className="btn btn-primary"
                 onClick={handleSubmit}
-                disabled={!canSubmit}
+                disabled={!canSubmit || isSavingDraft}
+                loading={isSubmitting}
               />
             </div>
           )}

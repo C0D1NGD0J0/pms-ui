@@ -7,6 +7,7 @@ import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import { DocumentPreview } from "@components/DocumentPreview/DocumentPreview";
 import { SendForSignatureModal } from "@leases/components/SendForSignatureModal";
 
@@ -21,6 +22,10 @@ interface LeaseEditViewProps {
   html: string;
   isLoadingPreview: boolean;
   isFormValid: boolean;
+  incompleteSections: FormIssue[];
+  openSectionId: string;
+  setOpenSectionId: (sectionId: string) => void;
+  handleGoToSection: (sectionId: string) => void;
   accordionItems: AccordionItem[];
   showCoTenantWarning: boolean;
   setShowCoTenantWarning: (show: boolean) => void;
@@ -51,6 +56,10 @@ export function LeaseEditView({
   html,
   isLoadingPreview,
   isFormValid,
+  incompleteSections,
+  openSectionId,
+  setOpenSectionId,
+  handleGoToSection,
   accordionItems,
   showCoTenantWarning,
   setShowCoTenantWarning,
@@ -79,6 +88,7 @@ export function LeaseEditView({
   const tc = useTranslations("common.actions");
   const { hasFeature } = useEntitlements();
   const canUseESignature = hasFeature("eSignature");
+  const isMutating = isSubmitting || isSignatureRequestLoading;
 
   const isReadOnlyStatus =
     leaseStatus &&
@@ -132,6 +142,7 @@ export function LeaseEditView({
               label={tc("back")}
               className="btn btn-outline"
               onClick={handleCancel}
+              disabled={isMutating}
               icon={<Icon name="bx-arrow-back" />}
             />
           }
@@ -209,9 +220,9 @@ export function LeaseEditView({
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
-            defaultActiveId="property"
+            defaultActiveId={openSectionId}
             ariaLabel="Edit lease form sections"
-            onChange={() => {}}
+            onChange={setOpenSectionId}
             showPreviewDrawer={isFormValid}
             previewTitle="Lease Review"
             renderPreview={() => {
@@ -251,6 +262,7 @@ export function LeaseEditView({
                         label="Refresh Preview"
                         icon={<Icon name="bx-refresh" />}
                         onClick={handlePreviewClick}
+                        disabled={isMutating}
                       />
                     </div>
                     <DocumentPreview
@@ -272,7 +284,7 @@ export function LeaseEditView({
                   label="Update Lease"
                   icon={<Icon name="bx-check" />}
                   onClick={handleUpdateLease}
-                  disabled={isSubmitting || !isFormValid}
+                  disabled={isMutating || !isFormValid}
                 />
               ) : null
             }
@@ -289,6 +301,7 @@ export function LeaseEditView({
               label={tc("cancel")}
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
+              disabled={isMutating}
             />
             {canUseESignature && (
               <Button
@@ -308,22 +321,33 @@ export function LeaseEditView({
                   ></i>
                 }
                 onClick={() => setShowSignatureModal(true)}
-                disabled={isSignatureRequestLoading || !isFormValid}
+                disabled={isMutating || !isFormValid}
               />
             )}
-            <Button
-              className="btn btn-primary"
-              label={isSubmitting ? "Updating..." : t("editLease")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
-                  }
-                ></i>
+            {/* Read-only leases already have a banner explaining why */}
+            <FormIssuesSummary
+              issues={
+                isMutating || isFormValid || isReadOnlyStatus
+                  ? []
+                  : incompleteSections
               }
-              onClick={handleUpdateLease}
-              disabled={isSubmitting || !isFormValid || !!isReadOnlyStatus}
-            />
+              onGoToSection={handleGoToSection}
+              action="save these changes"
+            >
+              <Button
+                className="btn btn-primary"
+                label={isSubmitting ? "Updating..." : t("editLease")}
+                icon={
+                  <i
+                    className={
+                      isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
+                    }
+                  ></i>
+                }
+                onClick={handleUpdateLease}
+                disabled={isMutating || !isFormValid || !!isReadOnlyStatus}
+              />
+            </FormIssuesSummary>
           </div>
         </div>
 
@@ -357,6 +381,7 @@ export function LeaseEditView({
               className="btn btn-outline"
               label="Go Back"
               onClick={() => setShowCoTenantWarning(false)}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"
@@ -402,6 +427,7 @@ export function LeaseEditView({
               className="btn btn-outline"
               label="Cancel"
               onClick={() => setShowPropertyChangeWarning(false)}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"

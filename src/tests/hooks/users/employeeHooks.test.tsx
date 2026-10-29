@@ -221,6 +221,24 @@ describe("Employee Hooks", () => {
       );
     });
 
+    // Regression: the Reconnect button picks the row and reconnects in one click, so the
+    // uid the hook was rendered with is still empty — the clicked uid must be used
+    it("reconnects the uid passed at click time, not the one rendered with", async () => {
+      mockedUserService.reconnectUser.mockResolvedValue({ success: true });
+
+      const { result } = renderHook(() => useReconnectEmployee(mockCuid, ""), {
+        wrapper,
+      });
+
+      result.current.mutate("CLICKEDUID001");
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(mockedUserService.reconnectUser).toHaveBeenCalledWith(
+        mockCuid,
+        "CLICKEDUID001"
+      );
+    });
+
     it("should update seat count when employee is reconnected", async () => {
       const mockResponse = {
         success: true,

@@ -8,7 +8,7 @@ import {
 } from "@utils/constants";
 
 export interface PropertyManagerQueryParams {
-  role?: "admin" | "staff" | "manager" | "all";
+  role?: "super-admin" | "admin" | "staff" | "manager" | "all";
   department?: "maintenance" | "operations" | "accounting" | "management";
   search?: string;
   page?: number;

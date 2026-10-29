@@ -58,6 +58,20 @@ class ExpenseService {
     } as any);
   }
 
+  /** Uploads a receipt (image or PDF, up to 10MB) and attaches it to the expense. */
+  async attachReceipt(
+    cuid: string,
+    expuid: string,
+    file: File
+  ): Promise<{ success: boolean; message: string }> {
+    const formData = new FormData();
+    formData.append("receipt.file", file);
+    return axios.post(`${this.baseUrl}/${cuid}/${expuid}/receipt`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      formId: `attach-expense-receipt-${expuid}`,
+    });
+  }
+
   async deleteExpense(
     cuid: string,
     expuid: string

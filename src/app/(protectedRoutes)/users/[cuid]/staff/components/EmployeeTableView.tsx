@@ -25,6 +25,8 @@ interface EmployeeTableViewProps {
   headerTitle?: string;
   permissions: ReturnType<typeof useUnifiedPermissions>;
   emptyText?: string | ReactNode;
+  isReconnecting?: boolean;
+  reconnectingUid?: string;
 }
 
 export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
@@ -44,6 +46,8 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
   permissions,
   headerTitle = "Employee Directory",
   emptyText,
+  isReconnecting = false,
+  reconnectingUid,
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
@@ -123,40 +127,48 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
     {
       title: "Actions",
       dataIndex: "actions",
-      render: (_, record) => (
-        <div className="table-actions">
-          <Button
-            label="View"
-            className="btn-sm btn-primary"
-            onClick={() => onViewDetails(record)}
-            title="View employee details"
-          />
-          {permissions.isAdmin && record.isConnected && (
+      render: (_, record) => {
+        const isReconnectingThis =
+          isReconnecting && reconnectingUid === record.uid;
+
+        return (
+          <div className="table-actions">
             <Button
-              label="Edit"
-              className="btn-sm btn-outline"
-              onClick={() => onEdit(record)}
-              title="Edit employee information"
+              label="View"
+              className="btn-sm btn-primary"
+              onClick={() => onViewDetails(record)}
+              title="View employee details"
+              disabled={isReconnectingThis}
             />
-          )}
-          {permissions.canRemoveUser() &&
-            (record.isConnected ? (
+            {permissions.isAdmin && record.isConnected && (
               <Button
-                label="Remove"
-                className="btn-sm btn-danger"
-                onClick={() => onDeactivate(record)}
-                title="Remove employee (disconnect)"
+                label="Edit"
+                className="btn-sm btn-outline"
+                onClick={() => onEdit(record)}
+                title="Edit employee information"
               />
-            ) : (
-              <Button
-                label="Reconnect"
-                className="btn-sm btn-success"
-                onClick={() => onReconnect(record)}
-                title="Reconnect employee"
-              />
-            ))}
-        </div>
-      ),
+            )}
+            {permissions.canRemoveUser() &&
+              (record.isConnected ? (
+                <Button
+                  label="Remove"
+                  className="btn-sm btn-danger"
+                  onClick={() => onDeactivate(record)}
+                  title="Remove employee (disconnect)"
+                />
+              ) : (
+                <Button
+                  label="Reconnect"
+                  className="btn-sm btn-success"
+                  onClick={() => onReconnect(record)}
+                  title="Reconnect employee"
+                  loading={isReconnectingThis}
+                  disabled={isReconnecting}
+                />
+              ))}
+          </div>
+        );
+      },
     },
   ];
 

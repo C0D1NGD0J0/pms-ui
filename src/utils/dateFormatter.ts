@@ -21,6 +21,15 @@ export const toDateInputString = (
   date?: Date | string | null,
   options: { utc?: boolean } = {}
 ): string => {
+  // A "YYYY-MM-DD" string or a UTC-midnight ISO string is a calendar date, not an
+  // instant: `new Date()` reads it as UTC and shifts it a day back west of UTC
+  // (picking Oct 31 showed Oct 30 in Toronto). Same rule as formatDate below.
+  if (typeof date === "string") {
+    const calendarDay = date.match(
+      /^(\d{4}-\d{2}-\d{2})(T00:00:00(\.000)?Z)?$/
+    );
+    if (calendarDay) return calendarDay[1];
+  }
   const d = date ? new Date(date) : new Date();
   return options.utc ? d.toISOString().slice(0, 10) : format(d, "yyyy-MM-dd");
 };

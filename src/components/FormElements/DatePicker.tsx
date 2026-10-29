@@ -122,6 +122,20 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     );
     setAlignRight(position.endsWith("Right"));
     setViewMode("day");
+    // Empty with a future minimum: open on the first selectable month, not on
+    // months where every day is greyed out
+    if (!parsed && minDate) {
+      const min = new Date(minDate + "T00:00:00");
+      const now = new Date();
+      if (
+        min.getFullYear() > now.getFullYear() ||
+        (min.getFullYear() === now.getFullYear() &&
+          min.getMonth() > now.getMonth())
+      ) {
+        setViewYear(min.getFullYear());
+        setViewMonth(min.getMonth());
+      }
+    }
     setIsOpen(true);
   };
 

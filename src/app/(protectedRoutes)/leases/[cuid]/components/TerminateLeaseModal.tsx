@@ -3,8 +3,12 @@ import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
-import { zodResolver } from "mantine-form-zod-resolver";
-import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import {
+  centsToDollarAmount,
+  dollarsToCents,
+  formatCurrency,
+} from "@utils/currencyMapper";
 import {
   TERMINATION_REASON_CODES,
   TerminationReasonCode,
@@ -73,14 +77,14 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       buildTerminateLeaseSchema({
         leaseStartDate,
         leaseEndDate,
-        maxRefund: securityDeposit / 100,
+        maxRefund: centsToDollarAmount(securityDeposit),
       }),
     [leaseStartDate, leaseEndDate, securityDeposit]
   );
 
   const form = useForm<TerminateLeaseFormValues>({
     initialValues,
-    validate: zodResolver(schema),
+    validate: zod4Resolver(schema),
   });
 
   const errorMessage = (field: keyof TerminateLeaseFormValues) => {
@@ -230,7 +234,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
                   form.setFieldValue("refundAmount", e.target.value)
                 }
                 min="0"
-                max={(securityDeposit / 100).toString()}
+                max={String(centsToDollarAmount(securityDeposit))}
                 step="0.01"
                 placeholder="0.00"
                 disabled={isLoading}

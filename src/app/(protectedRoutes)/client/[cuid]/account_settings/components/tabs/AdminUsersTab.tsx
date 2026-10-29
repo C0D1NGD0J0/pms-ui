@@ -78,7 +78,7 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
       name: admin.fullName || admin.displayName || admin.email,
     });
     try {
-      await reconnectAdminMutation.mutateAsync();
+      await reconnectAdminMutation.mutateAsync(admin.uid);
       setSelectedAdmin(null);
     } catch {
       setSelectedAdmin(null);
@@ -103,6 +103,8 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
         pagination={pagination}
         totalCount={totalCount}
         permissions={permissions}
+        isReconnecting={reconnectAdminMutation.isPending}
+        reconnectingUid={selectedAdmin?.uid}
       />
 
       <DeactivateUserModal

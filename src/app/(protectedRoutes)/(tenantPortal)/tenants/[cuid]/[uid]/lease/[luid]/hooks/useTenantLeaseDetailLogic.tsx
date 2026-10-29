@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, use } from "react";
+import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
+import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
+import { useLeaseDocumentRows } from "@leases/hooks/useLeaseDocumentRows";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
   SubmitRenewalRequestPayload,
@@ -17,6 +20,7 @@ import type {
 import {
   LeaseFinancialSummary,
   LeasePropertyDetail,
+  LeaseDocumentItem,
   LeaseUnitDetails,
   LeaseDetailData,
   LeaseTypeEnum,
@@ -56,6 +60,25 @@ export function useTenantLeaseDetailLogic({
     (data as { property?: LeasePropertyDetail } | undefined)?.property ?? null;
   const unit =
     (data as { unit?: LeaseUnitDetails } | undefined)?.unit ?? undefined;
+  const documents =
+    (data as { documents?: LeaseDocumentItem[] } | undefined)?.documents ?? [];
+  const documentRows = useLeaseDocumentRows(documents);
+
+  // The signed lease is stored after e-signing completes and arrives as a lease event
+  useEvent(
+    EventTypes.LEASE_UPDATED,
+    useCallback(
+      (event: { luid?: string; resourceUId?: string } | null) => {
+        if (event?.luid === luid || event?.resourceUId === luid) {
+          queryClient.invalidateQueries({
+            queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+          });
+        }
+      },
+      [queryClient, cuid, luid]
+    )
+  );
+
   const financialSummary =
     (data as { financialSummary?: LeaseFinancialSummary } | undefined)
       ?.financialSummary ?? null;
@@ -177,6 +200,7 @@ export function useTenantLeaseDetailLogic({
     property,
     unit,
     financialSummary,
+    documentRows,
     leasePayments,
     currentRent,
     canPayNow,

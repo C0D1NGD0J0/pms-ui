@@ -3,7 +3,6 @@
 import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
 import { useTour } from "@hooks/useTour";
-import { useTranslations } from "next-intl";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
@@ -11,7 +10,6 @@ import { paymentService } from "@services/payment";
 import { TabItem } from "@components/Tab/interface";
 import { DocumentsTab } from "@components/UserDetail";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { useGetLeaseByLuid } from "@leases/hooks/index";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -23,11 +21,23 @@ import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
-import type { TerminateLeasePayload } from "@interfaces/lease.interface";
 import type { OffboardingStatus } from "@interfaces/offboarding.interface";
+import { useLeaseDocumentRows, useGetLeaseByLuid } from "@leases/hooks/index";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  canManuallyActivateLease,
+  canSendLeaseForSignature,
+} from "@utils/leaseHelpers";
+import type {
+  ManualActivationPayload,
+  TerminateLeasePayload,
+} from "@interfaces/lease.interface";
 
 import { PaymentsTab } from "../../components/PaymentsTab";
+import {
+  useManualActivationMutation,
+  useRenewalDecisionMutation,
+} from "./useLeaseRequestMutations";
 
 interface UseLeaseDetailLogicProps {
   params: Promise<{
@@ -38,7 +48,6 @@ interface UseLeaseDetailLogicProps {
 
 export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
-  const t = useTranslations("leases");
   const permissions = useUnifiedPermissions();
   useCurrentUser();
   const { luid, cuid } = use(params);
@@ -68,7 +77,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const lease = responseData?.lease;
 
   const { data: paymentsData } = useQuery({
-    queryKey: ["lease-payments", cuid, luid],
+    queryKey: LEASE_QUERY_KEYS.getLeasePayments(cuid, luid),
     queryFn: () => paymentService.listPayments(cuid, { luid, limit: 50 }),
     enabled: !!cuid && !!luid && !!lease,
     throwOnError: false,
@@ -216,22 +225,30 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     fetchPreview();
   }, [fetchPreview]);
 
-  const manualActivationMutation = useMutation({
-    mutationFn: (data: { notes?: string }) =>
-      leaseService.manuallyActivateLease(cuid, luid, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
-      });
-      openNotification(
-        "success",
-        "Lease Activated",
-        "Lease has been manually activated. Tenant can now access their portal."
-      );
-      setShowManualActivationModal(false);
-    },
-    onError: (error) => handleMutationError(error, "Failed to activate lease."),
+  const manualActivationMutation = useManualActivationMutation({
+    cuid,
+    luid,
+    onSuccess: () => setShowManualActivationModal(false),
   });
+
+  const decideRenewalRequestMutation = useRenewalDecisionMutation({
+    cuid,
+    luid,
+  });
+
+  const handleApproveRenewalRequest = useCallback(async () => {
+    await decideRenewalRequestMutation.mutateAsync({ approved: true });
+  }, [decideRenewalRequestMutation]);
+
+  const handleRejectRenewalRequest = useCallback(
+    async (data: { rejectionReason: string }) => {
+      await decideRenewalRequestMutation.mutateAsync({
+        approved: false,
+        rejectionReason: data.rejectionReason,
+      });
+    },
+    [decideRenewalRequestMutation]
+  );
 
   const terminateMutation = useMutation({
     mutationFn: (data: TerminateLeasePayload) =>
@@ -318,8 +335,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   );
 
   const handleManualActivation = useCallback(
-    async (notes?: string) => {
-      await manualActivationMutation.mutateAsync({ notes });
+    async (payload: ManualActivationPayload) => {
+      await manualActivationMutation.mutateAsync(payload);
     },
     [manualActivationMutation]
   );
@@ -335,7 +352,10 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     await cancelSignatureMutation.mutateAsync();
   }, [cancelSignatureMutation]);
 
-  const isDraftStatus = lease?.status === LEASE_STATUS.DRAFT;
+  const canSendForSignature = lease ? canSendLeaseForSignature(lease) : false;
+  const canManuallyActivate =
+    !!lease && permissions.isManagerOrAbove && canManuallyActivateLease(lease);
+  const canDecideRenewalRequest = permissions.isManagerOrAbove;
   const isPendingSignatureStatus =
     lease?.status === LEASE_STATUS.PENDING_SIGNATURE;
   const isActiveStatus = lease?.status === LEASE_STATUS.ACTIVE;
@@ -346,6 +366,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     isTerminatedStatus || isExpiredStatus || isCancelledStatus;
 
   const canRenewLease = permissions.isAdmin || permissions.isSuperAdmin;
+
+  const documentRows = useLeaseDocumentRows(responseData?.documents);
 
   const tabItems: TabItem[] = lease
     ? [
@@ -390,28 +412,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
           id: "documents",
           label: "Documents",
           icon: <Icon name="bx-file" />,
-          content: (
-            <DocumentsTab
-              userType="tenant"
-              documents={responseData?.documents?.map((doc, i) => ({
-                id: `${doc.key}-${i}`,
-                title: t.has(`documents.types.${doc.documentType}`)
-                  ? t(`documents.types.${doc.documentType}`)
-                  : doc.documentType
-                      .replace(/_/g, " ")
-                      .replace(/\b\w/g, (l) => l.toUpperCase()),
-                type: doc.documentType,
-                subtitle: `${doc.mimeType} • ${(doc.size / 1024).toFixed(
-                  0
-                )} KB • Uploaded ${new Date(
-                  doc.uploadedAt
-                ).toLocaleDateString()}`,
-                icon: doc.documentType.includes("lease") ? "lease" : "document",
-                status: "valid" as const,
-                url: doc.url,
-              }))}
-            />
-          ),
+          content: <DocumentsTab userType="tenant" documents={documentRows} />,
         },
         {
           id: "activity",
@@ -440,7 +441,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     setShowPreviewModal,
     isSendingSignature: sendForSignatureMutation.isPending,
     isChangesModalOpen,
-    isDraftStatus,
+    canSendForSignature,
+    canManuallyActivate,
+    canDecideRenewalRequest,
     isPendingSignatureStatus,
     isActiveStatus,
     isReadOnlyStatus,
@@ -475,5 +478,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     handleApproveVacateRequest,
     handleRejectVacateRequest,
     isVacateDecisionLoading: decideVacateRequestMutation.isPending,
+    handleApproveRenewalRequest,
+    handleRejectRenewalRequest,
+    isRenewalDecisionLoading: decideRenewalRequestMutation.isPending,
   };
 }

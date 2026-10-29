@@ -9,12 +9,18 @@ import { getPersonName } from "@utils/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import { centsToDollarAmount } from "@utils/currencyMapper";
 import { TENANT_SELECTION_TYPE, FORM_MODE } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { transformLeaseForEdit, canEditLease } from "@utils/leaseHelpers";
-import { leaseTabFields, leaseSchema } from "@validations/lease.validations";
 import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
+import {
+  getLeaseTabForPath,
+  leaseTabFields,
+  leaseSchema,
+  LeaseTabId,
+} from "@validations/lease.validations";
 import {
   defaultLeaseFormValues,
   LeaseableProperty,
@@ -53,6 +59,19 @@ export type LeaseFormManagementProps = {
   initialValues?: LeaseFormValues;
 };
 
+// leaseTabFields keys → accordion section ids (only Lease Terms differs)
+const LEASE_TAB_SECTION_IDS: Record<LeaseTabId, string> = {
+  property: "property",
+  tenant: "tenant",
+  leaseTerms: "lease-terms",
+  financial: "financial",
+  signature: "signature",
+  renewalOptions: "renewalOptions",
+  additional: "additional",
+  cotenants: "cotenants",
+  documents: "documents",
+};
+
 export function useLeaseFormManagement({
   cuid,
   mode,
@@ -81,7 +100,7 @@ export function useLeaseFormManagement({
   const leaseForm = useForm<LeaseFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validate: zodResolver(leaseSchema),
+    validate: zod4Resolver(leaseSchema),
   });
 
   const {
@@ -254,13 +273,13 @@ export function useLeaseFormManagement({
             if (property.financialInfo.rentAmount) {
               leaseForm.setFieldValue(
                 "fees.rentAmount",
-                property.financialInfo.rentAmount / 100
+                centsToDollarAmount(property.financialInfo.rentAmount)
               );
             }
             if (property.financialInfo.securityDeposit) {
               leaseForm.setFieldValue(
                 "fees.securityDeposit",
-                property.financialInfo.securityDeposit / 100
+                centsToDollarAmount(property.financialInfo.securityDeposit)
               );
             }
           }
@@ -302,13 +321,13 @@ export function useLeaseFormManagement({
           if (unit.financialInfo.rentAmount) {
             leaseForm.setFieldValue(
               "fees.rentAmount",
-              unit.financialInfo.rentAmount / 100
+              centsToDollarAmount(unit.financialInfo.rentAmount)
             );
           }
           if (unit.financialInfo.securityDeposit) {
             leaseForm.setFieldValue(
               "fees.securityDeposit",
-              unit.financialInfo.securityDeposit / 100
+              centsToDollarAmount(unit.financialInfo.securityDeposit)
             );
           }
           if (unit.financialInfo.currency) {
@@ -405,7 +424,24 @@ export function useLeaseFormManagement({
     [leaseForm.errors]
   );
 
-  const isTabCompleted = useCallback(
+  // Same rules the Create button checks (leaseForm.isValid), run quietly so they
+  // can drive the checkmarks and the "still needed" hint without showing errors early
+  const validationIssues = useMemo(() => {
+    const result = leaseSchema.safeParse(leaseForm.values);
+    if (result.success) return [];
+    return result.error.issues.map((issue) => {
+      const path = issue.path.join(".");
+      return { path, message: issue.message, tabId: getLeaseTabForPath(path) };
+    });
+  }, [leaseForm.values]);
+
+  const tabsWithIssues = useMemo(
+    () => new Set(validationIssues.map((issue) => issue.tabId)),
+    [validationIssues]
+  );
+
+  // A tab's required fields are filled in (rules are checked separately above)
+  const areTabFieldsFilled = useCallback(
     (tabId: string): boolean => {
       const values = leaseForm.values;
 
@@ -469,6 +505,12 @@ export function useLeaseFormManagement({
       }
     },
     [leaseForm.values, selectedProperty]
+  );
+
+  const isTabCompleted = useCallback(
+    (tabId: string): boolean =>
+      areTabFieldsFilled(tabId) && !tabsWithIssues.has(tabId as LeaseTabId),
+    [areTabFieldsFilled, tabsWithIssues]
   );
 
   useEffect(() => {
@@ -898,11 +940,47 @@ export function useLeaseFormManagement({
     ]
   );
 
-  const isFormValid = leaseForm.isValid();
+  const isFormValid = validationIssues.length === 0;
+
+  // Every visible section has its required fields filled in — the point where a user
+  // expects Create to work, so only then is a remaining rule worth calling out
+  const allSectionsFilled = useMemo(
+    () =>
+      accordionItems.every((item) => {
+        const tabId = (Object.keys(LEASE_TAB_SECTION_IDS) as LeaseTabId[]).find(
+          (key) => LEASE_TAB_SECTION_IDS[key] === item.id
+        );
+        return !tabId || areTabFieldsFilled(tabId);
+      }),
+    [accordionItems, areTabFieldsFilled]
+  );
+
+  // Sections that still block the Create button, with the first problem in each —
+  // empty until every section looks filled in (unchecked sections already show what's left).
+  // Errors that map to no tab (form-level refines) share one "Other details" entry
+  const incompleteSections = useMemo(() => {
+    if (!allSectionsFilled) return [];
+    const seen = new Set<string>();
+    return validationIssues.flatMap((issue) => {
+      const tabKey = issue.tabId ?? "other";
+      if (seen.has(tabKey)) return [];
+      seen.add(tabKey);
+      const sectionId = issue.tabId ? LEASE_TAB_SECTION_IDS[issue.tabId] : null;
+      const section = accordionItems.find((item) => item.id === sectionId);
+      return [
+        {
+          sectionId: section ? sectionId : null,
+          label: (section?.label as string) ?? "Other details",
+          message: issue.message,
+        },
+      ];
+    });
+  }, [validationIssues, accordionItems, allSectionsFilled]);
 
   return {
     leaseForm,
     isFormValid,
+    incompleteSections,
     setHasAttemptedSubmit,
     accordionItems,
     isLoadingProperties,

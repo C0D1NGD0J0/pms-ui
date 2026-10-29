@@ -10,6 +10,7 @@ import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
 import {
   PanelsWrapper,
@@ -44,6 +45,7 @@ interface CreatePropertyViewProps {
   saveAddress: (address: any) => void;
   setActiveTab: (tab: string) => void;
   hasTabErrors: (tab: string) => boolean;
+  getSectionIssues: (sections: { id: string; label: string }[]) => FormIssue[];
   propertyForm: UseFormReturnType<EditPropertyFormValues>;
   handleOnChange: (e: any, field?: string) => void;
   propertyManagers: any[];
@@ -69,6 +71,7 @@ export function CreatePropertyView({
   saveAddress,
   setActiveTab,
   hasTabErrors,
+  getSectionIssues,
   propertyForm,
   handleOnChange,
   propertyManagers,
@@ -238,6 +241,7 @@ export function CreatePropertyView({
                 label={tc("upload") + " CSV"}
                 icon={<Icon name="bx-upload" className="ghost" />}
                 onClick={handleOpenCSVModal}
+                disabled={isSubmitting}
               />
             )}
           </>
@@ -321,6 +325,7 @@ export function CreatePropertyView({
               setShowConfirmModal(false);
               setPendingValues(null);
             }}
+            disabled={isSubmitting}
           />
           <Button
             className="btn btn-primary"
@@ -413,13 +418,32 @@ export function CreatePropertyView({
                         onClick={() => handleNextTab(tabs.map((t) => t.key))}
                       />
                     ) : (
-                      <Button
+                      // Only reached on the last step, after every section
+                      <FormIssuesSummary
                         key="submit-btn"
-                        type="submit"
-                        label={tc("create")}
-                        className="btn btn-primary"
-                        disabled={!propertyForm.isValid() || isSubmitting}
-                      />
+                        issues={
+                          isSubmitting || propertyForm.isValid()
+                            ? []
+                            : getSectionIssues(
+                                tabs.map((tab) => ({
+                                  id: tab.key,
+                                  label: tab.tabLabel,
+                                }))
+                              )
+                        }
+                        onGoToSection={(tabKey) => {
+                          setActiveTab(tabKey);
+                          propertyForm.validate();
+                        }}
+                        action="create this property"
+                      >
+                        <Button
+                          type="submit"
+                          label={tc("create")}
+                          className="btn btn-primary"
+                          disabled={!propertyForm.isValid() || isSubmitting}
+                        />
+                      </FormIssuesSummary>
                     )}
                   </div>
                 </Form>

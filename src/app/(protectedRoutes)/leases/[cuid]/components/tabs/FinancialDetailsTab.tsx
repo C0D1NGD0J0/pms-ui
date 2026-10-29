@@ -21,6 +21,9 @@ import {
   useFormattedInput,
 } from "@hooks/useFormattedInput";
 
+const currencyLabel = (code?: string) =>
+  CURRENCY_OPTIONS.find((option) => option.value === code)?.label ?? code ?? "";
+
 interface Props {
   leaseForm: UseFormReturnType<
     LeaseFormValues,
@@ -173,21 +176,24 @@ export const FinancialDetailsTab = ({
           }}
         >
           <FormLabel htmlFor="currency" label={t("form.currency")} />
-          <Select
+          {/* Read-only: the API always uses the property's currency (which is the
+              account's currency), whatever the form sends */}
+          <FormInput
             id="currency"
             name="fees.currency"
-            onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
-              handleOnChange(value, "fees.currency")
+            type="text"
+            value={
+              leaseForm.values.property?.pid
+                ? currencyLabel(leaseForm.values.fees.currency)
+                : ""
             }
-            options={CURRENCY_OPTIONS}
-            value={leaseForm.values.fees.currency || "USD"}
-            disabled={isLimitedEdit || !!leaseForm.values.property?.pid}
+            placeholder="Set from the property"
+            onChange={() => {}}
+            disabled
           />
-          {leaseForm.values.property?.pid && (
-            <span className="field-hint">
-              Currency is determined by the property&apos;s country
-            </span>
-          )}
+          <span className="field-hint">
+            Set by your account&apos;s currency, through the property.
+          </span>
         </FormField>
       </div>
 

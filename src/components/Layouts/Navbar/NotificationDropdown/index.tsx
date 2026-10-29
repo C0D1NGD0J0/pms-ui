@@ -1,12 +1,17 @@
 "use client";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import React, { useCallback, useMemo } from "react";
 import { Button } from "@src/components/FormElements";
-import { isSafeActionUrl } from "@utils/notificationUtils";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { INotification } from "@src/interfaces/notification.interface";
+import {
+  buildNotificationActionUrl,
+  isSafeActionUrl,
+} from "@utils/notificationUtils";
 
 interface INotificationDropdownProps {
   notifications: INotification[];
@@ -69,6 +74,23 @@ const NotificationDropdown = ({
   reconnect,
 }: INotificationDropdownProps) => {
   const router = useRouter();
+  const { user } = useAuth();
+  const { currentRole } = useUnifiedPermissions();
+
+  // Lease notifications carry the luid in metadata rather than an actionUrl;
+  // the role decides between the tenant portal and the staff lease page.
+  const getActionUrl = useCallback(
+    (notification: INotification): string | null => {
+      if (isSafeActionUrl(notification.actionUrl))
+        return notification.actionUrl;
+      const builtUrl = buildNotificationActionUrl(notification, {
+        uid: user?.uid,
+        roles: currentRole ? [currentRole] : [],
+      });
+      return isSafeActionUrl(builtUrl ?? undefined) ? builtUrl : null;
+    },
+    [user?.uid, currentRole]
+  );
 
   const allNotifications = useMemo(
     () =>
@@ -99,11 +121,12 @@ const NotificationDropdown = ({
         handleMarkAsRead(notification.nuid, isTransient);
       }
 
-      if (!isTransient && isSafeActionUrl(notification.actionUrl)) {
-        router.push(notification.actionUrl);
+      const actionUrl = getActionUrl(notification);
+      if (!isTransient && actionUrl) {
+        router.push(actionUrl);
       }
     },
-    [handleMarkAsRead, router]
+    [handleMarkAsRead, router, getActionUrl]
   );
 
   const handleMarkAllAsRead = useCallback(
@@ -160,6 +183,7 @@ const NotificationDropdown = ({
         {allNotifications.slice(0, 5).map((notification) => {
           const isTransient = notification.metadata?.isTransient === true;
           const { icon, variant } = getIconMeta(notification.type);
+          const actionUrl = isTransient ? null : getActionUrl(notification);
 
           return (
             <div
@@ -168,7 +192,7 @@ const NotificationDropdown = ({
                 !notification.isRead ? "unread" : ""
               } ${getPriorityClass(notification.priority)} ${
                 isTransient ? "transient" : ""
-              } ${!isTransient && isSafeActionUrl(notification.actionUrl) ? "clickable" : ""}`}
+              } ${actionUrl ? "clickable" : ""}`}
               onClick={() => handleNotificationClick(notification)}
             >
               <div className={`notif-icon notif-icon--${variant}`}>
@@ -192,9 +216,9 @@ const NotificationDropdown = ({
                   <span className="notif-body__time">
                     {formatTime(notification.createdAt)}
                   </span>
-                  {!isTransient && isSafeActionUrl(notification.actionUrl) && (
+                  {actionUrl && (
                     <Link
-                      href={notification.actionUrl!}
+                      href={actionUrl}
                       className="notif-body__link"
                       onClick={(e) => e.stopPropagation()}
                     >

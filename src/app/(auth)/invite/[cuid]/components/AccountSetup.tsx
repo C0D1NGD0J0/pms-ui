@@ -7,9 +7,9 @@ import {
   PROFILE_LANGUAGE_OPTIONS,
 } from "@utils/constants";
 import {
+  LocationFieldWithDetect,
   CustomDropdown,
   AuthIconInput,
-  Checkbox,
   Button,
   Form,
 } from "@components/FormElements";
@@ -97,16 +97,10 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
       />
 
       {!isVendorTeamMember && (
-        <AuthIconInput
-          label="Location"
-          type="text"
-          icon="bx-map"
-          placeholder="Enter your location"
-          name="location"
+        <LocationFieldWithDetect
           value={values.location || ""}
-          onChange={handleFieldChange("location")}
+          onChange={(location) => handleDropdownChange(location, "location")}
           error={(errors.location as string) || ""}
-          autoComplete="address-level2"
         />
       )}
 
@@ -132,27 +126,6 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           value={values.lang}
           onChange={(value) => handleDropdownChange(value, "lang")}
           options={PROFILE_LANGUAGE_OPTIONS}
-        />
-      </div>
-
-      <div style={{ marginBottom: "1.5rem" }}>
-        <Checkbox
-          id="terms-checkbox"
-          name="termsAccepted"
-          checked={values.termsAccepted}
-          onChange={handleFieldChange("termsAccepted")}
-          label={
-            <>
-              I agree to the{" "}
-              <a href="/terms" target="_blank" rel="noopener noreferrer">
-                Terms of Service
-              </a>{" "}
-              and{" "}
-              <a href="/privacy" target="_blank" rel="noopener noreferrer">
-                Privacy Policy
-              </a>
-            </>
-          }
         />
       </div>
 

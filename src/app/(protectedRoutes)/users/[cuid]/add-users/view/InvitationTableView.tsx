@@ -4,8 +4,8 @@ import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
 import React, { ChangeEvent, useState } from "react";
-import { TableColumn, Table } from "@components/Table";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
+import { renderStatusBadge, TableColumn, Table } from "@components/Table";
 import { IPaginationQuery, FilterOption } from "@interfaces/utils.interface";
 
 import { RevokeInvitationModal } from "./RevokeInvitationModal";
@@ -16,6 +16,7 @@ interface InvitationTableViewProps {
   onResend: (cuid: string, iuid: string, customMessage?: string) => void;
   onRevoke: (cuid: string, iuid: string, reason: string) => void;
   onEdit: (invitation: IInvitationTableData) => void;
+  onReinvite: (invitation: IInvitationTableData) => void;
   filterOptions: FilterOption[];
   totalCount: number;
   cuid: string;
@@ -34,6 +35,7 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
   onResend,
   onRevoke,
   onEdit,
+  onReinvite,
   filterOptions,
   totalCount,
   pagination,
@@ -106,7 +108,18 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
     {
       title: "Status",
       dataIndex: "status",
-      isStatus: true,
+      // Every send attempt failed; the invitation is still pending but nobody got the email
+      render: (status, record) =>
+        status === "pending" && record.metadata?.emailFailedAt ? (
+          <span
+            className="status danger"
+            title="The invitation email couldn't be delivered. Resend it to try again."
+          >
+            email failed
+          </span>
+        ) : (
+          renderStatusBadge(status)
+        ),
     },
     {
       title: "Date Sent",
@@ -128,39 +141,46 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
         const isResendingThis = isResending && loadingItemId === record.iuid;
         const isRevokingThis = isRevoking && loadingItemId === record.iuid;
 
+        if (record.status === "revoked") {
+          return (
+            <div className="table-actions">
+              <Button
+                label="Re-invite"
+                className="btn-sm btn-outline"
+                onClick={() => onReinvite(record)}
+                title="Send a new invitation prefilled from this one"
+              />
+            </div>
+          );
+        }
+
         return (
           <div className="table-actions">
-            {record.status !== "revoked" && (
-              <Button
-                label="Edit"
-                className={`btn-sm btn-primary ${
-                  !canEdit ? "btn-disabled" : ""
-                }`}
-                onClick={() => onEdit(record)}
-                disabled={!canEdit || isResendingThis || isRevokingThis}
-                title={
-                  !canEdit ? "Can only edit invitations with draft status" : ""
-                }
-              />
-            )}
+            <Button
+              label="Edit"
+              className={`btn-sm btn-primary ${!canEdit ? "btn-disabled" : ""}`}
+              onClick={() => onEdit(record)}
+              disabled={!canEdit || isResendingThis || isRevokingThis}
+              title={
+                !canEdit ? "Can only edit invitations with draft status" : ""
+              }
+            />
 
-            {record.status !== "revoked" && (
-              <Button
-                label={record.status === "draft" ? "Send" : "Resend"}
-                loading={isResendingThis}
-                loadingText="Resending..."
-                className={`btn-sm btn-outline ${
-                  !canResend ? "btn-disabled" : ""
-                }`}
-                onClick={() => handleResendClick(record)}
-                disabled={!canResend || isResendingThis || isRevokingThis}
-                title={
-                  !canResend
-                    ? "Can only resend draft, pending, or sent invitations"
-                    : ""
-                }
-              />
-            )}
+            <Button
+              label={record.status === "draft" ? "Send" : "Resend"}
+              loading={isResendingThis}
+              loadingText="Resending..."
+              className={`btn-sm btn-outline ${
+                !canResend ? "btn-disabled" : ""
+              }`}
+              onClick={() => handleResendClick(record)}
+              disabled={!canResend || isResendingThis || isRevokingThis}
+              title={
+                !canResend
+                  ? "Can only resend draft, pending, or sent invitations"
+                  : ""
+              }
+            />
             <Button
               label="Revoke"
               loading={isRevokingThis}

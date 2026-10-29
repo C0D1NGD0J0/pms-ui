@@ -17,6 +17,7 @@ import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
+import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 import {
   PropertyInfoTab,
   BasicInfoTab,
@@ -35,6 +36,10 @@ interface EditPropertyViewProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   initialTab: string;
+  openSectionId: string;
+  handleSectionChange: (sectionId: string) => void;
+  handleGoToSection: (sectionId: string) => void;
+  getSectionIssues: (sections: { id: string; label: string }[]) => FormIssue[];
   formConfig: any;
   saveAddress: (address: any) => void;
   hasTabErrors: (tab: string) => boolean;
@@ -65,8 +70,10 @@ export function EditPropertyView({
   data,
   permission,
   activeTab,
-  setActiveTab,
-  initialTab,
+  openSectionId,
+  handleSectionChange,
+  handleGoToSection,
+  getSectionIssues,
   formConfig,
   saveAddress,
   hasTabErrors,
@@ -329,6 +336,7 @@ export function EditPropertyView({
               label={tc("back")}
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
+              disabled={isSubmitting}
             />
             {canImportUnits && (
               <Button
@@ -336,6 +344,7 @@ export function EditPropertyView({
                 label={t("units.importCsv")}
                 onClick={handleImportUnitsCsv}
                 icon={<Icon name="bx-upload" />}
+                disabled={isSubmitting}
               />
             )}
           </div>
@@ -353,12 +362,12 @@ export function EditPropertyView({
             showSidebar={true}
             // The Units section only exists for multi-unit properties, once the property loads
             defaultActiveId={
-              accordionItems.some((item) => item.id === initialTab)
-                ? initialTab
+              accordionItems.some((item) => item.id === openSectionId)
+                ? openSectionId
                 : "basic"
             }
             ariaLabel="Edit property form sections"
-            onChange={setActiveTab}
+            onChange={handleSectionChange}
             showPreviewDrawer={false}
           />
 
@@ -371,19 +380,36 @@ export function EditPropertyView({
                 icon={<Icon name="bx-x" />}
                 onClick={handleCancel}
               />
-              <Button
-                type="submit"
-                label={isSubmitting ? `${tc("update")}...` : tc("update")}
-                icon={
-                  <i
-                    className={
-                      isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
-                    }
-                  ></i>
+              <FormIssuesSummary
+                issues={
+                  !canEdit || isSubmitting || propertyForm.isValid()
+                    ? []
+                    : getSectionIssues(
+                        accordionItems.map((item) => ({
+                          id: item.id,
+                          label: item.label as string,
+                        }))
+                      )
                 }
-                className="btn btn-primary"
-                disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
-              />
+                onGoToSection={handleGoToSection}
+                action="save these changes"
+              >
+                <Button
+                  type="submit"
+                  label={isSubmitting ? `${tc("update")}...` : tc("update")}
+                  icon={
+                    <i
+                      className={
+                        isSubmitting
+                          ? "bx bx-loader-alt bx-spin"
+                          : "bx bx-check"
+                      }
+                    ></i>
+                  }
+                  className="btn btn-primary"
+                  disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
+                />
+              </FormIssuesSummary>
             </div>
           )}
         </Form>

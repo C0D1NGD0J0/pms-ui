@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { getApiErrorMessage } from "@utils/helpers";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -43,6 +43,8 @@ interface UseUserProfileEditFormProps {
   currentRole?: string;
   /** When true, employeeId and startDate are included in the update payload. */
   canEditSensitiveFields?: boolean;
+  /** Admin/super-admin: a changed staff department is saved through assignDepartment. */
+  canChangeDepartment?: boolean;
   onSuccess?: () => void;
 }
 
@@ -53,6 +55,7 @@ export function useUserProfileEditForm({
   userData,
   currentRole,
   canEditSensitiveFields = false,
+  canChangeDepartment = false,
   onSuccess,
 }: UseUserProfileEditFormProps) {
   const queryClient = useQueryClient();
@@ -65,7 +68,7 @@ export function useUserProfileEditForm({
     initialValues: defaultProfileValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(employeeEditSchema.partial()),
+    validate: zod4Resolver(employeeEditSchema.partial()),
   });
 
   useEffect(() => {
@@ -222,6 +225,31 @@ export function useUserProfileEditForm({
     },
   });
 
+  const departmentMutation = useMutation({
+    mutationFn: (department: string) =>
+      userService.assignDepartment(cuid, uid, department),
+    onSuccess: () => {
+      openNotification(
+        "success",
+        "Department Updated",
+        "Their access now follows the new department."
+      );
+      queryClient.invalidateQueries({
+        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
+      });
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Department Update Failed",
+        getApiErrorMessage(error, "Failed to update the department")
+      );
+    },
+  });
+
   const handleSubmit = () => {
     const { hasErrors } = form.validate();
     if (hasErrors) return;
@@ -244,7 +272,6 @@ export function useUserProfileEditForm({
     if (userType === "employee") {
       payload.employeeInfo = {
         jobTitle: values.employeeInfo.jobTitle || undefined,
-        department: values.employeeInfo.department || undefined,
         reportsTo: values.employeeInfo.reportsTo || undefined,
         // employeeId and startDate are super-admin-only fields; only include them
         // in the payload when the actor has the required permission.
@@ -259,6 +286,20 @@ export function useUserProfileEditForm({
 
     updateMutation.mutate(payload);
 
+    // Department sets staff permissions, so it saves through its own admin-only endpoint
+    const savedDepartment = userData?.employeeInfo?.department || "";
+    const newDepartment = values.employeeInfo.department || "";
+    const effectiveRole = pendingRole ?? currentRole;
+    if (
+      canChangeDepartment &&
+      userType === "employee" &&
+      effectiveRole === "staff" &&
+      newDepartment &&
+      newDepartment !== savedDepartment
+    ) {
+      departmentMutation.mutate(newDepartment);
+    }
+
     // Fire role assignment only when it differs from the current role.
     if (pendingRole && pendingRole !== currentRole) {
       roleMutation.mutate(pendingRole);
@@ -270,7 +311,10 @@ export function useUserProfileEditForm({
     currentRole,
     pendingRole,
     setPendingRole,
-    isSubmitting: updateMutation.isPending || roleMutation.isPending,
+    isSubmitting:
+      updateMutation.isPending ||
+      roleMutation.isPending ||
+      departmentMutation.isPending,
     handleSubmit,
   };
 }

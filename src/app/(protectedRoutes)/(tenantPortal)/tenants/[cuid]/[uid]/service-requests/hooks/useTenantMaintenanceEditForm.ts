@@ -2,7 +2,7 @@
 
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
@@ -125,7 +125,7 @@ export function useTenantMaintenanceEditForm(
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,
     validateInputOnBlur: true,
-    validate: zodResolver(maintenanceCreateSchema),
+    validate: zod4Resolver(maintenanceCreateSchema),
   });
 
   useEffect(() => {

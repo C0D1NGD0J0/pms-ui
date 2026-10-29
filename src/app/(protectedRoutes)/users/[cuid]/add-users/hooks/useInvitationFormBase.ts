@@ -1,9 +1,11 @@
 import { useForm } from "@mantine/form";
+import { getFormIssues } from "@utils/formIssues";
 import { IUserRole } from "@interfaces/invitation.interface";
 import { shouldUseDefaultData } from "@test-data/properties";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import {
   sanitizeInvitationFormData,
+  getAdminReportsToError,
   InvitationFormValues,
   invitationSchema,
 } from "@validations/invitation.validations";
@@ -75,15 +77,22 @@ const defaultInvitationValues: InvitationFormValues = {
 
 export type InvitationFormBaseProps = {
   initialValues?: InvitationFormValues;
+  /** The account has a super-admin, so an admin invitation must pick one as supervisor. */
+  hasSuperAdmin?: boolean;
 };
 
 export function useInvitationFormBase({
   initialValues = defaultInvitationValues,
+  hasSuperAdmin = false,
 }: InvitationFormBaseProps = {}) {
   const [activeTab, setActiveTab] = useState("role");
   const [selectedRole, setSelectedRole] = useState<IUserRole | null>(null);
   const [messageCount, setMessageCount] = useState(0);
   const [showInviteMessage, setShowInviteMessage] = useState(false);
+
+  // Read through a ref: the super-admin list loads after the form is created
+  const hasSuperAdminRef = useRef(hasSuperAdmin);
+  hasSuperAdminRef.current = hasSuperAdmin;
 
   const customValidation = useCallback((values: InvitationFormValues) => {
     try {
@@ -91,19 +100,24 @@ export function useInvitationFormBase({
         JSON.parse(JSON.stringify(values))
       );
       const result = invitationSchema.safeParse(sanitizedData);
+      const errors: Record<string, string> = {};
 
       if (!result.success) {
-        const errors: Record<string, string> = {};
-
         result.error.issues.forEach((issue) => {
           const path = issue.path.join(".");
           errors[path] = issue.message;
         });
-
-        return errors;
       }
 
-      return {};
+      const adminReportsToError = getAdminReportsToError(
+        sanitizedData,
+        hasSuperAdminRef.current
+      );
+      if (adminReportsToError) {
+        errors["employeeInfo.reportsTo"] = adminReportsToError;
+      }
+
+      return errors;
     } catch (error) {
       console.error("Validation error:", error);
       return { _form: "Validation failed" };
@@ -278,6 +292,8 @@ export function useInvitationFormBase({
           "tenantInfo",
           defaultInvitationValues.tenantInfo
         );
+        // Managers and staff pick from different supervisor lists
+        invitationForm.setFieldValue("employeeInfo.reportsTo", "");
         // Clear department when switching to manager (managers don't need one)
         if (role === "manager") {
           invitationForm.setFieldValue("employeeInfo.department", "");
@@ -370,6 +386,26 @@ export function useInvitationFormBase({
     [selectedRole]
   );
 
+  // The rules Send checks (invitationForm.isValid), run quietly and grouped by tab —
+  // for the "needs attention" summary. Review repeats Details' fields, so it's left out;
+  // the invite message is edited on Details even though tabFields lists it under role.
+  const validationErrors = useMemo(
+    () => customValidation(invitationForm.values),
+    [customValidation, invitationForm.values]
+  );
+  const sectionIssues = useMemo(
+    () =>
+      getFormIssues(validationErrors, [
+        { id: "role", label: getTabLabel("role"), fields: ["role"] },
+        {
+          id: "details",
+          label: getTabLabel("details"),
+          fields: [...tabFields.details, "metadata.inviteMessage"],
+        },
+      ]),
+    [validationErrors, tabFields, getTabLabel]
+  );
+
   return {
     activeTab,
     selectedRole,
@@ -377,6 +413,7 @@ export function useInvitationFormBase({
     showInviteMessage,
     invitationForm,
     hasTabErrors,
+    sectionIssues,
     isTabVisible,
     getTabLabel,
     handleTabChange,

@@ -1,5 +1,6 @@
 import { Icon } from "@components/Icon";
-import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import React, { useState, useMemo } from "react";
 import {
   FormField,
   FormLabel,
@@ -9,13 +10,7 @@ import {
   Modal,
 } from "@components/FormElements";
 
-const termOptions = [
-  { label: "6 Months", value: "6" },
-  { label: "12 Months", value: "12" },
-  { label: "18 Months", value: "18" },
-  { label: "24 Months", value: "24" },
-  { label: "36 Months", value: "36" },
-];
+const TERM_MONTH_OPTIONS = [6, 12, 18, 24, 36];
 
 interface RenewalRequestModalProps {
   isOpen: boolean;
@@ -30,6 +25,16 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
   onSubmit,
   isSubmitting = false,
 }) => {
+  const t = useTranslations("tenantPortal.lease.renewalRequestModal");
+  const tc = useTranslations("common.actions");
+  const termOptions = useMemo(
+    () =>
+      TERM_MONTH_OPTIONS.map((months) => ({
+        label: t("termOption", { count: months }),
+        value: String(months),
+      })),
+    [t]
+  );
   const [requestedTerm, setRequestedTerm] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -39,7 +44,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
     const newErrors: Record<string, string> = {};
 
     if (!requestedTerm) {
-      newErrors.requestedTerm = "Requested term is required";
+      newErrors.requestedTerm = t("termRequired");
     }
 
     setErrors(newErrors);
@@ -66,14 +71,11 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="medium">
-      <Modal.Header title="Request Lease Renewal" onClose={handleClose} />
+      <Modal.Header title={t("title")} onClose={handleClose} />
       <Modal.Content>
         <div className="modal-notice">
           <Icon name="bx-info-circle" />
-          <p>
-            You are requesting to renew your lease. Your property manager will
-            review this request and respond.
-          </p>
+          <p>{t("notice")}</p>
         </div>
 
         <div className="form-fields">
@@ -85,7 +87,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
           >
             <FormLabel
               htmlFor="renewal-requested-term"
-              label="Requested Term"
+              label={t("requestedTerm")}
               required
             />
             <Select
@@ -100,7 +102,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
                 setRequestedTerm(value);
                 setTouched({ ...touched, requestedTerm: true });
               }}
-              placeholder="Select term length..."
+              placeholder={t("termPlaceholder")}
               disabled={isSubmitting}
             />
           </FormField>
@@ -113,7 +115,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
               touched: touched.message || false,
             }}
           >
-            <FormLabel htmlFor="renewal-message" label="Message" />
+            <FormLabel htmlFor="renewal-message" label={t("message")} />
             <TextArea
               id="renewal-message"
               name="message"
@@ -122,7 +124,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
                 setMessage(e.target.value);
                 setTouched({ ...touched, message: true });
               }}
-              placeholder="Any additional details for your property manager..."
+              placeholder={t("messagePlaceholder")}
               rows={4}
               disabled={isSubmitting}
             />
@@ -132,7 +134,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
       <Modal.Footer>
         <Button
           type="button"
-          label="Cancel"
+          label={tc("cancel")}
           className="btn-default"
           onClick={handleClose}
           icon={<Icon name="bx-x" />}
@@ -141,7 +143,7 @@ export const RenewalRequestModal: React.FC<RenewalRequestModalProps> = ({
         <Button
           type="button"
           className="btn-primary"
-          label={isSubmitting ? "Submitting..." : "Submit Renewal Request"}
+          label={isSubmitting ? t("submitting") : t("submit")}
           icon={
             <Icon name={isSubmitting ? "bx-loader-alt bx-spin" : "bx-send"} />
           }

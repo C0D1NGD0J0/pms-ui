@@ -401,6 +401,7 @@ export function useVendorServiceRequestDetailLogic(
     setShowDeclineConfirm,
     handleDeclineConfirm: (payload: DeclineAssignmentPayload) =>
       declineMutation.mutate(payload),
+    isDeclining: declineMutation.isPending,
     // Abandon (after WO rejection)
     handleAbandon: () => abandonMutation.mutate(),
     isAbandoning: abandonMutation.isPending,
@@ -412,6 +413,7 @@ export function useVendorServiceRequestDetailLogic(
     setShowCompleteModal,
     handleMarkWorkDone: (payload: CompleteMaintenancePayload) =>
       markWorkDoneMutation.mutate(payload),
+    isMarkingWorkDone: markWorkDoneMutation.isPending,
     // Submit invoice
     showInvoiceModal,
     setShowInvoiceModal,

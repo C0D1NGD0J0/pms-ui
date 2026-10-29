@@ -23,6 +23,7 @@ interface LoginViewProps {
   loginStep: "email" | "credentials";
   loginType: "password" | "otp";
   isSubmitting: boolean;
+  isSwitchingAccount: boolean;
   isModalOpen: boolean;
   isPasskeyPromptActive: boolean;
   isSmsLoginAvailable: boolean;
@@ -61,6 +62,7 @@ export function LoginView({
   handleRequestOTP,
   handleUsePassword,
   isSubmitting,
+  isSwitchingAccount,
   isPasskeyPromptActive,
   isSmsLoginAvailable,
 }: LoginViewProps) {
@@ -116,7 +118,7 @@ export function LoginView({
               }
             }}
             id="login-form"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isPasskeyPromptActive}
             autoComplete="off"
           >
             <AuthIconInput
@@ -264,7 +266,9 @@ export function LoginView({
           </Form>
 
           <SocialLoginButtons
-            onPasskeyLogin={handleDiscoverablePasskeyLogin}
+            onPasskeyLogin={
+              isSubmitting ? undefined : handleDiscoverablePasskeyLogin
+            }
             isLoading={isPasskeyPromptActive}
             // A code needs the email, so it's offered from the password step only
             onSmsLogin={
@@ -275,7 +279,7 @@ export function LoginView({
                 : undefined
             }
             smsLabel={t("login.useCodeInstead")}
-            isSmsDisabled={isSubmitting}
+            isSmsDisabled={isSubmitting || isPasskeyPromptActive}
           />
         </AuthFormPanel>
       </ModernAuthLayout>
@@ -288,6 +292,7 @@ export function LoginView({
           onSelect={handleSelect}
           onCancel={() => toggleModal(false)}
           onConfirm={handleModalConfirm}
+          isSubmitting={isSwitchingAccount}
         />
       )}
     </>

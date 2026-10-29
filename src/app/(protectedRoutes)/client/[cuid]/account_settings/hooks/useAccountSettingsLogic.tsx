@@ -32,9 +32,11 @@ export interface AccountSettingsLogic {
   paymentStatus: string | null;
   paymentMessage: string | null;
   tenantFeaturesDirty: boolean;
+  isSavingTenantFeatures: boolean;
   tenantFeaturesSaveRef: React.MutableRefObject<(() => Promise<void>) | null>;
   setActiveTab: (tab: string) => void;
   setTenantFeaturesDirty: (isDirty: boolean) => void;
+  setIsSavingTenantFeatures: (isPending: boolean) => void;
   handleSave: () => Promise<void>;
   handleTenantFeaturesSave: () => Promise<void>;
   handleCancel: () => void;
@@ -68,6 +70,7 @@ export function useAccountSettingsLogic(
   }, [queryTab]);
 
   const [tenantFeaturesDirty, setTenantFeaturesDirty] = useState(false);
+  const [isSavingTenantFeatures, setIsSavingTenantFeatures] = useState(false);
   const tenantFeaturesSaveRef = useRef<(() => Promise<void>) | null>(null);
 
   const { showPaymentModal, paymentStatus, paymentMessage } = subscriptionInfo;
@@ -136,9 +139,11 @@ export function useAccountSettingsLogic(
     paymentStatus,
     paymentMessage,
     tenantFeaturesDirty,
+    isSavingTenantFeatures,
     tenantFeaturesSaveRef,
     setActiveTab,
     setTenantFeaturesDirty,
+    setIsSavingTenantFeatures,
     handleSave,
     handleTenantFeaturesSave,
     handleCancel,

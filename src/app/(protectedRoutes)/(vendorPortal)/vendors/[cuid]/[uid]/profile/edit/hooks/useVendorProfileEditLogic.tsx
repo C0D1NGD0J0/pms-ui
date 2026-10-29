@@ -6,7 +6,7 @@ import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
 import { useEmailChange } from "@hooks/useEmailChange";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { AccordionItem } from "@components/Accordion/interface";
@@ -60,7 +60,7 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
     initialValues: defaultValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(vendorProfileSchema),
+    validate: zod4Resolver(vendorProfileSchema),
   });
 
   useEffect(() => {

@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useForm } from "@mantine/form";
 import { centsToDollars } from "@utils/currencyMapper";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { InspectionType, IInspection } from "@interfaces/inspection.interface";
 import {
   validateCurrencyInput,
@@ -53,7 +53,7 @@ export function useInspectionReviewForm(
         ? (inspection?.refundInfo?.proposedRefund ?? depositMaxCents)
         : undefined,
     },
-    validate: zodResolver(inspectionReviewSchema),
+    validate: zod4Resolver(inspectionReviewSchema),
     validateInputOnBlur: true,
   });
 
@@ -105,7 +105,7 @@ export function useInspectionReviewForm(
         ? (inspection?.refundInfo?.proposedRefund ?? depositMaxCents)
         : undefined,
     },
-    validate: zodResolver(inspectionApproveSchema),
+    validate: zod4Resolver(inspectionApproveSchema),
     validateInputOnBlur: true,
   });
 
@@ -139,7 +139,7 @@ export function useInspectionReviewForm(
 
   const rejectForm = useForm<InspectionRejectValues>({
     initialValues: { ...defaultInspectionRejectValues },
-    validate: zodResolver(inspectionRejectSchema),
+    validate: zod4Resolver(inspectionRejectSchema),
     validateInputOnBlur: true,
   });
 

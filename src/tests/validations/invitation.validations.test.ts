@@ -1,5 +1,7 @@
 import {
+  REPORTS_TO_REQUIRED_MESSAGE,
   sanitizeInvitationFormData,
+  getAdminReportsToError,
   invitationSchema,
 } from "@validations/invitation.validations";
 
@@ -37,13 +39,22 @@ describe("invitationSchema — vendor service areas", () => {
   });
 });
 
-const staffInvite = (reportsTo: string) => ({
+const staffInvite = (reportsTo: string, role = "staff") => ({
   personalInfo: { firstName: "Sam", lastName: "Staff", phoneNumber: "" },
   inviteeEmail: "sam@example.com",
-  role: "staff",
+  role,
   status: "pending",
   employeeInfo: { jobTitle: "Agent", department: "operations", reportsTo },
 });
+
+const reportsToIssue = (data: Record<string, unknown>) => {
+  const result = invitationSchema.safeParse(sanitizeInvitationFormData(data));
+  return result.success
+    ? undefined
+    : result.error.issues.find(
+        (issue) => issue.path.join(".") === "employeeInfo.reportsTo"
+      );
+};
 
 describe("invitationSchema — employeeInfo.reportsTo", () => {
   it("accepts the supervisor's uid and sends it unchanged", () => {
@@ -59,8 +70,49 @@ describe("invitationSchema — employeeInfo.reportsTo", () => {
   it("drops a blank supervisor instead of sending an empty string", () => {
     const sanitized = sanitizeInvitationFormData(staffInvite(""));
 
-    expect(invitationSchema.safeParse(sanitized).success).toBe(true);
     expect(sanitized.employeeInfo.reportsTo).toBeUndefined();
+  });
+
+  it.each(["staff", "manager"])(
+    "requires a supervisor for a %s invitation",
+    (role) => {
+      expect(reportsToIssue(staffInvite("", role))?.message).toBe(
+        "Select who this person reports to"
+      );
+    }
+  );
+
+  it("leaves the admin supervisor rule to getAdminReportsToError", () => {
+    expect(reportsToIssue(staffInvite("", "admin"))).toBeUndefined();
+  });
+});
+
+describe("getAdminReportsToError", () => {
+  const adminInvite = (reportsTo?: string) => ({
+    role: "admin",
+    employeeInfo: { reportsTo },
+  });
+
+  it("requires a supervisor for an admin when the account has a super-admin", () => {
+    expect(getAdminReportsToError(adminInvite(), true)).toBe(
+      REPORTS_TO_REQUIRED_MESSAGE
+    );
+  });
+
+  it("allows an admin without a supervisor when there is no super-admin", () => {
+    expect(getAdminReportsToError(adminInvite(), false)).toBeUndefined();
+  });
+
+  it("passes once a supervisor is picked", () => {
+    expect(
+      getAdminReportsToError(adminInvite("SUPOWN000001"), true)
+    ).toBeUndefined();
+  });
+
+  it("ignores other roles", () => {
+    expect(
+      getAdminReportsToError({ role: "staff", employeeInfo: {} }, true)
+    ).toBeUndefined();
   });
 
   it("rejects a Mongo ObjectId or a typed name", () => {
@@ -72,4 +124,38 @@ describe("invitationSchema — employeeInfo.reportsTo", () => {
       false
     );
   });
+});
+
+describe("invitationSchema — department", () => {
+  const departmentIssue = (role: string, department: string) => {
+    const result = invitationSchema.safeParse(
+      sanitizeInvitationFormData({
+        ...staffInvite("SUPMGR000001", role),
+        employeeInfo: {
+          jobTitle: "Lead",
+          department,
+          reportsTo: "SUPMGR000001",
+        },
+      })
+    );
+    return result.success
+      ? undefined
+      : result.error.issues.find(
+          (issue) => issue.path.join(".") === "employeeInfo.department"
+        );
+  };
+
+  it("requires a department for staff", () => {
+    expect(departmentIssue("staff", "")?.message).toBe(
+      "Department is required for staff"
+    );
+  });
+
+  // Managers and admins have no department picker; requiring one blocked their invites
+  it.each(["manager", "admin"])(
+    "lets a %s invitation go without one",
+    (role) => {
+      expect(departmentIssue(role, "")).toBeUndefined();
+    }
+  );
 });

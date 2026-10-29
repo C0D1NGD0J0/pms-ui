@@ -1,6 +1,6 @@
 "use client";
 import { useAuth } from "@store/index";
-import React, { useState, use } from "react";
+import React, { useCallback, useState, use } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
@@ -26,6 +26,7 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     formConfig,
     saveAddress,
     hasTabErrors,
+    getSectionIssues,
     isTabVisible,
     propertyForm,
     handleOnChange,
@@ -98,6 +99,24 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
   // Links can open a section directly, e.g. "Add unit" on the property page → ?activeTab=units
   const initialTab = searchParams.get("activeTab") || "basic";
 
+  // Section the accordion shows; starts at ?activeTab= and follows accordion clicks
+  // and the "needs attention" links
+  const [openSectionId, setOpenSectionId] = useState(initialTab);
+  const handleSectionChange = useCallback(
+    (sectionId: string) => {
+      setOpenSectionId(sectionId);
+      setActiveTab(sectionId);
+    },
+    [setActiveTab]
+  );
+  const handleGoToSection = useCallback(
+    (sectionId: string) => {
+      handleSectionChange(sectionId);
+      propertyForm.validate();
+    },
+    [handleSectionChange, propertyForm]
+  );
+
   return {
     pid,
     user,
@@ -106,6 +125,10 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     activeTab,
     setActiveTab,
     initialTab,
+    openSectionId,
+    handleSectionChange,
+    handleGoToSection,
+    getSectionIssues,
     formConfig,
     saveAddress,
     hasTabErrors,

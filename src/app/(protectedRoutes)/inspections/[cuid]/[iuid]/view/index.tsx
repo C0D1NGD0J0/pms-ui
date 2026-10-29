@@ -67,6 +67,7 @@ interface InspectionDetailViewProps {
   handleBack: () => void;
   handleEdit: () => void;
   handleCancel: () => void;
+  isCancelling: boolean;
   handleSelectRoom: (index: number) => void;
   handlePrev: () => void;
   handleNext: () => void;
@@ -100,6 +101,7 @@ export function InspectionDetailView({
   handleBack,
   handleEdit,
   handleCancel,
+  isCancelling,
   handleSelectRoom,
   handlePrev,
   handleNext,
@@ -155,6 +157,14 @@ export function InspectionDetailView({
     depositMaxCents,
   } = useInspectionReviewForm(cuid, inspection);
 
+  const isActionPending =
+    isReviewing ||
+    isApproving ||
+    isRejecting ||
+    isCancelling ||
+    isGeneratingReport ||
+    isRunningAIAnalysis;
+
   const onApproveClick = () => {
     if (hasRefund) {
       setShowApproveModal(true);
@@ -171,7 +181,7 @@ export function InspectionDetailView({
           className="btn btn-outline"
           icon={<Icon name="bx-brain" />}
           onClick={handleRunAIAnalysis}
-          disabled={isRunningAIAnalysis}
+          disabled={isActionPending}
         />
       )}
       {canGenerateReport && (
@@ -180,7 +190,9 @@ export function InspectionDetailView({
           className="btn btn-outline"
           icon={<Icon name={hasReport ? "bx-download" : "bx-file"} />}
           onClick={handleGenerateReport}
-          disabled={isGeneratingReport}
+          disabled={isActionPending}
+          loading={isGeneratingReport}
+          loadingText="Generating..."
         />
       )}
       {canEdit && (
@@ -189,6 +201,7 @@ export function InspectionDetailView({
           className="btn btn-primary"
           icon={<Icon name="bx-edit" />}
           onClick={handleEdit}
+          disabled={isActionPending}
         />
       )}
       {canCancel && (
@@ -197,6 +210,9 @@ export function InspectionDetailView({
           className="btn btn-danger"
           icon={<Icon name="bx-x-circle" />}
           onClick={() => setShowCancelModal(true)}
+          disabled={isActionPending}
+          loading={isCancelling}
+          loadingText="Cancelling..."
         />
       )}
       {canReject && (
@@ -205,6 +221,7 @@ export function InspectionDetailView({
           className="btn btn-outline"
           icon={<Icon name="bx-x-circle" />}
           onClick={() => setShowRejectModal(true)}
+          disabled={isActionPending}
         />
       )}
       {canReview && (
@@ -217,6 +234,7 @@ export function InspectionDetailView({
           className="btn btn-primary"
           icon={<Icon name="bx-check-double" />}
           onClick={() => setShowReviewModal(true)}
+          disabled={isActionPending}
         />
       )}
       {canApprove && (
@@ -225,6 +243,9 @@ export function InspectionDetailView({
           className="btn btn-primary"
           icon={<Icon name="bx-check-circle" />}
           onClick={onApproveClick}
+          disabled={isActionPending}
+          loading={isApproving && !showApproveModal}
+          loadingText="Approving..."
         />
       )}
       <Button
@@ -447,6 +468,7 @@ export function InspectionDetailView({
               label="Cancel"
               className="btn btn-outline"
               onClick={() => setShowApproveModal(false)}
+              disabled={isApproving}
             />
             <Button
               label={isApproving ? "Approving..." : "Approve & Refund"}
@@ -508,6 +530,7 @@ export function InspectionDetailView({
                 setShowRejectModal(false);
                 rejectForm.reset();
               }}
+              disabled={isRejecting}
             />
             <Button
               label={isRejecting ? "Rejecting..." : "Reject Inspection"}
@@ -684,6 +707,7 @@ export function InspectionDetailView({
               label="Cancel"
               className="btn btn-outline"
               onClick={() => setShowReviewModal(false)}
+              disabled={isReviewing}
             />
             <Button
               label={isReviewing ? "Submitting..." : "Submit Review"}

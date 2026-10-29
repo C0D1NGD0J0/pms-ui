@@ -12,19 +12,26 @@ interface RejectInvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (p: RejectInvoicePayload) => void;
+  isSubmitting?: boolean;
 }
 
 export function SRRejectInvoiceModal({
   isOpen,
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: RejectInvoiceModalProps) {
   const [reason, setReason] = useState("");
   const isValid = reason.trim().length >= 5;
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
-      <Modal.Header title="Reject Invoice" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="small" destroyOnHidden>
+      <Modal.Header title="Reject Invoice" onClose={handleClose} />
       <Modal.Content>
         <FormField>
           <FormLabel
@@ -44,11 +51,17 @@ export function SRRejectInvoiceModal({
         </FormField>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Cancel" className="btn btn-outline" onClick={onClose} />
+        <Button
+          label="Cancel"
+          className="btn btn-outline"
+          onClick={handleClose}
+          disabled={isSubmitting}
+        />
         <Button
           label="Reject Invoice"
           className="btn btn-danger"
           disabled={!isValid}
+          loading={isSubmitting}
           onClick={() => {
             onSubmit({ rejectionReason: reason.trim() });
             setReason("");

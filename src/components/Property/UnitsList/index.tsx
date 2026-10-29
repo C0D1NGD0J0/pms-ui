@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { formatCurrency } from "@utils/currencyMapper";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
 
@@ -25,14 +26,8 @@ const formatUnitDetails = (specifications: IUnit["specifications"]) => {
   return parts.join(", ") || "No details available";
 };
 
-const formatRent = (fees: IUnit["fees"]) => {
-  const formatter = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: fees.currency,
-  });
-  // Convert cents to dollars by dividing by 100
-  return `${formatter.format(fees.rentAmount / 100)}/month`;
-};
+const formatRent = (fees: IUnit["fees"]) =>
+  `${formatCurrency(fees.rentAmount, fees.currency)}/month`;
 
 const getTenantText = (status: UnitStatus) => {
   switch (status) {

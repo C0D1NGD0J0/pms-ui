@@ -3,7 +3,6 @@
 import { TourId } from "@src/tours";
 import { useMemo, use } from "react";
 import { useTour } from "@hooks/useTour";
-import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
 import { expenseService } from "@services/expense";
@@ -17,7 +16,6 @@ interface PaymentsLogicParams {
 
 export function usePaymentsLogic({ params }: PaymentsLogicParams) {
   const { cuid } = use(params);
-  const { client } = useAuth();
   const permission = useUnifiedPermissions();
 
   const { data: statsData, isLoading } = useQuery({
@@ -49,7 +47,8 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
   const monthExpenses = pnlData?.data?.byCurrency?.[0]?.expenses?.total ?? null;
 
   const stats = (statsData as any)?.data || null;
-  const currency = (client as any)?.settings?.currency || "USD";
+  // The stats endpoint returns the currency of its totals
+  const currency: string = stats?.currency || "USD";
 
   useTour(TourId.PAYMENTS, { waitForSelector: ".settings-sidebar" });
 

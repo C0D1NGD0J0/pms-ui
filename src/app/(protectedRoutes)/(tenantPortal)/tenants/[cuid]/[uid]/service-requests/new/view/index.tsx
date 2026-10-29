@@ -465,6 +465,7 @@ export function TenantServiceRequestNewView({
               label="Back"
               className="btn btn-outline"
               onClick={handleBack}
+              disabled={isSubmitting}
               icon={<Icon name="bx-arrow-back" />}
             />
           }
@@ -497,6 +498,7 @@ export function TenantServiceRequestNewView({
               label="Cancel"
               icon={<Icon name="bx-x" />}
               onClick={handleBack}
+              disabled={isSubmitting}
             />
             <Button
               className="btn btn-primary"

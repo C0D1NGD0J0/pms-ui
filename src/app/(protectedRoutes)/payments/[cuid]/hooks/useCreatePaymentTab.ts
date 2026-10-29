@@ -3,8 +3,8 @@ import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
 import { getApiErrorMessage } from "@utils/helpers";
 import { formatCurrency } from "@utils/currencyMapper";
-import { zodResolver } from "mantine-form-zod-resolver";
 import { calculateDaysLate } from "@utils/leaseHelpers";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { SelectOptionGroup } from "@components/FormElements";
 import { PaymentRecordType } from "@interfaces/payment.interface";
@@ -107,7 +107,7 @@ export const useCreatePaymentTab = (
   const { onSuccess: onSuccessCallback } = options ?? {};
 
   const form = useForm<CreatePaymentFormValues>({
-    validate: zodResolver(createPaymentSchema),
+    validate: zod4Resolver(createPaymentSchema),
     initialValues: { ...defaultCreatePaymentValues },
     validateInputOnBlur: true,
   });

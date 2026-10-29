@@ -1,6 +1,7 @@
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
+import { centsToDollars } from "@utils/currencyMapper";
 import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
@@ -222,6 +223,7 @@ export function SRWorkOrderPanel({
                       className="btn btn-outline btn-sm"
                       type="button"
                       onClick={resetScan}
+                      disabled={isSubmitting}
                     />
                   </div>
                   <div className="mr-ai-scan-preview__body">
@@ -288,6 +290,7 @@ export function SRWorkOrderPanel({
                     fileType="document"
                     onChange={handleScanDocument}
                     instructionText="JPG, PNG, WEBP or PDF"
+                    disabled={isSubmitting}
                   />
                   <p className="mr-ai-disclosure">
                     <Icon name="bx-info-circle" />
@@ -508,7 +511,7 @@ export function SRWorkOrderPanel({
                 hasError={!!form.errors.estimatedCost}
                 value={
                   hasLineItems
-                    ? (effectiveCostInCents / 100).toFixed(2)
+                    ? centsToDollars(effectiveCostInCents)
                     : form.values.estimatedCost
                 }
                 onChange={
@@ -525,14 +528,14 @@ export function SRWorkOrderPanel({
                   label="Cancel"
                   className="btn btn-default"
                   onClick={() => setShowForm(false)}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isScanning}
                 />
               )}
               <Button
                 label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
                 className="btn btn-primary"
                 icon={<Icon name="bx-check" />}
-                disabled={!isSubmittable || isSubmitting}
+                disabled={!isSubmittable || isSubmitting || isScanning}
                 loading={isSubmitting}
                 onClick={handleSubmit}
               />

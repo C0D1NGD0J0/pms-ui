@@ -537,4 +537,47 @@ describe("PropertyService", () => {
       );
     });
   });
+  // These routes require an idempotency-key, which the axios wrapper only adds with a formId
+  describe("ownership verification", () => {
+    it.each([
+      [
+        "verifyProperty",
+        () =>
+          propertyService.verifyProperty("client-1", "PID1", "Deed checked"),
+        "/properties/PID1/verify",
+        { notes: "Deed checked" },
+        "verify-property-PID1",
+      ],
+      [
+        "rejectVerification",
+        () =>
+          propertyService.rejectVerification("client-1", "PID1", "Wrong owner"),
+        "/properties/PID1/reject-verification",
+        { reason: "Wrong owner" },
+        "reject-verification-PID1",
+      ],
+      [
+        "grantVerificationGracePeriod",
+        () =>
+          propertyService.grantVerificationGracePeriod(
+            "client-1",
+            "PID1",
+            "2026-12-01T23:59:59.000Z"
+          ),
+        "/properties/PID1/verification-grace-period",
+        { expiresAt: "2026-12-01T23:59:59.000Z", notes: undefined },
+        "verification-grace-period-PID1",
+      ],
+    ])("%s sends a formId", async (_name, call, path, body, formId) => {
+      mockedAxios.patch.mockResolvedValue({ success: true });
+
+      await call();
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        expect.stringContaining(path),
+        body,
+        expect.objectContaining({ formId })
+      );
+    });
+  });
 });

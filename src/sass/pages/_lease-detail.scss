@@ -540,6 +540,22 @@
   margin-bottom: 0.4rem;
 }
 
+// Minimum-term note under the start/end date row
+.lease-term-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+  margin: (-$space-sm) 0 $space-md;
+  font-size: $fs-sm;
+  line-height: 1.5;
+  color: themeColor("grey");
+
+  i {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+}
+
 // ── Dark mode ──
 [data-theme="dark"] {
   .lease-show .tenant-card__avatar {

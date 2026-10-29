@@ -14,6 +14,7 @@ import {
 
 import { useAddUsersLogic } from "./hook";
 import {
+  DiscardInvitationModal,
   InvitationPreviewModal,
   InvitationTableView,
   InvitationFormView,
@@ -38,6 +39,7 @@ const InviteUsers: React.FC = () => {
                 ></i>
               }
               onClick={logic.toggleFormVisibility}
+              disabled={logic.isSubmittingForm}
             />
             <Button
               label={t("uploadList")}
@@ -61,8 +63,9 @@ const InviteUsers: React.FC = () => {
           isSubmitting={logic.isSubmittingForm}
           currentUserRole={logic.user?.client?.role}
           editingInvitation={logic.editingInvitation ?? undefined}
-          adminOptions={logic.adminOptions}
-          managerOptions={logic.managerOptions}
+          adminSupervisorOptions={logic.adminSupervisorOptions}
+          managerSupervisorOptions={logic.managerSupervisorOptions}
+          staffSupervisorOptions={logic.staffSupervisorOptions}
         />
       )}
 
@@ -73,6 +76,7 @@ const InviteUsers: React.FC = () => {
           onResend={logic.handleResend}
           onRevoke={logic.handleRevoke}
           onEdit={logic.handleEdit}
+          onReinvite={logic.handleReinvite}
           filterOptions={logic.filterOptions}
           totalCount={logic.totalCount}
           pagination={logic.pagination}
@@ -92,6 +96,12 @@ const InviteUsers: React.FC = () => {
         isLoading={logic.isTemplateLoading}
         formData={logic.formBase.invitationForm.values}
         renderContent={logic.getRenderedEmailContent()}
+      />
+
+      <DiscardInvitationModal
+        isOpen={logic.isDiscardOpen}
+        onKeepEditing={logic.keepEditing}
+        onDiscard={logic.discardChanges}
       />
 
       <CsvUploadModal

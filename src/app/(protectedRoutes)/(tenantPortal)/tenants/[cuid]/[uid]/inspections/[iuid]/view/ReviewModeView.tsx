@@ -46,6 +46,7 @@ interface ReviewModeViewProps {
   disputeForm: UseFormReturnType<TenantDisputeValues>;
   canSubmitResponse: boolean;
   handleSubmitResponse: () => void;
+  isSubmittingResponse: boolean;
 }
 
 export function ReviewModeView({
@@ -67,6 +68,7 @@ export function ReviewModeView({
   disputeForm,
   canSubmitResponse,
   handleSubmitResponse,
+  isSubmittingResponse,
 }: ReviewModeViewProps) {
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
@@ -90,6 +92,7 @@ export function ReviewModeView({
       subtitle={subtitle}
       isMobile={isMobile}
       handleBack={handleBack}
+      isBackDisabled={isSubmittingResponse}
     >
       {!bannerDismissed && (
         <Banner
@@ -226,7 +229,8 @@ export function ReviewModeView({
                   label="Submit Response"
                   className="btn btn-primary"
                   onClick={handleSubmitResponse}
-                  disabled={!canSubmitResponse}
+                  disabled={!canSubmitResponse || isSubmittingResponse}
+                  loading={isSubmittingResponse}
                   icon={<Icon name="bx-send" />}
                 />
               </div>

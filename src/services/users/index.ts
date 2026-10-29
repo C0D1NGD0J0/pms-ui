@@ -104,7 +104,7 @@ class UsersService {
   async getClientPropertyManagers(
     cuid: string,
     params?: {
-      role?: "admin" | "staff" | "manager" | "all";
+      role?: "super-admin" | "admin" | "staff" | "manager" | "all";
       department?: "maintenance" | "operations" | "accounting" | "management";
       search?: string;
       page?: number;
@@ -370,6 +370,21 @@ class UsersService {
       return result.data;
     } catch (error) {
       console.error("Error disconnecting user:", error);
+      throw error;
+    }
+  }
+
+  /** Admin/super-admin only. A staff member's department sets their permission grants. */
+  async assignDepartment(cuid: string, uid: string, department: string) {
+    try {
+      const result = await axios.patch(
+        `/api/v1/clients/${cuid}/users/${uid}/department`,
+        { department },
+        { ...this.axiosConfig, formId: `assign-department-${uid}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error assigning department:", error);
       throw error;
     }
   }

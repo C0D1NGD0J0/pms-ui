@@ -35,8 +35,10 @@ export function PhoneVerificationModal({
     ? `${phone.slice(0, 3)}•••••${phone.slice(-4)}`
     : "";
 
+  const isBusy = isSending || isVerifying;
+
   const handleVerify = async () => {
-    if (code.length !== 6) return;
+    if (code.length !== 6 || isBusy) return;
     const success = await onVerify(code);
     if (success) setCode("");
   };
@@ -45,10 +47,15 @@ export function PhoneVerificationModal({
     if (e.key === "Enter") handleVerify();
   };
 
+  const handleClose = () => {
+    if (isBusy) return;
+    onClose();
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title="Verify Phone Number"
       size="small"
     >
@@ -92,7 +99,7 @@ export function PhoneVerificationModal({
                 type="button"
                 className="btn-text"
                 onClick={onResend}
-                disabled={isSending}
+                disabled={isBusy}
                 style={{ fontSize: "1.2rem" }}
               >
                 {isSending ? "Sending..." : "Resend Code"}
@@ -105,14 +112,14 @@ export function PhoneVerificationModal({
         <Button
           label="Skip for now"
           className="btn-outline"
-          onClick={onClose}
-          disabled={isVerifying}
+          onClick={handleClose}
+          disabled={isBusy}
         />
         <Button
           label={isVerifying ? "Verifying..." : "Verify"}
           className="btn-primary"
           onClick={handleVerify}
-          disabled={code.length !== 6 || isVerifying}
+          disabled={code.length !== 6 || isBusy}
           icon={
             isVerifying ? (
               <Icon name="bx-loader-alt" spin />

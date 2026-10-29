@@ -56,6 +56,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
       {/* Employer Information Section - Optional */}
       <FormSection
         title="Employment Information"
+        collapsable
         description="Optional: Provide employment details for tenant screening"
       >
         <div className="form-fields">
@@ -164,6 +165,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
       {/* Emergency Contact Section - Optional */}
       <FormSection
         title="Emergency Contact"
+        collapsable
         description="Optional: Provide emergency contact information"
       >
         <div className="form-fields">
@@ -246,6 +248,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
       {/* Rental References Section - Optional */}
       <FormSection
         title="Rental References"
+        collapsable
         description="Optional: Add previous landlord references (tenant can complete this later)"
       >
         {rentalReferences.length === 0 ? (

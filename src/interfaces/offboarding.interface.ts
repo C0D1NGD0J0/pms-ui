@@ -1,3 +1,5 @@
+import type { Lease } from "@interfaces/lease.interface";
+
 export type VacateRequestStatus = "pending" | "approved" | "rejected";
 
 export interface VacateRequestDecision {
@@ -84,6 +86,30 @@ export interface SubmitRenewalRequestPayload {
 export interface DecideRenewalRequestPayload {
   approved: boolean;
   rejectionReason?: string;
+}
+
+export interface DecideRenewalRequestResult {
+  lease: Lease;
+  // The draft renewal created on approval (or the one already drafted); null when rejected
+  renewalLuid: string | null;
+}
+
+export interface PendingRenewalRequest {
+  luid: string;
+  leaseNumber: string;
+  tenant: { uid: string; email: string; fullName: string };
+  property: {
+    pid: string;
+    name: string;
+    address: string;
+    unitNumber?: string;
+    puid?: string;
+  };
+  requestedTermMonths: number;
+  message?: string;
+  submittedAt: string;
+  holdUntil?: string;
+  currentEndDate: string;
 }
 
 export interface ActiveOffboarding {

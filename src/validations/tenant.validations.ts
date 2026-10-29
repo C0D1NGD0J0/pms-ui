@@ -52,7 +52,7 @@ const employerInfoSchema = z.object({
   companyName: z.string().min(1, "Company name is required"),
   position: z.string().min(1, "Position is required"),
   monthlyIncome: z
-    .number({ invalid_type_error: "Monthly income must be a number" })
+    .number({ error: "Monthly income must be a number" })
     .min(0, "Monthly income must be non-negative"),
   contactPerson: z.string().optional().or(z.literal("")),
   companyAddress: z.string().optional().or(z.literal("")),
@@ -72,7 +72,7 @@ const rentalReferenceSchema = z.object({
     .or(z.literal("")),
   landlordContact: z.string().optional().or(z.literal("")),
   durationMonths: z
-    .number({ invalid_type_error: "Duration must be a number" })
+    .number({ error: "Duration must be a number" })
     .int("Duration must be a whole number")
     .min(0, "Duration must be non-negative"),
   reasonForLeaving: z.string().optional().or(z.literal("")),

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { useQuery } from "@tanstack/react-query";
 import { propertyService } from "@services/property";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import React, { ChangeEvent, useEffect, useState, useMemo } from "react";
 import {
   SELECTABLE_SECTIONS,
@@ -60,7 +60,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
     useReportScheduleMutations(cuid);
 
   const form = useForm<ScheduleFormValues>({
-    validate: zodResolver(scheduleSchema),
+    validate: zod4Resolver(scheduleSchema),
     initialValues: { ...defaultScheduleValues },
     validateInputOnBlur: true,
   });

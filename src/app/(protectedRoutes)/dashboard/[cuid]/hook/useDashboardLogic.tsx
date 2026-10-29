@@ -27,13 +27,14 @@ import type {
 } from "@interfaces/offboarding.interface";
 
 import { useDashboardStats } from "./useDashboardStats";
+import { usePendingRenewalRequests } from "./usePendingRenewalRequests";
 
 export function useDashboardLogic(cuid: string) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { user } = useCurrentUser();
-  const { isSuperAdmin, isStaff } = useUnifiedPermissions();
+  const { isSuperAdmin, isStaff, isManagerOrAbove } = useUnifiedPermissions();
   const { getUsageInfo, status: subStatus, hasFeature } = useEntitlements();
 
   const { data: stats, isLoading, isError } = useDashboardStats(cuid);
@@ -358,6 +359,9 @@ export function useDashboardLogic(cuid: string) {
     (pendingVacateData as { data?: PendingVacateRequest[] } | undefined)
       ?.data ?? [];
 
+  const { pendingRenewalRequests, pendingRenewalLoading } =
+    usePendingRenewalRequests(cuid, isManagerOrAbove);
+
   const { data: activeOffboardingsData, isLoading: activeOffboardingsLoading } =
     useQuery({
       queryKey: LEASE_QUERY_KEYS.getActiveOffboardings(cuid),
@@ -403,6 +407,8 @@ export function useDashboardLogic(cuid: string) {
     upcomingInspectionsLoading,
     pendingVacateRequests,
     pendingVacateLoading,
+    pendingRenewalRequests,
+    pendingRenewalLoading,
     activeOffboardings,
     activeOffboardingsLoading,
   };

@@ -5,8 +5,8 @@ import { isValidLocale } from "@i18n/config";
 import { useCallback, useState } from "react";
 import { EventTypes } from "@services/events";
 import { useAuthActions } from "@store/auth.store";
-import { zodResolver } from "mantine-form-zod-resolver";
 import { ILoginForm } from "@interfaces/auth.interface";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useErrorHandler, usePublish } from "@hooks/index";
@@ -73,7 +73,7 @@ export function useLoginLogic() {
       rememberMe: false,
     },
     validateInputOnChange: true,
-    validate: zodResolver(LoginSchema),
+    validate: zod4Resolver(LoginSchema),
   });
 
   const getPostLoginDestination = (cuid: string) =>
@@ -247,30 +247,38 @@ export function useLoginLogic() {
     setSelectedClient(cuid);
   };
 
-  const handleModalConfirm = async () => {
+  const switchAccountMutation = useMutation({
+    mutationFn: (cuid: string) => authService.switchClientAccount(cuid),
+    onSuccess: (res) => {
+      const clientData = {
+        cuid: res.activeAccount.cuid,
+        displayName: res.activeAccount.clientDisplayName,
+        isConnected: true,
+      };
+      setClient(clientData);
+      publish(EventTypes.ACCOUNT_SWITCHED, clientData);
+      router.push(getPostLoginDestination(res.activeAccount.cuid));
+      setIsModalOpen(false);
+    },
+    onError: () => {
+      openNotification(
+        "error",
+        "Account Switch",
+        "Failed to switch account. Please try again."
+      );
+      setIsModalOpen(false);
+    },
+  });
+
+  const handleModalConfirm = () => {
     const selectedAccount = userAccounts.find(
       (account) => account.cuid === selectedClient
     );
     if (selectedAccount) {
-      try {
-        const res = await authService.switchClientAccount(selectedAccount.cuid);
-        const clientData = {
-          cuid: res.activeAccount.cuid,
-          displayName: res.activeAccount.clientDisplayName,
-          isConnected: true,
-        };
-        setClient(clientData);
-        publish(EventTypes.ACCOUNT_SWITCHED, clientData);
-        router.push(getPostLoginDestination(res.activeAccount.cuid));
-      } catch {
-        openNotification(
-          "error",
-          "Account Switch",
-          "Failed to switch account. Please try again."
-        );
-      }
+      switchAccountMutation.mutate(selectedAccount.cuid);
+    } else {
+      setIsModalOpen(false);
     }
-    setIsModalOpen(false);
   };
 
   return {
@@ -278,6 +286,7 @@ export function useLoginLogic() {
     loginStep,
     loginType,
     isSubmitting: isPending,
+    isSwitchingAccount: switchAccountMutation.isPending,
     isModalOpen,
     userAccounts,
     selectedClient,

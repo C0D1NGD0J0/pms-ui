@@ -17,11 +17,12 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
+import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import {
   detectSubscriptionCurrency,
+  centsToDollarAmount,
   formatCurrency,
 } from "@utils/currencyMapper";
-import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import {
   useInitSubscriptionPayment,
   useSubscriptionSync,
@@ -61,7 +62,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     useInitSubscriptionPayment();
   const { cancelSubscription, isLoading: isCancelingSubscription } =
     useCancelSubscription();
-  const { syncFromStripe } = useSubscriptionSync();
+  const { syncFromStripe, isSyncing } = useSubscriptionSync();
   const { data: usageData } = useEntitlementsUsage(clientInfo.cuid);
   const { mutate: manageSeats, isPending: isManagingSeats } = useManageSeats();
   const queryClient = useQueryClient();
@@ -171,7 +172,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       totalAllowed,
       available,
       pricePerSeatCents,
-      pricePerSeat: pricePerSeatCents / 100,
+      pricePerSeat: centsToDollarAmount(pricePerSeatCents),
       maxAdditionalSeats,
       canPurchaseMore,
       availableForPurchase,
@@ -180,8 +181,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       isOverLimit,
       seatsOverLimit,
       usagePercentage: (currentSeats / totalAllowed) * 100,
-      currentMonthlyCost:
-        ((seatInfo?.additionalSeatPriceCents || 0) * additionalSeats) / 100,
+      currentMonthlyCost: centsToDollarAmount(
+        (seatInfo?.additionalSeatPriceCents || 0) * additionalSeats
+      ),
     };
   }, [currentPlan, subscription, seatInfo, usageData]);
 
@@ -402,6 +404,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             : undefined
         }
         onReactivate={handlePaymentInit}
+        isReactivating={isInitializingPayment}
       />
 
       {closureStatusData?.isClosed && (
@@ -485,6 +488,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               currency
             )}
             onSync={() => syncFromStripe(clientInfo.cuid)}
+            isSyncing={isSyncing}
           />
         </div>
       </div>
@@ -559,7 +563,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   <Icon
                     name="bx-refresh"
                     style={{ cursor: "pointer", marginLeft: "0.5rem" }}
-                    onClick={() => syncFromStripe(clientInfo.cuid)}
+                    onClick={() =>
+                      !isSyncing && syncFromStripe(clientInfo.cuid)
+                    }
                   />
                 </span>
               </div>
@@ -584,7 +590,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   }
                   className="btn-outline btn-danger btn-sm"
                   onClick={handleCancelClick}
-                  disabled={isCancelingSubscription}
+                  disabled={isCancelingSubscription || isInitializingPayment}
                   icon={<Icon name="bx-error" />}
                 />
               )}
@@ -600,6 +606,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   }
                   className="btn-primary"
                   loading={isInitializingPayment}
+                  disabled={isCancelingSubscription}
                   icon={
                     <Icon
                       name={
@@ -632,6 +639,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             brand={subscriptionData.paymentMethod?.brand}
             last4={subscriptionData.paymentMethod?.last4}
             onUpdate={handlePaymentInit}
+            isUpdating={isInitializingPayment}
           />
           <InvoicesCard invoices={billingHistory} currency={currency} />
         </div>

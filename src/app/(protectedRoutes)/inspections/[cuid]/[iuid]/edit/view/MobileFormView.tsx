@@ -38,6 +38,8 @@ interface MobileFormViewProps {
   handlePrev: () => void;
   handleNext: () => void;
   handleSubmit: () => void;
+  isSavingDraft: boolean;
+  isSubmitting: boolean;
   setOverallCondition: (value: string) => void;
   setOverallNotes: (value: string) => void;
 }
@@ -60,6 +62,8 @@ export function MobileFormView({
   handlePrev,
   handleNext,
   handleSubmit,
+  isSavingDraft,
+  isSubmitting,
   setOverallCondition,
   setOverallNotes,
 }: MobileFormViewProps) {
@@ -168,7 +172,8 @@ export function MobileFormView({
             label="Submit"
             className="btn btn-primary"
             onClick={handleSubmit}
-            disabled={!canSubmit}
+            disabled={!canSubmit || isSavingDraft}
+            loading={isSubmitting}
           />
         ) : (
           <span />

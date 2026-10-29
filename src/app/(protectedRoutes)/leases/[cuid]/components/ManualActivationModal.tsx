@@ -1,12 +1,30 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
+import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
-import { Button, Modal } from "@components/FormElements";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import { toDateInputString } from "@utils/dateFormatter";
+import type { ManualActivationPayload } from "@interfaces/lease.interface";
+import {
+  FormField,
+  FormInput,
+  FormLabel,
+  FileInput,
+  TextArea,
+  Button,
+  Modal,
+} from "@components/FormElements";
+import {
+  MANUAL_ACTIVATION_NOTES_MAX_LENGTH,
+  SIGNED_DOCUMENT_MAX_SIZE_MB,
+  buildManualActivationSchema,
+  ManualActivationFormValues,
+} from "@validations/lease.validations";
 
 interface ManualActivationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (notes?: string) => void;
+  onConfirm: (payload: ManualActivationPayload) => Promise<void>;
   tenantName: string;
   isLoading?: boolean;
 }
@@ -18,62 +36,147 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
   tenantName,
   isLoading = false,
 }) => {
-  const t = useTranslations("leases");
+  const t = useTranslations("leases.modals.manualActivation");
   const tc = useTranslations("common.actions");
-  const [notes, setNotes] = useState("");
+  const today = toDateInputString();
 
-  const handleSubmit = () => {
-    onConfirm(notes || undefined);
+  const schema = useMemo(() => buildManualActivationSchema(today), [today]);
+
+  const form = useForm<ManualActivationFormValues>({
+    initialValues: {
+      signedDate: today,
+      moveInDate: "",
+      signedDocument: null,
+      notes: "",
+    },
+    validate: zod4Resolver(schema),
+  });
+
+  const errorMessage = (field: keyof ManualActivationFormValues) => {
+    const errorKey = form.errors[field];
+    return errorKey
+      ? t(`errors.${errorKey}`, {
+          max:
+            field === "notes"
+              ? MANUAL_ACTIVATION_NOTES_MAX_LENGTH
+              : SIGNED_DOCUMENT_MAX_SIZE_MB,
+        })
+      : "";
   };
 
   const handleClose = () => {
-    setNotes("");
+    form.reset();
     onClose();
+  };
+
+  const handleSubmit = async () => {
+    if (form.validate().hasErrors) return;
+    const { signedDate, moveInDate, signedDocument, notes } = form.getValues();
+    if (!signedDocument) return;
+
+    try {
+      await onConfirm({
+        signedDocument,
+        signedDate,
+        moveInDate: moveInDate || undefined,
+        notes: notes.trim() || undefined,
+      });
+      form.reset();
+    } catch {
+      // The mutation shows the error toast; keep the modal open so the user can retry
+    }
   };
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="medium">
-      <Modal.Header
-        title={t("modals.manualActivationTitle")}
-        onClose={handleClose}
-      />
+      <Modal.Header title={t("title")} onClose={handleClose} />
       <Modal.Content>
         <div className="modal-notice">
           <Icon name="bx-info-circle" />
-          <p>
-            You are about to manually activate this lease for{" "}
-            <strong>{tenantName}</strong>. This will bypass the electronic
-            signature workflow and immediately change the lease status to
-            &apos;active&apos;.
-          </p>
+          <p>{t("notice", { tenant: tenantName })}</p>
         </div>
 
         <div className="send-signature-info">
           <div className="info-icon">
             <Icon name="bx-error" />
           </div>
-          <p className="info-text">
-            <strong>Important:</strong> Manual activation should only be used
-            when the lease has been signed through alternative means (e.g., wet
-            signature, in-person signing). The tenant will gain immediate access
-            to their portal.
-          </p>
+          <p className="info-text">{t("importantNote")}</p>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="notes">Activation Notes (Optional)</label>
-          <textarea
-            id="notes"
-            className="form-control"
-            rows={4}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Enter reason for manual activation (e.g., 'Signed in person on [date]')"
-            disabled={isLoading}
-          />
-          <small className="form-hint">
-            These notes will be recorded in the lease activity log
-          </small>
+        <div className="form-fields">
+          <FormField error={{ msg: errorMessage("signedDate"), touched: true }}>
+            <FormLabel htmlFor="signedDate" label={t("signedDate")} required />
+            <FormInput
+              type="date"
+              id="signedDate"
+              name="signedDate"
+              value={form.values.signedDate}
+              onChange={(e) => form.setFieldValue("signedDate", e.target.value)}
+              max={today}
+              disabled={isLoading}
+              hasError={!!form.errors.signedDate}
+            />
+            <small className="field-hint">{t("signedDateHint")}</small>
+          </FormField>
+        </div>
+
+        <div className="form-fields">
+          <FormField error={{ msg: errorMessage("moveInDate"), touched: true }}>
+            <FormLabel htmlFor="moveInDate" label={t("moveInDate")} />
+            <FormInput
+              type="date"
+              id="moveInDate"
+              name="moveInDate"
+              value={form.values.moveInDate}
+              onChange={(e) => form.setFieldValue("moveInDate", e.target.value)}
+              disabled={isLoading}
+              hasError={!!form.errors.moveInDate}
+            />
+            <small className="field-hint">{t("moveInDateHint")}</small>
+          </FormField>
+        </div>
+
+        <div className="form-fields">
+          <FormField
+            error={{ msg: errorMessage("signedDocument"), touched: true }}
+          >
+            <FormLabel
+              htmlFor="signedDocument"
+              label={t("signedDocument")}
+              required
+            />
+            <FileInput
+              accept=".pdf,application/pdf"
+              fileType="document"
+              onChange={(file) =>
+                form.setFieldValue(
+                  "signedDocument",
+                  Array.isArray(file) ? (file[0] ?? null) : file
+                )
+              }
+              instructionText={t("signedDocumentInstructions", {
+                max: SIGNED_DOCUMENT_MAX_SIZE_MB,
+              })}
+              disabled={isLoading}
+            />
+          </FormField>
+        </div>
+
+        <div className="form-fields">
+          <FormField error={{ msg: errorMessage("notes"), touched: true }}>
+            <FormLabel htmlFor="notes" label={t("notes")} />
+            <TextArea
+              id="notes"
+              name="notes"
+              rows={3}
+              value={form.values.notes}
+              onChange={(e) => form.setFieldValue("notes", e.target.value)}
+              placeholder={t("notesPlaceholder")}
+              maxLength={MANUAL_ACTIVATION_NOTES_MAX_LENGTH}
+              disabled={isLoading}
+            />
+            <small className="field-hint">{t("notesHint")}</small>
+          </FormField>
         </div>
       </Modal.Content>
       <Modal.Footer>
@@ -88,15 +191,11 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
         <Button
           type="button"
           className="btn-primary"
-          label={isLoading ? "Activating..." : "Activate Lease"}
+          label={isLoading ? t("activating") : t("activate")}
           icon={
-            <i
-              className={
-                isLoading
-                  ? "bx bx-loader-alt bx-spin"
-                  : "bx bx-check-circle ghost"
-              }
-            ></i>
+            <Icon
+              name={isLoading ? "bx-loader-alt bx-spin" : "bx-check-circle"}
+            />
           }
           onClick={handleSubmit}
           disabled={isLoading}

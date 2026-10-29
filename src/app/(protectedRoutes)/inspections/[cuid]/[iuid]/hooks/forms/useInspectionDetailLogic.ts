@@ -241,6 +241,7 @@ export function useInspectionDetailLogic({
     handleRunAIAnalysis,
     handleBack,
     handleCancel,
+    isCancelling: cancelMutation.isPending,
     handleSelectRoom,
     handlePrev,
     handleNext,

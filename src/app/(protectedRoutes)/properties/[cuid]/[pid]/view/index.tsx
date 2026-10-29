@@ -19,6 +19,7 @@ import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/index";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { PropertyVerificationBanner } from "@components/PropertyVerificationBanner";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
   PanelsWrapper,
@@ -36,7 +37,11 @@ import {
   UnitsList,
 } from "@components/Property";
 
+import type { usePropertyDetailLogic } from "../hook";
 import {
+  RejectVerificationModal,
+  GrantGracePeriodModal,
+  VerifyPropertyModal,
   MaintenanceLogTab,
   PaymentHistoryTab,
   LeaseHistoryTab,
@@ -93,6 +98,10 @@ interface PropertyDetailViewProps {
   handleModalSuccess: () => void;
   handleUnitClick: (unit: IUnit) => void;
   closeUnitModal: () => void;
+  handleVerifyProperty: () => void;
+  verificationModals: ReturnType<
+    typeof usePropertyDetailLogic
+  >["verificationModals"];
 }
 
 export function PropertyDetailView({
@@ -125,6 +134,8 @@ export function PropertyDetailView({
   handleModalSuccess,
   handleUnitClick,
   closeUnitModal,
+  handleVerifyProperty,
+  verificationModals,
 }: PropertyDetailViewProps) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
@@ -267,6 +278,39 @@ export function PropertyDetailView({
       <AuthorizationBanner
         authorizationStatus={data?.authorizationStatus}
         editUrl={`/properties/${cuid}/${pid}/edit`}
+      />
+      <PropertyVerificationBanner
+        verificationStatus={data?.property?.verificationStatus}
+        gracePeriodExpiresAt={
+          data?.property?.verificationGracePeriod?.expiresAt
+        }
+        rejectionReason={
+          data?.property?.verificationDetails?.at(-1)?.rejectionReason
+        }
+        onVerify={handleVerifyProperty}
+        onReject={verificationModals.openReject}
+        onGrantGracePeriod={verificationModals.openGracePeriod}
+      />
+      <VerifyPropertyModal
+        isOpen={verificationModals.isVerifyOpen}
+        propertyName={data?.property?.name}
+        isSubmitting={verificationModals.isVerifying}
+        onClose={verificationModals.closeVerify}
+        onConfirm={verificationModals.submitVerify}
+      />
+      <RejectVerificationModal
+        isOpen={verificationModals.isRejectOpen}
+        propertyName={data?.property?.name}
+        isSubmitting={verificationModals.isRejecting}
+        onClose={verificationModals.closeReject}
+        onConfirm={verificationModals.submitReject}
+      />
+      <GrantGracePeriodModal
+        isOpen={verificationModals.isGracePeriodOpen}
+        propertyName={data?.property?.name}
+        isSubmitting={verificationModals.isGranting}
+        onClose={verificationModals.closeGracePeriod}
+        onConfirm={verificationModals.submitGracePeriod}
       />
       <PageHeader
         title={data?.property?.name}

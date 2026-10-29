@@ -35,6 +35,7 @@ function TenantSRDetailPage({ params }: TenantSRDetailPageProps) {
       setShowViewNoteModal={logic.setShowViewNoteModal}
       handleAddNote={logic.handleAddNote}
       handleConfirmCancel={logic.handleConfirmCancel}
+      isCancelling={logic.isCancelling}
       showFeedbackModal={logic.showFeedbackModal}
       setShowFeedbackModal={logic.setShowFeedbackModal}
       submitFeedback={logic.submitFeedback}

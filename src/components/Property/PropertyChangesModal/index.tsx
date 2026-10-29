@@ -131,6 +131,7 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
   };
 
   const handleCancel = () => {
+    if (isLoading) return;
     setNotes("");
     setRejectReason("");
     setShowRejectForm(false);
@@ -347,6 +348,7 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
                   label="Approve Changes"
                   onClick={handleApprove}
                   disabled={isLoading}
+                  loading={approvePropertyMutation.isPending}
                   className="btn-primary"
                 />
               </>
@@ -364,6 +366,7 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
               label="Confirm Rejection"
               onClick={handleReject}
               disabled={!rejectReason.trim() || isLoading}
+              loading={rejectPropertyMutation.isPending}
               className="btn-danger"
             />
           </>

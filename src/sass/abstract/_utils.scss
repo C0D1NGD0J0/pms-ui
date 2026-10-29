@@ -33,7 +33,8 @@
 
 // Helper text styles
 .text-small {
-  font-size: 0.875rem;
+  // 1rem is 10px here, so 0.875rem rendered ~8.75px — use the small-text token
+  font-size: $fs-sm;
 }
 
 .text-right {

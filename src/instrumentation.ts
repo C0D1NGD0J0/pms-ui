@@ -1,3 +1,5 @@
+import { sampleRate } from "@utils/sentryConfig";
+
 export async function register() {
   const dsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
   if (!dsn) return;
@@ -6,8 +8,8 @@ export async function register() {
   Sentry.init({
     dsn,
     environment: process.env.NODE_ENV || "development",
-    enabled: true,
-    tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
+    enabled: process.env.NODE_ENV === "production",
+    tracesSampleRate: sampleRate(process.env.SENTRY_TRACES_SAMPLE_RATE, 0.05),
   });
 }
 
@@ -15,7 +17,7 @@ export async function onRequestError(
   ...args: Parameters<typeof import("@sentry/nextjs").captureRequestError>
 ) {
   const dsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
-  if (!dsn) return;
+  if (!dsn || process.env.NODE_ENV !== "production") return;
 
   const Sentry = await import("@sentry/nextjs");
   return Sentry.captureRequestError(...args);

@@ -58,20 +58,27 @@ export function useServiceRequestDetailLogic({
     request,
     isLoading,
     assignVendor,
+    isAssigningVendor,
     acceptAssignment,
+    isAcceptingAssignment,
     declineAssignment,
+    isDecliningAssignment,
     submitWorkOrder,
     isSubmittingWorkOrder,
     reviewWorkOrder,
     isReviewingWorkOrder,
     markWorkDone,
+    isMarkingWorkDone,
     finalizeCompletion,
     isFinalizingCompletion,
     submitInvoice,
+    isSubmittingInvoice,
     approveInvoice,
     isApprovingInvoice,
     rejectInvoice,
+    isRejectingInvoice,
     cancelRequest,
+    isCancellingRequest,
     payVendor,
     isPayingVendor,
     acceptAISuggestion,
@@ -152,6 +159,20 @@ export function useServiceRequestDetailLogic({
     setShowAcceptModal(false);
   };
 
+  const isActionPending =
+    isAssigningVendor ||
+    isAcceptingAssignment ||
+    isDecliningAssignment ||
+    isSubmittingWorkOrder ||
+    isReviewingWorkOrder ||
+    isMarkingWorkDone ||
+    isFinalizingCompletion ||
+    isSubmittingInvoice ||
+    isApprovingInvoice ||
+    isRejectingInvoice ||
+    isCancellingRequest ||
+    isPayingVendor;
+
   const isActive = request
     ? !["completed", "cancelled"].includes(request.status)
     : false;
@@ -224,6 +245,7 @@ export function useServiceRequestDetailLogic({
     isAcceptingAI,
     isDismissingAI,
     isApprovingInvoice,
+    isActionPending,
   };
 }
 

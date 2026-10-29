@@ -63,14 +63,14 @@ jest.mock("@components/FormElements", () => ({
       {label}
     </label>
   ),
-  LocationAutocomplete: ({ label, value, onChange, name, error }: any) => (
+  LocationFieldWithDetect: ({ value, onChange, error }: any) => (
     <div>
-      {label && <label>{label}</label>}
+      <label>Location</label>
       <input
         type="text"
         value={value}
-        onChange={(e) => onChange(e.target.value, name)}
-        name={name}
+        onChange={(e) => onChange(e.target.value)}
+        name="location"
       />
       {error && <div>{error}</div>}
     </div>

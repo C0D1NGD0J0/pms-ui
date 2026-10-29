@@ -32,9 +32,11 @@ export interface AccountSettingsViewProps {
   paymentStatus: string | null;
   paymentMessage: string | null;
   tenantFeaturesDirty: boolean;
+  isSavingTenantFeatures: boolean;
   tenantFeaturesSaveRef: React.MutableRefObject<(() => Promise<void>) | null>;
   setActiveTab: (tab: string) => void;
   setTenantFeaturesDirty: (isDirty: boolean) => void;
+  setIsSavingTenantFeatures: (isPending: boolean) => void;
   handleSave: () => Promise<void>;
   handleTenantFeaturesSave: () => Promise<void>;
   handleCancel: () => void;
@@ -57,9 +59,11 @@ export function AccountSettingsView({
   paymentStatus,
   paymentMessage,
   tenantFeaturesDirty,
+  isSavingTenantFeatures,
   tenantFeaturesSaveRef,
   setActiveTab,
   setTenantFeaturesDirty,
+  setIsSavingTenantFeatures,
   handleSave,
   handleTenantFeaturesSave,
   handleCancel,
@@ -115,6 +119,8 @@ export function AccountSettingsView({
             onClick={handleTenantFeaturesSave}
             className="btn-primary"
             icon={<Icon name="bx-save" />}
+            loading={isSavingTenantFeatures}
+            loadingText="Saving..."
           />
         </div>
       )}
@@ -127,6 +133,7 @@ export function AccountSettingsView({
         onTabChange={setActiveTab}
         hasTabErrors={hasTabErrors}
         onTenantFeaturesDirtyChange={setTenantFeaturesDirty}
+        onTenantFeaturesPendingChange={setIsSavingTenantFeatures}
         tenantFeaturesSaveRef={tenantFeaturesSaveRef}
       />
 

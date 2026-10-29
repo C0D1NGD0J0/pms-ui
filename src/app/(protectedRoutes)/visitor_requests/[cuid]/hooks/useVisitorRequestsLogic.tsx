@@ -8,7 +8,7 @@ import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useCallback, useState, useMemo, use } from "react";
 import { getGuestPassHostName } from "@utils/guestPassHelpers";
@@ -167,7 +167,7 @@ export function useVisitorRequestsLogic({
 
   // ── Form (admin create) ─────────────────────────────────────────────────────
   const form = useForm<CreateGuestPassAdminFormValues>({
-    validate: zodResolver(createGuestPassAdminSchema),
+    validate: zod4Resolver(createGuestPassAdminSchema),
     initialValues: defaultGuestPassAdminValues,
     validateInputOnBlur: true,
   });

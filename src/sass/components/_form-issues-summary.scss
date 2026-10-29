@@ -1,0 +1,130 @@
+@use "../abstract/index" as *;
+
+// What's still blocking a disabled submit button (FormIssuesSummary)
+.form-issues-anchor {
+  position: relative;
+  display: inline-flex;
+
+  &--grow {
+    flex: 1;
+
+    > .btn {
+      width: 100%;
+    }
+  }
+}
+
+.form-issues {
+  font-size: $fs-sm;
+  line-height: 1.5;
+  color: themeColor("primary");
+
+  &--popover {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + #{$space-sm});
+    z-index: 20;
+    width: min(34rem, calc(100vw - #{$space-xl}));
+    padding: $space-sm $space-md $space-md;
+    background-color: themeColor("card-bg");
+    border: 1px solid themeColor("brand-ink", 0.15);
+    @include border-radius($border-radius-lg);
+    box-shadow: 0 0.8rem 2.4rem themeColor("black", 0.14);
+    text-align: left;
+
+    // Arrow pointing down at the button
+    &::after {
+      content: "";
+      position: absolute;
+      right: 2.4rem;
+      top: 100%;
+      border: 0.7rem solid transparent;
+      border-top-color: themeColor("card-bg");
+    }
+  }
+
+  &--inline {
+    margin: $space-sm 0;
+    padding: $space-sm $space-md;
+    border-left: 3px solid themeColor("brand-ink");
+    background-color: themeColor("brand-ink", 0.04);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    margin-bottom: $space-xs;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    font-size: $fs-md;
+    color: themeColor("brand-ink");
+  }
+
+  &__title {
+    flex: 1;
+    font-weight: $fw-bold;
+  }
+
+  &--inline &__title {
+    display: block;
+    margin-bottom: $space-xs;
+  }
+
+  &__close {
+    display: inline-flex;
+    padding: 0.2rem;
+    background: none;
+    border: none;
+    color: themeColor("grey");
+    font-size: $fs-md;
+    cursor: pointer;
+
+    &:hover {
+      color: themeColor("primary");
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      padding: $space-xs 0;
+
+      & + li {
+        border-top: 1px solid themeColor("brand-ink", 0.08);
+      }
+    }
+  }
+
+  &__link {
+    align-self: flex-start;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-weight: $fw-bold;
+    color: themeColor("brand-ink");
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:hover {
+      color: themeColor("brand-ink", 0.75);
+    }
+  }
+
+  &__label {
+    font-weight: $fw-bold;
+  }
+
+  &__message {
+    color: themeColor("grey");
+  }
+}

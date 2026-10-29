@@ -12,18 +12,25 @@ interface CancelRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (p: CancelMaintenancePayload) => void;
+  isSubmitting?: boolean;
 }
 
 export function SRCancelRequestModal({
   isOpen,
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: CancelRequestModalProps) {
   const [reason, setReason] = useState("");
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
-      <Modal.Header title="Cancel Request" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="small" destroyOnHidden>
+      <Modal.Header title="Cancel Request" onClose={handleClose} />
       <Modal.Content>
         <p className="mr-modal-warning">
           Are you sure you want to cancel this service request? This action
@@ -45,11 +52,13 @@ export function SRCancelRequestModal({
         <Button
           label="Keep Request"
           className="btn btn-outline"
-          onClick={onClose}
+          onClick={handleClose}
+          disabled={isSubmitting}
         />
         <Button
           label="Cancel Request"
           className="btn btn-danger"
+          loading={isSubmitting}
           onClick={() => {
             onSubmit({ reason: reason.trim() || undefined });
             setReason("");

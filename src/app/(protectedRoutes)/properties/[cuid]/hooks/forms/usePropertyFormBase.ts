@@ -1,5 +1,7 @@
 import { useForm } from "@mantine/form";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { getFormIssues } from "@utils/formIssues";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import type { FormIssue } from "@components/FormIssuesSummary";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { usePropertyFormStaticData, useAuth } from "@store/index";
 import { propertySchema } from "@validations/property.validations";
@@ -36,7 +38,7 @@ export function usePropertyFormBase({
   const propertyForm = useForm<EditPropertyFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validate: zodResolver(propertySchema),
+    validate: zod4Resolver(propertySchema),
   });
 
   const getPropertyTypeOptions = useCallback(() => {
@@ -268,6 +270,24 @@ export function usePropertyFormBase({
     [currentPropertyType, currentmaxAllowedUnits]
   );
 
+  // The rules Create/Update check (propertyForm.isValid), run quietly and grouped by the
+  // sections the page shows — for the "needs attention" summary
+  const validationErrors = useMemo(
+    () => zod4Resolver(propertySchema)(propertyForm.values),
+    [propertyForm.values]
+  );
+  const getSectionIssues = useCallback(
+    (sections: { id: string; label: string }[]): FormIssue[] =>
+      getFormIssues(
+        validationErrors,
+        sections.map((section) => ({
+          ...section,
+          fields: tabFields[section.id as keyof typeof tabFields] ?? [],
+        }))
+      ),
+    [validationErrors, tabFields]
+  );
+
   const hasTabErrors = useCallback(
     (tabId: string): boolean => {
       const relevantFields = tabFields[tabId as keyof typeof tabFields] || [];
@@ -313,7 +333,7 @@ export function usePropertyFormBase({
 
   const validateAll = useCallback(() => {
     setHasAttemptedSubmit(true);
-    const validator = zodResolver(propertySchema);
+    const validator = zod4Resolver(propertySchema);
     const errors = validator(propertyForm.values);
     propertyForm.setErrors(errors);
     return Object.keys(errors).length === 0;
@@ -465,6 +485,7 @@ export function usePropertyFormBase({
     validateAll,
     propertyForm,
     hasTabErrors,
+    getSectionIssues,
     isTabVisible,
     isFieldVisible,
     isFieldRequired,

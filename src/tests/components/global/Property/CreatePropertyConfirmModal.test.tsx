@@ -85,6 +85,7 @@ const defaultProps = {
   saveAddress: jest.fn(),
   setActiveTab: jest.fn(),
   hasTabErrors: jest.fn(() => false),
+  getSectionIssues: jest.fn(() => []),
   propertyForm: createMockForm() as any,
   handleOnChange: jest.fn(),
   propertyManagers: [],

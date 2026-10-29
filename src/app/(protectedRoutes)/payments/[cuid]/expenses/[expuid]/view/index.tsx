@@ -15,6 +15,7 @@ import {
 
 import { formatCategory } from "../hook/useExpenseDetailLogic";
 import { EditExpenseModal } from "../components/EditExpenseModal";
+import { AttachReceiptModal } from "../components/AttachReceiptModal";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   bank_transfer: "Bank Transfer",
@@ -41,6 +42,11 @@ interface ExpenseDetailViewProps {
   handleBack: () => void;
   handleDelete: () => void;
   handleViewReceipt: () => void;
+  showReceiptModal: boolean;
+  setShowReceiptModal: (v: boolean) => void;
+  attachReceipt: (file: File) => void;
+  isUploadingReceipt: boolean;
+  handleReceiptFileError: (message: string) => void;
   ExternalLinkModal: React.ReactNode;
 }
 
@@ -60,6 +66,11 @@ export function ExpenseDetailView({
   handleBack,
   handleDelete,
   handleViewReceipt,
+  showReceiptModal,
+  setShowReceiptModal,
+  attachReceipt,
+  isUploadingReceipt,
+  handleReceiptFileError,
   ExternalLinkModal,
 }: ExpenseDetailViewProps) {
   if (isLoading) {
@@ -100,6 +111,17 @@ export function ExpenseDetailView({
       <div className="page payment-detail-page">
         {ExternalLinkModal}
 
+        {canEdit && (
+          <AttachReceiptModal
+            isOpen={showReceiptModal}
+            hasReceipt={hasReceipt}
+            isUploading={isUploadingReceipt}
+            onClose={() => setShowReceiptModal(false)}
+            onUpload={attachReceipt}
+            onError={handleReceiptFileError}
+          />
+        )}
+
         {canEdit && expense && (
           <EditExpenseModal
             cuid={cuid}
@@ -119,6 +141,7 @@ export function ExpenseDetailView({
                 label="Back"
                 className="btn btn-default"
                 onClick={handleBack}
+                disabled={isDeleting}
                 icon={<Icon name="bx-arrow-back" />}
               />
               {hasReceipt && (
@@ -126,7 +149,17 @@ export function ExpenseDetailView({
                   label="View Receipt"
                   className="btn btn-default"
                   onClick={handleViewReceipt}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-file" />}
+                />
+              )}
+              {canEdit && (
+                <Button
+                  label={hasReceipt ? "Replace Receipt" : "Attach Receipt"}
+                  className="btn btn-default"
+                  onClick={() => setShowReceiptModal(true)}
+                  disabled={isDeleting}
+                  icon={<Icon name="bx-paperclip" />}
                 />
               )}
               {canEdit && (
@@ -134,6 +167,7 @@ export function ExpenseDetailView({
                   label="Edit"
                   className="btn btn-primary"
                   onClick={() => setShowEditModal(true)}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-edit" />}
                 />
               )}
@@ -142,6 +176,7 @@ export function ExpenseDetailView({
                   label="Delete"
                   className="btn btn-danger"
                   onClick={() => setShowDeleteConfirm(true)}
+                  disabled={isDeleting}
                   icon={<Icon name="bx-trash" />}
                 />
               )}

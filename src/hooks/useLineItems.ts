@@ -1,12 +1,13 @@
 import { useCallback } from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { dollarsToCents, centsToDollars } from "@utils/currencyMapper";
 import type { LineItemFormValue } from "@validations/maintenanceRequest.validations";
 
 type FormWithLineItems = { lineItems: LineItemFormValue[] };
 
 function recalcTotal(lineItems: LineItemFormValue[]): string {
   const cents = lineItems.reduce((sum, l) => sum + l.amountInCents, 0);
-  return cents > 0 ? (cents / 100).toFixed(2) : "";
+  return cents > 0 ? centsToDollars(cents) : "";
 }
 
 export function useLineItems<T extends FormWithLineItems>(
@@ -51,7 +52,7 @@ export function useLineItems<T extends FormWithLineItems>(
             field === "unitPrice"
               ? parseFloat(value) || 0
               : parseFloat(item.unitPrice || "0") || 0;
-          updated.amountInCents = Math.round(qty * priceDollars * 100);
+          updated.amountInCents = dollarsToCents(qty * priceDollars);
           return updated;
         });
         return {

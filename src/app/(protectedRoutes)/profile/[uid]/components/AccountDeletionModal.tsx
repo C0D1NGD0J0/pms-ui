@@ -209,12 +209,18 @@ export function AccountDeletionModal({
               className="btn-outline"
               onClick={onClose}
               icon={<Icon name="bx-x" />}
+              disabled={isExporting}
             />
             <Button
               label="Continue"
               className="btn-danger"
               onClick={() => setStep(2)}
-              disabled={hasBlockers || isPreflightLoading || !!preflightError}
+              disabled={
+                hasBlockers ||
+                isPreflightLoading ||
+                !!preflightError ||
+                isExporting
+              }
               icon={<Icon name="bx-right-arrow-alt" />}
             />
           </div>

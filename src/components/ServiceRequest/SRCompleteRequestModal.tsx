@@ -14,6 +14,7 @@ interface CompleteRequestModalProps {
   onClose: () => void;
   onSubmit: (p: CompleteMaintenancePayload) => void;
   title?: string;
+  isSubmitting?: boolean;
 }
 
 export function SRCompleteRequestModal({
@@ -21,14 +22,20 @@ export function SRCompleteRequestModal({
   onClose,
   onSubmit,
   title = "Mark Request Complete",
+  isSubmitting = false,
 }: CompleteRequestModalProps) {
   const [notes, setNotes] = useState("");
   const [actualCost, setActualCost] = useState("");
   const notesValid = notes.trim().length >= 10;
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
-      <Modal.Header title={title} onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="medium" destroyOnHidden>
+      <Modal.Header title={title} onClose={handleClose} />
       <Modal.Content>
         <FormField>
           <FormLabel htmlFor="cr-notes" label="Completion Notes" required />
@@ -60,11 +67,17 @@ export function SRCompleteRequestModal({
         </FormField>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Cancel" className="btn btn-outline" onClick={onClose} />
+        <Button
+          label="Cancel"
+          className="btn btn-outline"
+          onClick={handleClose}
+          disabled={isSubmitting}
+        />
         <Button
           label="Mark Complete"
           className="btn btn-primary"
           disabled={!notesValid}
+          loading={isSubmitting}
           onClick={() => {
             if (!notesValid) return;
             onSubmit({

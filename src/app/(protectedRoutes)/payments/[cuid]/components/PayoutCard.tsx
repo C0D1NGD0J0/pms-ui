@@ -97,6 +97,7 @@ export const PayoutCard: React.FC<PayoutCardProps> = ({
             label={t("instantCancel")}
             className="btn btn-default"
             onClick={() => setIsConfirmOpen(false)}
+            disabled={isProcessing}
           />
           <Button
             label={t("instantConfirm", {

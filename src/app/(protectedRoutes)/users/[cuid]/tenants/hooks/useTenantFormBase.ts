@@ -1,6 +1,8 @@
 import { useForm } from "@mantine/form";
-import { useCallback, useState } from "react";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { getFormIssues } from "@utils/formIssues";
+import { useCallback, useState, useMemo } from "react";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import type { FormIssue } from "@components/FormIssuesSummary";
 import {
   defaultTenantFormValues,
   tenantFormSchema,
@@ -27,7 +29,8 @@ const tenantTabFields: Record<string, string[]> = {
     "tenantInfo.emergencyContact.relationship",
   ],
   employment: ["tenantInfo.employerInfo"],
-  rentalReferences: ["tenantInfo.rentalReferences"],
+  // Keyed by tab id — the References tab's id is "references"
+  references: ["tenantInfo.rentalReferences"],
 };
 
 export function useTenantFormBase({
@@ -41,8 +44,26 @@ export function useTenantFormBase({
     initialValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(tenantFormSchema),
+    validate: zod4Resolver(tenantFormSchema),
   });
+
+  // The rules Save checks (tenantForm.isValid), run quietly and grouped by tab —
+  // for the "needs attention" summary
+  const validationErrors = useMemo(
+    () => zod4Resolver(tenantFormSchema)(tenantForm.values),
+    [tenantForm.values]
+  );
+  const getSectionIssues = useCallback(
+    (sections: { id: string; label: string }[]): FormIssue[] =>
+      getFormIssues(
+        validationErrors,
+        sections.map((section) => ({
+          ...section,
+          fields: tenantTabFields[section.id] ?? [],
+        }))
+      ),
+    [validationErrors]
+  );
 
   const hasTabErrors = useCallback(
     (tabId: string): boolean => {
@@ -168,6 +189,7 @@ export function useTenantFormBase({
     activeTab,
     setActiveTab,
     hasTabErrors,
+    getSectionIssues,
     handleNestedChange,
     handleProfilePhotoChange,
     addEmployerInfo,

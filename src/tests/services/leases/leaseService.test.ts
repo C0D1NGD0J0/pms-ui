@@ -237,46 +237,113 @@ describe("LeaseService", () => {
     expect((response as any).data.data.items[0].units).toBeDefined();
   });
 
-  it("should manually activate a lease", async () => {
-    const activationData = {
-      notes: "Signed in person on 2025-12-10",
-    };
-
-    // Service returns `result` directly.
+  it("sends manual activation as multipart form data", async () => {
+    const signedDocument = new File(["%PDF-1.4"], "signed.pdf", {
+      type: "application/pdf",
+    });
+    const signedBy = [
+      {
+        name: "Jane Tenant",
+        email: "jane@example.com",
+        role: "tenant" as const,
+      },
+    ];
     const mockResponse = {
       success: true,
       message: "Lease activated successfully",
-      data: {
-        luid: "lease-123",
-        status: "active",
-      },
+      data: { luid: "lease-123", status: "active" },
     };
-
     mockedAxios.post.mockResolvedValue(mockResponse);
 
     const response = await leaseService.manuallyActivateLease(
       "client-123",
       "lease-123",
-      activationData
+      {
+        signedDocument,
+        signedDate: "2025-12-10",
+        moveInDate: "2026-01-01",
+        notes: "Signed in person",
+        signedBy,
+      }
     );
 
-    expect(mockedAxios.post).toHaveBeenCalledWith(
-      "/api/v1/leases/client-123/lease-123/activate",
-      activationData,
-      { formId: "manually-activate-lease-lease-123" }
-    );
+    const [url, body, config] = mockedAxios.post.mock.calls[0];
+    expect(url).toBe("/api/v1/leases/client-123/lease-123/activate");
+    expect(config).toEqual({ formId: "manually-activate-lease-lease-123" });
+    expect(body).toBeInstanceOf(FormData);
+    const formData = body as FormData;
+    expect(formData.get("signedDocument")).toBe(signedDocument);
+    expect(formData.get("signedDate")).toBe("2025-12-10");
+    expect(formData.get("moveInDate")).toBe("2026-01-01");
+    expect(formData.get("notes")).toBe("Signed in person");
+    expect(JSON.parse(formData.get("signedBy") as string)).toEqual(signedBy);
     expect(response.success).toBe(true);
-    expect(response.data.status).toBe("active");
+  });
+
+  it("leaves optional manual activation fields out when empty", async () => {
+    mockedAxios.post.mockResolvedValue({ success: true });
+    const signedDocument = new File(["%PDF-1.4"], "signed.pdf", {
+      type: "application/pdf",
+    });
+
+    await leaseService.manuallyActivateLease("client-123", "lease-123", {
+      signedDocument,
+      signedDate: "2025-12-10",
+    });
+
+    const formData = mockedAxios.post.mock.calls[0][1] as FormData;
+    expect(formData.has("moveInDate")).toBe(false);
+    expect(formData.has("notes")).toBe(false);
+    expect(formData.has("signedBy")).toBe(false);
   });
 
   it("should handle errors when manually activating a lease", async () => {
-    const mockError = new Error("Activation failed");
-
-    mockedAxios.post.mockRejectedValue(mockError);
+    mockedAxios.post.mockRejectedValue(new Error("Activation failed"));
 
     await expect(
-      leaseService.manuallyActivateLease("client-123", "lease-123", {})
+      leaseService.manuallyActivateLease("client-123", "lease-123", {
+        signedDocument: new File(["x"], "signed.pdf"),
+        signedDate: "2025-12-10",
+      })
     ).rejects.toThrow("Activation failed");
+  });
+
+  it("returns the renewal decision with the drafted renewal luid", async () => {
+    const mockResponse = {
+      success: true,
+      message: "Renewal approved",
+      data: { lease: { luid: "lease-123" }, renewalLuid: "renewal-456" },
+    };
+    mockedAxios.patch.mockResolvedValue(mockResponse);
+
+    const response = await leaseService.decideRenewalRequest(
+      "client-123",
+      "lease-123",
+      { approved: true }
+    );
+
+    expect(mockedAxios.patch).toHaveBeenCalledWith(
+      "/api/v1/leases/client-123/lease-123/renewal-request",
+      { approved: true },
+      { formId: "decide-renewal-request-lease-123" }
+    );
+    expect(response.data.renewalLuid).toBe("renewal-456");
+  });
+
+  it("fetches pending renewal requests", async () => {
+    const mockResponse = {
+      success: true,
+      data: [{ luid: "lease-123", requestedTermMonths: 12 }],
+    };
+    mockedAxios.get.mockResolvedValue(mockResponse);
+
+    const response = await leaseService.getPendingRenewalRequests("client-123");
+
+    expect(mockedAxios.get).toHaveBeenCalledWith(
+      "/api/v1/leases/client-123/renewal-requests",
+      {}
+    );
+    expect(response.data).toHaveLength(1);
   });
 
   it("should terminate a lease", async () => {

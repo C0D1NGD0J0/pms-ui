@@ -44,13 +44,13 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     return priority.find((r) => roles.includes(r)) ?? roles[0] ?? "staff";
   }, [employee]);
 
-  // Fetch all managers + admins so the supervisor dropdown includes every
-  // possible supervisor, not just those assigned to properties.
+  // Fetch all managers, admins and the account owner so the supervisor dropdown
+  // includes every possible supervisor, not just those assigned to properties.
   const { data: managersData } = useQuery({
     queryKey: ["all-supervisors", cuid],
     queryFn: () =>
       userService.getFilteredUsers(cuid, {
-        filter: { role: ["manager", "admin"] },
+        filter: { role: ["manager", "admin", "super-admin"] },
         pagination: { page: 1, limit: 100 },
       }),
     enabled: !!cuid,
@@ -81,6 +81,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     userData: employee,
     currentRole: employeeCurrentRole,
     canEditSensitiveFields: isSuperAdmin,
+    canChangeDepartment: isAdmin,
     onSuccess: () => router.push(`/users/${cuid}/staff/${uid}`),
   });
 
@@ -115,6 +116,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               className="btn btn-outline"
               onClick={() => router.back()}
               icon={<Icon name="bx-arrow-back" />}
+              disabled={isSubmitting}
             />
           }
         />
@@ -229,6 +231,9 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   allowRoleChange={isSuperAdmin}
                   allowAdminRole={isSuperAdmin}
                   allowSensitiveFields={isSuperAdmin}
+                  // Department only scopes staff access, so it shows for staff alone
+                  hideRoleScoping={(pendingRole ?? currentRole) !== "staff"}
+                  allowDepartmentChange={isAdmin}
                   currentRole={currentRole}
                   pendingRole={pendingRole ?? undefined}
                   onRoleChange={setPendingRole}
@@ -957,6 +962,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                 label="Back"
                 onClick={() => router.back()}
                 icon={<Icon name="bx-arrow-back" />}
+                disabled={isSubmitting}
               />
               <Button
                 label="Save Changes"
@@ -964,6 +970,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                 className="btn-primary"
                 icon={<Icon name="bx-save" />}
                 disabled={isSubmitting}
+                loading={isSubmitting}
+                loadingText="Updating..."
               />
             </div>
           }
@@ -985,6 +993,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               label="Cancel"
               icon={<Icon name="bx-x" />}
               onClick={() => router.back()}
+              disabled={isSubmitting}
             />
             <Button
               label={isSubmitting ? "Updating..." : "Update Vendor"}

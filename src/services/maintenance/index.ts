@@ -1,4 +1,5 @@
 import axios from "@configs/axios";
+import { dollarsToCents } from "@utils/currencyMapper";
 import type {
   SubmitWorkOrderPayload,
   ReviewWorkOrderPayload,
@@ -345,7 +346,7 @@ class MaintenanceService {
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/invoices`,
-      { ...payload, amount: Math.round(payload.amount * 100) },
+      { ...payload, amount: dollarsToCents(payload.amount) },
       { formId: `submit-maintenance-invoice-${mruid}` }
     );
   }

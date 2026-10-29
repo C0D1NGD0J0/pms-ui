@@ -77,12 +77,10 @@ export const SignupSchema = z
         "Please specify a valid phone number (include the international prefix)."
       ),
     termsAccepted: z.literal(true, {
-      errorMap: () => ({ message: "You must accept the Terms of Service" }),
+      error: "You must accept the Terms of Service",
     }),
     dataProcessingConsent: z.literal(true, {
-      errorMap: () => ({
-        message: "You must consent to data processing to create an account",
-      }),
+      error: "You must consent to data processing to create an account",
     }),
   })
   .refine((data) => data.password === data.cpassword, {
@@ -171,48 +169,21 @@ export const SignupSchema = z
     }
   });
 
-export const onboardingSchema = z
-  .object({
-    policies: z.object({
-      tos: z.object({
-        accepted: z.literal(true, {
-          errorMap: () => ({ message: "You must accept the Terms of Service" }),
-        }),
-      }),
-      privacy: z.object({
-        accepted: z.literal(true, {
-          errorMap: () => ({ message: "You must accept the Privacy Policy" }),
-        }),
-      }),
-      marketing: z.object({ accepted: z.boolean() }),
-    }),
-    newPassword: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .max(15, "Password must be at most 15 characters")
-      .regex(
-        /^(?=.*[A-Z])(?=.*\d)/,
-        "Password must contain at least one uppercase letter and one number"
-      )
-      .optional()
-      .or(z.literal("")),
-    confirmPassword: z.string().optional().or(z.literal("")),
-    lang: z.string().optional(),
-    timeZone: z.string().optional(),
-    location: z.string().min(2).max(100).optional().or(z.literal("")),
-    vendorAddress: z
-      .object({
-        fullAddress: z
-          .string()
-          .min(5, "Address must be at least 5 characters")
-          .max(200),
-      })
-      .optional(),
-  })
-  .refine((d) => !d.newPassword || d.newPassword === d.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+// Onboarding only follows an accepted invitation, which already set the password and
+// recorded consent, so this step collects the remaining setup details only.
+export const onboardingSchema = z.object({
+  lang: z.string().optional(),
+  timeZone: z.string().optional(),
+  location: z.string().min(2).max(100).optional().or(z.literal("")),
+  vendorAddress: z
+    .object({
+      fullAddress: z
+        .string()
+        .min(5, "Address must be at least 5 characters")
+        .max(200),
+    })
+    .optional(),
+});
 
 export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
 

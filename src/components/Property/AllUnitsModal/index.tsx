@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Panel } from "@components/Panel";
 import { Table } from "@components/Table";
+import { formatCurrency } from "@utils/currencyMapper";
 import { ILease, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
 import {
@@ -56,10 +57,7 @@ export function AllUnitsModal({
         : null;
     const amountInCents = lease?.fees?.rentAmount ?? unit.fees?.rentAmount ?? 0;
     const currency = lease?.fees?.currency ?? unit.fees?.currency ?? "USD";
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-    }).format(amountInCents / 100);
+    return formatCurrency(amountInCents, currency);
   };
 
   const formatSpecs = (unit: IUnit) => {

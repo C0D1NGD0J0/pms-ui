@@ -516,7 +516,10 @@
       "noVacateRequestsDesc": "Tenant vacate requests will appear here.",
       "activeOffboardings": "Active Offboardings",
       "noOffboardings": "No active offboardings",
-      "noOffboardingsDesc": "Active lease offboardings will appear here."
+      "noOffboardingsDesc": "Active lease offboardings will appear here.",
+      "pendingRenewalRequests": "Pending Renewal Requests",
+      "noRenewalRequests": "No pending renewal requests",
+      "noRenewalRequestsDesc": "Tenant renewal requests that need a decision will appear here."
     },
     "table": {
       "title": "Title",
@@ -532,7 +535,9 @@
       "tenant": "Tenant",
       "moveOut": "Move-Out",
       "action": "Action",
-      "step": "Step"
+      "step": "Step",
+      "requestedTerm": "Term",
+      "termMonths": "{count, plural, one {# month} other {# months}}"
     }
   },
   "loading": {
@@ -1100,7 +1105,7 @@
         "management_not_authorized": "management agreement required",
         "ownership_unverified": "ownership verification required",
         "summary": "{count, plural, one {# property can't} other {# properties can't}} be leased yet",
-        "detail": "They're listed but can't be selected until the issue shown next to each one is resolved.",
+        "detail": "Open a property to resolve its issue, then come back to select it.",
         "link": "Review these properties →"
       }
     },
@@ -1121,8 +1126,10 @@
       "signedUploadNote": "Once the lease has been signed, new uploads are saved as other documents and never replace the signed agreement.",
       "types": {
         "lease_agreement": "Lease Agreement",
-        "other": "Other Document"
-      }
+        "other": "Other Document",
+        "signed_lease": "Signed Lease"
+      },
+      "uploaded": "Uploaded {date}"
     },
     "signature": {
       "aboutMethods": "About Signature Methods:",
@@ -1150,7 +1157,6 @@
     },
     "modals": {
       "sendForSignatureTitle": "Send Lease for Signature",
-      "manualActivationTitle": "Manually Activate Lease",
       "terminateTitle": "Terminate Lease",
       "terminateReasonCodeLabel": "Reason Category",
       "terminateReasonCodeHint": "All categories except \"Other\" waive the notice period.",
@@ -1188,6 +1194,61 @@
         "reasonTooLong": "Termination reason must be at most {max} characters",
         "refundNegative": "Refund amount cannot be negative",
         "refundExceedsDeposit": "Refund amount cannot exceed security deposit"
+      },
+      "manualActivation": {
+        "title": "Manually Activate Lease",
+        "notice": "You are about to manually activate this lease for {tenant}. This records a signature collected outside the platform and immediately makes the lease active.",
+        "importantNote": "Only use manual activation when the lease was signed in person or on paper. The tenant gains access to their portal right away.",
+        "signedDate": "Date Signed",
+        "signedDateHint": "The date the last party signed. It can't be in the future.",
+        "moveInDate": "Move-in Date (Optional)",
+        "moveInDateHint": "Leave blank to keep the lease's move-in date.",
+        "signedDocument": "Signed Lease Copy",
+        "signedDocumentInstructions": "Upload the signed lease (PDF, up to {max}MB)",
+        "notes": "Activation Notes (Optional)",
+        "notesPlaceholder": "e.g. Signed in person at the office",
+        "notesHint": "Recorded in the lease activity log.",
+        "activate": "Activate Lease",
+        "activating": "Activating...",
+        "successTitle": "Lease Activated",
+        "successMessage": "The lease is active and the signed copy has been saved. The tenant can now access their portal.",
+        "errorFallback": "Failed to activate lease.",
+        "errors": {
+          "signedDateRequired": "Date signed is required",
+          "signedDateInFuture": "Date signed can't be in the future",
+          "documentRequired": "Upload the signed lease copy",
+          "documentNotPdf": "The signed lease must be a PDF",
+          "documentTooLarge": "The signed lease must be {max}MB or smaller",
+          "notesTooLong": "Notes must be {max} characters or fewer"
+        }
+      },
+      "renewalReview": {
+        "title": "Review Renewal Request",
+        "tenant": "Tenant",
+        "lease": "Lease",
+        "requestedTerm": "Requested Term",
+        "termMonths": "{count, plural, one {# month} other {# months}}",
+        "proposedTerm": "Proposed New Term",
+        "proposedTermValue": "{start} – {end}",
+        "message": "Tenant Message",
+        "noMessage": "No message provided",
+        "submitted": "Submitted",
+        "holdUntil": "Hold Deadline",
+        "rejectionReason": "Rejection Reason (Required if Rejecting)",
+        "rejectionReasonPlaceholder": "Explain why the renewal can't be offered...",
+        "reject": "Reject",
+        "approve": "Approve & Create Draft",
+        "processing": "Processing...",
+        "approvedTitle": "Renewal Approved",
+        "approvedMessage": "A draft renewal lease has been created.",
+        "rejectedTitle": "Renewal Request Rejected",
+        "rejectedMessage": "The tenant has been notified of your decision.",
+        "errorFallback": "Failed to process renewal request.",
+        "errors": {
+          "reasonRequired": "A rejection reason is required",
+          "reasonTooShort": "Rejection reason must be at least {min} characters",
+          "reasonTooLong": "Rejection reason must be {max} characters or fewer"
+        }
       }
     },
     "renewal": {
@@ -1223,6 +1284,13 @@
       "autoScheduleMoveInDesc": "Automatically schedule a move-in inspection when the lease is signed and activated",
       "autoScheduleMoveOut": "Auto-Schedule Move-Out Inspection",
       "autoScheduleMoveOutDesc": "Automatically schedule a move-out inspection 7 days before the lease ends"
+    },
+    "manuallyActivate": "Manually Activate",
+    "renewalRequestBanner": {
+      "title": "Renewal request from {tenant}",
+      "description": "Requested a {term} renewal · Submitted {date}",
+      "descriptionWithHold": "Requested a {term} renewal · Submitted {date} · Unit held until {holdUntil}",
+      "review": "Review Request"
     }
   },
   "payments": {
@@ -1571,7 +1639,19 @@
       "leaseOverview": "Lease Overview",
       "financialTerms": "Financial Terms",
       "propertyAndUnit": "Property & Unit",
-      "includedUtilities": "Included Utilities"
+      "includedUtilities": "Included Utilities",
+      "renewalRequestModal": {
+        "title": "Request Lease Renewal",
+        "notice": "You are requesting to renew your lease. Your property manager will review this request and respond.",
+        "requestedTerm": "Requested Term",
+        "termRequired": "Requested term is required",
+        "termPlaceholder": "Select term length...",
+        "termOption": "{count} Months",
+        "message": "Message",
+        "messagePlaceholder": "Any additional details for your property manager...",
+        "submit": "Submit Renewal Request",
+        "submitting": "Submitting..."
+      }
     },
     "guestPasses": {
       "title": "Guest Passes",

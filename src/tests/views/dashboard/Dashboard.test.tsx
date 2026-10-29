@@ -118,6 +118,8 @@ function makeBaseProps(
     upcomingInspectionsLoading: false,
     pendingVacateRequests: [],
     pendingVacateLoading: false,
+    pendingRenewalRequests: [],
+    pendingRenewalLoading: false,
     activeOffboardings: [],
     activeOffboardingsLoading: false,
     ...overrides,

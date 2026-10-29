@@ -14,6 +14,7 @@ export default function LoginClient() {
       loginStep={logic.loginStep}
       loginType={logic.loginType}
       isSubmitting={logic.isSubmitting}
+      isSwitchingAccount={logic.isSwitchingAccount}
       isModalOpen={logic.isModalOpen}
       userAccounts={logic.userAccounts}
       selectedClient={logic.selectedClient}

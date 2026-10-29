@@ -1,11 +1,18 @@
 import {
   defaultLeaseFormValues,
+  LeaseDocumentItem,
+  SigningMethodEnum,
+  LeaseStatusEnum,
   LeaseDetailData,
 } from "@interfaces/lease.interface";
 import {
   transformLeaseForDuplication,
   transformPetPolicyForForm,
   buildLeaseRenewalPayload,
+  canSendLeaseForSignature,
+  canManuallyActivateLease,
+  getVisibleLeaseDocuments,
+  getProposedRenewalTerm,
   transformLeaseForEdit,
 } from "@utils/leaseHelpers";
 
@@ -337,6 +344,116 @@ describe("buildLeaseRenewalPayload", () => {
       pid: "PROPERTY0001",
       puid: undefined,
       managedBy: undefined,
+    });
+  });
+});
+
+describe("canSendLeaseForSignature", () => {
+  const lease = (
+    status: LeaseStatusEnum,
+    approvalStatus = "approved",
+    signingMethod = SigningMethodEnum.ELECTRONIC
+  ) => ({ status, approvalStatus, signingMethod });
+
+  it("allows a lease that is ready for signature (manager- and admin-created leases)", () => {
+    expect(
+      canSendLeaseForSignature(lease(LeaseStatusEnum.READY_FOR_SIGNATURE))
+    ).toBe(true);
+  });
+
+  it("allows an approved draft, which the API moves to ready for signature", () => {
+    expect(canSendLeaseForSignature(lease(LeaseStatusEnum.DRAFT))).toBe(true);
+  });
+
+  it("blocks a draft still awaiting approval", () => {
+    expect(
+      canSendLeaseForSignature(lease(LeaseStatusEnum.DRAFT, "pending"))
+    ).toBe(false);
+  });
+
+  it("blocks leases set to manual signing, and leases already out for signature", () => {
+    expect(
+      canSendLeaseForSignature(
+        lease(
+          LeaseStatusEnum.READY_FOR_SIGNATURE,
+          "approved",
+          SigningMethodEnum.MANUAL
+        )
+      )
+    ).toBe(false);
+    expect(
+      canSendLeaseForSignature(lease(LeaseStatusEnum.PENDING_SIGNATURE))
+    ).toBe(false);
+  });
+});
+
+describe("canManuallyActivateLease", () => {
+  const { DRAFT, READY_FOR_SIGNATURE, PENDING_SIGNATURE, ACTIVE } =
+    LeaseStatusEnum;
+  const { ELECTRONIC, MANUAL, PENDING } = SigningMethodEnum;
+
+  it.each([
+    [READY_FOR_SIGNATURE, "approved", MANUAL, true],
+    [READY_FOR_SIGNATURE, "approved", PENDING, true],
+    [READY_FOR_SIGNATURE, "approved", ELECTRONIC, false],
+    [DRAFT, "approved", MANUAL, true],
+    [DRAFT, "approved", PENDING, true],
+    [DRAFT, "approved", ELECTRONIC, false],
+    [DRAFT, "pending", MANUAL, false],
+    [DRAFT, "rejected", PENDING, false],
+    [PENDING_SIGNATURE, "approved", MANUAL, false],
+    [ACTIVE, "approved", MANUAL, false],
+  ])(
+    "status %s, approval %s, signing %s -> %s",
+    (status, approvalStatus, signingMethod, expected) => {
+      expect(
+        canManuallyActivateLease({ status, approvalStatus, signingMethod })
+      ).toBe(expected);
+    }
+  );
+});
+
+describe("getVisibleLeaseDocuments", () => {
+  const doc = (
+    documentType: string,
+    status?: LeaseDocumentItem["status"]
+  ): LeaseDocumentItem => ({
+    documentType,
+    status,
+    url: `https://files.example.com/${documentType}`,
+    key: `${documentType}-${status}`,
+    filename: `${documentType}.pdf`,
+    mimeType: "application/pdf",
+    size: 2048,
+    uploadedAt: "2026-01-01T00:00:00.000Z",
+    uploadedBy: "user-1",
+  });
+
+  it("keeps only active versions and puts the signed lease first", () => {
+    const visible = getVisibleLeaseDocuments([
+      doc("lease_agreement", "active"),
+      doc("signed_lease", "inactive"),
+      doc("other", "failed"),
+      doc("signed_lease", "active"),
+      doc("other", "deleted"),
+    ]);
+
+    expect(visible.map((d) => [d.documentType, d.status])).toEqual([
+      ["signed_lease", "active"],
+      ["lease_agreement", "active"],
+    ]);
+  });
+
+  it("treats documents without a status as active", () => {
+    expect(getVisibleLeaseDocuments([doc("other")])).toHaveLength(1);
+  });
+});
+
+describe("getProposedRenewalTerm", () => {
+  it("starts the day after the current end date and runs the requested months", () => {
+    expect(getProposedRenewalTerm("2026-12-31T00:00:00.000Z", 12)).toEqual({
+      startDate: "2027-01-01",
+      endDate: "2028-01-01",
     });
   });
 });

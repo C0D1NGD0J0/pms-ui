@@ -1,8 +1,19 @@
 import { UserRole } from "@utils/permissions";
-import { differenceInCalendarDays, startOfToday, parse } from "date-fns";
+import { toDateInputString } from "@utils/dateFormatter";
+import { centsToDollarAmount } from "@utils/currencyMapper";
+import {
+  differenceInCalendarDays,
+  startOfToday,
+  addMonths,
+  addDays,
+  format,
+  parse,
+} from "date-fns";
 import {
   LeaseRenewalFormValues,
   defaultLeaseFormValues,
+  LeaseDocumentItem,
+  SigningMethodEnum,
   LeaseDetailData,
   LeaseFormValues,
   LeaseStatusEnum,
@@ -10,7 +21,7 @@ import {
 } from "@interfaces/lease.interface";
 
 const centsToFormAmount = (cents?: number): number | undefined =>
-  cents != null ? cents / 100 : cents;
+  cents != null ? centsToDollarAmount(cents) : cents;
 
 /** Pet deposit and monthly fee are stored in cents; the lease form edits dollars. */
 export function transformPetPolicyForForm(petPolicy?: PetPolicy): PetPolicy {
@@ -32,13 +43,15 @@ export function transformLeaseForDuplication(
       address: "",
     },
     fees: {
-      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
+      rentAmount: centsToDollarAmount(rawLeaseData.fees.rentAmount ?? 0),
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
-      securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
+      securityDeposit: centsToDollarAmount(
+        rawLeaseData.fees.securityDeposit ?? 0
+      ),
       lateFeeAmount:
         rawLeaseData.fees.lateFeeAmount != null
-          ? rawLeaseData.fees.lateFeeAmount / 100
+          ? centsToDollarAmount(rawLeaseData.fees.lateFeeAmount)
           : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
@@ -86,13 +99,15 @@ export function transformLeaseForEdit(
       managedBy: rawLeaseData.property.managedByUid || "",
     },
     fees: {
-      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
+      rentAmount: centsToDollarAmount(rawLeaseData.fees.rentAmount ?? 0),
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
-      securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
+      securityDeposit: centsToDollarAmount(
+        rawLeaseData.fees.securityDeposit ?? 0
+      ),
       lateFeeAmount:
         rawLeaseData.fees.lateFeeAmount != null
-          ? rawLeaseData.fees.lateFeeAmount / 100
+          ? centsToDollarAmount(rawLeaseData.fees.lateFeeAmount)
           : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
@@ -226,6 +241,73 @@ export function canRenewLease(
   }
 
   return { canProceed: true };
+}
+
+/**
+ * Whether "Send for Signature" applies. Mirrors the API: it only sends leases that are
+ * ready for signature, and moves an approved draft (from before that status existed)
+ * into it on the way. Drafts still awaiting approval can't be sent.
+ */
+export function canSendLeaseForSignature(
+  lease: Pick<LeaseDetailData, "status" | "approvalStatus" | "signingMethod">
+): boolean {
+  if (lease.signingMethod !== SigningMethodEnum.ELECTRONIC) return false;
+  return (
+    lease.status === LeaseStatusEnum.READY_FOR_SIGNATURE ||
+    (lease.status === LeaseStatusEnum.DRAFT &&
+      lease.approvalStatus === "approved")
+  );
+}
+
+/**
+ * Whether "Manually Activate" applies: the lease is signed outside the platform (manual or
+ * "Decide Later"), and is ready for signature or an approved draft. Mirrors the API rule.
+ */
+export function canManuallyActivateLease(
+  lease: Pick<LeaseDetailData, "status" | "approvalStatus" | "signingMethod">
+): boolean {
+  if (lease.signingMethod === SigningMethodEnum.ELECTRONIC) return false;
+  return (
+    lease.status === LeaseStatusEnum.READY_FOR_SIGNATURE ||
+    (lease.status === LeaseStatusEnum.DRAFT &&
+      lease.approvalStatus === "approved")
+  );
+}
+
+export const SIGNED_LEASE_DOCUMENT_TYPE = "signed_lease";
+
+/**
+ * Documents to list for a lease: only the current (active) version of each, with the
+ * signed lease first. Documents saved before versioning have no status and count as active.
+ */
+export function getVisibleLeaseDocuments(
+  documents: LeaseDocumentItem[] = []
+): LeaseDocumentItem[] {
+  const isSignedLease = (doc: LeaseDocumentItem) =>
+    doc.documentType === SIGNED_LEASE_DOCUMENT_TYPE;
+  return documents
+    .filter((doc) => !doc.status || doc.status === "active")
+    .sort((a, b) => Number(isSignedLease(b)) - Number(isSignedLease(a)));
+}
+
+/**
+ * The term the API drafts when a renewal request is approved: starts the day after the
+ * current end date and runs for the requested number of months. Returns YYYY-MM-DD dates.
+ */
+export function getProposedRenewalTerm(
+  currentEndDate: string | Date,
+  termMonths: number
+): { startDate: string; endDate: string } {
+  const endDay = parse(
+    toDateInputString(currentEndDate, { utc: true }),
+    "yyyy-MM-dd",
+    new Date()
+  );
+  const startDate = addDays(endDay, 1);
+  return {
+    startDate: format(startDate, "yyyy-MM-dd"),
+    endDate: format(addMonths(startDate, termMonths), "yyyy-MM-dd"),
+  };
 }
 
 /**

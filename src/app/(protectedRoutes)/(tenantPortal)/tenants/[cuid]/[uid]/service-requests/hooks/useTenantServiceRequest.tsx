@@ -172,6 +172,7 @@ export function useTenantServiceRequest(
     isFetching,
     cancelRequest: (payload: CancelMaintenancePayload) =>
       cancelMutation.mutate(payload),
+    isCancelling: cancelMutation.isPending,
     // Payment
     linkedPayment,
     paymentMethod,

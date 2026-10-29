@@ -74,6 +74,7 @@ const buildProps = (
   saveAddress: jest.fn(),
   setActiveTab: jest.fn(),
   hasTabErrors: jest.fn().mockReturnValue(false),
+  getSectionIssues: jest.fn().mockReturnValue([]),
   propertyForm: buildPropertyForm(),
   handleOnChange: jest.fn(),
   propertyManagers: [],

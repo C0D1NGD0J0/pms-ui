@@ -6,6 +6,7 @@ interface SRAddNoteModalProps {
   onClose: () => void;
   onSubmit: (text: string) => void;
   description?: string;
+  isSubmitting?: boolean;
 }
 
 export function SRAddNoteModal({
@@ -13,16 +14,18 @@ export function SRAddNoteModal({
   onClose,
   onSubmit,
   description = "Notes are visible to your property manager and the assigned vendor.",
+  isSubmitting = false,
 }: SRAddNoteModalProps) {
   const [noteText, setNoteText] = useState("");
 
   const handleClose = () => {
+    if (isSubmitting) return;
     setNoteText("");
     onClose();
   };
 
   const handleSubmit = () => {
-    if (!noteText.trim()) return;
+    if (!noteText.trim() || isSubmitting) return;
     onSubmit(noteText.trim());
     setNoteText("");
   };
@@ -46,12 +49,14 @@ export function SRAddNoteModal({
           label="Cancel"
           className="btn btn-outline"
           onClick={handleClose}
+          disabled={isSubmitting}
         />
         <Button
           label="Post Note"
           className="btn btn-primary"
           onClick={handleSubmit}
           disabled={!noteText.trim()}
+          loading={isSubmitting}
         />
       </Modal.Footer>
     </Modal>

@@ -72,9 +72,10 @@ export const PropertySelectionTab = ({
       }),
     [propertyOptions, t]
   );
-  const blockedCount = propertyOptions.filter(
-    (option) => option.property.leasingBlockedReason
-  ).length;
+  const blockedProperties = propertyOptions
+    .map((option) => option.property)
+    .filter((property) => property.leasingBlockedReason);
+  const blockedCount = blockedProperties.length;
 
   const visibleFiltered = showAllFiltered
     ? filteredProperties
@@ -131,7 +132,16 @@ export const PropertySelectionTab = ({
           <div>
             <strong>{t("summary", { count: blockedCount })}</strong>
             <p>{t("detail")}</p>
-            <Link href={`/properties/${cuid}`}>{t("link")}</Link>
+            <ul>
+              {blockedProperties.map((property) => (
+                <li key={property.pid}>
+                  <Link href={`/properties/${cuid}/${property.pid}`}>
+                    <strong>{property.name}</strong>
+                  </Link>{" "}
+                  — {t(property.leasingBlockedReason!)}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

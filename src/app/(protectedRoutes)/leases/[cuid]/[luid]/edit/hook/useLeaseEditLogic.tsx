@@ -62,6 +62,15 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   });
 
   const [showCoTenantWarning, setShowCoTenantWarning] = useState(false);
+  // Section the accordion shows; the "needs attention" links open sections here
+  const [openSectionId, setOpenSectionId] = useState("property");
+  const handleGoToSection = useCallback(
+    (sectionId: string) => {
+      setOpenSectionId(sectionId);
+      formManagement.leaseForm.validate();
+    },
+    [formManagement.leaseForm]
+  );
   const [showPropertyChangeWarning, setShowPropertyChangeWarning] =
     useState(false);
   const [showSignatureModal, setShowSignatureModal] = useState(false);
@@ -260,6 +269,10 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     html: formManagement.html,
     isLoadingPreview: formManagement.isLoadingPreview,
     isFormValid: formManagement.isFormValid,
+    incompleteSections: formManagement.incompleteSections,
+    openSectionId,
+    setOpenSectionId,
+    handleGoToSection,
     accordionItems: formManagement.accordionItems,
     showCoTenantWarning,
     setShowCoTenantWarning,

@@ -3,11 +3,11 @@
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
-import { centsToDollars } from "@utils/currencyMapper";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { centsToDollars, dollarsToCents } from "@utils/currencyMapper";
 import type {
   SubmitInvoicePayload,
   MRWorkOrder,
@@ -26,6 +26,7 @@ interface SubmitInvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (p: SubmitInvoicePayload) => void;
+  isSubmitting?: boolean;
   cuid: string;
   mruid: string;
   workOrder?: MRWorkOrder;
@@ -47,6 +48,7 @@ export function SubmitInvoiceModal({
   isOpen,
   onClose,
   onSubmit,
+  isSubmitting = false,
   cuid,
   mruid,
   workOrder,
@@ -90,7 +92,7 @@ export function SubmitInvoiceModal({
           .map((l) => ({
             description: l.description,
             quantity: l.quantity,
-            unitPriceInCents: Math.round(parseFloat(l.unitPrice || "0") * 100),
+            unitPriceInCents: dollarsToCents(l.unitPrice || "0"),
             amountInCents: l.amountInCents,
           })),
         attachment,
@@ -303,13 +305,15 @@ export function SubmitInvoiceModal({
           className="btn btn-outline"
           onClick={handleClose}
           type="button"
+          disabled={isSubmitting}
         />
         <Button
           label="Submit Invoice"
           className="btn btn-primary"
           type="submit"
           formId="submit-invoice-form"
-          disabled={blocked}
+          disabled={blocked || isScanning}
+          loading={isSubmitting}
         />
       </Modal.Footer>
     </Modal>

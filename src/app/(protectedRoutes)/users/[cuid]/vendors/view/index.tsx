@@ -38,6 +38,7 @@ interface VendorsViewProps {
     isPrimaryVendor: boolean;
   } | null;
   removeVendorMutation: { isPending: boolean };
+  isReconnectingVendor: boolean;
   onEditVendor: (vendor: FilteredUserTableData) => void;
   onViewVendorDetails: (vendor: FilteredUserTableData) => void;
   onDeactivateVendor: (vendor: FilteredUserTableData) => void;
@@ -67,6 +68,7 @@ export function VendorsView({
   vendorWarnings,
   selectedVendor,
   removeVendorMutation,
+  isReconnectingVendor,
   onEditVendor,
   onViewVendorDetails,
   onDeactivateVendor,
@@ -181,6 +183,8 @@ export function VendorsView({
                 totalCount={totalCount}
                 permissions={permission}
                 emptyText={vendorEmptyState}
+                isReconnecting={isReconnectingVendor}
+                reconnectingUid={selectedVendor?.uid}
               />
             </Panel>
           </PanelsWrapper>

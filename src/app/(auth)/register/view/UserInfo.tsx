@@ -1,11 +1,9 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { useGeolocation } from "@hooks/useGeolocation";
-import { useNotification } from "@hooks/useNotification";
 import { ISignupForm } from "@interfaces/auth.interface";
 import {
-  LocationAutocomplete,
+  LocationFieldWithDetect,
   FieldActionButton,
   AuthIconInput,
   Checkbox,
@@ -28,18 +26,6 @@ export default function UserInfo({
   onChangePlan?: () => void;
   selectedPlan?: string | null;
 }) {
-  const { detectLocation, isDetecting } = useGeolocation();
-  const { message } = useNotification();
-
-  const handleDetectLocation = async () => {
-    const result = await detectLocation();
-    if (result.location) {
-      onChange(result.location, "location");
-    } else {
-      message.error("Could not detect location. Please enter manually.");
-    }
-  };
-
   return (
     <>
       <div className="auth-form-grid">
@@ -100,23 +86,11 @@ export default function UserInfo({
         autoComplete="tel"
       />
 
-      <div className="auth-field-with-action">
-        <LocationAutocomplete
-          label="Location"
-          icon="bx-map"
-          placeholder="City, State"
-          name="location"
-          value={formContext.values.location}
-          onChange={(val, field) => onChange(val, field as keyof ISignupForm)}
-          error={formContext.errors.location as string}
-        />
-        <FieldActionButton
-          onClick={handleDetectLocation}
-          disabled={isDetecting}
-          icon={isDetecting ? "bx-loader bx-spin" : "bx-current-location"}
-          label={isDetecting ? "Detecting..." : "Detect"}
-        />
-      </div>
+      <LocationFieldWithDetect
+        value={formContext.values.location}
+        onChange={(location) => onChange(location, "location")}
+        error={formContext.errors.location as string}
+      />
 
       <div className="auth-field-with-action">
         <AuthIconInput

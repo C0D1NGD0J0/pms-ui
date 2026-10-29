@@ -2,6 +2,7 @@
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 import { FormSection } from "@components/FormLayout";
+import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { InvitationFormValues } from "@validations/invitation.validations";
 import {
@@ -43,8 +44,9 @@ interface InvitationFormViewProps {
   onSubmit: (values: InvitationFormValues) => void;
   formBase: ReturnType<typeof useInvitationFormBase>;
   onSaveDraft: (values: InvitationFormValues) => void;
-  adminOptions?: { value: string; label: string }[];
-  managerOptions?: { value: string; label: string }[];
+  adminSupervisorOptions?: { value: string; label: string }[];
+  managerSupervisorOptions?: { value: string; label: string }[];
+  staffSupervisorOptions?: { value: string; label: string }[];
 }
 
 export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
@@ -56,9 +58,17 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
   isSubmitting = false,
   isRoleLocked = false,
   editingInvitation,
-  adminOptions,
-  managerOptions,
+  adminSupervisorOptions = [],
+  managerSupervisorOptions = [],
+  staffSupervisorOptions = [],
 }) => {
+  const supervisorOptionsByRole: Record<string, typeof staffSupervisorOptions> =
+    {
+      admin: adminSupervisorOptions,
+      manager: managerSupervisorOptions,
+      staff: staffSupervisorOptions,
+    };
+
   const {
     activeTab,
     selectedRole,
@@ -67,6 +77,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
     showInviteMessage,
     invitationForm,
     hasTabErrors,
+    sectionIssues,
     isTabVisible,
     getTabLabel,
     handleTabChange,
@@ -289,9 +300,16 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 form={invitationForm}
                 collapsableSections={false}
                 hideRoleScoping={selectedRole === "manager"}
-                managers={
-                  selectedRole === "manager" ? adminOptions : managerOptions
+                reportsToRequired={
+                  selectedRole === "manager" ||
+                  selectedRole === "staff" ||
+                  (selectedRole === "admin" &&
+                    adminSupervisorOptions.length > 0)
                 }
+                reportsToError={
+                  invitationForm.errors["employeeInfo.reportsTo"] as string
+                }
+                managers={supervisorOptionsByRole[selectedRole] ?? []}
               />
             )}
         </>
@@ -327,6 +345,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
               <TabContainer
                 onChange={handleTabChange}
                 defaultTab="role"
+                requestedTab={activeTab}
                 mode="new"
               >
                 <TabList>
@@ -384,12 +403,28 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 onClick={handleSaveDraft}
                 label={isSubmitting ? "Saving..." : "Save as Draft"}
               />
-              <Button
-                type="submit"
-                label={isSubmitting ? "Sending..." : "Send Invitation"}
-                className="btn-primary"
-                disabled={!invitationForm.isValid() || isSubmitting}
-              />
+              {/* Review is the last step, after the user has been through every section */}
+              <FormIssuesSummary
+                issues={
+                  activeTab === "review" &&
+                  !isSubmitting &&
+                  !invitationForm.isValid()
+                    ? sectionIssues
+                    : []
+                }
+                onGoToSection={(tabId) => {
+                  handleTabChange(tabId);
+                  invitationForm.validate();
+                }}
+                action="send this invitation"
+              >
+                <Button
+                  type="submit"
+                  label={isSubmitting ? "Sending..." : "Send Invitation"}
+                  className="btn-primary"
+                  disabled={!invitationForm.isValid() || isSubmitting}
+                />
+              </FormIssuesSummary>
             </div>
           </Form>
         </Panel>

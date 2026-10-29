@@ -3,9 +3,12 @@ import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
+import { propertyService } from "@services/property";
 import React, { useEffect, useState, use } from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
+import { useNotification } from "@hooks/useNotification";
 import { usePendingMedia } from "@hooks/useOptimisticMedia";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PROPERTY_QUERY_KEYS, propertyTypeRules } from "@utils/constants";
 
@@ -37,6 +40,76 @@ export function usePropertyDetailLogic({
     pid,
     BASE_INCLUDES
   );
+
+  const queryClient = useQueryClient();
+  const { message } = useNotification();
+  const [isVerifyOpen, setIsVerifyOpen] = useState(false);
+  const [isRejectVerificationOpen, setIsRejectVerificationOpen] =
+    useState(false);
+  const [isGracePeriodOpen, setIsGracePeriodOpen] = useState(false);
+
+  const refreshVerificationState = () => {
+    queryClient.invalidateQueries({
+      queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(cuid, pid),
+    });
+    // The lease form's property picker lists unverified properties as blocked
+    queryClient.invalidateQueries({
+      queryKey: ["/getLeaseableProperties", cuid],
+    });
+  };
+
+  const verifyMutation = useMutation({
+    mutationFn: (notes?: string) =>
+      propertyService.verifyProperty(cuid, pid, notes),
+    onSuccess: () => {
+      message.success("Property verified. It can now be leased.");
+      setIsVerifyOpen(false);
+      refreshVerificationState();
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Could not verify this property"
+      );
+    },
+  });
+
+  const rejectVerificationMutation = useMutation({
+    mutationFn: (reason: string) =>
+      propertyService.rejectVerification(cuid, pid, reason),
+    onSuccess: () => {
+      message.success("Verification rejected.");
+      setIsRejectVerificationOpen(false);
+      refreshVerificationState();
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Could not reject this verification"
+      );
+    },
+  });
+
+  const gracePeriodMutation = useMutation({
+    mutationFn: ({ expiresAt, notes }: { expiresAt: string; notes?: string }) =>
+      propertyService.grantVerificationGracePeriod(cuid, pid, expiresAt, notes),
+    onSuccess: () => {
+      message.success("Grace period granted. The property can be leased.");
+      setIsGracePeriodOpen(false);
+      refreshVerificationState();
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Could not grant a grace period"
+      );
+    },
+  });
+
+  const handleVerifyProperty = () => setIsVerifyOpen(true);
 
   // Photos picked on the edit page that are still being saved
   const pendingImages = usePendingMedia(
@@ -169,6 +242,25 @@ export function usePropertyDetailLogic({
     handleModalSuccess,
     handleUnitClick,
     closeUnitModal,
+    handleVerifyProperty,
+    verificationModals: {
+      isVerifyOpen,
+      closeVerify: () => setIsVerifyOpen(false),
+      submitVerify: (notes?: string) => verifyMutation.mutate(notes),
+      isVerifying: verifyMutation.isPending,
+      isRejectOpen: isRejectVerificationOpen,
+      openReject: () => setIsRejectVerificationOpen(true),
+      closeReject: () => setIsRejectVerificationOpen(false),
+      submitReject: (reason: string) =>
+        rejectVerificationMutation.mutate(reason),
+      isRejecting: rejectVerificationMutation.isPending,
+      isGracePeriodOpen,
+      openGracePeriod: () => setIsGracePeriodOpen(true),
+      closeGracePeriod: () => setIsGracePeriodOpen(false),
+      submitGracePeriod: (expiresAt: string, notes?: string) =>
+        gracePeriodMutation.mutate({ expiresAt, notes }),
+      isGranting: gracePeriodMutation.isPending,
+    },
   };
 }
 

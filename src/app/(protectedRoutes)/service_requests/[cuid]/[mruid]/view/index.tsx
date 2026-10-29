@@ -150,6 +150,7 @@ interface ServiceRequestDetailViewProps {
   setShowFinalizeModal: (v: boolean) => void;
   handleConfirmFinalize: () => void;
   isFinalizingCompletion: boolean;
+  isActionPending: boolean;
 }
 
 export function ServiceRequestDetailView({
@@ -208,6 +209,7 @@ export function ServiceRequestDetailView({
   dismissAISuggestion,
   isAcceptingAI,
   isDismissingAI,
+  isActionPending,
 }: ServiceRequestDetailViewProps) {
   const t = useTranslations();
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
@@ -261,6 +263,7 @@ export function ServiceRequestDetailView({
           className="btn btn-outline"
           icon={<Icon name="bx-edit" />}
           onClick={handleEditRequest}
+          disabled={isActionPending}
         />
       )}
       {permissions.isManagerOrAbove && request.status === "open" && (
@@ -269,6 +272,7 @@ export function ServiceRequestDetailView({
           className="btn btn-primary"
           icon={<Icon name="bx-user-plus" />}
           onClick={() => setShowAssignModal(true)}
+          disabled={isActionPending}
         />
       )}
       {permissions.isManagerOrAbove && request.status === "assigned" && (
@@ -277,6 +281,7 @@ export function ServiceRequestDetailView({
           className="btn btn-outline"
           icon={<Icon name="bx-transfer" />}
           onClick={() => setShowAssignModal(true)}
+          disabled={isActionPending}
         />
       )}
       {permissions.isManagerOrAbove &&
@@ -287,6 +292,7 @@ export function ServiceRequestDetailView({
             className="btn btn-primary"
             icon={<Icon name="bx-check-double" />}
             onClick={() => setShowCompleteModal(true)}
+            disabled={isActionPending}
           />
         )}
       {permissions.isManagerOrAbove &&
@@ -297,6 +303,7 @@ export function ServiceRequestDetailView({
             className="btn btn-success"
             icon={<Icon name="bx-check-circle" />}
             onClick={handleFinalizeCompletion}
+            disabled={isActionPending}
           />
         )}
       {permissions.isManagerOrAbove &&
@@ -307,14 +314,14 @@ export function ServiceRequestDetailView({
               className="btn btn-primary"
               icon={<Icon name="bx-check" />}
               onClick={() => setShowApproveModal(true)}
-              disabled={isApprovingInvoice}
+              disabled={isActionPending}
             />
             <Button
               label="Reject Invoice"
               className="btn btn-outline"
               icon={<Icon name="bx-x" />}
               onClick={() => setShowRejectModal(true)}
-              disabled={isApprovingInvoice}
+              disabled={isActionPending}
             />
           </>
         )}
@@ -331,7 +338,8 @@ export function ServiceRequestDetailView({
             icon={<Icon name="bx-check" />}
             disabled={
               request.workOrder?.status === "pending_review" ||
-              request.workOrder?.status === "rejected"
+              request.workOrder?.status === "rejected" ||
+              isActionPending
             }
             onClick={() => setShowAcceptModal(true)}
           />
@@ -340,6 +348,7 @@ export function ServiceRequestDetailView({
             className="btn btn-outline-danger"
             icon={<Icon name="bx-x" />}
             onClick={() => setShowDeclineModal(true)}
+            disabled={isActionPending}
           />
         </>
       )}
@@ -350,12 +359,14 @@ export function ServiceRequestDetailView({
             className="btn btn-primary"
             icon={<Icon name="bx-check-double" />}
             onClick={() => setShowCompleteModal(true)}
+            disabled={isActionPending}
           />
           <Button
             label="Submit Invoice"
             className="btn btn-outline"
             icon={<Icon name="bx-receipt" />}
             onClick={() => setShowInvoiceModal(true)}
+            disabled={isActionPending}
           />
         </>
       )}
@@ -369,6 +380,7 @@ export function ServiceRequestDetailView({
             className="btn btn-outline-danger"
             icon={<Icon name="bx-x-circle" />}
             onClick={() => setShowCancelModal(true)}
+            disabled={isActionPending}
           />
         )}
     </div>
@@ -662,6 +674,7 @@ export function ServiceRequestDetailView({
                             className="btn btn-primary btn-sm"
                             icon={<Icon name="bx-user-plus" />}
                             onClick={() => setShowAssignModal(true)}
+                            disabled={isActionPending}
                           />
                         )}
                       </div>
@@ -851,6 +864,7 @@ export function ServiceRequestDetailView({
             className="btn btn-primary"
             icon={<Icon name="bx-receipt" />}
             onClick={() => setShowInvoiceModal(true)}
+            disabled={isActionPending}
           />
         ) : undefined
       }
@@ -869,14 +883,14 @@ export function ServiceRequestDetailView({
                 className="btn btn-primary"
                 icon={<Icon name="bx-check" />}
                 onClick={() => setShowApproveModal(true)}
-                disabled={isApprovingInvoice}
+                disabled={isActionPending}
               />
               <Button
                 label="Reject Invoice"
                 className="btn btn-outline-danger"
                 icon={<Icon name="bx-x" />}
                 onClick={() => setShowRejectModal(true)}
-                disabled={isApprovingInvoice}
+                disabled={isActionPending}
               />
             </div>
           )}
@@ -896,7 +910,7 @@ export function ServiceRequestDetailView({
                   />
                 }
                 onClick={() => setShowPayVendorModal(true)}
-                disabled={isPayingVendor}
+                disabled={isActionPending}
               />
             </div>
           )}
@@ -1017,16 +1031,19 @@ export function ServiceRequestDetailView({
         vendorOptions={vendors}
         onClose={() => setShowAssignModal(false)}
         onSubmit={handleAssignVendor}
+        isSubmitting={isActionPending}
       />
       <SRCompleteRequestModal
         isOpen={showCompleteModal}
         onClose={() => setShowCompleteModal(false)}
         onSubmit={handleMarkWorkDone}
+        isSubmitting={isActionPending}
       />
       <SubmitInvoiceModal
         isOpen={showInvoiceModal}
         onClose={() => setShowInvoiceModal(false)}
         onSubmit={handleSubmitInvoice}
+        isSubmitting={isActionPending}
         cuid={cuid}
         mruid={mruid}
         workOrder={request?.workOrder}
@@ -1040,6 +1057,7 @@ export function ServiceRequestDetailView({
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}
         onSubmit={handleCancelRequest}
+        isSubmitting={isActionPending}
       />
       {request && (
         <SRApproveInvoiceModal
@@ -1061,16 +1079,19 @@ export function ServiceRequestDetailView({
         isOpen={showRejectModal}
         onClose={() => setShowRejectModal(false)}
         onSubmit={handleRejectInvoice}
+        isSubmitting={isActionPending}
       />
       <SRDeclineAssignmentModal
         isOpen={showDeclineModal}
         onClose={() => setShowDeclineModal(false)}
         onSubmit={handleDeclineAssignment}
+        isSubmitting={isActionPending}
       />
       <SRAcceptAssignmentModal
         isOpen={showAcceptModal}
         onClose={() => setShowAcceptModal(false)}
         onSubmit={handleAcceptAssignment}
+        isSubmitting={isActionPending}
       />
       <SRWorkOrderModal
         isOpen={showWorkOrderViewModal}

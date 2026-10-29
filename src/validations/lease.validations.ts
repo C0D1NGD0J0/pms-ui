@@ -83,7 +83,7 @@ const leaseFeesSchema = z.object({
     })
     .optional(),
   acceptedPaymentMethod: z.nativeEnum(PaymentMethodEnum, {
-    errorMap: () => ({ message: "Payment method is required" }),
+    error: "Payment method is required",
   }),
 });
 
@@ -258,11 +258,10 @@ export const leaseSchema = z
     duration: leaseDurationSchema,
     fees: leaseFeesSchema,
     type: z.nativeEnum(LeaseTypeEnum, {
-      required_error: "Lease type is required",
+      error: "Lease type is required",
     }),
     signingMethod: z.nativeEnum(SigningMethodEnum, {
-      required_error: "Signing method is required",
-      invalid_type_error: "Signing method is required",
+      error: "Signing method is required",
     }),
     utilitiesIncluded: z.array(z.nativeEnum(UtilityEnum)).optional(),
     coTenants: z.array(coTenantSchema).optional(),
@@ -560,6 +559,34 @@ export const leaseTabFields = {
   documents: ["leaseDocument"],
 };
 
+export type LeaseTabId = keyof typeof leaseTabFields;
+
+/**
+ * The form tab a validation issue belongs to, from its dotted path (e.g.
+ * "duration.endDate" → leaseTerms, "tenantInfo" → tenant). Exact and nested paths match
+ * first, then the top-level key, so object-level issues land on their tab too.
+ */
+export const getLeaseTabForPath = (path: string): LeaseTabId | null => {
+  const entries = Object.entries(leaseTabFields) as [LeaseTabId, string[]][];
+  for (const [tabId, fields] of entries) {
+    if (
+      fields.some(
+        (field) =>
+          path === field ||
+          path.startsWith(`${field}.`) ||
+          field.startsWith(`${path}.`)
+      )
+    ) {
+      return tabId;
+    }
+  }
+  const topLevel = path.split(".")[0];
+  for (const [tabId, fields] of entries) {
+    if (fields.some((field) => field.split(".")[0] === topLevel)) return tabId;
+  }
+  return null;
+};
+
 // Mirrors the API's TerminateLeaseSchema limits for terminationReason
 export const TERMINATION_REASON_MIN_LENGTH = 10;
 export const TERMINATION_REASON_MAX_LENGTH = 500;
@@ -612,3 +639,58 @@ export const buildTerminateLeaseSchema = ({
 export type TerminateLeaseFormValues = z.infer<
   ReturnType<typeof buildTerminateLeaseSchema>
 >;
+
+// Mirrors the API's manual activation upload and field limits
+export const MANUAL_ACTIVATION_NOTES_MAX_LENGTH = 500;
+export const SIGNED_DOCUMENT_MAX_SIZE_MB = 20;
+const SIGNED_DOCUMENT_MAX_BYTES = SIGNED_DOCUMENT_MAX_SIZE_MB * 1024 * 1024;
+
+const isPdf = (file: File) =>
+  file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+/** Messages are keys under leases.modals.manualActivation.errors. `today` is YYYY-MM-DD. */
+export const buildManualActivationSchema = (today: string) =>
+  z.object({
+    signedDate: z
+      .string()
+      .refine((value) => !!value, "signedDateRequired")
+      .refine((value) => !value || value <= today, "signedDateInFuture"),
+    moveInDate: z.string(),
+    signedDocument: z
+      .custom<File | null>()
+      .refine((file) => file instanceof File, "documentRequired")
+      .refine((file) => !file || isPdf(file), "documentNotPdf")
+      .refine(
+        (file) => !file || file.size <= SIGNED_DOCUMENT_MAX_BYTES,
+        "documentTooLarge"
+      ),
+    notes: z.string().max(MANUAL_ACTIVATION_NOTES_MAX_LENGTH, "notesTooLong"),
+  });
+
+// The refinement narrows signedDocument to File; the form starts with no file chosen
+export type ManualActivationFormValues = Omit<
+  z.infer<ReturnType<typeof buildManualActivationSchema>>,
+  "signedDocument"
+> & { signedDocument: File | null };
+
+// Mirrors the API's renewal decision rejectionReason limits
+export const RENEWAL_REJECTION_REASON_MIN_LENGTH = 10;
+export const RENEWAL_REJECTION_REASON_MAX_LENGTH = 1000;
+
+/** Validated only when rejecting. Messages are keys under leases.modals.renewalReview.errors. */
+export const renewalRejectionSchema = z.object({
+  rejectionReason: z
+    .string()
+    .trim()
+    .refine((value) => value.length > 0, "reasonRequired")
+    .refine(
+      (value) => !value || value.length >= RENEWAL_REJECTION_REASON_MIN_LENGTH,
+      "reasonTooShort"
+    )
+    .refine(
+      (value) => value.length <= RENEWAL_REJECTION_REASON_MAX_LENGTH,
+      "reasonTooLong"
+    ),
+});
+
+export type RenewalRejectionFormValues = z.infer<typeof renewalRejectionSchema>;

@@ -4,7 +4,7 @@ import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import type { RevokeGuestPassFormValues } from "@validations/guestPass.validations";
 import {
   FormField,
@@ -36,7 +36,7 @@ export function RevokeGuestPassModal({
   const t = useTranslations("guestPass");
   const form = useForm<RevokeGuestPassFormValues>({
     initialValues: { reason: "" },
-    validate: zodResolver(revokeGuestPassSchema),
+    validate: zod4Resolver(revokeGuestPassSchema),
     validateInputOnChange: true,
   });
 

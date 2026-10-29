@@ -8,6 +8,7 @@ interface SelectClientAccountModalProps {
   onSelect: (cuid: string) => void;
   onCancel: () => void;
   onConfirm: () => void;
+  isSubmitting?: boolean;
 }
 
 export const SelectClientAccountModal: React.FC<
@@ -19,16 +20,22 @@ export const SelectClientAccountModal: React.FC<
   onSelect,
   onCancel,
   onConfirm,
+  isSubmitting = false,
 }) => {
+  const handleCancel = () => {
+    if (isSubmitting) return;
+    onCancel();
+  };
+
   const handleRadioChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSelect(e.target.value);
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onCancel} size="medium">
+    <Modal isOpen={isOpen} onClose={handleCancel} size="medium">
       <Modal.Header
         title="Please select the account you wish to access:"
-        onClose={onCancel}
+        onClose={handleCancel}
       />
 
       <Modal.Content>
@@ -53,14 +60,16 @@ export const SelectClientAccountModal: React.FC<
       <Modal.Footer>
         <Button
           label="Cancel"
-          onClick={onCancel}
+          onClick={handleCancel}
           className="btn-default mr-2"
+          disabled={isSubmitting}
         />
         <Button
           label="Select Client"
           onClick={onConfirm}
           className="btn-primary"
           disabled={!selectedClient}
+          loading={isSubmitting}
         />
       </Modal.Footer>
     </Modal>

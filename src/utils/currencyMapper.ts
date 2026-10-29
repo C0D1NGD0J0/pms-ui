@@ -94,13 +94,15 @@ export const formatCurrency = (
     return "";
   }
 
+  const cents = Number(amountInCents);
   const currencyInfo = getCurrencyInfo(currencyCode);
-  const amount = (Number(amountInCents) / 100).toLocaleString("en-US", {
+  const amount = (Math.abs(cents) / 100).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
-  return `${currencyInfo.symbol}${amount}`;
+  // Sign goes before the symbol: -$500.00, not $-500.00
+  return `${cents < 0 ? "-" : ""}${currencyInfo.symbol}${amount}`;
 };
 
 /**
@@ -138,16 +140,24 @@ export const centsToDollars = (cents: number | undefined | null): string => {
 };
 
 /**
- * Converts dollars to cents for storage
+ * Converts cents to a dollar number for numeric form fields (e.g. 180050 → 1800.5).
+ * Use centsToDollars for a fixed 2-decimal string.
+ */
+export const centsToDollarAmount = (cents: number): number => cents / 100;
+
+/**
+ * Converts dollars to cents for storage.
+ * toFixed(2) trims float noise first, so 1.005 → 101 like the API
+ * (plain `Math.round(1.005 * 100)` gives 100 because 1.005 * 100 = 100.49999…).
  * @param dollars - Amount in dollars as string or number
  * @returns Amount in cents as number
  */
 export const dollarsToCents = (dollars: string | number): number => {
   const amount = typeof dollars === "string" ? parseFloat(dollars) : dollars;
-  if (isNaN(amount)) {
+  if (amount == null || isNaN(amount)) {
     return 0;
   }
-  return Math.round(amount * 100);
+  return Math.round(Number((amount * 100).toFixed(2)));
 };
 
 /**

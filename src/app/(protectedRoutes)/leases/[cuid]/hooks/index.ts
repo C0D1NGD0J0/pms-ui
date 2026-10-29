@@ -8,3 +8,4 @@ export { useLeaseDuplication } from "./useLeaseDuplication";
 export { useLeaseRenewal } from "./useLeaseRenewal";
 export { useLeaseTemplates } from "./useLeaseTemplates";
 export type { LeaseTemplate } from "./useLeaseTemplates";
+export { useLeaseDocumentRows } from "./useLeaseDocumentRows";

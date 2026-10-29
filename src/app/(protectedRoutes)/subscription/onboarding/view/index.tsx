@@ -274,6 +274,7 @@ export function OnboardingView({
           aria-label="Close"
           title="I'll pay later"
           icon={<Icon name="bx-x" />}
+          disabled={isCheckingOut}
         />
 
         <Banner

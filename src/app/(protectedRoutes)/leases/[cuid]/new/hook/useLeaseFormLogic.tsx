@@ -172,11 +172,28 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
     router.back();
   }, [router]);
 
+  // Section the accordion shows; kept in sync with clicks inside the accordion
+  const [openSectionId, setOpenSectionId] = useState("property");
+
+  // From the "needs attention" hint: open the section and show its inline errors
+  const handleGoToSection = useCallback(
+    (sectionId: string) => {
+      setOpenSectionId(sectionId);
+      formManagement.setHasAttemptedSubmit(true);
+      formManagement.leaseForm.validate();
+    },
+    [formManagement]
+  );
+
   return {
     cuid,
     leaseForm: formManagement.leaseForm,
     isSubmitting: createLeaseMutation.isPending,
     isFormValid: formManagement.isFormValid,
+    incompleteSections: formManagement.incompleteSections,
+    openSectionId,
+    setOpenSectionId,
+    handleGoToSection,
     accordionItems: formManagement.accordionItems,
     showCoTenantWarning,
     setShowCoTenantWarning,

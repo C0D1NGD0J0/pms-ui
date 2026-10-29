@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
-import { formatCurrency } from "@utils/currencyMapper";
 import { WO_STATUS_BADGE, WO_STATUS_LABEL } from "@utils/statusMaps";
 import { PanelContent, PanelHeader, Panel } from "@components/Panel";
+import { formatCurrency, dollarsToCents } from "@utils/currencyMapper";
 import {
   FormField,
   FormInput,
@@ -68,15 +68,13 @@ export function VendorWorkOrderPanel({
     if (!scopeValid || !costValid) return;
     onSubmit({
       scope: scope.trim(),
-      estimatedCostInCents: Math.round(parseFloat(estimatedCost) * 100),
+      estimatedCostInCents: dollarsToCents(estimatedCost),
       notes: notes.trim() || undefined,
       lineItems: lineItems
         .filter((l) => l.description)
         .map((l) => {
           const qty = Math.max(1, parseInt(l.quantity) || 1);
-          const unitPriceInCents = Math.round(
-            parseFloat(l.unitPrice || "0") * 100
-          );
+          const unitPriceInCents = dollarsToCents(l.unitPrice || "0");
           return {
             description: l.description,
             quantity: qty,

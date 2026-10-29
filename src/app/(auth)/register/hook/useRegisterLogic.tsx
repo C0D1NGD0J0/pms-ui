@@ -2,7 +2,7 @@ import { useForm } from "@mantine/form";
 import { authService } from "@services/auth";
 import { ISignupForm } from "@interfaces/index";
 import { useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { SignupSchema } from "@validations/auth.validations";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
@@ -75,7 +75,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
       termsAccepted: false as unknown as true,
       dataProcessingConsent: false as unknown as true,
     },
-    validate: zodResolver(SignupSchema) as any,
+    validate: zod4Resolver(SignupSchema) as any,
   });
 
   const autoSelectPlan = useCallback(

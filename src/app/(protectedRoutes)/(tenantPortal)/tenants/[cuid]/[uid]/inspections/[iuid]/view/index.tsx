@@ -46,11 +46,14 @@ interface TenantInspectionDetailViewProps {
   handleRemoveMedia: (mediaIndex: number) => void;
   handleSaveDraft: () => void;
   handleSubmitMoveIn: () => void;
+  isSavingDraft: boolean;
+  isSubmittingInspection: boolean;
   handleAddNote: (note: string, onSuccess?: () => void) => void;
   isAddingNote: boolean;
   disputeForm: UseFormReturnType<TenantDisputeValues>;
   canSubmitResponse: boolean;
   handleSubmitResponse: () => void;
+  isSubmittingResponse: boolean;
 }
 
 export function TenantInspectionDetailView(
@@ -88,6 +91,8 @@ export function TenantInspectionDetailView(
         handleRemoveMedia={props.handleRemoveMedia}
         handleSaveDraft={props.handleSaveDraft}
         handleSubmitMoveIn={props.handleSubmitMoveIn}
+        isSavingDraft={props.isSavingDraft}
+        isSubmittingInspection={props.isSubmittingInspection}
         handleAddNote={props.handleAddNote}
         isAddingNote={props.isAddingNote}
       />
@@ -115,6 +120,7 @@ export function TenantInspectionDetailView(
         disputeForm={props.disputeForm}
         canSubmitResponse={props.canSubmitResponse}
         handleSubmitResponse={props.handleSubmitResponse}
+        isSubmittingResponse={props.isSubmittingResponse}
       />
     );
   }

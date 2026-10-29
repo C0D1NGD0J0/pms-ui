@@ -6,12 +6,14 @@ import { IInvitationDocument } from "@src/interfaces";
 
 interface InvitationDetailsProps {
   invitation: IInvitationDocument;
+  organizationName?: string;
   onAccept: () => void;
   onDecline: () => void;
 }
 
 export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
   invitation,
+  organizationName,
   onAccept,
   onDecline,
 }) => {
@@ -41,7 +43,7 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
             {invitation.role === "vendor" &&
             invitation.metadata?.vendorInfo?.companyName
               ? invitation.metadata.vendorInfo.companyName
-              : (invitation.clientId?.["name"] as string) || "Organization"}
+              : organizationName || "—"}
           </span>
         </div>
         {invitation.metadata?.expectedStartDate && (

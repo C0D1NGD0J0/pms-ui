@@ -162,6 +162,7 @@ export function useInspectionListLogic() {
     handleOpenModal,
     handleCloseModal,
     handleSchedule,
+    isScheduling: createInspection.isPending,
     setScheduleType: (value: string) =>
       scheduleForm.setFieldValue("type", value),
     setScheduleLease: (value: string) =>

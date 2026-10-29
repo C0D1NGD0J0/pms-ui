@@ -33,7 +33,7 @@ export const sanitizeInvitationFormData = (data: any) => {
     });
 
     // Keep employeeInfo for staff roles even if mostly empty —
-    // the superRefine enforces jobTitle + department for these roles.
+    // the superRefine enforces jobTitle (and department, for staff) for these roles.
     const isStaffRole = ["manager", "staff", "admin"].includes(sanitized.role);
     if (!isStaffRole) {
       const hasValidEmployeeData = Object.values(sanitized.employeeInfo).some(
@@ -194,6 +194,21 @@ export const sanitizeInvitationFormData = (data: any) => {
   return sanitized;
 };
 
+export const REPORTS_TO_REQUIRED_MESSAGE = "Select who this person reports to";
+
+/**
+ * An admin reports to the account owner, so their supervisor is required only
+ * when the account has a super-admin to pick. Manager and staff are enforced
+ * by invitationSchema.
+ */
+export const getAdminReportsToError = (
+  values: { role?: string; employeeInfo?: { reportsTo?: string } },
+  hasSuperAdmin: boolean
+): string | undefined =>
+  hasSuperAdmin && values.role === "admin" && !values.employeeInfo?.reportsTo
+    ? REPORTS_TO_REQUIRED_MESSAGE
+    : undefined;
+
 export const invitationSchema = z
   .object({
     personalInfo: z.object({
@@ -217,12 +232,12 @@ export const invitationSchema = z
         "super-admin",
       ],
       {
-        required_error: "Please select a role",
+        error: "Please select a role",
       }
     ),
     status: z
       .enum(["pending", "accepted", "expired", "revoked", "sent", "draft"], {
-        errorMap: () => ({ message: "Invalid status value" }),
+        error: "Invalid status value",
       })
       .optional()
       .default("pending"),
@@ -355,13 +370,26 @@ export const invitationSchema = z
           path: ["employeeInfo", "jobTitle"],
         });
       }
-      if (!data.employeeInfo.department) {
+      // Only staff pick a department (role tab) — it scopes their permissions;
+      // managers and admins have no department and no way to choose one
+      if (data.role === "staff" && !data.employeeInfo.department) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Department is required for staff roles",
+          message: "Department is required for staff",
           path: ["employeeInfo", "department"],
         });
       }
+    }
+
+    if (
+      ["manager", "staff"].includes(data.role) &&
+      !data.employeeInfo?.reportsTo
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: REPORTS_TO_REQUIRED_MESSAGE,
+        path: ["employeeInfo", "reportsTo"],
+      });
     }
 
     // For vendor role, validate vendorInfo
@@ -445,9 +473,6 @@ export const accountSetupSchema = z
     location: z.string().optional(),
     timeZone: z.string().min(1, "Please select a timezone"),
     lang: z.string().min(1, "Please select a language"),
-    termsAccepted: z.boolean().refine((val) => val === true, {
-      message: "You must agree to the Terms of Service and Privacy Policy",
-    }),
     newsletterOptIn: z.boolean().default(false),
     cuid: z.string().optional(),
     token: z.string().optional(),

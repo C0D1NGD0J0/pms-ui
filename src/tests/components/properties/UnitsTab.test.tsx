@@ -213,6 +213,37 @@ describe("UnitsTab", () => {
       fireEvent.click(screen.getByRole("button", { name: "Discard Changes" }));
       expect(baseHookState.setCurrentUnit).toHaveBeenCalledWith(null);
     });
+
+    // Regression: it checked `unitForm.isValid` without calling it, so it was never disabled
+    it("blocks Save & Switch for an invalid unit and says why", () => {
+      withUnits({
+        currentUnit: savedUnit,
+        hasUnsavedChanges: true,
+        validateUnit: jest.fn(() => ({
+          isValid: false,
+          errors: ["fees.rentAmount: Rent must be greater than 0"],
+        })),
+      });
+      render(<UnitsTab property={property} />);
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+      expect(
+        screen.getByRole("button", { name: "Save & Switch" })
+      ).toBeDisabled();
+      expect(
+        screen.getByText(/Rent must be greater than 0/)
+      ).toBeInTheDocument();
+    });
+
+    it("allows Save & Switch for a valid unit", () => {
+      withUnits({ currentUnit: savedUnit, hasUnsavedChanges: true });
+      render(<UnitsTab property={property} />);
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+      expect(
+        screen.getByRole("button", { name: "Save & Switch" })
+      ).not.toBeDisabled();
+    });
   });
 
   describe("units list", () => {

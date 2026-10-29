@@ -32,6 +32,7 @@ function StaffPage({ params }: StaffPageProps) {
       showDeactivateModal={logic.showDeactivateModal}
       selectedEmployee={logic.selectedEmployee}
       removeEmployeeMutation={logic.removeEmployeeMutation}
+      isReconnectingEmployee={logic.isReconnectingEmployee}
       onEditEmployee={logic.handleEditEmployee}
       onViewEmployeeDetails={logic.handleViewEmployeeDetails}
       onDeactivateEmployee={logic.handleDeactivateEmployee}

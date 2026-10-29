@@ -39,6 +39,7 @@ function TenantPaymentsPage({ params }: TenantPaymentsPageProps) {
       handleAddCard={logic.handleAddCard}
       handleRemoveMethod={logic.handleRemoveMethod}
       isUpdatingMethod={logic.isUpdatingMethod}
+      isRemoving={logic.isRemoving}
       pmName={logic.pmName}
       gracePeriodDays={logic.gracePeriodDays}
     />

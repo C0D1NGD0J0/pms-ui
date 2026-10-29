@@ -21,9 +21,14 @@ export function SRPayVendorModal({
   onClose,
   onConfirm,
 }: PayVendorModalProps) {
+  const handleClose = () => {
+    if (isLoading) return;
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
-      <Modal.Header title="Pay Vendor" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={handleClose} size="small" destroyOnHidden>
+      <Modal.Header title="Pay Vendor" onClose={handleClose} />
       <Modal.Content>
         <p>
           Transfer{" "}
@@ -43,7 +48,7 @@ export function SRPayVendorModal({
         <Button
           label="Cancel"
           className="btn btn-outline"
-          onClick={onClose}
+          onClick={handleClose}
           disabled={isLoading}
         />
         <Button

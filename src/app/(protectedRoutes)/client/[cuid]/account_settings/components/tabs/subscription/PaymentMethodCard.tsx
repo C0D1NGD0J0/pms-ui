@@ -7,6 +7,7 @@ interface PaymentMethodCardProps {
   last4?: string;
   onUpdate: () => void;
   onRemove?: () => void;
+  isUpdating?: boolean;
 }
 
 export function PaymentMethodCard({
@@ -14,6 +15,7 @@ export function PaymentMethodCard({
   last4,
   onUpdate,
   onRemove,
+  isUpdating = false,
 }: PaymentMethodCardProps) {
   const hasBrand = !!brand && !!last4;
 
@@ -53,6 +55,7 @@ export function PaymentMethodCard({
           label={hasBrand ? "Update" : "Add Card"}
           icon={<Icon name="bx-edit" />}
           onClick={onUpdate}
+          loading={isUpdating}
         />
         {hasBrand && onRemove && (
           <Button
@@ -60,6 +63,7 @@ export function PaymentMethodCard({
             label="Remove"
             icon={<Icon name="bx-trash" />}
             onClick={onRemove}
+            disabled={isUpdating}
           />
         )}
       </div>

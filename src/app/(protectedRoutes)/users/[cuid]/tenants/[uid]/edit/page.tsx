@@ -10,6 +10,7 @@ import { Button, Form } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { withPageAccess } from "@src/components/PageAccessHOC";
+import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { EmailChangePendingBanner } from "@components/EmailChangePendingBanner";
 
 import { useTenantFormBase, useTenantEditForm } from "../../hooks";
@@ -36,6 +37,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     tenantForm,
     activeTab,
     setActiveTab,
+    getSectionIssues,
     addEmployerInfo,
     removeEmployerInfo,
     addRentalReference,
@@ -127,6 +129,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               label="Back"
               icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
+              disabled={isSubmitting}
             />
             <Button
               type="submit"
@@ -136,6 +139,8 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               className="btn-primary"
               icon={<Icon name="bx-save" />}
               disabled={!tenantForm.isValid() || isSubmitting}
+              loading={isSubmitting}
+              loadingText="Saving..."
             />
           </div>
         }
@@ -147,6 +152,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
             variant="profile"
             tabItems={tabItems}
             defaultTab={activeTab}
+            requestedTab={activeTab}
             onChange={setActiveTab}
             scrollOnChange={false}
             ariaLabel="Tenant information tabs"
@@ -157,13 +163,32 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               label="Cancel"
               onClick={handleBack}
             />
-            <Button
-              type="submit"
-              className="btn btn-primary btn-grow"
-              label={isSubmitting ? "Saving..." : "Save Changes"}
-              disabled={!tenantForm.isValid() || isSubmitting}
-              icon={<Icon name="bx-save" />}
-            />
+            <FormIssuesSummary
+              grow
+              issues={
+                isSubmitting || tenantForm.isValid()
+                  ? []
+                  : getSectionIssues(
+                      tabItems.map((tab) => ({
+                        id: tab.id,
+                        label: tab.label as string,
+                      }))
+                    )
+              }
+              onGoToSection={(tabId) => {
+                setActiveTab(tabId);
+                tenantForm.validate();
+              }}
+              action="save these changes"
+            >
+              <Button
+                type="submit"
+                className="btn btn-primary btn-grow"
+                label={isSubmitting ? "Saving..." : "Save Changes"}
+                disabled={!tenantForm.isValid() || isSubmitting}
+                icon={<Icon name="bx-save" />}
+              />
+            </FormIssuesSummary>
           </div>
         </Form>
       </div>
