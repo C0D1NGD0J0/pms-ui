@@ -1065,7 +1065,7 @@
     "renewalRequestBanner": {
       "title": "Demande de renouvellement de {tenant}",
       "description": "Renouvellement demandé de {term} · Soumis le {date}",
-      "holdUntil": " · Logement réservé jusqu'au {date}",
+      "descriptionWithHold": "Renouvellement demandé de {term} · Soumis le {date} · Logement réservé jusqu'au {holdUntil}",
       "review": "Examiner la demande"
     }
   },

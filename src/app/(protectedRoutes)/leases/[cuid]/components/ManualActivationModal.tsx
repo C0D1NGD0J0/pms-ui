@@ -121,7 +121,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
         </div>
 
         <div className="form-fields">
-          <FormField error={{ msg: "", touched: false }}>
+          <FormField error={{ msg: errorMessage("moveInDate"), touched: true }}>
             <FormLabel htmlFor="moveInDate" label={t("moveInDate")} />
             <FormInput
               type="date"
@@ -130,6 +130,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
               value={form.values.moveInDate}
               onChange={(e) => form.setFieldValue("moveInDate", e.target.value)}
               disabled={isLoading}
+              hasError={!!form.errors.moveInDate}
             />
             <small className="field-hint">{t("moveInDateHint")}</small>
           </FormField>

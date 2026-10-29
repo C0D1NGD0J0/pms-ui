@@ -956,7 +956,8 @@ export function useLeaseFormManagement({
   );
 
   // Sections that still block the Create button, with the first problem in each —
-  // empty until every section looks filled in (unchecked sections already show what's left)
+  // empty until every section looks filled in (unchecked sections already show what's left).
+  // Errors that map to no tab (form-level refines) share one "Other details" entry
   const incompleteSections = useMemo(() => {
     if (!allSectionsFilled) return [];
     const seen = new Set<string>();

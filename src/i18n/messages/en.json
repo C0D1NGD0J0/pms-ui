@@ -1289,7 +1289,7 @@
     "renewalRequestBanner": {
       "title": "Renewal request from {tenant}",
       "description": "Requested a {term} renewal · Submitted {date}",
-      "holdUntil": " · Unit held until {date}",
+      "descriptionWithHold": "Requested a {term} renewal · Submitted {date} · Unit held until {holdUntil}",
       "review": "Review Request"
     }
   },

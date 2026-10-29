@@ -387,22 +387,24 @@ export function LeaseDetailView({
             tenant: lease.tenant?.fullname || "Tenant",
           })}
           icon="bx-refresh"
-          description={`${t("renewalRequestBanner.description", {
-            term: t("modals.renewalReview.termMonths", {
-              count: renewalRequest.requestedTermMonths,
-            }),
-            date: formatDate(renewalRequest.submittedAt, {
-              displayFormat: "shortMonth",
-            }),
-          })}${
+          description={t(
             renewalRequest.holdUntil
-              ? t("renewalRequestBanner.holdUntil", {
-                  date: formatDate(renewalRequest.holdUntil, {
+              ? "renewalRequestBanner.descriptionWithHold"
+              : "renewalRequestBanner.description",
+            {
+              term: t("modals.renewalReview.termMonths", {
+                count: renewalRequest.requestedTermMonths,
+              }),
+              date: formatDate(renewalRequest.submittedAt, {
+                displayFormat: "shortMonth",
+              }),
+              holdUntil: renewalRequest.holdUntil
+                ? formatDate(renewalRequest.holdUntil, {
                     displayFormat: "shortMonth",
-                  }),
-                })
-              : ""
-          }`}
+                  })
+                : "",
+            }
+          )}
           actions={[
             {
               label: t("renewalRequestBanner.review"),
