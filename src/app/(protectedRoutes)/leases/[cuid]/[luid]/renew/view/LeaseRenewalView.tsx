@@ -3,6 +3,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { dollarsToCents } from "@utils/index";
 import { getFormIssues } from "@utils/formIssues";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
@@ -13,6 +14,11 @@ import { LeaseFormValues } from "@interfaces/lease.interface";
 import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
 import { leaseRenewalSchema } from "@validations/lease.validations";
+import type { LeaseRentGuideline } from "@interfaces/lease.interface";
+import {
+  ComplianceDrawerTrigger,
+  ComplianceDrawer,
+} from "@components/Compliance";
 import {
   ScheduleRenewalModal,
   FinancialDetailsTab,
@@ -28,6 +34,7 @@ interface LeaseRenewalViewProps {
   isSubmitting: boolean;
   // An existing draft renewal is reviewed read-only and approved for signature
   isDraftRenewal: boolean;
+  rentGuideline?: LeaseRentGuideline | null;
   handleCreateRenewal: (data: LeaseFormValues) => void;
   handleApproveRenewal: () => void;
   handleCancel: () => void;
@@ -45,6 +52,7 @@ export function LeaseRenewalView({
   renewalInitialValues,
   isSubmitting,
   isDraftRenewal,
+  rentGuideline,
   handleCreateRenewal,
   handleApproveRenewal,
   handleCancel,
@@ -54,6 +62,8 @@ export function LeaseRenewalView({
   const [showScheduleModal, setShowScheduleModal] = React.useState(false);
   const [pendingFormData, setPendingFormData] =
     React.useState<LeaseFormValues | null>(null);
+  const [isComplianceOpen, setIsComplianceOpen] = React.useState(false);
+  const [hasSeenCompliance, setHasSeenCompliance] = React.useState(false);
 
   const renewalForm: UseFormReturnType<
     LeaseFormValues,
@@ -186,19 +196,37 @@ export function LeaseRenewalView({
     ]
   );
 
+  const proposedRent = renewalForm.values.fees?.rentAmount ?? 0;
+  const exceedsGuideline =
+    !!rentGuideline && proposedRent > rentGuideline.maxAllowedRent;
+  const complianceAttention = exceedsGuideline && !hasSeenCompliance;
+
+  const openCompliance = () => {
+    setIsComplianceOpen(true);
+    setHasSeenCompliance(true);
+  };
+
   return (
     <div className="page-container">
       <div className="page add-lease">
         <PageHeader
           title={`${t(isDraftRenewal ? "renewal.reviewTitle" : "renewal.title")}: ${renewalInitialValues.leaseNumber}`}
           headerBtn={
-            <Button
-              label={tc("back")}
-              className="btn btn-outline"
-              onClick={handleCancel}
-              disabled={isSubmitting}
-              icon={<Icon name="bx-arrow-back" />}
-            />
+            <div className="flex-row">
+              <Button
+                label={tc("back")}
+                className="btn btn-outline"
+                onClick={handleCancel}
+                disabled={isSubmitting}
+                icon={<Icon name="bx-arrow-back" />}
+              />
+              {rentGuideline && (
+                <ComplianceDrawerTrigger
+                  onClick={openCompliance}
+                  attention={complianceAttention}
+                />
+              )}
+            </div>
           }
         />
 
@@ -310,6 +338,33 @@ export function LeaseRenewalView({
         newEndDate={renewalForm.values.duration?.endDate as string}
         isLoading={isSubmitting}
       />
+
+      {rentGuideline && (
+        <ComplianceDrawer
+          isOpen={isComplianceOpen}
+          onClose={() => setIsComplianceOpen(false)}
+          data={{
+            guidelineYear: rentGuideline.year,
+            guidelinePercentage: rentGuideline.guidelinePercentage,
+            exemptionNote: rentGuideline.exemptionNote,
+            currentRent: dollarsToCents(rentGuideline.currentRent),
+            maxAllowedRent: dollarsToCents(rentGuideline.maxAllowedRent),
+            proposedRent: dollarsToCents(proposedRent),
+            currency: renewalForm.values.fees?.currency || "USD",
+            forms: rentGuideline.rentIncreaseForm
+              ? [
+                  {
+                    code: rentGuideline.rentIncreaseForm.code,
+                    name: rentGuideline.rentIncreaseForm.name,
+                    url: rentGuideline.rentIncreaseForm.url,
+                    description: rentGuideline.rentIncreaseForm.description,
+                    context: "rentIncrease",
+                  },
+                ]
+              : [],
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,141 @@
+@use "../abstract/index" as *;
+
+.compliance-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+
+  &--attention {
+    color: themeColor("warning");
+    border-color: themeColor("warning");
+    animation: pulse-subtle 1.4s ease-in-out infinite;
+  }
+}
+
+.compliance-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("primary-text");
+  }
+
+  &__label {
+    font-size: $fs-xsm;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: themeColor("muted");
+  }
+
+  &__figure {
+    font-size: $fs-xlg;
+    font-weight: $fw-bold;
+    color: themeColor("brand");
+  }
+
+  &__muted {
+    display: block;
+    font-size: $fs-sm;
+    color: themeColor("muted");
+  }
+
+  &__rent {
+    padding: $space-md;
+    border-radius: 10px;
+    background-color: themeColor("card-bg");
+    border: 1px solid themeColor("card-border");
+
+    &--warning {
+      border-color: themeColor("warning");
+    }
+  }
+
+  &__rent-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: $fs-sm;
+    padding: $space-xs 0;
+
+    &--max {
+      font-weight: $fw-bold;
+      border-top: 1px solid themeColor("card-border");
+    }
+  }
+
+  &__alert {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    margin-top: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor("warning");
+  }
+
+  &__note {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    color: themeColor("muted");
+    background-color: themeColor("bg-alt");
+    padding: $space-sm $space-md;
+    border-radius: 8px;
+  }
+
+  &__forms {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__form-link {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    border: 1px solid themeColor("card-border");
+    border-radius: 8px;
+    color: themeColor("text-color");
+    text-decoration: none;
+
+    &:hover {
+      border-color: themeColor("brand");
+    }
+  }
+
+  &__form-code {
+    font-weight: $fw-bold;
+    color: themeColor("brand");
+    min-width: 3rem;
+  }
+
+  &__form-name {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    font-size: $fs-sm;
+  }
+
+  &__disclaimer {
+    font-size: $fs-xsm;
+    color: themeColor("muted");
+    line-height: 1.5;
+    border-top: 1px solid themeColor("card-border");
+    padding-top: $space-md;
+  }
+}

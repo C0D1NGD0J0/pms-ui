@@ -20,6 +20,10 @@ import { dollarsToCents, formatCurrency } from "@utils/index";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PropertyVerificationBanner } from "@components/PropertyVerificationBanner";
+import {
+  ComplianceDrawerTrigger,
+  ComplianceDrawer,
+} from "@components/Compliance";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
   PanelsWrapper,
@@ -139,6 +143,13 @@ export function PropertyDetailView({
 }: PropertyDetailViewProps) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
+  const [isComplianceOpen, setIsComplianceOpen] = React.useState(false);
+
+  const compliance = data?.compliance;
+  const canViewCompliance =
+    compliance?.isSupported &&
+    (!permission.isStaff ||
+      permission.inDepartment(["accounting", "operations", "management"]));
 
   const tabItems: TabItem[] = React.useMemo(() => {
     if (!data?.property) return [];
@@ -327,6 +338,11 @@ export function PropertyDetailView({
                 router.back();
               }}
             />
+            {canViewCompliance && (
+              <ComplianceDrawerTrigger
+                onClick={() => setIsComplianceOpen(true)}
+              />
+            )}
             {permission.isManagerOrAbove ||
             (permission.isStaff &&
               permission.inDepartment([
@@ -709,6 +725,23 @@ export function PropertyDetailView({
           permission.inDepartment(["security", "maintenance"])
         }
       />
+
+      {canViewCompliance && compliance && (
+        <ComplianceDrawer
+          isOpen={isComplianceOpen}
+          onClose={() => setIsComplianceOpen(false)}
+          data={{
+            jurisdictionName: compliance.jurisdiction?.name,
+            legislation: compliance.jurisdiction?.legislation,
+            guidelineYear: compliance.rentGuideline?.year,
+            guidelinePercentage: compliance.rentGuideline?.guidelinePercentage,
+            noticePeriodDays: compliance.rentIncreaseRules?.noticePeriodDays,
+            noticeForm: compliance.rentIncreaseRules?.noticeForm,
+            exemptionNote: compliance.rentIncreaseRules?.exemptionNote,
+            forms: compliance.forms,
+          }}
+        />
+      )}
     </div>
   );
 }

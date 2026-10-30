@@ -1049,6 +1049,20 @@
       }
     }
   },
+  "compliance": {
+    "title": "Compliance",
+    "triggerLabel": "Compliance",
+    "open": "Open compliance details",
+    "guideline": "Rent guideline {year}",
+    "currentRent": "Current rent",
+    "maxAllowed": "Max allowed rent",
+    "exceeds": "Proposed rent exceeds the guideline. Legal exceptions may apply.",
+    "noticeRequired": "Notice required",
+    "noticeDays": "{days} days' notice",
+    "form": "Form",
+    "forms": "Government forms",
+    "disclaimer": "This information is provided as guidance only and is not legal advice. Verify current requirements with your jurisdiction."
+  },
   "leases": {
     "pageTitle": "Leases",
     "newLease": "New Lease",

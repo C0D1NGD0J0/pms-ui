@@ -25,6 +25,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
     isSubmitting,
     isDraftRenewal,
     validationResult,
+    rentGuideline,
     handleCreateRenewal,
     handleApproveRenewal,
     handleCancel,
@@ -114,6 +115,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
       luid={luid}
       isSubmitting={isSubmitting}
       isDraftRenewal={isDraftRenewal}
+      rentGuideline={rentGuideline}
       handleCancel={handleCancel}
       handleCreateRenewal={handleCreateRenewal}
       handleApproveRenewal={handleApproveRenewal}

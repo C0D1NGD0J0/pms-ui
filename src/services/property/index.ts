@@ -12,6 +12,7 @@ import {
   EditPropertyFormValues,
   ClientPropertyResponse,
   IPropertyFilterParams,
+  IPropertyCompliance,
   PropertyFormValues,
   IPropertyDocument,
 } from "@interfaces/property.interface";
@@ -131,6 +132,16 @@ class PropertyService {
       console.error("Error fetching client properties:", error);
       throw error;
     }
+  }
+
+  async getPropertyCompliance(
+    cuid: string,
+    propertyPid: string
+  ): Promise<{ compliance: IPropertyCompliance }> {
+    const result = await axios.get<
+      IServerResponse<{ compliance: IPropertyCompliance }>
+    >(`${this.baseUrl}/${cuid}/${propertyPid}/compliance`, this.axiosConfig);
+    return result.data;
   }
 
   async getPendingApprovals(cuid: string, params?: NestedQueryParams) {
