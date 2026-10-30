@@ -50,8 +50,10 @@ describe("ComplianceDrawer", () => {
     );
 
     expect(screen.getByText("Ontario")).toBeInTheDocument();
-    expect(screen.getByText("2.1%")).toBeInTheDocument();
-    expect(screen.getByText("N1")).toBeInTheDocument();
+    // Guideline figure renders the number and "%" as separate spans
+    expect(screen.getByText("2.1")).toBeInTheDocument();
+    // "N1" appears as the notice-form chip and the form badge
+    expect(screen.getAllByText("N1").length).toBeGreaterThan(0);
     expect(
       screen.getByRole("link", { name: /Notice of Rent Increase/ })
     ).toHaveAttribute("href", "https://example.gov/n1.pdf");

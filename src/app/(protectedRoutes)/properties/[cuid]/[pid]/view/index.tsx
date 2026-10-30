@@ -341,6 +341,7 @@ export function PropertyDetailView({
             {canViewCompliance && (
               <ComplianceDrawerTrigger
                 onClick={() => setIsComplianceOpen(true)}
+                buttonClassName="btn-md btn-outline"
               />
             )}
             {permission.isManagerOrAbove ||

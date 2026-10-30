@@ -6,12 +6,15 @@ interface ComplianceDrawerTriggerProps {
   onClick: () => void;
   /** When true the button pulses to draw attention (e.g. rent exceeds guideline). */
   attention?: boolean;
+  /** Button base classes — match the sibling Back button's shape. */
+  buttonClassName?: string;
   className?: string;
 }
 
 export const ComplianceDrawerTrigger: React.FC<ComplianceDrawerTriggerProps> = ({
   onClick,
   attention = false,
+  buttonClassName = "btn btn-outline",
   className = "",
 }) => {
   const t = useTranslations("compliance");
@@ -20,7 +23,7 @@ export const ComplianceDrawerTrigger: React.FC<ComplianceDrawerTriggerProps> = (
     <button
       type="button"
       onClick={onClick}
-      className={`btn-md btn-outline compliance-trigger ${
+      className={`${buttonClassName} compliance-trigger ${
         attention ? "compliance-trigger--attention" : ""
       } ${className}`}
       aria-label={t("open")}

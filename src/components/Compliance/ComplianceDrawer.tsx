@@ -47,23 +47,29 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
     <PreviewDrawer isOpen={isOpen} onClose={onClose} title={t("title")}>
       <div className="compliance-drawer">
         {(data.jurisdictionName || data.legislation) && (
-          <section className="compliance-drawer__section">
-            <h4 className="compliance-drawer__heading">
-              <Icon name="bx-map" /> {data.jurisdictionName}
-            </h4>
-            {data.legislation && (
-              <p className="compliance-drawer__muted">{data.legislation}</p>
-            )}
-          </section>
+          <header className="compliance-drawer__jurisdiction">
+            <span className="compliance-drawer__pin">
+              <Icon name="bx-map" />
+            </span>
+            <div>
+              <h4 className="compliance-drawer__place">{data.jurisdictionName}</h4>
+              {data.legislation && (
+                <p className="compliance-drawer__legislation">
+                  {data.legislation}
+                </p>
+              )}
+            </div>
+          </header>
         )}
 
         {typeof data.guidelinePercentage === "number" && (
-          <section className="compliance-drawer__section">
-            <span className="compliance-drawer__label">
+          <section className="compliance-drawer__stat">
+            <span className="compliance-drawer__stat-label">
               {t("guideline", { year: data.guidelineYear ?? "" })}
             </span>
-            <span className="compliance-drawer__figure">
-              {data.guidelinePercentage}%
+            <span className="compliance-drawer__stat-value">
+              {data.guidelinePercentage}
+              <span className="compliance-drawer__stat-unit">%</span>
             </span>
           </section>
         )}
@@ -84,27 +90,31 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
             </div>
             {exceedsGuideline && (
               <p className="compliance-drawer__alert">
-                <Icon name="bx-error" /> {t("exceeds")}
+                <Icon name="bx-error" />
+                <span>{t("exceeds")}</span>
               </p>
             )}
           </section>
         )}
 
         {(data.noticePeriodDays || data.noticeForm) && (
-          <section className="compliance-drawer__section">
+          <section className="compliance-drawer__kv">
             <span className="compliance-drawer__label">{t("noticeRequired")}</span>
-            <p className="compliance-drawer__muted">
+            <span className="compliance-drawer__kv-value">
               {data.noticePeriodDays
                 ? t("noticeDays", { days: data.noticePeriodDays })
                 : ""}
-              {data.noticeForm ? ` · ${t("form")} ${data.noticeForm}` : ""}
-            </p>
+              {data.noticeForm && (
+                <span className="compliance-drawer__chip">{data.noticeForm}</span>
+              )}
+            </span>
           </section>
         )}
 
         {data.exemptionNote && (
           <p className="compliance-drawer__note">
-            <Icon name="bx-info-circle" /> {data.exemptionNote}
+            <Icon name="bx-info-circle" />
+            <span>{data.exemptionNote}</span>
           </p>
         )}
 
@@ -124,7 +134,7 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
                       {form.code}
                     </span>
                     <span className="compliance-drawer__form-name">
-                      {form.name}
+                      <strong>{form.name}</strong>
                       <span className="compliance-drawer__muted">
                         {form.description}
                       </span>
