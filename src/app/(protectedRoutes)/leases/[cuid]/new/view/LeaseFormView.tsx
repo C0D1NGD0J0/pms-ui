@@ -6,6 +6,7 @@ import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { LeaseComplianceDrawer } from "@components/Compliance";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { FormIssuesSummary, FormIssue } from "@components/FormIssuesSummary";
 
@@ -37,6 +38,7 @@ interface LeaseFormViewProps {
 
 export function LeaseFormView({
   cuid,
+  leaseForm,
   isSubmitting,
   isFormValid,
   incompleteSections,
@@ -65,13 +67,19 @@ export function LeaseFormView({
         <PageHeader
           title={t("createNewLease")}
           headerBtn={
-            <Button
-              label={tc("back")}
-              className="btn btn-outline"
-              onClick={handleCancel}
-              disabled={isSubmitting}
-              icon={<Icon name="bx-arrow-back" />}
-            />
+            <div className="flex-row">
+              <Button
+                label={tc("back")}
+                className="btn btn-outline"
+                onClick={handleCancel}
+                disabled={isSubmitting}
+                icon={<Icon name="bx-arrow-back" />}
+              />
+              <LeaseComplianceDrawer
+                cuid={cuid}
+                pid={leaseForm.values.property?.pid}
+              />
+            </div>
           }
         />
 

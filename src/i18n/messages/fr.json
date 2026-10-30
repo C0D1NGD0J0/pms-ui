@@ -841,6 +841,20 @@
       }
     }
   },
+  "compliance": {
+    "title": "Conformité",
+    "triggerLabel": "Conformité",
+    "open": "Ouvrir les détails de conformité",
+    "guideline": "Plafond de loyer {year}",
+    "currentRent": "Loyer actuel",
+    "maxAllowed": "Loyer maximal autorisé",
+    "exceeds": "Le loyer proposé dépasse le plafond. Des exceptions légales peuvent s'appliquer.",
+    "noticeRequired": "Préavis requis",
+    "noticeDays": "préavis de {days} jours",
+    "form": "Formulaire",
+    "forms": "Formulaires gouvernementaux",
+    "disclaimer": "Ces informations sont fournies à titre indicatif seulement et ne constituent pas un avis juridique. Vérifiez les exigences en vigueur dans votre juridiction."
+  },
   "leases": {
     "legalDisclaimer": "Ce logiciel fournit des outils pour gérer des propriétés. Vous êtes responsable du respect de toutes les lois applicables. Ceci ne constitue pas un avis juridique — consultez un avocat agréé dans votre juridiction.",
     "pageTitle": "Baux",

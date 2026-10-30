@@ -721,9 +721,25 @@ export interface LeaseRenewalFormValues {
   internalNotes?: InternalNote[] | string; // TODO: Migrate to InternalNote[] format after UI update
 }
 
+export interface LeaseRentGuideline {
+  year: number;
+  guidelinePercentage: number;
+  maxAllowedRent: number;
+  currentRent: number;
+  source?: string;
+  exemptionNote?: string;
+  rentIncreaseForm?: {
+    code: string;
+    name: string;
+    url: string;
+    description: string;
+  } | null;
+}
+
 export interface LeaseRenewalResponse {
   success: boolean;
   message: string;
+  warnings?: Array<{ type: string; message: string; [key: string]: unknown }>;
   data: {
     luid: string;
     status: LeaseStatusEnum.DRAFT_RENEWAL;
