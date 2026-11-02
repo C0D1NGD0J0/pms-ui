@@ -1,6 +1,5 @@
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
-import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
@@ -41,6 +40,7 @@ const REQUIRED_DOC_TYPE: Record<OwnershipType, string> = {
 };
 
 interface CreatePropertyViewProps {
+  cuid: string;
   permission: ReturnType<typeof useUnifiedPermissions>;
   activeTab: string;
   formConfig: any;
@@ -67,6 +67,7 @@ interface CreatePropertyViewProps {
 }
 
 export function CreatePropertyView({
+  cuid,
   permission,
   activeTab,
   formConfig,
@@ -91,8 +92,6 @@ export function CreatePropertyView({
   handleReset,
   handleNextTab,
 }: CreatePropertyViewProps) {
-  const params = useParams();
-  const complianceCuid = (params?.cuid as string) || "";
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
   const tv = useTranslations("properties.ownership.verification");
@@ -240,7 +239,7 @@ export function CreatePropertyView({
         headerBtn={
           <>
             <PropertyComplianceDrawer
-              cuid={complianceCuid}
+              cuid={cuid}
               state={propertyForm.values.address?.state}
             />
             {permission.isManagerOrAbove && (

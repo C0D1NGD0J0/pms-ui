@@ -138,23 +138,33 @@ class PropertyService {
     cuid: string,
     propertyPid: string
   ): Promise<{ compliance: IPropertyCompliance }> {
-    const result = await axios.get<
-      IServerResponse<{ compliance: IPropertyCompliance }>
-    >(`${this.baseUrl}/${cuid}/${propertyPid}/compliance`, this.axiosConfig);
-    return result.data;
+    try {
+      const result = await axios.get<
+        IServerResponse<{ compliance: IPropertyCompliance }>
+      >(`${this.baseUrl}/${cuid}/${propertyPid}/compliance`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching property compliance:", error);
+      throw error;
+    }
   }
 
   async getComplianceByState(
     cuid: string,
     state: string
   ): Promise<{ compliance: IPropertyCompliance }> {
-    const result = await axios.get<
-      IServerResponse<{ compliance: IPropertyCompliance }>
-    >(
-      `${this.baseUrl}/${cuid}/compliance?state=${encodeURIComponent(state)}`,
-      this.axiosConfig
-    );
-    return result.data;
+    try {
+      const result = await axios.get<
+        IServerResponse<{ compliance: IPropertyCompliance }>
+      >(
+        `${this.baseUrl}/${cuid}/compliance?state=${encodeURIComponent(state)}`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching compliance by state:", error);
+      throw error;
+    }
   }
 
   async getPendingApprovals(cuid: string, params?: NestedQueryParams) {

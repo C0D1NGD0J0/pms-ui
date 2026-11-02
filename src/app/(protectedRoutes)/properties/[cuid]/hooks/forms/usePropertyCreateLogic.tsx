@@ -83,6 +83,7 @@ export function usePropertyCreateLogic() {
   );
 
   return {
+    cuid: client?.cuid || "",
     permission,
     activeTab,
     formConfig,

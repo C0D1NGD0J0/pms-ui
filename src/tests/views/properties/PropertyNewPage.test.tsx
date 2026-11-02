@@ -15,7 +15,6 @@ jest.mock("next/navigation", () => ({
     get: jest.fn().mockReturnValue(null),
   })),
   usePathname: jest.fn(() => "/"),
-  useParams: jest.fn(() => ({ cuid: "client-123" })),
 }));
 jest.mock("@src/hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: jest.fn(),
@@ -73,6 +72,7 @@ const buildPropertyForm = (
 const buildProps = (
   overrides: Partial<CreatePropertyViewProps> = {}
 ): CreatePropertyViewProps => ({
+  cuid: "client-123",
   permission: {
     isManagerOrAbove: true,
   } as unknown as CreatePropertyViewProps["permission"],

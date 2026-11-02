@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
 import { formatDate } from "@utils/dateFormatter";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseDetailData } from "@interfaces/lease.interface";
@@ -46,22 +47,13 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
         <Modal.Header title={t("modals.scheduleRenewalTitle")} />
         <Modal.Content>
           {guidelineWarning && (
-            <div
-              className="banner banner-warning"
-              style={{ marginBottom: "1.5rem" }}
-            >
-              <div className="banner-content">
-                <div className="banner-content__icon">
-                  <Icon name="bx-shield-quarter" />
-                </div>
-                <div className="banner-content__info">
-                  <p className="mb-1">
-                    <strong>{tCompliance("rentAboveGuidelineTitle")}</strong>
-                  </p>
-                  <p className="mb-0">{guidelineWarning.message}</p>
-                </div>
-              </div>
-            </div>
+            <Banner
+              type="warning"
+              icon="bx-shield-quarter"
+              title={tCompliance("rentAboveGuidelineTitle")}
+              description={guidelineWarning.message}
+              className="mb-4"
+            />
           )}
 
           <div className="banner banner-info">

@@ -109,7 +109,8 @@ export function usePropertyEditForm({
         });
 
       // A staff edit saves its operational fields and files at once; the API lists the
-      // fields that wait for a manager in heldForApproval
+      // fields that wait for a manager in heldForApproval. Both it and changedValues are
+      // keyed by top-level field, so fewer held fields than changed ones means some saved
       let heldForApproval: string[] = [];
       let savedDirectly = false;
       if (changedValues) {

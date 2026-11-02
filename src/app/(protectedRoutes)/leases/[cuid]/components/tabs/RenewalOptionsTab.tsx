@@ -36,9 +36,30 @@ export const RenewalOptionsTab = ({
   const renewalOptions = leaseForm.values.renewalOptions;
   const autoRenew = renewalOptions?.autoRenew || false;
 
+  const fieldText: Record<
+    RenewalNumberField,
+    { label: string; tooltip: string }
+  > = {
+    noticePeriodDays: {
+      label: t("noticePeriodDays"),
+      tooltip: t("noticePeriodDaysTooltip"),
+    },
+    renewalTermMonths: {
+      label: t("renewalTermMonths"),
+      tooltip: t("renewalTermMonthsTooltip"),
+    },
+    daysBeforeExpiryToGenerateRenewal: {
+      label: t("generateRenewalDays"),
+      tooltip: t("generateRenewalDaysTooltip"),
+    },
+    daysBeforeExpiryToAutoSendSignature: {
+      label: t("autoSendSignatureDays"),
+      tooltip: t("autoSendSignatureDaysTooltip"),
+    },
+  };
+
   const renderNumberField = (
     field: RenewalNumberField,
-    labelKey: string,
     placeholderValue: number,
     max: number
   ) => {
@@ -53,8 +74,8 @@ export const RenewalOptionsTab = ({
       >
         <FormLabel
           htmlFor={field}
-          label={t(labelKey)}
-          tooltip={t(`${labelKey}Tooltip`)}
+          label={fieldText[field].label}
+          tooltip={fieldText[field].tooltip}
         />
         <FormInput
           id={field}
@@ -109,18 +130,8 @@ export const RenewalOptionsTab = ({
             <h4 className="mb-2">{t("termsHeading")}</h4>
             <p className="muted mb-3">{t("termsDescription")}</p>
             <div className="form-fields">
-              {renderNumberField(
-                "noticePeriodDays",
-                "noticePeriodDays",
-                60,
-                365
-              )}
-              {renderNumberField(
-                "renewalTermMonths",
-                "renewalTermMonths",
-                12,
-                60
-              )}
+              {renderNumberField("noticePeriodDays", 60, 365)}
+              {renderNumberField("renewalTermMonths", 12, 60)}
             </div>
           </div>
 
@@ -132,16 +143,10 @@ export const RenewalOptionsTab = ({
                 : t("automationDescriptionNoSignature")}
             </p>
             <div className="form-fields">
-              {renderNumberField(
-                "daysBeforeExpiryToGenerateRenewal",
-                "generateRenewalDays",
-                90,
-                365
-              )}
+              {renderNumberField("daysBeforeExpiryToGenerateRenewal", 90, 365)}
               {canAutoSendSignature &&
                 renderNumberField(
                   "daysBeforeExpiryToAutoSendSignature",
-                  "autoSendSignatureDays",
                   60,
                   365
                 )}

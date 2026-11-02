@@ -73,6 +73,7 @@ const createMockForm = () => ({
 });
 
 const defaultProps = {
+  cuid: "client-123",
   permission: {
     isManagerOrAbove: true,
     canView: true,

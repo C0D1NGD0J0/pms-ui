@@ -721,6 +721,7 @@ export interface LeaseRenewalFormValues {
   internalNotes?: InternalNote[] | string; // TODO: Migrate to InternalNote[] format after UI update
 }
 
+/** Rent amounts are in dollars, like the renewal form's `fees.rentAmount`. */
 export interface LeaseRentGuideline {
   year: number;
   guidelinePercentage: number;

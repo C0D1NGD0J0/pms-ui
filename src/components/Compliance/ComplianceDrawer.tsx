@@ -15,7 +15,8 @@ export interface ComplianceDrawerData {
   exemptionNote?: string;
   forms?: IJurisdictionForm[];
 
-  // Lease-context rent math (dollars). Present on lease forms, absent on the
+  // Lease-context rent math, in cents (formatCurrency expects cents) — convert
+  // dollar amounts with dollarsToCents(). Present on lease forms, absent on the
   // property page (a multi-unit property has no single rent).
   currentRent?: number;
   maxAllowedRent?: number;
