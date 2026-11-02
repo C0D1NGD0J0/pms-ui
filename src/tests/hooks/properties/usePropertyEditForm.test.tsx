@@ -217,4 +217,140 @@ describe("usePropertyEditForm", () => {
     // An unchanged manager is not resent
     expect(mockUpdateProperty).not.toHaveBeenCalled();
   });
+
+  it("shows an API field error on the field, e.g. a duplicate address", async () => {
+    mockUpdateProperty.mockRejectedValue({
+      response: {
+        data: {
+          message:
+            "A property with this address already exists for this client",
+          errorInfo: {
+            "address.fullAddress": [
+              "A property with this address already exists for this client",
+            ],
+          },
+        },
+      },
+    });
+    const { result } = setup();
+    await waitFor(() => expect(result.current.propertyData).toBeDefined());
+    act(() => {
+      result.current.propertyForm.setFieldValue("name", "Kensington North");
+    });
+
+    await act(async () => {
+      result.current.handleUpdate();
+    });
+
+    await waitFor(() =>
+      expect(result.current.propertyForm.errors["address.fullAddress"]).toBe(
+        "A property with this address already exists for this client"
+      )
+    );
+    expect(result.current.propertyForm.isTouched("address.fullAddress")).toBe(
+      true
+    );
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  describe("staff edits held for approval", () => {
+    const editName = async (result: ReturnType<typeof setup>["result"]) => {
+      await waitFor(() => expect(result.current.propertyData).toBeDefined());
+      act(() => {
+        result.current.propertyForm.setFieldValue("name", "Kensington North");
+        result.current.propertyForm.setFieldValue("description", {
+          text: "Freshly painted",
+        } as PropertyFormValues["description"]);
+      });
+      await act(async () => {
+        result.current.handleUpdate();
+      });
+    };
+
+    it("says some changes are saved when the rest wait for a manager", async () => {
+      mockUpdateProperty.mockResolvedValue({
+        success: true,
+        data: {
+          pid: PID,
+          images: [],
+          documents: [],
+          heldForApproval: ["name"],
+        },
+      });
+      const { result } = setup();
+      await editName(result);
+
+      await waitFor(() =>
+        expect(mockOpenNotification).toHaveBeenCalledWith(
+          "success",
+          "Property Updated",
+          "Some changes are saved. The rest will appear on the property once a manager approves them."
+        )
+      );
+    });
+
+    it("says the changes were submitted when all of them wait", async () => {
+      mockUpdateProperty.mockResolvedValue({
+        success: true,
+        data: {
+          pid: PID,
+          images: [],
+          documents: [],
+          heldForApproval: ["name", "description"],
+        },
+      });
+      const { result } = setup();
+      await editName(result);
+
+      await waitFor(() =>
+        expect(mockOpenNotification).toHaveBeenCalledWith(
+          "success",
+          "Changes Submitted for Approval",
+          expect.stringContaining("submitted for approval")
+        )
+      );
+    });
+
+    it("sends the whole address when any part of it changes", async () => {
+      mockGetProperty.mockResolvedValue({
+        ...detailResponse,
+        property: {
+          ...detailResponse.property,
+          address: {
+            fullAddress: "12 Maple St",
+            streetNumber: "12",
+            unitNumber: "",
+          },
+        },
+      });
+      mockUpdateProperty.mockResolvedValue({
+        success: true,
+        data: { pid: PID },
+      });
+      const { result, queryClient } = setup();
+      queryClient.removeQueries({ queryKey: DETAIL_KEY });
+      await waitFor(() =>
+        expect(result.current.propertyForm.values.address?.fullAddress).toBe(
+          "12 Maple St"
+        )
+      );
+
+      act(() => {
+        result.current.propertyForm.setFieldValue("address.unitNumber", "4");
+      });
+      await act(async () => {
+        result.current.handleUpdate();
+      });
+
+      await waitFor(() =>
+        expect(mockUpdateProperty).toHaveBeenCalledWith("client-123", PID, {
+          address: {
+            fullAddress: "12 Maple St",
+            streetNumber: "12",
+            unitNumber: "4",
+          },
+        })
+      );
+    });
+  });
 });

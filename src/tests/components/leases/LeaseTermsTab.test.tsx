@@ -76,6 +76,13 @@ describe("LeaseTermsTab — minimum term hint", () => {
 });
 
 describe("LeaseTermsTab — picked dates stay on the chosen day", () => {
+  // The pickers open on the current month and disable past days, so pin "today"
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 9, 20));
+  });
+  afterEach(() => jest.useRealTimers());
+
   // Regression: west of UTC, date-only strings were read as UTC and shown a day early
   function Harness() {
     const form = useForm<any>({

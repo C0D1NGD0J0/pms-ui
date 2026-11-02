@@ -22,6 +22,8 @@ interface Props {
   canEditProperty?: boolean;
   /** True when the property has had at least one non-draft lease — locks address and propertyType */
   hasLeaseHistory?: boolean;
+  /** Editing an existing property, where a staff member's address change waits for approval */
+  isEditing?: boolean;
   saveAddress: (address: EditPropertyFormValues["address"]) => void;
   propertyForm: UseFormReturnType<PropertyFormValues | EditPropertyFormValues>;
   propertyManagers: { value: string; label: string }[];
@@ -42,9 +44,17 @@ export function BasicInfoTab({
   permission,
   canEditProperty,
   hasLeaseHistory = false,
+  isEditing = false,
 }: Props) {
   const t = useTranslations("properties");
   const tf = useTranslations("common.form");
+
+  let addressHint = t("form.addressHint");
+  if (hasLeaseHistory) {
+    addressHint = t("form.addressLockedByLeases");
+  } else if (isEditing && !permission?.isManagerOrAbove) {
+    addressHint = t("form.addressNeedsApproval");
+  }
 
   return (
     <>
@@ -189,19 +199,9 @@ export function BasicInfoTab({
             }}
           >
             <FormLabel htmlFor="address" label={t("form.address")} required />
-            <div
-              className="address-helper-text"
-              style={{
-                fontSize: "0.75rem",
-                color: "#6c757d",
-                marginBottom: "0.25rem",
-              }}
-            >
-              Please select an address from the dropdown after typing
-            </div>
             <GooglePlacesAutocomplete
               id="address"
-              disabled={!permission?.isAdmin || hasLeaseHistory}
+              disabled={hasLeaseHistory}
               onChange={handleOnChange}
               name="address.fullAddress"
               placeholder="Enter street address"
@@ -239,6 +239,7 @@ export function BasicInfoTab({
               }}
               hasError={!!form.errors["address.fullAddress"]}
             />
+            <small className="field-hint">{addressHint}</small>
           </FormField>
         </div>
         {form.values.address.unitNumber && (

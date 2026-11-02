@@ -1,6 +1,6 @@
-import React from "react";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
+import React, { useEffect, useState } from "react";
 import { UTILITY_OPTIONS } from "@utils/constants";
 import { LeaseFormValues, UtilityEnum } from "@interfaces/lease.interface";
 import {
@@ -11,6 +11,12 @@ import {
   Checkbox,
   Toggle,
 } from "@components/FormElements";
+
+// The lease stores one entry per pet type; older leases may hold the typed text
+const toPetTypeList = (types?: string[] | string): string[] =>
+  (Array.isArray(types) ? types : (types ?? "").split(","))
+    .map((type) => type.trim())
+    .filter(Boolean);
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -29,6 +35,29 @@ export const AdditionalTermsTab = ({
   const t = useTranslations();
   const tl = useTranslations("leases");
   const petPolicyAllowed = leaseForm.values.petPolicy?.allowed || false;
+
+  // The box keeps what is typed (so "Dogs, " can be typed); the form holds the clean list
+  const formPetTypes = leaseForm.values.petPolicy?.types;
+  const [petTypesText, setPetTypesText] = useState(() =>
+    toPetTypeList(formPetTypes).join(", ")
+  );
+  useEffect(() => {
+    // Follow values loaded into the form (edit, duplicate) without undoing typing
+    const formList = toPetTypeList(formPetTypes);
+    if (
+      JSON.stringify(formList) !== JSON.stringify(toPetTypeList(petTypesText))
+    ) {
+      setPetTypesText(formList.join(", "));
+    }
+  }, [formPetTypes]);
+
+  const handlePetTypesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setPetTypesText(event.target.value);
+    leaseForm.setFieldValue(
+      "petPolicy.types",
+      toPetTypeList(event.target.value)
+    );
+  };
 
   return (
     <>
@@ -113,13 +142,9 @@ export const AdditionalTermsTab = ({
                   id="petTypes"
                   name="petPolicy.types"
                   type="text"
-                  onChange={handleOnChange}
+                  onChange={handlePetTypesChange}
                   placeholder="e.g., Dogs, Cats"
-                  value={
-                    Array.isArray(leaseForm.values.petPolicy?.types)
-                      ? leaseForm.values.petPolicy.types.join(", ")
-                      : leaseForm.values.petPolicy?.types || ""
-                  }
+                  value={petTypesText}
                   hasError={!!leaseForm.errors["petPolicy.types"]}
                 />
               </FormField>

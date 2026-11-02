@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toDateInputString } from "@utils/dateFormatter";
 import {
   TERMINATION_REASON_CODES,
   SigningMethodEnum,
@@ -323,12 +324,9 @@ export const leaseSchema = z
     }
   )
   .refine(
-    (data) => {
-      const start = new Date(data.duration.startDate);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return start >= today;
-    },
+    // Compare calendar days: new Date("YYYY-MM-DD") is UTC midnight, which west of UTC
+    // falls on the previous evening and made today count as the past.
+    (data) => toDateInputString(data.duration.startDate) >= toDateInputString(),
     {
       message: "Start date cannot be in the past",
       path: ["duration", "startDate"],
