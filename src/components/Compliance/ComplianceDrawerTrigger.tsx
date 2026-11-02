@@ -11,10 +11,12 @@ interface ComplianceDrawerTriggerProps {
   className?: string;
 }
 
-export const ComplianceDrawerTrigger: React.FC<ComplianceDrawerTriggerProps> = ({
+export const ComplianceDrawerTrigger: React.FC<
+  ComplianceDrawerTriggerProps
+> = ({
   onClick,
   attention = false,
-  buttonClassName = "btn btn-outline",
+  buttonClassName = "btn-outline",
   className = "",
 }) => {
   const t = useTranslations("compliance");
@@ -23,7 +25,7 @@ export const ComplianceDrawerTrigger: React.FC<ComplianceDrawerTriggerProps> = (
     <button
       type="button"
       onClick={onClick}
-      className={`${buttonClassName} compliance-trigger ${
+      className={`btn ${buttonClassName} compliance-trigger ${
         attention ? "compliance-trigger--attention" : ""
       } ${className}`}
       aria-label={t("open")}

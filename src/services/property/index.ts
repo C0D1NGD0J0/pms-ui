@@ -144,6 +144,19 @@ class PropertyService {
     return result.data;
   }
 
+  async getComplianceByState(
+    cuid: string,
+    state: string
+  ): Promise<{ compliance: IPropertyCompliance }> {
+    const result = await axios.get<
+      IServerResponse<{ compliance: IPropertyCompliance }>
+    >(
+      `${this.baseUrl}/${cuid}/compliance?state=${encodeURIComponent(state)}`,
+      this.axiosConfig
+    );
+    return result.data;
+  }
+
   async getPendingApprovals(cuid: string, params?: NestedQueryParams) {
     try {
       const queryString = buildNestedQuery(params || {});

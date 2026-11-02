@@ -555,6 +555,11 @@ export const PROPERTY_QUERY_KEYS = {
     cuid,
     pid,
   ],
+  getComplianceByState: (cuid: string, state: string) => [
+    "/getComplianceByState",
+    cuid,
+    state,
+  ],
   getPropertyUnits: (pid: string, cuid: string, params?: NestedQueryParams) => [
     "/getPropertyUnits",
     cuid,

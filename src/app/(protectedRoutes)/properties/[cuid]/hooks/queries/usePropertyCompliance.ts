@@ -20,3 +20,20 @@ export function usePropertyCompliance(cuid: string, pid?: string | null) {
     gcTime: 15 * 60 * 1000,
   });
 }
+
+/**
+ * Compliance reference for a free-text state/province — for the property
+ * create/edit form, which reacts to the province field before a property is
+ * saved (there is no pid yet).
+ */
+export function useComplianceByState(cuid: string, state?: string | null) {
+  return useQuery<IPropertyCompliance>({
+    enabled: !!cuid && !!state,
+    queryKey: PROPERTY_QUERY_KEYS.getComplianceByState(cuid, state || ""),
+    queryFn: async () =>
+      (await propertyService.getComplianceByState(cuid, state as string))
+        .compliance,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+  });
+}

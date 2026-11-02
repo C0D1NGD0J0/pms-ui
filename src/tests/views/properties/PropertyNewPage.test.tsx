@@ -15,12 +15,19 @@ jest.mock("next/navigation", () => ({
     get: jest.fn().mockReturnValue(null),
   })),
   usePathname: jest.fn(() => "/"),
+  useParams: jest.fn(() => ({ cuid: "client-123" })),
 }));
 jest.mock("@src/hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: jest.fn(),
 }));
 jest.mock("@hooks/useScrollToTop", () => ({
   useScrollToTop: () => ({ scrollToTop: jest.fn() }),
+}));
+// Not under test here; rendering it would need a QueryClient for its compliance lookup
+jest.mock("@components/Compliance", () => ({
+  PropertyComplianceDrawer: () => (
+    <div data-testid="property-compliance-drawer" />
+  ),
 }));
 jest.mock("@components/CsvUploadModal", () => ({
   CsvUploadModal: ({ isOpen }: { isOpen: boolean }) =>

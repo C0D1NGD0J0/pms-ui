@@ -13,6 +13,9 @@ interface ScheduleRenewalModalProps {
   newStartDate?: string;
   newEndDate?: string;
   isLoading?: boolean;
+  /** Advisory guideline notice shown when the proposed rent exceeds the
+   * jurisdiction guideline. Informational only — never blocks the renewal. */
+  guidelineWarning?: { message: string } | null;
 }
 
 export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
@@ -24,9 +27,11 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
     newStartDate,
     newEndDate,
     isLoading = false,
+    guidelineWarning = null,
   }) => {
     const t = useTranslations("leases");
     const tc = useTranslations("common.actions");
+    const tCompliance = useTranslations("compliance");
     const daysBeforeExpiry =
       renewalLease?.renewalOptions?.daysBeforeExpiryToAutoSendSignature || 7;
 
@@ -40,6 +45,25 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
       <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
         <Modal.Header title={t("modals.scheduleRenewalTitle")} />
         <Modal.Content>
+          {guidelineWarning && (
+            <div
+              className="banner banner-warning"
+              style={{ marginBottom: "1.5rem" }}
+            >
+              <div className="banner-content">
+                <div className="banner-content__icon">
+                  <Icon name="bx-shield-quarter" />
+                </div>
+                <div className="banner-content__info">
+                  <p className="mb-1">
+                    <strong>{tCompliance("rentAboveGuidelineTitle")}</strong>
+                  </p>
+                  <p className="mb-0">{guidelineWarning.message}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="banner banner-info">
             <div className="banner-content">
               <div className="banner-content__icon">

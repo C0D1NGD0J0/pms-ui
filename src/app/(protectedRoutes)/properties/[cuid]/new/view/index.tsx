@@ -1,11 +1,13 @@
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal, Form } from "@components/FormElements";
+import { PropertyComplianceDrawer } from "@components/Compliance";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
@@ -89,6 +91,8 @@ export function CreatePropertyView({
   handleReset,
   handleNextTab,
 }: CreatePropertyViewProps) {
+  const params = useParams();
+  const complianceCuid = (params?.cuid as string) || "";
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
   const tv = useTranslations("properties.ownership.verification");
@@ -235,6 +239,10 @@ export function CreatePropertyView({
         subtitle="/properties/new"
         headerBtn={
           <>
+            <PropertyComplianceDrawer
+              cuid={complianceCuid}
+              state={propertyForm.values.address?.state}
+            />
             {permission.isManagerOrAbove && (
               <Button
                 className="btn btn-secondary"

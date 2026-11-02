@@ -3,13 +3,13 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
-import { dollarsToCents } from "@utils/index";
 import { getFormIssues } from "@utils/formIssues";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { AccordionContainer } from "@components/Accordion";
 import { UseFormReturnType, useForm } from "@mantine/form";
+import { dollarsToCents, formatCurrency } from "@utils/index";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
@@ -59,6 +59,7 @@ export function LeaseRenewalView({
 }: LeaseRenewalViewProps) {
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
+  const tCompliance = useTranslations("compliance");
   const [showScheduleModal, setShowScheduleModal] = React.useState(false);
   const [pendingFormData, setPendingFormData] =
     React.useState<LeaseFormValues | null>(null);
@@ -201,6 +202,26 @@ export function LeaseRenewalView({
     !!rentGuideline && proposedRent > rentGuideline.maxAllowedRent;
   const complianceAttention = exceedsGuideline && !hasSeenCompliance;
 
+  // Advisory only — the renewal is never blocked for an over-guideline rent.
+  const renewalCurrency = renewalForm.values.fees?.currency || "USD";
+  const guidelineWarning =
+    exceedsGuideline && rentGuideline
+      ? {
+          message: tCompliance("rentAboveGuideline", {
+            proposed: formatCurrency(
+              dollarsToCents(proposedRent),
+              renewalCurrency
+            ),
+            max: formatCurrency(
+              dollarsToCents(rentGuideline.maxAllowedRent),
+              renewalCurrency
+            ),
+            percentage: rentGuideline.guidelinePercentage,
+            year: rentGuideline.year,
+          }),
+        }
+      : null;
+
   const openCompliance = () => {
     setIsComplianceOpen(true);
     setHasSeenCompliance(true);
@@ -339,6 +360,7 @@ export function LeaseRenewalView({
         newStartDate={renewalForm.values.duration?.startDate as string}
         newEndDate={renewalForm.values.duration?.endDate as string}
         isLoading={isSubmitting}
+        guidelineWarning={guidelineWarning}
       />
 
       {rentGuideline && (
