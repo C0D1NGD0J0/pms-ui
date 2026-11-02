@@ -52,7 +52,9 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
               <Icon name="bx-map" />
             </span>
             <div>
-              <h4 className="compliance-drawer__place">{data.jurisdictionName}</h4>
+              <h4 className="compliance-drawer__place">
+                {data.jurisdictionName}
+              </h4>
               {data.legislation && (
                 <p className="compliance-drawer__legislation">
                   {data.legislation}
@@ -99,13 +101,17 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
 
         {(data.noticePeriodDays || data.noticeForm) && (
           <section className="compliance-drawer__kv">
-            <span className="compliance-drawer__label">{t("noticeRequired")}</span>
+            <span className="compliance-drawer__label">
+              {t("noticeRequired")}
+            </span>
             <span className="compliance-drawer__kv-value">
               {data.noticePeriodDays
                 ? t("noticeDays", { days: data.noticePeriodDays })
                 : ""}
               {data.noticeForm && (
-                <span className="compliance-drawer__chip">{data.noticeForm}</span>
+                <span className="compliance-drawer__chip">
+                  {data.noticeForm}
+                </span>
               )}
             </span>
           </section>
