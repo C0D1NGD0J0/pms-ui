@@ -42,14 +42,15 @@ export const AdditionalTermsTab = ({
     toPetTypeList(formPetTypes).join(", ")
   );
   useEffect(() => {
-    // Follow values loaded into the form (edit, duplicate) without undoing typing
+    // Follow values loaded into the form (edit, duplicate). Typing updates the box and the
+    // form together, so their lists already match and what was typed is left alone.
     const formList = toPetTypeList(formPetTypes);
     if (
       JSON.stringify(formList) !== JSON.stringify(toPetTypeList(petTypesText))
     ) {
       setPetTypesText(formList.join(", "));
     }
-  }, [formPetTypes]);
+  }, [formPetTypes, petTypesText]);
 
   const handlePetTypesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setPetTypesText(event.target.value);
