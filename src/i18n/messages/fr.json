@@ -32,6 +32,11 @@
     "metaKeywords": "PropertyDesk, gestion immobilière, propriétaire, locataire, gestion locative"
   },
   "common": {
+    "legal": {
+      "nonDiscrimination": "Nous soutenons un accès égal et équitable au logement pour tous les candidats et résidents.",
+      "terms": "Conditions d'utilisation",
+      "privacy": "Politique de confidentialité"
+    },
     "actions": {
       "save": "Enregistrer",
       "cancel": "Annuler",
@@ -759,7 +764,10 @@
       "lastAssessment": "Dernière évaluation",
       "rentAmount": "Montant du loyer",
       "managementFees": "Frais de gestion",
-      "securityDeposit": "Dépôt de garantie"
+      "securityDeposit": "Dépôt de garantie",
+      "addressHint": "Choisissez l'adresse parmi les suggestions pendant la saisie.",
+      "addressLockedByLeases": "L'adresse ne peut plus changer une fois que la propriété a eu un bail.",
+      "addressNeedsApproval": "Les changements d'adresse sont envoyés à un gestionnaire pour approbation."
     },
     "units": {
       "title": "Unités",
@@ -834,9 +842,36 @@
         "requiredDesc": "L'autorisation de gestion est inactive ou expirée. La création de baux et la perception des loyers sont bloquées.",
         "update": "Mettre à jour l'autorisation"
       }
+    },
+    "update": {
+      "savedTitle": "Propriété mise à jour",
+      "savedMessage": "La propriété a été mise à jour.",
+      "submittedTitle": "Modifications soumises pour approbation",
+      "submittedMessage": "Vos modifications ont été soumises pour approbation. Elles apparaîtront sur la propriété une fois approuvées.",
+      "partlySubmittedTitle": "Propriété mise à jour",
+      "partlySubmittedMessage": "Certaines modifications sont enregistrées. Les autres apparaîtront sur la propriété après l'approbation d'un gestionnaire.",
+      "failedTitle": "Échec de la mise à jour",
+      "failedMessage": "Impossible de mettre à jour la propriété. Veuillez réessayer."
     }
   },
+  "compliance": {
+    "title": "Conformité",
+    "triggerLabel": "Conformité",
+    "open": "Ouvrir les détails de conformité",
+    "guideline": "Plafond de loyer {year}",
+    "currentRent": "Loyer actuel",
+    "maxAllowed": "Loyer maximal autorisé",
+    "exceeds": "Le loyer proposé dépasse le plafond. Des exceptions légales peuvent s'appliquer.",
+    "noticeRequired": "Préavis requis",
+    "noticeDays": "préavis de {days} jours",
+    "form": "Formulaire",
+    "forms": "Formulaires gouvernementaux",
+    "disclaimer": "Ces informations sont fournies à titre indicatif seulement et ne constituent pas un avis juridique. Vérifiez les exigences en vigueur dans votre juridiction.",
+    "rentAboveGuidelineTitle": "Le loyer dépasse le plafond",
+    "rentAboveGuideline": "Le loyer proposé ({proposed}) dépasse le plafond de {percentage}% pour {year} (maximum {max}). Vous pouvez tout de même continuer — des exceptions légales peuvent s'appliquer."
+  },
   "leases": {
+    "legalDisclaimer": "Ce logiciel fournit des outils pour gérer des propriétés. Vous êtes responsable du respect de toutes les lois applicables. Ceci ne constitue pas un avis juridique — consultez un avocat agréé dans votre juridiction.",
     "pageTitle": "Baux",
     "newLease": "Nouveau bail",
     "editLease": "Modifier le bail",
@@ -1067,6 +1102,33 @@
       "description": "Renouvellement demandé de {term} · Soumis le {date}",
       "descriptionWithHold": "Renouvellement demandé de {term} · Soumis le {date} · Logement réservé jusqu'au {holdUntil}",
       "review": "Examiner la demande"
+    },
+    "renewalOptions": {
+      "adminBannerTitle": "Configuration administrateur",
+      "adminBannerDescription": "Ces paramètres d'automatisation déterminent comment le système gère les renouvellements de bail. Seuls les administrateurs peuvent les configurer.",
+      "settingsHeading": "Paramètres de renouvellement",
+      "autoRenewTitle": "Activer le renouvellement automatique",
+      "autoRenewDescription": "Traiter automatiquement les renouvellements de bail lorsque les conditions sont remplies",
+      "termsHeading": "Conditions de renouvellement",
+      "termsDescription": "Configurez les conditions de base des renouvellements",
+      "noticePeriodDays": "Préavis (jours)",
+      "noticePeriodDaysTooltip": "Nombre de jours avant la fin du bail pendant lesquels le locataire doit donner son préavis s'il ne renouvelle pas",
+      "renewalTermMonths": "Durée du renouvellement (mois)",
+      "renewalTermMonthsTooltip": "Durée de la période de renouvellement, en mois",
+      "automationHeading": "Paramètres d'automatisation",
+      "automationDescription": "Configurez quand le système génère automatiquement les renouvellements et envoie les signatures",
+      "automationDescriptionNoSignature": "Configurez quand le système génère automatiquement les renouvellements",
+      "generateRenewalDays": "Jours avant la fin pour générer le renouvellement",
+      "generateRenewalDaysTooltip": "Nombre de jours avant la fin du bail pour générer automatiquement un brouillon de renouvellement",
+      "autoSendSignatureDays": "Jours avant la fin pour envoyer en signature",
+      "autoSendSignatureDaysTooltip": "Nombre de jours avant la fin du bail pour envoyer automatiquement le renouvellement en signature",
+      "approvalHeading": "Paramètres d'approbation",
+      "autoApproveTitle": "Approuver automatiquement les renouvellements",
+      "autoApproveDescription": "Les renouvellements générés par le système passent directement à la signature, sans revue par un gestionnaire",
+      "timelineTitle": "Calendrier d'automatisation",
+      "timelineWithSignature": "Le système générera un brouillon de renouvellement {generateDays} jours avant la fin et l'enverra automatiquement en signature {sendDays} jours avant la fin.",
+      "timeline": "Le système générera un brouillon de renouvellement {generateDays} jours avant la fin.",
+      "placeholderDays": "ex. {days}"
     }
   },
   "payments": {

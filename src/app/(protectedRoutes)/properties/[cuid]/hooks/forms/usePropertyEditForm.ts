@@ -1,12 +1,13 @@
 import { useAuth } from "@store/index";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { useMutation } from "@tanstack/react-query";
 import { propertyService } from "@services/property";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
+import { extractChanges, parseError } from "@utils/helpers";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import {
   EditPropertyFormValues,
@@ -30,6 +31,7 @@ export function usePropertyEditForm({
   const router = useRouter();
   const { client } = useAuth();
   const { openNotification } = useNotification();
+  const t = useTranslations("properties.update");
   const [originalValues, setOriginalValues] =
     useState<PropertyFormValues | null>(null);
 
@@ -79,12 +81,17 @@ export function usePropertyEditForm({
     mutationFn: (data: Partial<EditPropertyFormValues>) =>
       propertyService.updateClientProperty(client?.cuid || "", pid, data),
     onError: (error: any) => {
+      // e.g. a duplicate address or a lease-locked field, shown on the field itself
+      const { fieldErrors } = parseError(error);
+      Object.entries(fieldErrors).forEach(([field, messages]) => {
+        propertyForm.setFieldError(field, messages[0]);
+        propertyForm.setTouched({ [field]: true });
+      });
+
       openNotification(
         "error",
-        "Update Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update property. Please try again."
+        t("failedTitle"),
+        error?.response?.data?.message || error?.message || t("failedMessage")
       );
     },
   });
@@ -101,16 +108,20 @@ export function usePropertyEditForm({
           ignoreKeys: ["cuid", "assignedStaff"],
         });
 
-      // Staff edits (files included) are held for approval: the API returns them in pendingChanges
-      let submittedForApproval = false;
-      let includesFiles = false;
+      // A staff edit saves its operational fields and files at once; the API lists the
+      // fields that wait for a manager in heldForApproval. Both it and changedValues are
+      // keyed by top-level field, so fewer held fields than changed ones means some saved
+      let heldForApproval: string[] = [];
+      let savedDirectly = false;
       if (changedValues) {
         const response = await propertyMedia.upload(
           getPickedPropertyFiles(changedValues),
           () => updatePropertyMutation.mutateAsync(changedValues)
         );
-        submittedForApproval = !!response?.data?.pendingChanges;
-        includesFiles = !!response?.fileUpload;
+        heldForApproval = response?.data?.heldForApproval ?? [];
+        savedDirectly =
+          heldForApproval.length < Object.keys(changedValues).length ||
+          !!response?.fileUpload;
       }
 
       const originalStaff = originalValues.assignedStaff || [];
@@ -123,6 +134,7 @@ export function usePropertyEditForm({
       );
 
       if (toAssign.length || toUnassign.length) {
+        savedDirectly = true;
         await Promise.all([
           ...toAssign.map((uid: string) =>
             propertyService.assignStaff(client?.cuid || "", pid, uid)
@@ -133,20 +145,16 @@ export function usePropertyEditForm({
         ]);
       }
 
-      if (submittedForApproval) {
+      if (heldForApproval.length && savedDirectly) {
         openNotification(
           "success",
-          "Changes Submitted for Approval",
-          includesFiles
-            ? "Your changes, including the attached files, were submitted for approval. They will appear on the property once approved."
-            : "Your changes were submitted for approval. They will appear on the property once approved."
+          t("partlySubmittedTitle"),
+          t("partlySubmittedMessage")
         );
+      } else if (heldForApproval.length) {
+        openNotification("success", t("submittedTitle"), t("submittedMessage"));
       } else {
-        openNotification(
-          "success",
-          "Property Updated",
-          "Property has been successfully updated."
-        );
+        openNotification("success", t("savedTitle"), t("savedMessage"));
       }
       // The detail cache is already seeded from the response — show the result there
       router.push(`/properties/${client?.cuid}/${pid}`);

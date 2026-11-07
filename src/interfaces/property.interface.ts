@@ -248,11 +248,41 @@ export interface IPropertyMetrics {
   monthlyNetIncome: number;
 }
 
+export interface IJurisdictionForm {
+  code: string;
+  name: string;
+  url: string;
+  context: "rentIncrease" | "arrears" | "endTenancy" | "landlordUse";
+  description: string;
+}
+
+export interface IPropertyCompliance {
+  jurisdiction: {
+    code: string;
+    name: string;
+    legislation: string;
+  } | null;
+  rentGuideline: {
+    year: number;
+    guidelinePercentage: number;
+    source?: string;
+  } | null;
+  rentIncreaseRules: {
+    noticePeriodDays: number;
+    noticeForm: string;
+    minMonthsBetweenIncreases: number;
+    exemptionNote?: string;
+  } | null;
+  forms: IJurisdictionForm[];
+  isSupported: boolean;
+}
+
 export type ClientPropertyResponse = {
   property: IPropertyDocument;
   hasLeaseHistory: boolean;
   unitInfo: IUnitInfo;
   metrics?: IPropertyMetrics;
+  compliance?: IPropertyCompliance;
   paymentHistory?: Record<string, unknown>[];
   maintenanceHistory?: Record<string, unknown>[];
   leaseHistory?: Record<string, unknown>[];

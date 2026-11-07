@@ -287,13 +287,14 @@ describe("PropertyEditPage", () => {
       });
     });
 
-    it("should disable editing for non-managers with pending changes", async () => {
+    it("should disable editing for staff while someone else's changes wait", async () => {
       mockUsePropertyData.mockReturnValue({
         data: {
           property: {
             pid: "prop-123",
             cuid: "client-123",
             name: "Test Property",
+            // No preview: staff only get one for their own submission
             pendingChanges: { name: "Updated Name" },
           },
         },
@@ -316,6 +317,38 @@ describe("PropertyEditPage", () => {
           name: /^update$/i,
         });
         expect(saveButton).toBeDisabled();
+      });
+    });
+    it("lets staff keep editing their own waiting changes", async () => {
+      mockUsePropertyData.mockReturnValue({
+        data: {
+          property: {
+            pid: "prop-123",
+            cuid: "client-123",
+            name: "Test Property",
+            pendingChanges: { name: "Updated Name" },
+            pendingChangesPreview: {
+              updatedFields: ["name"],
+              changes: { name: "Updated Name" },
+              summary: "Name",
+            },
+          },
+        },
+        refetch: jest.fn(),
+      } as any);
+      mockUseUnifiedPermissions.mockReturnValue({
+        isManagerOrAbove: false,
+        isStaffOrAbove: true,
+        can: jest.fn(),
+      } as any);
+
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<EditProperty params={params} />, { wrapper });
+
+      await waitFor(() => {
+        const saveButton = screen.getByRole("button", { name: /^update$/i });
+        expect(saveButton).not.toBeDisabled();
       });
     });
   });

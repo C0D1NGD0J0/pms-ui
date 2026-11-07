@@ -110,6 +110,8 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
       }
     : null;
 
+  const rentGuideline = renewalResponse?.rentGuideline ?? null;
+
   return {
     cuid,
     luid,
@@ -120,6 +122,7 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
     isDraftRenewal,
     validationResult,
     renewalWindowInfo,
+    rentGuideline,
     handleCreateRenewal,
     handleApproveRenewal,
     handleCancel,

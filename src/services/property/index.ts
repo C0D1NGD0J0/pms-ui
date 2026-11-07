@@ -12,6 +12,7 @@ import {
   EditPropertyFormValues,
   ClientPropertyResponse,
   IPropertyFilterParams,
+  IPropertyCompliance,
   PropertyFormValues,
   IPropertyDocument,
 } from "@interfaces/property.interface";
@@ -129,6 +130,39 @@ class PropertyService {
       return result.data;
     } catch (error) {
       console.error("Error fetching client properties:", error);
+      throw error;
+    }
+  }
+
+  async getPropertyCompliance(
+    cuid: string,
+    propertyPid: string
+  ): Promise<{ compliance: IPropertyCompliance }> {
+    try {
+      const result = await axios.get<
+        IServerResponse<{ compliance: IPropertyCompliance }>
+      >(`${this.baseUrl}/${cuid}/${propertyPid}/compliance`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching property compliance:", error);
+      throw error;
+    }
+  }
+
+  async getComplianceByState(
+    cuid: string,
+    state: string
+  ): Promise<{ compliance: IPropertyCompliance }> {
+    try {
+      const result = await axios.get<
+        IServerResponse<{ compliance: IPropertyCompliance }>
+      >(
+        `${this.baseUrl}/${cuid}/compliance?state=${encodeURIComponent(state)}`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching compliance by state:", error);
       throw error;
     }
   }

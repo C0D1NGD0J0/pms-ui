@@ -23,4 +23,30 @@
     width: 100%;
     text-align: center;
   }
+
+  &__notice {
+    margin-top: $space-xs;
+    font-size: $fs-sm;
+    opacity: 0.85;
+  }
+
+  &__links {
+    margin-top: $space-xs;
+    display: flex;
+    gap: $space-sm;
+    justify-content: center;
+
+    a {
+      color: themeColor('white', 1);
+      text-decoration: underline;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    span {
+      opacity: 0.6;
+    }
+  }
 }

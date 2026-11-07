@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
 import { formatDate } from "@utils/dateFormatter";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseDetailData } from "@interfaces/lease.interface";
@@ -13,6 +14,9 @@ interface ScheduleRenewalModalProps {
   newStartDate?: string;
   newEndDate?: string;
   isLoading?: boolean;
+  /** Advisory guideline notice shown when the proposed rent exceeds the
+   * jurisdiction guideline. Informational only — never blocks the renewal. */
+  guidelineWarning?: { message: string } | null;
 }
 
 export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
@@ -24,9 +28,11 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
     newStartDate,
     newEndDate,
     isLoading = false,
+    guidelineWarning = null,
   }) => {
     const t = useTranslations("leases");
     const tc = useTranslations("common.actions");
+    const tCompliance = useTranslations("compliance");
     const daysBeforeExpiry =
       renewalLease?.renewalOptions?.daysBeforeExpiryToAutoSendSignature || 7;
 
@@ -40,6 +46,16 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
       <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
         <Modal.Header title={t("modals.scheduleRenewalTitle")} />
         <Modal.Content>
+          {guidelineWarning && (
+            <Banner
+              type="warning"
+              icon="bx-shield-quarter"
+              title={tCompliance("rentAboveGuidelineTitle")}
+              description={guidelineWarning.message}
+              className="mb-4"
+            />
+          )}
+
           <div className="banner banner-info">
             <div className="banner-content">
               <div className="banner-content__icon">

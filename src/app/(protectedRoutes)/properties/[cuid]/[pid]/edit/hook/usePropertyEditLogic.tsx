@@ -65,10 +65,11 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     router,
   ]);
 
-  const canEdit = data?.property
-    ? Object.keys(data.property?.pendingChanges || []).length === 0 ||
-      permission.isManagerOrAbove
-    : true;
+  // Staff only see a preview of their own submission, so a pending change without one
+  // belongs to someone else — that locks staff out until a manager decides on it
+  const pendingFromSomeoneElse =
+    !!data?.property?.pendingChanges && !data.property.pendingChangesPreview;
+  const canEdit = permission.isManagerOrAbove || !pendingFromSomeoneElse;
 
   // Structural fields (address, propertyType) are locked for ALL roles once the property
   // has had any non-draft lease. The API enforces this server-side; the UI reflects it.

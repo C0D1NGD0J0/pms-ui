@@ -1,3 +1,4 @@
+import { toDateInputString } from "@utils/dateFormatter";
 import { leaseSchema } from "@validations/lease.validations";
 import {
   SigningMethodEnum,
@@ -96,6 +97,20 @@ describe("leaseSchema — move-in date", () => {
 // ── startDate / endDate constraints ──────────────────────────────────────────
 
 describe("leaseSchema — start and end dates", () => {
+  // Only fails west of UTC (e.g. Toronto), where "YYYY-MM-DD" parsed as UTC midnight
+  // is the previous evening — the timezone Jest runs in decides whether this catches it
+  it("accepts today as the start date", async () => {
+    const result = await leaseSchema.safeParseAsync(
+      validLease({
+        duration: {
+          startDate: toDateInputString(),
+          endDate: futureDateISO(120),
+        },
+      })
+    );
+    expect(result.success).toBe(true);
+  });
+
   it("fails when startDate is in the past", async () => {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);

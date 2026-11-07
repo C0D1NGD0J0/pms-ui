@@ -1,0 +1,280 @@
+@use "../abstract/index" as *;
+
+.compliance-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+
+  &--attention {
+    color: themeColor("warning");
+    border-color: themeColor("warning");
+    animation: pulse-subtle 1.4s ease-in-out infinite;
+  }
+}
+
+.compliance-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+  color: themeColor("text-color");
+
+  // ── Jurisdiction header ──────────────────────────────────────
+  &__jurisdiction {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid themeColor("card-border");
+  }
+
+  &__pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: $fs-md;
+    color: themeColor("brand");
+    background-color: themeColor("brand", 0.1);
+  }
+
+  &__place {
+    margin: 0;
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    color: themeColor("primary-text");
+  }
+
+  &__legislation {
+    margin: 2px 0 0;
+    font-size: $fs-sm;
+    color: themeColor("muted");
+  }
+
+  // ── Guideline stat card ──────────────────────────────────────
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    padding: $space-md $space-lg;
+    border-radius: 12px;
+    background-color: themeColor("brand", 0.08);
+    border: 1px solid themeColor("brand", 0.18);
+  }
+
+  &__stat-label {
+    font-size: $fs-xsm;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: $fw-bold;
+    color: themeColor("brand-ink");
+  }
+
+  &__stat-value {
+    display: flex;
+    align-items: baseline;
+    font-size: 2.5rem;
+    line-height: 1;
+    font-weight: $fw-bold;
+    color: themeColor("brand");
+  }
+
+  &__stat-unit {
+    font-size: $fs-xlg;
+    margin-left: 2px;
+  }
+
+  // ── Generic label + sections ─────────────────────────────────
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__label {
+    font-size: $fs-xsm;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: $fw-bold;
+    color: themeColor("muted");
+  }
+
+  &__muted {
+    display: block;
+    font-size: $fs-sm;
+    color: themeColor("muted");
+  }
+
+  // ── Notice (key / value) ─────────────────────────────────────
+  &__kv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  &__kv-value {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-sm;
+    font-size: $fs-sm;
+    font-weight: $fw-normal;
+    color: themeColor("text-color");
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px $space-sm;
+    border-radius: 999px;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: themeColor("brand");
+    background-color: themeColor("brand", 0.12);
+  }
+
+  // ── Rent math (renewal) ──────────────────────────────────────
+  &__rent {
+    display: flex;
+    flex-direction: column;
+    padding: $space-md $space-lg;
+    border-radius: 12px;
+    background-color: themeColor("card-bg");
+    border: 1px solid themeColor("card-border");
+
+    &--warning {
+      border-color: themeColor("warning");
+      background-color: themeColor("warning", 0.06);
+    }
+  }
+
+  &__rent-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: $fs-sm;
+    padding: $space-xs 0;
+    color: themeColor("muted");
+
+    &--max {
+      margin-top: $space-xs;
+      padding-top: $space-sm;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor("primary-text");
+      border-top: 1px dashed themeColor("card-border");
+    }
+  }
+
+  &__alert {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-xs;
+    margin: $space-sm 0 0;
+    font-size: $fs-sm;
+    font-weight: $fw-normal;
+    color: themeColor("warning");
+  }
+
+  // ── Exemption note ───────────────────────────────────────────
+  &__note {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    margin: 0;
+    font-size: $fs-sm;
+    line-height: 1.5;
+    color: themeColor("blue-ink");
+    background-color: themeColor("alice-blue");
+    padding: $space-sm $space-md;
+    border-radius: 10px;
+    border-left: 3px solid themeColor("brand");
+
+    i {
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: themeColor("brand");
+    }
+  }
+
+  // ── Government forms ─────────────────────────────────────────
+  &__forms {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__form-link {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-sm $space-md;
+    border: 1px solid themeColor("card-border");
+    border-radius: 10px;
+    color: themeColor("text-color");
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      border-color: themeColor("brand");
+      background-color: themeColor("brand", 0.04);
+    }
+
+    // Trailing external-link icon
+    > i {
+      margin-left: auto;
+      flex-shrink: 0;
+      color: themeColor("muted");
+    }
+
+    &:hover > i {
+      color: themeColor("brand");
+    }
+  }
+
+  &__form-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: $space-xs $space-sm;
+    flex-shrink: 0;
+    border-radius: 8px;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("brand");
+    background-color: themeColor("brand", 0.1);
+  }
+
+  &__form-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    font-size: $fs-sm;
+
+    strong {
+      font-weight: $fw-bold;
+      color: themeColor("primary-text");
+    }
+  }
+
+  // ── Disclaimer ───────────────────────────────────────────────
+  &__disclaimer {
+    margin: 0;
+    font-size: $fs-xsm;
+    line-height: 1.5;
+    color: themeColor("muted");
+    border-top: 1px solid themeColor("card-border");
+    padding-top: $space-md;
+  }
+}

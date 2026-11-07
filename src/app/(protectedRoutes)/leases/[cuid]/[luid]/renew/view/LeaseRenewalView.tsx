@@ -9,10 +9,16 @@ import { Button, Form } from "@components/FormElements";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { AccordionContainer } from "@components/Accordion";
 import { UseFormReturnType, useForm } from "@mantine/form";
+import { dollarsToCents, formatCurrency } from "@utils/index";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
 import { leaseRenewalSchema } from "@validations/lease.validations";
+import type { LeaseRentGuideline } from "@interfaces/lease.interface";
+import {
+  ComplianceDrawerTrigger,
+  ComplianceDrawer,
+} from "@components/Compliance";
 import {
   ScheduleRenewalModal,
   FinancialDetailsTab,
@@ -28,6 +34,7 @@ interface LeaseRenewalViewProps {
   isSubmitting: boolean;
   // An existing draft renewal is reviewed read-only and approved for signature
   isDraftRenewal: boolean;
+  rentGuideline?: LeaseRentGuideline | null;
   handleCreateRenewal: (data: LeaseFormValues) => void;
   handleApproveRenewal: () => void;
   handleCancel: () => void;
@@ -45,15 +52,19 @@ export function LeaseRenewalView({
   renewalInitialValues,
   isSubmitting,
   isDraftRenewal,
+  rentGuideline,
   handleCreateRenewal,
   handleApproveRenewal,
   handleCancel,
 }: LeaseRenewalViewProps) {
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
+  const tCompliance = useTranslations("compliance");
   const [showScheduleModal, setShowScheduleModal] = React.useState(false);
   const [pendingFormData, setPendingFormData] =
     React.useState<LeaseFormValues | null>(null);
+  const [isComplianceOpen, setIsComplianceOpen] = React.useState(false);
+  const [hasSeenCompliance, setHasSeenCompliance] = React.useState(false);
 
   const renewalForm: UseFormReturnType<
     LeaseFormValues,
@@ -186,19 +197,57 @@ export function LeaseRenewalView({
     ]
   );
 
+  const proposedRent = renewalForm.values.fees?.rentAmount ?? 0;
+  const exceedsGuideline =
+    !!rentGuideline && proposedRent > rentGuideline.maxAllowedRent;
+  const complianceAttention = exceedsGuideline && !hasSeenCompliance;
+
+  // Advisory only — the renewal is never blocked for an over-guideline rent.
+  const renewalCurrency = renewalForm.values.fees?.currency || "USD";
+  const guidelineWarning =
+    exceedsGuideline && rentGuideline
+      ? {
+          message: tCompliance("rentAboveGuideline", {
+            proposed: formatCurrency(
+              dollarsToCents(proposedRent),
+              renewalCurrency
+            ),
+            max: formatCurrency(
+              dollarsToCents(rentGuideline.maxAllowedRent),
+              renewalCurrency
+            ),
+            percentage: rentGuideline.guidelinePercentage,
+            year: rentGuideline.year,
+          }),
+        }
+      : null;
+
+  const openCompliance = () => {
+    setIsComplianceOpen(true);
+    setHasSeenCompliance(true);
+  };
+
   return (
     <div className="page-container">
       <div className="page add-lease">
         <PageHeader
           title={`${t(isDraftRenewal ? "renewal.reviewTitle" : "renewal.title")}: ${renewalInitialValues.leaseNumber}`}
           headerBtn={
-            <Button
-              label={tc("back")}
-              className="btn btn-outline"
-              onClick={handleCancel}
-              disabled={isSubmitting}
-              icon={<Icon name="bx-arrow-back" />}
-            />
+            <div className="flex-row">
+              <Button
+                label={tc("back")}
+                className="btn btn-outline"
+                onClick={handleCancel}
+                disabled={isSubmitting}
+                icon={<Icon name="bx-arrow-back" />}
+              />
+              {rentGuideline && (
+                <ComplianceDrawerTrigger
+                  onClick={openCompliance}
+                  attention={complianceAttention}
+                />
+              )}
+            </div>
           }
         />
 
@@ -298,6 +347,8 @@ export function LeaseRenewalView({
               />
             </div>
           )}
+
+          <p className="form-legal-disclaimer">{t("legalDisclaimer")}</p>
         </div>
       </div>
 
@@ -309,7 +360,35 @@ export function LeaseRenewalView({
         newStartDate={renewalForm.values.duration?.startDate as string}
         newEndDate={renewalForm.values.duration?.endDate as string}
         isLoading={isSubmitting}
+        guidelineWarning={guidelineWarning}
       />
+
+      {rentGuideline && (
+        <ComplianceDrawer
+          isOpen={isComplianceOpen}
+          onClose={() => setIsComplianceOpen(false)}
+          data={{
+            guidelineYear: rentGuideline.year,
+            guidelinePercentage: rentGuideline.guidelinePercentage,
+            exemptionNote: rentGuideline.exemptionNote,
+            currentRent: dollarsToCents(rentGuideline.currentRent),
+            maxAllowedRent: dollarsToCents(rentGuideline.maxAllowedRent),
+            proposedRent: dollarsToCents(proposedRent),
+            currency: renewalForm.values.fees?.currency || "USD",
+            forms: rentGuideline.rentIncreaseForm
+              ? [
+                  {
+                    code: rentGuideline.rentIncreaseForm.code,
+                    name: rentGuideline.rentIncreaseForm.name,
+                    url: rentGuideline.rentIncreaseForm.url,
+                    description: rentGuideline.rentIncreaseForm.description,
+                    context: "rentIncrease",
+                  },
+                ]
+              : [],
+          }}
+        />
+      )}
     </div>
   );
 }

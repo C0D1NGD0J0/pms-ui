@@ -22,6 +22,12 @@ jest.mock("@src/hooks/useUnifiedPermissions", () => ({
 jest.mock("@hooks/useScrollToTop", () => ({
   useScrollToTop: () => ({ scrollToTop: jest.fn() }),
 }));
+// Not under test here; rendering it would need a QueryClient for its compliance lookup
+jest.mock("@components/Compliance", () => ({
+  PropertyComplianceDrawer: () => (
+    <div data-testid="property-compliance-drawer" />
+  ),
+}));
 jest.mock("@components/CsvUploadModal", () => ({
   CsvUploadModal: ({ isOpen }: { isOpen: boolean }) =>
     isOpen ? <div data-testid="csv-upload-modal" /> : null,
@@ -66,6 +72,7 @@ const buildPropertyForm = (
 const buildProps = (
   overrides: Partial<CreatePropertyViewProps> = {}
 ): CreatePropertyViewProps => ({
+  cuid: "client-123",
   permission: {
     isManagerOrAbove: true,
   } as unknown as CreatePropertyViewProps["permission"],

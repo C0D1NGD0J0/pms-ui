@@ -6,7 +6,14 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const MARKETING_SITE_URL = "https://propertydesk.live";
 
+// Vercel's build container runs out of memory when `next build` also lints and
+// type-checks. The pre-commit/pre-push hooks and the CI lint + typecheck jobs
+// already gate both, so Vercel only compiles.
+const isVercelBuild = !!process.env.VERCEL;
+
 const nextConfig: NextConfig = {
+  eslint: { ignoreDuringBuilds: isVercelBuild },
+  typescript: { ignoreBuildErrors: isVercelBuild },
   async redirects() {
     // Temporary (307) on purpose: browsers cache permanent redirects
     // indefinitely, and these legal pages may move back into the app.

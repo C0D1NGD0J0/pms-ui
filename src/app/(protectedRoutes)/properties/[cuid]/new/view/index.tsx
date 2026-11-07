@@ -6,6 +6,7 @@ import React, { useState, useMemo } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal, Form } from "@components/FormElements";
+import { PropertyComplianceDrawer } from "@components/Compliance";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
@@ -39,6 +40,7 @@ const REQUIRED_DOC_TYPE: Record<OwnershipType, string> = {
 };
 
 interface CreatePropertyViewProps {
+  cuid: string;
   permission: ReturnType<typeof useUnifiedPermissions>;
   activeTab: string;
   formConfig: any;
@@ -65,6 +67,7 @@ interface CreatePropertyViewProps {
 }
 
 export function CreatePropertyView({
+  cuid,
   permission,
   activeTab,
   formConfig,
@@ -235,6 +238,10 @@ export function CreatePropertyView({
         subtitle="/properties/new"
         headerBtn={
           <>
+            <PropertyComplianceDrawer
+              cuid={cuid}
+              state={propertyForm.values.address?.state}
+            />
             {permission.isManagerOrAbove && (
               <Button
                 className="btn btn-secondary"

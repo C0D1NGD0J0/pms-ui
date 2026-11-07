@@ -530,6 +530,14 @@
 }
 
 // RESOURCE FORM STYLING
+.form-legal-disclaimer {
+  margin-top: $space-md;
+  font-size: $fs-xsm;
+  line-height: 1.5;
+  text-align: center;
+  color: themeColor("grey");
+}
+
 .resource-form {
   // Allow select dropdowns to overflow the panel clip in form contexts
   .panel {

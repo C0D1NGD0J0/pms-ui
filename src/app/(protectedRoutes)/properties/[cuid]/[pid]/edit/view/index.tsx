@@ -11,6 +11,7 @@ import { useEntitlements } from "@src/hooks/contexts";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { PropertyChangesModal } from "@components/Property";
+import { PropertyComplianceDrawer } from "@components/Compliance";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { UseOptimisticMediaReturn } from "@hooks/useOptimisticMedia";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
@@ -130,6 +131,7 @@ export function EditPropertyView({
             permission={permission}
             canEditProperty={canEdit}
             hasLeaseHistory={hasLeaseHistory}
+            isEditing
             saveAddress={saveAddress}
             propertyForm={propertyForm}
             handleOnChange={handleOnChange}
@@ -337,6 +339,10 @@ export function EditPropertyView({
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
               disabled={isSubmitting}
+            />
+            <PropertyComplianceDrawer
+              cuid={user?.client?.cuid || ""}
+              state={propertyForm.values.address?.state}
             />
             {canImportUnits && (
               <Button

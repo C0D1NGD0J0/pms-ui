@@ -16,8 +16,7 @@ export function useLeaseRenewal(cuid: string, luid: string) {
       const result = await leaseService.renewLease(cuid, luid, renewalData);
       return result.data as LeaseRenewalResponse;
     },
-    onSuccess: (_data) => {
-      void _data;
+    onSuccess: (data) => {
       // Invalidate original lease query
       queryClient.invalidateQueries({
         queryKey: [`/leases/${cuid}/${luid}`],
@@ -33,6 +32,11 @@ export function useLeaseRenewal(cuid: string, luid: string) {
         "Lease Renewal Created",
         "The renewal lease has been created successfully. Next step: Send for signatures."
       );
+
+      // Advisory compliance warnings (e.g. rent exceeds the jurisdiction guideline)
+      data?.warnings?.forEach((warning) => {
+        openNotification("warning", "Compliance Notice", warning.message);
+      });
     },
     onError: (error: any) => {
       openNotification(
