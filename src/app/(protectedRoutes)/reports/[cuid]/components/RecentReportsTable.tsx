@@ -37,23 +37,27 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
   const { openNotification } = useNotification();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [aiSummaryText, setAiSummaryText] = useState<string | null>(null);
 
   const { reports, isLoading, pagination, page, setPage } =
     useReportsList(cuid);
 
   const { deleteReport, isDeleting } = useDeleteReport(cuid);
 
-  const fetchPresignedUrl = async (reportId: string) => {
+  const fetchReportFile = async (reportId: string) => {
     try {
       const res = await reportService.getReportStatus(cuid, reportId);
-      return res.data?.presignedUrl ?? null;
+      return {
+        url: res.data?.presignedUrl ?? null,
+        filename: res.data?.filename ?? "",
+      };
     } catch {
-      return null;
+      return { url: null, filename: "" };
     }
   };
 
   const handleDownload = async (reportId: string) => {
-    const url = await fetchPresignedUrl(reportId);
+    const { url, filename } = await fetchReportFile(reportId);
     if (!url) {
       openNotification(
         "error",
@@ -64,14 +68,16 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
     }
     const a = document.createElement("a");
     a.href = url;
-    a.download = "";
+    // Hint the filename (honoured for same-origin; S3 presigned URLs also set
+    // Content-Disposition server-side so cross-origin downloads are named too).
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   };
 
   const handlePreview = async (reportId: string) => {
-    const url = await fetchPresignedUrl(reportId);
+    const { url } = await fetchReportFile(reportId);
     if (!url) {
       openNotification(
         "error",
@@ -124,6 +130,15 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
         <div style={{ display: "flex", gap: "0.4rem" }}>
           {record.status === "completed" && (
             <>
+              {record.aiSummary && (
+                <Button
+                  label=""
+                  className="btn btn-ghost btn-sm"
+                  title={t("generate.aiInsights")}
+                  icon={<Icon name="bx-bulb" />}
+                  onClick={() => setAiSummaryText(record.aiSummary ?? null)}
+                />
+              )}
               <Button
                 label=""
                 className="btn btn-ghost btn-sm"
@@ -227,6 +242,21 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
             loading={isDeleting}
           />
         </Modal.Footer>
+      </Modal>
+
+      <Modal
+        isOpen={!!aiSummaryText}
+        onClose={() => setAiSummaryText(null)}
+        size="medium"
+        destroyOnHidden
+      >
+        <Modal.Header
+          title={t("generate.aiInsights")}
+          onClose={() => setAiSummaryText(null)}
+        />
+        <Modal.Content>
+          <p className="report-ai-summary">{aiSummaryText}</p>
+        </Modal.Content>
       </Modal>
     </>
   );

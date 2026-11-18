@@ -360,6 +360,14 @@
 }
 
 // Section tile selector — icon-based toggle buttons for report section picks
+.report-ai-summary {
+  margin: 0;
+  white-space: pre-wrap; // preserve the AI analysis line breaks
+  line-height: 1.6;
+  font-size: $fs-sm;
+  color: themeColor("text-color");
+}
+
 .section-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
