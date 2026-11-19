@@ -127,7 +127,7 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
       title: t("table.actions"),
       dataIndex: "_id",
       render: (_id: string, record: IReportListItem) => (
-        <div style={{ display: "flex", gap: "0.4rem" }}>
+        <div className="table-actions">
           {record.status === "completed" && (
             <>
               {record.aiSummary && (

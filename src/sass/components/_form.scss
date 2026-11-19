@@ -359,7 +359,6 @@
   }
 }
 
-// Section tile selector — icon-based toggle buttons for report section picks
 .report-ai-summary {
   margin: 0;
   white-space: pre-wrap; // preserve the AI analysis line breaks
@@ -368,6 +367,7 @@
   color: themeColor("text-color");
 }
 
+// Section tile selector — icon-based toggle buttons for report section picks
 .section-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
