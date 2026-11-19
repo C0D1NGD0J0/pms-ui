@@ -1,81 +1,139 @@
-# Husky Git Hooks
+# Git Hooks & Dependency Security
 
-This project uses [Husky](https://typicode.github.io/husky/) to enforce code quality checks before commits and pushes.
+[Husky](https://typicode.github.io/husky/) runs checks before commits and pushes.
+Hooks are installed by the `prepare` script when you run `npm install`.
 
-## Hooks Overview
+pms-api has the same setup, described in `pms-api/.husky/README.md`; keep the two
+in step.
 
-### Pre-commit Hook
-Runs before every commit to ensure code quality:
-- **ESLint**: Checks for code quality and style issues
-- **Prettier** (commented out): Code formatting check - uncomment after running `npm run format` on the entire codebase
+## pre-commit
 
-### Pre-push Hook
-Runs before every push to ensure the code is production-ready:
-- **Tests**: Runs all Jest tests to ensure nothing is broken
-- **Build**: Verifies the project builds successfully
+| Check    | Command                                            |
+| -------- | -------------------------------------------------- |
+| ESLint   | `npm run lint`                                     |
+| Prettier | `npm run format:check` (fix with `npm run format`) |
 
-## Setup
+## pre-push
 
-Hooks are automatically installed when you run:
-```bash
-npm install
+Runs in this order and stops at the first failure:
+
+| Check               | Command                           | Why                                                                                                            |
+| ------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| No pushes to `main` | —                                 | `main` only changes through pull requests                                                                      |
+| Security audit      | `node .husky/audit-prod.js`       | Blocks high/critical advisories in production dependencies, except reviewed entries in `.audit-allowlist.json` |
+| Type check          | `npx tsc --noEmit`                |                                                                                                                |
+| Unit tests          | `npm test -- --ci`                |                                                                                                                |
+| Build               | `rm -rf .next && npm run build`   | `.next` is cleared first to avoid stale Turbopack cache errors                                                 |
+
+### Where else these checks run
+
+- **CI** (`.github/workflows/ci.yml`) runs lint, format check, type check, tests
+  and build on every PR to `main`, and installs with `npm ci` only.
+- **Vercel** skips lint and the type check during `next build` (`next.config.ts`,
+  gated on the `VERCEL` env var): running them there ran the build container out
+  of memory, and the hooks and CI already cover them.
+
+## Dependency security
+
+| Piece               | File                         | Why                                                                                                                                                                                                                      |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Exact versions      | `package.json`               | No `^`/`~` ranges, so `npm install` can't pull a newer (possibly compromised) release                                                                                                                                    |
+| npm settings        | `.npmrc`                     | `save-exact=true` pins anything you add; `package-lock=true` always writes the lockfile; `min-release-age=3d` refuses releases younger than 3 days (most hijacked releases are caught and pulled within that time) |
+| Lockfile            | `package-lock.json`          | Exact version + integrity hash of every package. Never delete or ignore it                                                                                                                                               |
+| Overrides           | `package.json` → `overrides` | Forces a patched version of a transitive dependency when the direct dependency hasn't caught up (e.g. `follow-redirects` under axios)                                                                                   |
+| Pre-push audit      | `.husky/audit-prod.js`       | See below                                                                                                                                                                                                                |
+| Reviewed exceptions | `.audit-allowlist.json`      | Advisories judged to have no exploit path here, each with a reason and an expiry date                                                                                                                                    |
+
+### How the audit works
+
+`audit-prod.js` runs `npm audit --omit=dev --json` and fails when any production
+dependency has a high or critical advisory, **unless** that advisory is listed in
+`.audit-allowlist.json` and its `reviewBy` date hasn't passed.
+
+- Only the advisories themselves are judged. Packages flagged only because they
+  depend on an allow-listed package (e.g. `@sentry/nextjs` → `@rollup/plugin-commonjs`
+  → `picomatch`) pass too.
+- Moderate and low advisories never block.
+- Allowed advisories are printed on every push (`⚠️ Allowed …`), so they stay visible.
+- An expired entry blocks again and prints `⏰ … expired — re-review it`.
+
+The script is a copy of pms-api's `.husky/audit-prod.js`. Change both together.
+
+### When the audit blocks a push
+
+Work down this list; stop at the first step that works.
+
+1. **See what's flagged:** `npm audit --omit=dev`
+2. **Safe automatic fix:** `npm audit fix` (no major-version bumps). Commit
+   `package.json` + `package-lock.json`.
+3. **Patched version exists, but a parent pins the old one:** bump the
+   `overrides` entry in `package.json` to the first patched version, then
+   `npm install`. Check its publish date against `min-release-age`
+   (`npm view <pkg> time --json`).
+4. **Only fix is a major upgrade** (`npm audit fix --force`): check that the
+   upgrade actually removes the vulnerable package
+   (`npm view <pkg>@<version> dependencies`). npm sometimes suggests one that
+   doesn't. Do it as its own PR.
+5. **No fix exists and there's no exploit path:** add an allowlist entry.
+
+Don't push with `--no-verify` to get round the audit.
+
+### Adding an allowlist entry
+
+Only when **no patched release exists** (or the only "fix" doesn't remove the
+package) **and** you can say why it can't be exploited here, e.g. it only runs at
+build or dev time, or no user input reaches the vulnerable function.
+
+```json
+{
+  "id": "GHSA-xxxx-xxxx-xxxx",
+  "package": "name",
+  "reason": "Why there's no fix, how the package is reached, and why it can't be exploited here.",
+  "addedOn": "YYYY-MM-DD",
+  "reviewBy": "YYYY-MM-DD"
+}
 ```
 
-This is handled by the `prepare` script in `package.json`.
+- `id` is the GHSA id from the advisory URL.
+- Set `reviewBy` about **3 months** out. When it passes, the push blocks again:
+  check for a patched release, then fix it, or renew the date with an updated reason.
+- Mention the entry in the PR description.
 
-## Enabling Prettier Format Check
+### Current allowlist entries
 
-To enable the Prettier format check in the pre-commit hook:
+| Advisory                    | Package   | Why it's allowed                                                                                                                                                   | Review by  |
+| --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| GHSA-fc5q-39xc-vjpf (ReDoS) | picomatch | No patched release (4.0.7 is affected). Used only by Sentry's build plugin and next-intl's dev-time message watcher, with patterns from config, never user input | 2027-02-18 |
 
-1. Format the entire codebase:
-   ```bash
-   npm run format
-   ```
+### History
 
-2. Commit the formatted code:
-   ```bash
-   git add .
-   git commit -m "chore: format codebase with prettier"
-   ```
+- **2026-11:** `follow-redirects` 1.16.1 → 1.16.2 (GHSA-mrwp-f3q8-3g9p) via `overrides`.
+- **2026-11:** `picomatch` GHSA-fc5q-39xc-vjpf had no fix. `npm audit fix --force`
+  suggested `@sentry/nextjs@11.14.0`, which still depends on the same `picomatch`.
+  Added the allowlist, and switched the hook from `npm audit --audit-level=high --omit=dev`
+  to `audit-prod.js` to match pms-api.
+- **Outstanding (moderate, not blocking):** `glob` / `minimatch` via the Sentry
+  bundler plugin. The only fix is a major Sentry upgrade.
 
-3. Uncomment the format check lines in `.husky/pre-commit`
+### Adding or updating packages
 
-## Bypassing Hooks (Use with caution!)
-
-If you need to bypass hooks in an emergency:
-```bash
-# Skip pre-commit hook
-git commit --no-verify -m "your message"
-
-# Skip pre-push hook
-git push --no-verify
+```sh
+npm install <package>                 # pinned automatically (save-exact)
+npm install <package>@<exact-version> # update one package
 ```
 
-**Note:** Only bypass hooks when absolutely necessary. They exist to maintain code quality and prevent broken code from being pushed.
+Never run `npm update`; it upgrades within ranges and gets round the pinning.
+Update packages one at a time and run the tests and build after each. Once a
+month, run `npm outdated` and `npm audit`.
+
+## Bypassing hooks
+
+`git commit --no-verify` / `git push --no-verify` skip the hooks. Use them only in
+an emergency, never to get past a failing audit.
 
 ## Troubleshooting
 
-### Hook not running
-Make sure hooks are executable:
-```bash
-chmod +x .husky/pre-commit
-chmod +x .husky/pre-push
-```
-
-### Tests failing
-Run tests locally to see the errors:
-```bash
-npm test
-```
-
-### Build failing
-Run the build locally:
-```bash
-npm run build
-```
-
-### Lint errors
-Fix linting issues:
-```bash
-npm run lint:fix
-```
+- **Hook not running:** `chmod +x .husky/pre-commit .husky/pre-push`
+- **Lint errors:** `npm run lint:fix && npm run format`
+- **Tests / build failing:** run `npm test` or `npm run build` locally to see the error
+- **Audit failing:** see [When the audit blocks a push](#when-the-audit-blocks-a-push)

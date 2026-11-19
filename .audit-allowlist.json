@@ -1,0 +1,11 @@
+{
+  "advisories": [
+    {
+      "id": "GHSA-fc5q-39xc-vjpf",
+      "package": "picomatch",
+      "reason": "No patched release exists (4.0.7 is latest and affected; @sentry/nextjs 11.14.0 still pulls it via @rollup/plugin-commonjs). Reached only via @sentry/nextjs -> @rollup/plugin-commonjs (build time) and next-intl -> @parcel/watcher (dev-time message extractor watcher). Patterns come from config, never user input, and neither runs in the deployed app.",
+      "addedOn": "2026-11-18",
+      "reviewBy": "2027-02-18"
+    }
+  ]
+}
