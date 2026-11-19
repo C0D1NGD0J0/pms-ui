@@ -34,10 +34,12 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
   cuid,
 }) => {
   const t = useTranslations("reports");
+  const tc = useTranslations("common.actions");
   const { openNotification } = useNotification();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-  const [aiSummaryText, setAiSummaryText] = useState<string | null>(null);
+  const [aiSummaryReport, setAiSummaryReport] =
+    useState<IReportListItem | null>(null);
 
   const { reports, isLoading, pagination, page, setPage } =
     useReportsList(cuid);
@@ -134,9 +136,9 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
                 <Button
                   label=""
                   className="btn btn-ghost btn-sm"
-                  title={t("generate.aiInsights")}
+                  ariaLabel={t("generate.aiInsights")}
                   icon={<Icon name="bx-bulb" />}
-                  onClick={() => setAiSummaryText(record.aiSummary ?? null)}
+                  onClick={() => setAiSummaryReport(record)}
                 />
               )}
               <Button
@@ -245,18 +247,25 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
       </Modal>
 
       <Modal
-        isOpen={!!aiSummaryText}
-        onClose={() => setAiSummaryText(null)}
+        isOpen={!!aiSummaryReport}
+        onClose={() => setAiSummaryReport(null)}
         size="medium"
         destroyOnHidden
       >
         <Modal.Header
           title={t("generate.aiInsights")}
-          onClose={() => setAiSummaryText(null)}
+          onClose={() => setAiSummaryReport(null)}
         />
         <Modal.Content>
-          <p className="report-ai-summary">{aiSummaryText}</p>
+          <p className="report-ai-summary">{aiSummaryReport?.aiSummary}</p>
         </Modal.Content>
+        <Modal.Footer>
+          <Button
+            label={tc("close")}
+            className="btn btn-ghost btn-sm"
+            onClick={() => setAiSummaryReport(null)}
+          />
+        </Modal.Footer>
       </Modal>
     </>
   );
