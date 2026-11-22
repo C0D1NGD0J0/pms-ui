@@ -19,43 +19,6 @@ import {
 
 const BANNER_VISIBLE_LIMIT = 3;
 
-/**
- * A warning's property list: the first few, then "+N more" — however many properties an
- * account has, the warning stays short enough to keep the property picker in view.
- */
-const CollapsiblePropertyList = <T extends { pid: string }>({
-  items,
-  renderItem,
-}: {
-  items: T[];
-  renderItem: (item: T) => React.ReactNode;
-}) => {
-  const t = useTranslations("leases.form.leasingBlocked");
-  const [showAll, setShowAll] = useState(false);
-  const hiddenCount = items.length - BANNER_VISIBLE_LIMIT;
-  const visible = showAll ? items : items.slice(0, BANNER_VISIBLE_LIMIT);
-
-  return (
-    <>
-      <ul>
-        {visible.map((item) => (
-          <li key={item.pid}>{renderItem(item)}</li>
-        ))}
-      </ul>
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          className="alert-warning__toggle"
-          aria-expanded={showAll}
-          onClick={() => setShowAll((current) => !current)}
-        >
-          {showAll ? t("showLess") : t("showMore", { count: hiddenCount })}
-        </button>
-      )}
-    </>
-  );
-};
-
 interface Props {
   leaseForm: UseFormReturnType<
     LeaseFormValues,
@@ -96,6 +59,7 @@ export const PropertySelectionTab = ({
 }: Props) => {
   const t = useTranslations("leases.form.leasingBlocked");
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
+  const [showAllFiltered, setShowAllFiltered] = useState(false);
 
   // Properties that fail the ownership checks are listed, disabled, with the reason
   const labelledPropertyOptions = useMemo(
@@ -113,6 +77,11 @@ export const PropertySelectionTab = ({
     .filter((property) => property.leasingBlockedReason);
   const blockedCount = blockedProperties.length;
 
+  const visibleFiltered = showAllFiltered
+    ? filteredProperties
+    : filteredProperties.slice(0, BANNER_VISIBLE_LIMIT);
+  const hiddenFilteredCount = filteredProperties.length - BANNER_VISIBLE_LIMIT;
+
   return (
     <>
       {filteredCount > 0 && (
@@ -126,14 +95,31 @@ export const PropertySelectionTab = ({
             <p>
               The following properties require units before they can be leased:
             </p>
-            <CollapsiblePropertyList
-              items={filteredProperties}
-              renderItem={(prop) => (
-                <>
+            <ul>
+              {visibleFiltered.map((prop) => (
+                <li key={prop.pid}>
                   <strong>{prop.name}</strong> ({prop.propertyType})
-                </>
-              )}
-            />
+                </li>
+              ))}
+            </ul>
+            {hiddenFilteredCount > 0 && !showAllFiltered && (
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => setShowAllFiltered(true)}
+              >
+                +{hiddenFilteredCount} more
+              </button>
+            )}
+            {showAllFiltered && hiddenFilteredCount > 0 && (
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => setShowAllFiltered(false)}
+              >
+                Show less
+              </button>
+            )}
             <Link href={`/properties/${cuid}`}>
               Add units to these properties →
             </Link>
@@ -146,17 +132,16 @@ export const PropertySelectionTab = ({
           <div>
             <strong>{t("summary", { count: blockedCount })}</strong>
             <p>{t("detail")}</p>
-            <CollapsiblePropertyList
-              items={blockedProperties}
-              renderItem={(property) => (
-                <>
+            <ul>
+              {blockedProperties.map((property) => (
+                <li key={property.pid}>
                   <Link href={`/properties/${cuid}/${property.pid}`}>
                     <strong>{property.name}</strong>
                   </Link>{" "}
                   — {t(property.leasingBlockedReason!)}
-                </>
-              )}
-            />
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

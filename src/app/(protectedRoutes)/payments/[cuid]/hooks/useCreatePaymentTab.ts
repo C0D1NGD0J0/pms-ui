@@ -49,32 +49,6 @@ export const TEMPLATE_OPTIONS: { label: string; value: PaymentTemplate }[] = [
   { label: "Late Fee", value: "late_fee" },
 ];
 
-const RENT_TEMPLATES: PaymentTemplate[] = [
-  "first_month",
-  "monthly_rent",
-  "last_month",
-];
-
-/**
- * Yearly leases are billed once per lease-year, keyed by the start-date anniversary month.
- * A due date before this year's anniversary belongs to the lease-year that started last year.
- */
-export const annualRentPeriodFor = (
-  leaseStart: Date | string,
-  dueDate: Date
-) => {
-  const start = new Date(leaseStart);
-  const startMonth = start.getUTCMonth();
-  const beforeAnniversary =
-    getMonth(dueDate) < startMonth ||
-    (getMonth(dueDate) === startMonth &&
-      dueDate.getDate() < start.getUTCDate());
-  return {
-    month: startMonth + 1,
-    year: getYear(dueDate) - (beforeAnniversary ? 1 : 0),
-  };
-};
-
 const TEMPLATE_TO_PAYMENT_TYPE: Record<PaymentTemplate, PaymentRecordType> = {
   first_month: PaymentRecordType.RENT,
   monthly_rent: PaymentRecordType.RENT,
@@ -266,39 +240,6 @@ export const useCreatePaymentTab = (
     if (!lease || !financialSummary) return null;
     const fees = lease.fees;
     const currency = fees.currency;
-
-    // Yearly leases: one charge for the lease-year (rent, plus pet and management fees × 12)
-    if (
-      fees.paymentFrequency === "annual" &&
-      RENT_TEMPLATES.includes(template)
-    ) {
-      const items: FeeLineItem[] = [
-        { label: "Yearly Rent", amount: fees.annualRentAmount ?? 0 },
-      ];
-      if (
-        financialSummary.managementFeeRaw &&
-        financialSummary.managementFeeRaw > 0
-      ) {
-        items.push({
-          label: "Management Fee (12 months)",
-          amount: financialSummary.managementFeeRaw * 12,
-        });
-      }
-      if (financialSummary.petFeeRaw && financialSummary.petFeeRaw > 0) {
-        items.push({
-          label: "Pet Fee (12 months)",
-          amount: financialSummary.petFeeRaw * 12,
-        });
-      }
-      return {
-        items,
-        total: items.reduce((s, i) => s + i.amount, 0),
-        currency,
-        isProrated: false,
-        isLastMonth: false,
-        note: "This lease is paid yearly. A shorter last lease-year is charged by month.",
-      };
-    }
 
     switch (template) {
       case "first_month": {
@@ -519,17 +460,6 @@ export const useCreatePaymentTab = (
           year: getYear(parsedDue),
         };
       }
-      const selectedLease = leaseDetail?.lease;
-      if (
-        paymentType === PaymentRecordType.RENT &&
-        selectedLease?.fees?.paymentFrequency === "annual" &&
-        selectedLease.duration?.startDate
-      ) {
-        payload.period = annualRentPeriodFor(
-          selectedLease.duration.startDate,
-          parsedDue
-        );
-      }
       const daysLateNum = Number(values.daysLate);
       if (daysLateNum > 0) payload.daysLate = daysLateNum;
       if (values.notes) payload.description = values.notes;
@@ -537,7 +467,7 @@ export const useCreatePaymentTab = (
 
       createPayment(payload);
     },
-    [form, leases, leaseDetail, paymentType, createPayment]
+    [form, leases, paymentType, createPayment]
   );
 
   // Pattern C — clear or auto-fill daysLate when the user changes the template.

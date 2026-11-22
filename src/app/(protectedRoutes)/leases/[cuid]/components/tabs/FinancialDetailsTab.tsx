@@ -1,22 +1,19 @@
 import React from "react";
-import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
-import { monthlyFromAnnual } from "@utils/leaseHelpers";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import {
+  FormField,
+  FormInput,
+  FormLabel,
+  Select,
+  Toggle,
+} from "@components/FormElements";
 import {
   PAYMENT_METHOD_OPTIONS,
   LATE_FEE_TYPE_OPTIONS,
   CURRENCY_OPTIONS,
 } from "@utils/constants";
-import {
-  FormField,
-  FormInput,
-  FormLabel,
-  TextArea,
-  Select,
-  Toggle,
-} from "@components/FormElements";
 import {
   formatCurrencyDisplay,
   validateCurrencyInput,
@@ -26,10 +23,6 @@ import {
 
 const currencyLabel = (code?: string) =>
   CURRENCY_OPTIONS.find((option) => option.value === code)?.label ?? code ?? "";
-
-const FIXED_LATE_FEE_OPTIONS = LATE_FEE_TYPE_OPTIONS.filter(
-  (option) => option.value !== "percentage"
-);
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -51,9 +44,6 @@ export const FinancialDetailsTab = ({
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
   const isPercentage = lateFeeType === "percentage";
-  const isAnnual = leaseForm.values.fees.paymentFrequency === "annual";
-  const paymentMethod = leaseForm.values.fees.acceptedPaymentMethod;
-  const isOfflinePayment = !!paymentMethod && paymentMethod !== "auto-debit";
 
   const handleLateFeeTypeChange = (
     value: string | React.ChangeEvent<HTMLSelectElement>
@@ -72,17 +62,6 @@ export const FinancialDetailsTab = ({
     value: leaseForm.values.fees.rentAmount,
     onChange: (dollars: number) =>
       leaseForm.setFieldValue("fees.rentAmount", dollars),
-    formatForDisplay: formatCurrencyDisplay,
-    parseFromInput: parseCurrencyInput,
-    validateInput: validateCurrencyInput,
-  });
-
-  const annualRentInput = useFormattedInput({
-    value: leaseForm.values.fees.annualRentAmount ?? 0,
-    onChange: (dollars: number) => {
-      leaseForm.setFieldValue("fees.annualRentAmount", dollars);
-      leaseForm.setFieldValue("fees.rentAmount", monthlyFromAnnual(dollars));
-    },
     formatForDisplay: formatCurrencyDisplay,
     parseFromInput: parseCurrencyInput,
     validateInput: validateCurrencyInput,
@@ -109,57 +88,30 @@ export const FinancialDetailsTab = ({
   return (
     <>
       <div className="form-fields">
-        {isAnnual ? (
-          <FormField
-            error={{
-              msg: (leaseForm.errors["fees.annualRentAmount"] as string) || "",
-              touched: leaseForm.isTouched("fees.annualRentAmount"),
-            }}
-          >
-            <FormLabel
-              htmlFor="annualRentAmount"
-              label={t("form.annualRent")}
-              required
-            />
-            <FormInput
-              type="text"
-              id="annualRentAmount"
-              placeholder="0.00"
-              name="fees.annualRentAmount"
-              onChange={annualRentInput.handleChange}
-              onFocus={annualRentInput.handleFocus}
-              onBlur={annualRentInput.handleBlur}
-              hasError={!!leaseForm.errors["fees.annualRentAmount"]}
-              value={annualRentInput.displayValue}
-              disabled={isLimitedEdit}
-            />
-          </FormField>
-        ) : (
-          <FormField
-            error={{
-              msg: (leaseForm.errors["fees.rentAmount"] as string) || "",
-              touched: leaseForm.isTouched("fees.rentAmount"),
-            }}
-          >
-            <FormLabel
-              htmlFor="rentAmount"
-              label={t("form.monthlyRent")}
-              required
-            />
-            <FormInput
-              type="text"
-              id="rentAmount"
-              placeholder="0.00"
-              name="fees.rentAmount"
-              onChange={rentAmountInput.handleChange}
-              onFocus={rentAmountInput.handleFocus}
-              onBlur={rentAmountInput.handleBlur}
-              hasError={!!leaseForm.errors["fees.rentAmount"]}
-              value={rentAmountInput.displayValue}
-              disabled={isLimitedEdit}
-            />
-          </FormField>
-        )}
+        <FormField
+          error={{
+            msg: (leaseForm.errors["fees.rentAmount"] as string) || "",
+            touched: leaseForm.isTouched("fees.rentAmount"),
+          }}
+        >
+          <FormLabel
+            htmlFor="rentAmount"
+            label={t("form.monthlyRent")}
+            required
+          />
+          <FormInput
+            type="text"
+            id="rentAmount"
+            placeholder="0.00"
+            name="fees.rentAmount"
+            onChange={rentAmountInput.handleChange}
+            onFocus={rentAmountInput.handleFocus}
+            onBlur={rentAmountInput.handleBlur}
+            hasError={!!leaseForm.errors["fees.rentAmount"]}
+            value={rentAmountInput.displayValue}
+            disabled={isLimitedEdit}
+          />
+        </FormField>
         <FormField
           error={{
             msg: (leaseForm.errors["fees.securityDeposit"] as string) || "",
@@ -185,55 +137,38 @@ export const FinancialDetailsTab = ({
           />
         </FormField>
       </div>
-      {/* Below the row, not inside the field, so both inputs stay aligned */}
-      {isAnnual && (
-        <p className="lease-term-hint">
-          <Icon name="bx-info-circle" />
-          <span>
-            {t("form.monthlyEquivalent", {
-              amount: formatCurrencyDisplay(
-                Number(leaseForm.values.fees.rentAmount) || 0
-              ),
-            })}{" "}
-            {t("form.annualDueHint")}
-          </span>
-        </p>
-      )}
 
       <div className="form-fields">
-        {/* Yearly leases are due on the start-date anniversary, so no due day */}
-        {!isAnnual && (
-          <FormField
-            error={{
-              msg: (leaseForm.errors["fees.rentDueDay"] as string) || "",
-              touched: leaseForm.isTouched("fees.rentDueDay"),
-            }}
-          >
-            <FormLabel
-              htmlFor="rentDueDay"
-              label={t("form.rentDueDay")}
-              tooltip="Day of the month rent is due (1–31). Day 31 rolls to the last day of shorter months"
-              required
-            />
-            <FormInput
-              id="rentDueDay"
-              name="fees.rentDueDay"
-              type="number"
-              onChange={handleOnChange}
-              placeholder="Day of month (1-31)"
-              value={leaseForm.values.fees.rentDueDay?.toString() || ""}
-              hasError={!!leaseForm.errors["fees.rentDueDay"]}
-              min="1"
-              max="31"
-              disabled={isLimitedEdit}
-            />
-            {getAutoFillHint?.("fees.rentDueDay") && (
-              <span className="field-hint">
-                {getAutoFillHint("fees.rentDueDay")}
-              </span>
-            )}
-          </FormField>
-        )}
+        <FormField
+          error={{
+            msg: (leaseForm.errors["fees.rentDueDay"] as string) || "",
+            touched: leaseForm.isTouched("fees.rentDueDay"),
+          }}
+        >
+          <FormLabel
+            htmlFor="rentDueDay"
+            label={t("form.rentDueDay")}
+            tooltip="Day of the month rent is due (1–31). Day 31 rolls to the last day of shorter months"
+            required
+          />
+          <FormInput
+            id="rentDueDay"
+            name="fees.rentDueDay"
+            type="number"
+            onChange={handleOnChange}
+            placeholder="Day of month (1-31)"
+            value={leaseForm.values.fees.rentDueDay?.toString() || ""}
+            hasError={!!leaseForm.errors["fees.rentDueDay"]}
+            min="1"
+            max="31"
+            disabled={isLimitedEdit}
+          />
+          {getAutoFillHint?.("fees.rentDueDay") && (
+            <span className="field-hint">
+              {getAutoFillHint("fees.rentDueDay")}
+            </span>
+          )}
+        </FormField>
         <FormField
           error={{
             msg: (leaseForm.errors["fees.currency"] as string) || "",
@@ -288,40 +223,6 @@ export const FinancialDetailsTab = ({
         </FormField>
       </div>
 
-      {/* Paid outside the app (cash, cheque, transfer): tell the tenant how to pay */}
-      {isOfflinePayment && (
-        <div className="form-fields">
-          <FormField
-            error={{
-              msg:
-                (leaseForm.errors["fees.paymentInstructions"] as string) || "",
-              touched: leaseForm.isTouched("fees.paymentInstructions"),
-            }}
-          >
-            <FormLabel
-              htmlFor="paymentInstructions"
-              label={t("form.paymentInstructions")}
-            />
-            <TextArea
-              id="paymentInstructions"
-              name="fees.paymentInstructions"
-              value={leaseForm.values.fees.paymentInstructions || ""}
-              onChange={(e) =>
-                leaseForm.setFieldValue(
-                  "fees.paymentInstructions",
-                  e.target.value
-                )
-              }
-              rows={3}
-              maxLength={1000}
-            />
-            <span className="field-hint">
-              {t("form.paymentInstructionsHint")}
-            </span>
-          </FormField>
-        </div>
-      )}
-
       <div className="form-fields">
         <FormField
           error={{
@@ -338,7 +239,7 @@ export const FinancialDetailsTab = ({
             id="lateFeeType"
             name="fees.lateFeeType"
             onChange={handleLateFeeTypeChange}
-            options={isAnnual ? FIXED_LATE_FEE_OPTIONS : LATE_FEE_TYPE_OPTIONS}
+            options={LATE_FEE_TYPE_OPTIONS}
             placeholder="Select late fee type"
             value={leaseForm.values.fees.lateFeeType || ""}
             disabled={isLimitedEdit}
@@ -368,12 +269,6 @@ export const FinancialDetailsTab = ({
           />
         </FormField>
       </div>
-      {isAnnual && (
-        <p className="lease-term-hint">
-          <Icon name="bx-info-circle" />
-          <span>{t("form.annualLateFeeHint")}</span>
-        </p>
-      )}
 
       <div className="form-fields">
         <FormField
@@ -422,7 +317,7 @@ export const FinancialDetailsTab = ({
             min="0"
             max="100"
             step="0.01"
-            disabled={isLimitedEdit || isFixed || isAnnual}
+            disabled={isLimitedEdit || isFixed}
           />
         </FormField>
       </div>

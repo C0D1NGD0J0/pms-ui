@@ -17,8 +17,6 @@ interface LeaseOverviewCardsProps {
   currency?: string;
   dateFormat?: DateDisplayFormat;
   rentDueDay?: number;
-  // Set for leases paid yearly (cents): the card shows the yearly amount instead
-  annualRentAmount?: number;
   isExpiringSoon?: boolean;
   daysUntilExpiry?: number | null;
 }
@@ -31,7 +29,6 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
   currency = "USD",
   dateFormat = "shortMonth",
   rentDueDay = 1,
-  annualRentAmount,
   isExpiringSoon,
   daysUntilExpiry,
 }) => {
@@ -70,20 +67,10 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
       />
       <Card
         label={t("detail.baseRent").toUpperCase()}
-        value={
-          annualRentAmount
-            ? t("detail.perYear", {
-                amount: formatCurrency(annualRentAmount, currency),
-              })
-            : formatCurrency(rentAmount, currency)
-        }
+        value={formatCurrency(rentAmount, currency)}
         icon={<i className={`bx ${currencyInfo.icon}`}></i>}
         color="revenue"
-        description={
-          annualRentAmount
-            ? t("detail.dueYearly")
-            : `Due on ${rentDueDay}${ordinal} of month`
-        }
+        description={`Due on ${rentDueDay}${ordinal} of month`}
       />
       <Card
         label={t("form.securityDeposit").toUpperCase()}

@@ -277,7 +277,11 @@
       width: 6rem;
       height: 6rem;
       @include border-radius(50%);
-      background: linear-gradient(135deg, themeColor("brand") 0%, #0d3a4d 100%);
+      background: linear-gradient(
+        135deg,
+        themeColor("brand") 0%,
+        #0d3a4d 100%
+      );
       color: themeColor("white");
       @include flex-center;
       font-size: $fs-xlg;
@@ -333,7 +337,11 @@
       width: 4.2rem;
       height: 4.2rem;
       @include border-radius($border-radius-lg);
-      background: linear-gradient(135deg, themeColor("brand") 0%, #0d3a4d 100%);
+      background: linear-gradient(
+        135deg,
+        themeColor("brand") 0%,
+        #0d3a4d 100%
+      );
       color: themeColor("white");
       @include flex-center;
       font-size: $fs-lg;
@@ -545,18 +553,6 @@
   i {
     flex-shrink: 0;
     margin-top: 0.2rem;
-  }
-
-  // "Use Oct 31, 2027" — applies the suggested end date
-  &__action {
-    padding: 0;
-    border: none;
-    background: none;
-    font: inherit;
-    color: themeColor("brand-ink");
-    text-decoration: underline;
-    cursor: pointer;
-    white-space: nowrap;
   }
 }
 

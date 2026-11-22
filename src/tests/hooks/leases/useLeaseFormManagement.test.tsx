@@ -209,27 +209,6 @@ describe("useLeaseFormManagement", () => {
     });
   });
 
-  it("switches back to monthly rent when the property's market doesn't pay yearly", async () => {
-    const { result } = renderHook(
-      () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
-      { wrapper: createWrapper() }
-    );
-
-    act(() => {
-      result.current.leaseForm.setFieldValue("fees.paymentFrequency", "annual");
-    });
-    // The mocked property has no annualRentAllowed — e.g. one in Canada
-    act(() => {
-      result.current.handleOnChange("prop-1", "property.pid");
-    });
-
-    await waitFor(() =>
-      expect(result.current.leaseForm.values.fees.paymentFrequency).toBe(
-        "monthly"
-      )
-    );
-  });
-
   it("should reset the unit puid when property changes", async () => {
     const { result } = renderHook(
       () =>
@@ -703,75 +682,6 @@ describe("useLeaseFormManagement", () => {
       expect(result.current.leaseForm.values.templateType).toBe(
         "commercial-office"
       );
-    });
-  });
-
-  describe("details changed for the user", () => {
-    const renderCreate = () =>
-      renderHook(
-        () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
-        { wrapper: createWrapper() }
-      );
-
-    const reportAutoAdjust = (
-      result: ReturnType<typeof renderCreate>["result"],
-      changes: string[]
-    ) => {
-      const leaseTerms = result.current.accordionItems.find(
-        (item) => item.id === "lease-terms"
-      );
-      act(() => {
-        (leaseTerms?.content as React.ReactElement<any>).props.onAutoAdjust(
-          changes
-        );
-      });
-    };
-
-    it("saves straight away when nothing was changed for the user", () => {
-      const { result } = renderCreate();
-      const proceed = jest.fn();
-
-      act(() => result.current.confirmAutoAdjustments(proceed));
-
-      expect(proceed).toHaveBeenCalled();
-      expect(result.current.autoAdjustmentsConfirm.isOpen).toBe(false);
-    });
-
-    it("opens the confirmation popup and saves only once confirmed", () => {
-      const { result } = renderCreate();
-      reportAutoAdjust(result, [
-        "Lease type changed from month-to-month to fixed-term",
-      ]);
-      const proceed = jest.fn();
-
-      act(() => result.current.confirmAutoAdjustments(proceed));
-
-      expect(proceed).not.toHaveBeenCalled();
-      expect(result.current.autoAdjustmentsConfirm).toMatchObject({
-        isOpen: true,
-        changes: ["Lease type changed from month-to-month to fixed-term"],
-      });
-
-      act(() => result.current.autoAdjustmentsConfirm.onConfirm());
-      expect(proceed).toHaveBeenCalledTimes(1);
-      expect(result.current.autoAdjustmentsConfirm.isOpen).toBe(false);
-
-      // Confirmed once — the next save doesn't ask again
-      act(() => result.current.confirmAutoAdjustments(proceed));
-      expect(result.current.autoAdjustmentsConfirm.isOpen).toBe(false);
-      expect(proceed).toHaveBeenCalledTimes(2);
-    });
-
-    it("goes back to the form without saving when the user wants to review", () => {
-      const { result } = renderCreate();
-      reportAutoAdjust(result, ["Annual rent set to $12,000.00"]);
-      const proceed = jest.fn();
-
-      act(() => result.current.confirmAutoAdjustments(proceed));
-      act(() => result.current.autoAdjustmentsConfirm.onReview());
-
-      expect(proceed).not.toHaveBeenCalled();
-      expect(result.current.autoAdjustmentsConfirm.isOpen).toBe(false);
     });
   });
 });

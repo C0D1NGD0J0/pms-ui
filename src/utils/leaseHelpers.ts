@@ -5,7 +5,6 @@ import {
   differenceInCalendarDays,
   startOfToday,
   addMonths,
-  addYears,
   addDays,
   format,
   parse,
@@ -20,20 +19,6 @@ import {
   LeaseStatusEnum,
   PetPolicy,
 } from "@interfaces/lease.interface";
-
-/** Monthly figure for a yearly amount, to the cent (the API recomputes it the same way). */
-export const monthlyFromAnnual = (annual: number): number =>
-  Math.round((annual / 12) * 100) / 100;
-
-/**
- * Earliest end date ("YYYY-MM-DD") for a lease paid yearly: a full year from the start, so
- * the end date is the day before the first anniversary. The API applies the same rule.
- */
-export const annualLeaseMinimumEndDate = (startDate: string): string =>
-  format(
-    addDays(addYears(parse(startDate, "yyyy-MM-dd", new Date()), 1), -1),
-    "yyyy-MM-dd"
-  );
 
 const centsToFormAmount = (cents?: number): number | undefined =>
   cents != null ? centsToDollarAmount(cents) : cents;
@@ -72,14 +57,6 @@ export function transformLeaseForDuplication(
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
       acceptedPaymentMethod: rawLeaseData.fees.acceptedPaymentMethod,
-      paymentFrequency: rawLeaseData.fees.paymentFrequency ?? "monthly",
-      // Only yearly leases have an annual rent; monthly ones must not send one
-      annualRentAmount:
-        rawLeaseData.fees.paymentFrequency === "annual" &&
-        rawLeaseData.fees.annualRentAmount != null
-          ? centsToDollarAmount(rawLeaseData.fees.annualRentAmount)
-          : undefined,
-      paymentInstructions: rawLeaseData.fees.paymentInstructions ?? "",
     },
     type: rawLeaseData.type,
     templateType: (rawLeaseData as any).templateType || "",
@@ -136,14 +113,6 @@ export function transformLeaseForEdit(
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
       acceptedPaymentMethod: rawLeaseData.fees.acceptedPaymentMethod,
-      paymentFrequency: rawLeaseData.fees.paymentFrequency ?? "monthly",
-      // Only yearly leases have an annual rent; monthly ones must not send one
-      annualRentAmount:
-        rawLeaseData.fees.paymentFrequency === "annual" &&
-        rawLeaseData.fees.annualRentAmount != null
-          ? centsToDollarAmount(rawLeaseData.fees.annualRentAmount)
-          : undefined,
-      paymentInstructions: rawLeaseData.fees.paymentInstructions ?? "",
     },
     type: rawLeaseData.type,
     templateType: (rawLeaseData as any).templateType || "",

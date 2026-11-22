@@ -1283,17 +1283,6 @@ export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
     labelKey: "options.payment.eTransfer",
   },
   { value: "check", label: "Check", labelKey: "options.payment.check" },
-  {
-    value: "bank-transfer",
-    label: "Bank Transfer / Wire",
-    labelKey: "options.payment.bankTransfer",
-  },
-];
-
-// How often rent is billed. Yearly leases are billed once, on the start-date anniversary.
-export const RENT_FREQUENCY_OPTIONS: FilterOption[] = [
-  { value: "monthly", label: "Monthly", labelKey: "options.payment.monthly" },
-  { value: "annual", label: "Yearly", labelKey: "options.payment.yearly" },
 ];
 
 export const LATE_FEE_TYPE_OPTIONS: FilterOption[] = [

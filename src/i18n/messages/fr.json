@@ -928,28 +928,7 @@
         "ownership_unverified": "vérification de propriété requise",
         "summary": "{count, plural, one {# propriété ne peut} other {# propriétés ne peuvent}} pas encore être louée(s)",
         "detail": "Ouvrez une propriété pour résoudre son problème, puis revenez la sélectionner.",
-        "link": "Examiner ces propriétés →",
-        "showMore": "+{count} de plus",
-        "showLess": "Afficher moins"
-      },
-      "paymentFrequency": "À quelle fréquence le loyer est-il payé ?",
-      "annualRent": "Loyer annuel",
-      "monthlyEquivalent": "Équivalent mensuel : {amount}",
-      "annualDueHint": "Le loyer est dû une fois par an, à la date anniversaire du début du bail.",
-      "frequencyLockedHint": "Ce choix ne peut plus changer une fois le bail actif.",
-      "annualLateFeeHint": "Un bail payé une fois par an utilise des frais de retard fixes.",
-      "paymentInstructions": "Instructions de paiement",
-      "paymentInstructionsHint": "Affichées au locataire sur les demandes de loyer, p. ex. le nom de votre banque et votre numéro de compte.",
-      "annualTermHint": "Les baux payés à l'année sont à durée déterminée et durent au moins 12 mois.",
-      "useSuggestedEndDate": "Utiliser le {date}",
-      "autoAdjust": {
-        "title": "Vérifiez les informations ajoutées",
-        "intro": "Le choix d'un loyer annuel a modifié ces informations :",
-        "confirm": "C'est correct, continuer",
-        "review": "Vérifier d'abord",
-        "annualRent": "Loyer annuel fixé à {amount} (12 × le loyer mensuel)",
-        "lateFeeFixed": "Frais de retard passés d'un pourcentage à un montant fixe",
-        "fixedTerm": "Type de bail passé de mensuel à durée déterminée"
+        "link": "Examiner ces propriétés →"
       }
     },
     "coTenants": {
@@ -996,9 +975,7 @@
       "recentPayments": "Paiements récents",
       "noPayments": "Aucun paiement",
       "noPaymentHistory": "Aucun historique de paiement disponible.",
-      "noActivity": "Aucune activité enregistrée.",
-      "perYear": "{amount} / an",
-      "dueYearly": "Dû une fois par an, à la date anniversaire du début du bail"
+      "noActivity": "Aucune activité enregistrée."
     },
     "modals": {
       "sendForSignatureTitle": "Envoyer le bail pour signature",
@@ -1495,9 +1472,7 @@
         "messagePlaceholder": "Toute précision utile pour votre gestionnaire immobilier...",
         "submit": "Envoyer la demande de renouvellement",
         "submitting": "Envoi..."
-      },
-      "perYear": "{amount} / an",
-      "howToPay": "Comment payer votre loyer"
+      }
     }
   },
   "vendorPortal": {
@@ -2630,21 +2605,6 @@
       "yearBuilt": "Année de construction",
       "leaseNumber": "Numéro de bail",
       "unitNumber": "Numéro d'unité"
-    }
-  },
-  "options": {
-    "payment": {
-      "selectMethod": "Sélectionnez un mode de paiement",
-      "autoDebit": "Prélèvement automatique",
-      "cash": "Espèces",
-      "eTransfer": "Virement Interac",
-      "check": "Chèque",
-      "selectLateFeeType": "Sélectionnez le type de frais de retard",
-      "fixedAmount": "Montant fixe",
-      "percentage": "Pourcentage",
-      "bankTransfer": "Virement bancaire",
-      "monthly": "Mensuel",
-      "yearly": "Annuel"
     }
   }
 }

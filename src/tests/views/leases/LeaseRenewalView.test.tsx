@@ -13,7 +13,6 @@ jest.mock("@leases/components", () => ({
   AdditionalTermsTab: () => <input aria-label="additional-field" />,
   RenewalSummaryCard: () => <div>summary</div>,
   ScheduleRenewalModal: () => null,
-  AutoAdjustmentsConfirmModal: () => null,
 }));
 jest.mock("@components/Accordion", () => ({
   AccordionContainer: ({

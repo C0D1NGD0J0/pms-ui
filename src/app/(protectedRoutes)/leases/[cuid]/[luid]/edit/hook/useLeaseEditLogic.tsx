@@ -147,8 +147,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   });
 
   const handleUpdateSubmit = useCallback(async () => {
-    const { originalValues } = formManagement;
-    if (!originalValues) {
+    if (!formManagement.originalValues) {
       return;
     }
 
@@ -162,50 +161,41 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
       return;
     }
 
-    const submitChanges = async () => {
-      try {
-        const changedValues: Partial<LeaseFormValues> | null = extractChanges(
-          originalValues,
-          formManagement.leaseForm.values,
-          {
-            ignoreKeys: [
-              "cuid",
-              "tenantInfo",
-              "luid",
-              "leaseNumber",
-              "createdAt",
-              "createdBy",
-            ],
-          }
-        );
-
-        if (changedValues && Object.keys(changedValues).length > 0) {
-          await leaseMedia.upload(getPickedLeaseFiles(changedValues), () =>
-            updateLeaseMutation.mutateAsync({
-              cuid,
-              luid,
-              data: changedValues,
-            })
-          );
-        } else {
-          openNotification(
-            "info",
-            "No Changes",
-            "No changes detected to update"
-          );
+    try {
+      const changedValues: Partial<LeaseFormValues> | null = extractChanges(
+        formManagement.originalValues,
+        formManagement.leaseForm.values,
+        {
+          ignoreKeys: [
+            "cuid",
+            "tenantInfo",
+            "luid",
+            "leaseNumber",
+            "createdAt",
+            "createdBy",
+          ],
         }
-      } catch {
-        // handled by mutation onError
-      }
-    };
+      );
 
-    formManagement.confirmAutoAdjustments(() => void submitChanges());
+      if (changedValues && Object.keys(changedValues).length > 0) {
+        await leaseMedia.upload(getPickedLeaseFiles(changedValues), () =>
+          updateLeaseMutation.mutateAsync({
+            cuid,
+            luid,
+            data: changedValues,
+          })
+        );
+      } else {
+        openNotification("info", "No Changes", "No changes detected to update");
+      }
+    } catch {
+      // handled by mutation onError
+    }
   }, [
     cuid,
     luid,
     formManagement.leaseForm,
     formManagement.originalValues,
-    formManagement.confirmAutoAdjustments,
     updateLeaseMutation,
     leaseMedia,
     openNotification,
@@ -274,7 +264,6 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   return {
     cuid,
     luid,
-    autoAdjustmentsConfirm: formManagement.autoAdjustmentsConfirm,
     leaseForm: formManagement.leaseForm,
     isSubmitting: updateLeaseMutation.isPending,
     html: formManagement.html,
