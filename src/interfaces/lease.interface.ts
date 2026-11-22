@@ -30,6 +30,7 @@ export enum PaymentMethodEnum {
   CASH = "cash",
   E_TRANSFER = "e-transfer",
   CHECK = "check",
+  BANK_TRANSFER = "bank-transfer",
   CREDIT_CARD = "credit_card",
 }
 
@@ -53,6 +54,8 @@ export interface LeaseProperty {
   propertyType?: string;
   hasUnits?: boolean;
   managedBy?: string;
+  /** Renewal form data only: rent can be billed yearly in the property's market */
+  annualRentAllowed?: boolean;
 }
 
 export interface LeaseFees {
@@ -65,7 +68,14 @@ export interface LeaseFees {
   lateFeeType?: "fixed" | "percentage";
   lateFeePercentage?: number;
   acceptedPaymentMethod?: PaymentMethodEnum;
+  // "annual": billed once a year on the start-date anniversary; rentAmount is then annual / 12
+  paymentFrequency?: RentPaymentFrequency;
+  annualRentAmount?: number;
+  // Shown to the tenant for offline payments (e.g. bank details for a wire)
+  paymentInstructions?: string;
 }
+
+export type RentPaymentFrequency = "monthly" | "annual";
 
 export interface LeaseDuration {
   startDate: Date | string;
@@ -167,6 +177,9 @@ export const defaultLeaseFormValues: LeaseFormValues = {
     lateFeeType: undefined,
     lateFeePercentage: 0,
     acceptedPaymentMethod: undefined,
+    paymentFrequency: "monthly",
+    annualRentAmount: undefined,
+    paymentInstructions: "",
   },
   type: LeaseTypeEnum.FIXED_TERM,
   signingMethod: undefined,
@@ -266,6 +279,8 @@ export interface LeaseableProperty {
   address: string;
   propertyType: string;
   leasingBlockedReason?: PropertyLeasingBlock | null;
+  /** Rent can be billed yearly in this property's market (Nigeria for now) */
+  annualRentAllowed?: boolean;
   financialInfo?: {
     rentAmount?: number;
     securityDeposit?: number;

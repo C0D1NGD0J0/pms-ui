@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toDateInputString } from "@utils/dateFormatter";
+import { annualLeaseMinimumEndDate } from "@utils/leaseHelpers";
 import {
   TERMINATION_REASON_CODES,
   SigningMethodEnum,
@@ -86,6 +87,15 @@ const leaseFeesSchema = z.object({
   acceptedPaymentMethod: z.nativeEnum(PaymentMethodEnum, {
     error: "Payment method is required",
   }),
+  // Yearly leases send annualRentAmount; rentAmount is then annual / 12 (set by the form)
+  paymentFrequency: z.enum(["monthly", "annual"]).optional(),
+  annualRentAmount: z
+    .union([z.string().transform((val) => Number(val)), z.number()])
+    .optional(),
+  paymentInstructions: z
+    .string()
+    .max(1000, "Payment instructions cannot exceed 1000 characters")
+    .optional(),
 });
 
 const leaseDurationSchema = z.object({
@@ -334,6 +344,13 @@ export const leaseSchema = z
   )
   .refine(
     (data) => {
+      if (data.fees.paymentFrequency === "annual") {
+        const start = toDateInputString(data.duration.startDate);
+        return (
+          toDateInputString(data.duration.endDate) >=
+          annualLeaseMinimumEndDate(start)
+        );
+      }
       const start = new Date(data.duration.startDate);
       const end = new Date(data.duration.endDate);
       if (data.type === "month_to_month") {
@@ -348,8 +365,16 @@ export const leaseSchema = z
     },
     {
       message:
-        "Fixed-term leases require at least 90 days; month-to-month at least 1 month",
+        "Leases paid yearly run at least 12 months, fixed-term at least 90 days and month-to-month at least 1 month",
       path: ["duration", "endDate"],
+    }
+  )
+  .refine(
+    (data) =>
+      data.fees.paymentFrequency !== "annual" || data.type !== "month_to_month",
+    {
+      message: "Leases paid yearly must be fixed-term",
+      path: ["type"],
     }
   )
   .refine(
@@ -416,6 +441,24 @@ export const leaseSchema = z
       message:
         "Late fee grace period (days) is required when late fee type is selected",
       path: ["fees", "lateFeeDays"],
+    }
+  )
+  .refine(
+    (data) =>
+      data.fees.paymentFrequency !== "annual" ||
+      Number(data.fees.annualRentAmount) > 0,
+    {
+      message: "Annual rent must be a positive number",
+      path: ["fees", "annualRentAmount"],
+    }
+  )
+  .refine(
+    (data) =>
+      data.fees.paymentFrequency !== "annual" ||
+      data.fees.lateFeeType !== "percentage",
+    {
+      message: "Leases paid yearly can only use a fixed late fee",
+      path: ["fees", "lateFeeType"],
     }
   );
 
@@ -520,6 +563,7 @@ export const leaseTabFields = {
   ],
   leaseTerms: [
     "type",
+    "fees.paymentFrequency",
     "templateType",
     "duration.startDate",
     "duration.endDate",
@@ -527,6 +571,8 @@ export const leaseTabFields = {
   ],
   financial: [
     "fees.rentAmount",
+    "fees.annualRentAmount",
+    "fees.paymentInstructions",
     "fees.securityDeposit",
     "fees.rentDueDay",
     "fees.currency",

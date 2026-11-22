@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
+import { AutoAdjustmentsConfirmModal } from "@leases/components";
 import {
   withActiveSubscription,
   withClientAccess,
@@ -82,7 +83,12 @@ function LeaseEditPage({ params }: LeaseEditPageProps) {
     );
   }
 
-  return <LeaseEditView {...logic} />;
+  return (
+    <>
+      <LeaseEditView {...logic} />
+      <AutoAdjustmentsConfirmModal {...logic.autoAdjustmentsConfirm} />
+    </>
+  );
 }
 
 export default withClientAccess(withActiveSubscription(LeaseEditPage), {

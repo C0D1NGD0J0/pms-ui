@@ -20,6 +20,7 @@ import {
   ComplianceDrawer,
 } from "@components/Compliance";
 import {
+  AutoAdjustmentsConfirmModal,
   ScheduleRenewalModal,
   FinancialDetailsTab,
   RenewalSummaryCard,
@@ -81,14 +82,37 @@ export function LeaseRenewalView({
   const [hasFailedSubmit, setHasFailedSubmit] = React.useState(false);
   const [openSectionId, setOpenSectionId] = React.useState("lease-terms");
 
+  // Details a frequency change filled in or changed are confirmed in a popup first
+  const [autoAdjustments, setAutoAdjustments] = React.useState<string[]>([]);
+  const [isConfirmingAdjustments, setIsConfirmingAdjustments] =
+    React.useState(false);
+  const recordAutoAdjustments = React.useCallback((changes: string[]) => {
+    setAutoAdjustments((previous) => [...new Set([...previous, ...changes])]);
+  }, []);
+
   const handleSubmit = renewalForm.onSubmit(
     (values) => {
       setHasFailedSubmit(false);
       setPendingFormData(values);
-      setShowScheduleModal(true);
+      if (autoAdjustments.length) {
+        setIsConfirmingAdjustments(true);
+      } else {
+        setShowScheduleModal(true);
+      }
     },
     () => setHasFailedSubmit(true)
   );
+
+  const handleAdjustmentsConfirmed = () => {
+    setIsConfirmingAdjustments(false);
+    setAutoAdjustments([]);
+    setShowScheduleModal(true);
+  };
+
+  const handleAdjustmentsReview = () => {
+    setIsConfirmingAdjustments(false);
+    setPendingFormData(null);
+  };
 
   const handleConfirmSchedule = () => {
     if (pendingFormData) {
@@ -140,6 +164,10 @@ export function LeaseRenewalView({
               cuid={cuid}
               leaseForm={renewalForm}
               handleOnChange={handleOnChange}
+              onAutoAdjust={recordAutoAdjustments}
+              annualRentAllowed={
+                !!renewalInitialValues.property?.annualRentAllowed
+              }
             />
           </div>
         ),
@@ -361,6 +389,13 @@ export function LeaseRenewalView({
         newEndDate={renewalForm.values.duration?.endDate as string}
         isLoading={isSubmitting}
         guidelineWarning={guidelineWarning}
+      />
+
+      <AutoAdjustmentsConfirmModal
+        isOpen={isConfirmingAdjustments}
+        changes={autoAdjustments}
+        onConfirm={handleAdjustmentsConfirmed}
+        onReview={handleAdjustmentsReview}
       />
 
       {rentGuideline && (
