@@ -7,6 +7,7 @@ import {
 } from "@interfaces/lease.interface";
 import {
   transformLeaseForDuplication,
+  annualLeaseMinimumEndDate,
   transformPetPolicyForForm,
   buildLeaseRenewalPayload,
   canSendLeaseForSignature,
@@ -95,7 +96,26 @@ describe("transformLeaseForDuplication", () => {
       lateFeeType: "fixed",
       lateFeePercentage: 0,
       acceptedPaymentMethod: ["bank_transfer", "credit_card"],
+      paymentFrequency: "monthly",
+      annualRentAmount: undefined,
+      paymentInstructions: "",
     });
+  });
+
+  it("keeps a yearly lease yearly, with its annual rent in dollars", () => {
+    const result = transformLeaseForDuplication({
+      ...mockLeaseData,
+      fees: {
+        ...mockLeaseData.fees,
+        paymentFrequency: "annual",
+        annualRentAmount: 3000000,
+        paymentInstructions: "GTBank 0123456789",
+      },
+    } as any);
+
+    expect(result.fees?.paymentFrequency).toBe("annual");
+    expect(result.fees?.annualRentAmount).toBe(30000);
+    expect(result.fees?.paymentInstructions).toBe("GTBank 0123456789");
   });
 
   it("should copy lease settings from original lease", () => {
@@ -455,5 +475,15 @@ describe("getProposedRenewalTerm", () => {
       startDate: "2027-01-01",
       endDate: "2028-01-01",
     });
+  });
+});
+
+describe("annualLeaseMinimumEndDate", () => {
+  it("is the day before the first anniversary", () => {
+    expect(annualLeaseMinimumEndDate("2026-11-01")).toBe("2027-10-31");
+  });
+
+  it("treats Feb 28 as the anniversary of a Feb 29 start", () => {
+    expect(annualLeaseMinimumEndDate("2028-02-29")).toBe("2029-02-27");
   });
 });
