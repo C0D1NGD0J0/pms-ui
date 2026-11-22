@@ -346,6 +346,11 @@ export function LeaseDetailView({
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}
           rentDueDay={lease.fees.rentDueDay}
+          annualRentAmount={
+            lease.fees.paymentFrequency === "annual"
+              ? lease.fees.annualRentAmount
+              : undefined
+          }
           isExpiringSoon={isExpiringSoon}
           daysUntilExpiry={daysUntilExpiry}
         />
