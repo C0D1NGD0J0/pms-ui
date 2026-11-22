@@ -825,7 +825,10 @@
       "check": "Check",
       "selectLateFeeType": "Select late fee type",
       "fixedAmount": "Fixed Amount",
-      "percentage": "Percentage"
+      "percentage": "Percentage",
+      "bankTransfer": "Bank Transfer / Wire",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
     },
     "lease": {
       "selectType": "Select lease type",
@@ -1141,7 +1144,28 @@
         "ownership_unverified": "ownership verification required",
         "summary": "{count, plural, one {# property can't} other {# properties can't}} be leased yet",
         "detail": "Open a property to resolve its issue, then come back to select it.",
-        "link": "Review these properties →"
+        "link": "Review these properties →",
+        "showMore": "+{count} more",
+        "showLess": "Show less"
+      },
+      "paymentFrequency": "How often is rent paid?",
+      "annualRent": "Annual rent",
+      "monthlyEquivalent": "Monthly equivalent: {amount}",
+      "annualDueHint": "Rent is due once a year, on the anniversary of the lease start date.",
+      "frequencyLockedHint": "This can't change once the lease is active.",
+      "annualLateFeeHint": "Leases paid yearly use a fixed late fee.",
+      "paymentInstructions": "Payment instructions",
+      "paymentInstructionsHint": "Shown to the tenant on rent requests, e.g. your bank name and account number.",
+      "annualTermHint": "Leases paid yearly are fixed-term and run at least 12 months.",
+      "useSuggestedEndDate": "Use {date}",
+      "autoAdjust": {
+        "title": "Check the details we filled in",
+        "intro": "Choosing yearly rent changed these details:",
+        "confirm": "Looks right, continue",
+        "review": "Review first",
+        "annualRent": "Annual rent set to {amount} (12 × the monthly rent)",
+        "lateFeeFixed": "Late fee changed from a percentage to a fixed amount",
+        "fixedTerm": "Lease type changed from month-to-month to fixed-term"
       }
     },
     "coTenants": {
@@ -1188,7 +1212,9 @@
       "recentPayments": "Recent Payments",
       "noPayments": "No payments yet",
       "noPaymentHistory": "No payment history available yet.",
-      "noActivity": "No activity recorded yet."
+      "noActivity": "No activity recorded yet.",
+      "perYear": "{amount} / year",
+      "dueYearly": "Due once a year, on the lease start date anniversary"
     },
     "modals": {
       "sendForSignatureTitle": "Send Lease for Signature",
@@ -1713,7 +1739,9 @@
         "messagePlaceholder": "Any additional details for your property manager...",
         "submit": "Submit Renewal Request",
         "submitting": "Submitting..."
-      }
+      },
+      "perYear": "{amount} / year",
+      "howToPay": "How to pay your rent"
     },
     "guestPasses": {
       "title": "Guest Passes",

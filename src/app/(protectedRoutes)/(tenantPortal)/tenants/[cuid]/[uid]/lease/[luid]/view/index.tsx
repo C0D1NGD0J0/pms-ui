@@ -297,7 +297,16 @@ export function TenantLeaseDetailView({
     {
       key: "base-rent",
       label: "Base Rent",
-      value: formatCurrency(lease.fees.rentAmount, lease.fees.currency),
+      // Leases paid yearly show the yearly amount
+      value:
+        lease.fees.paymentFrequency === "annual" && lease.fees.annualRentAmount
+          ? t("perYear", {
+              amount: formatCurrency(
+                lease.fees.annualRentAmount,
+                lease.fees.currency
+              ),
+            })
+          : formatCurrency(lease.fees.rentAmount, lease.fees.currency),
       color: "primary",
       icon: <Icon name="bx-dollar-circle" />,
       trend:
@@ -433,6 +442,17 @@ export function TenantLeaseDetailView({
             />
           ))}
         </CardGrid>
+
+        {/* ── How to pay (rent paid outside the app, e.g. bank transfer) ── */}
+        {lease.fees.acceptedPaymentMethod !== "auto-debit" &&
+          lease.fees.paymentInstructions && (
+            <Banner
+              type="info"
+              icon="bx-info-circle"
+              title={t("howToPay")}
+              description={lease.fees.paymentInstructions}
+            />
+          )}
 
         {/* ── Grace period banner ───────────────────────────────────── */}
         {isInGracePeriod && (

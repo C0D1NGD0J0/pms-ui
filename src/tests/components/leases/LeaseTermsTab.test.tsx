@@ -125,3 +125,143 @@ describe("LeaseTermsTab — picked dates stay on the chosen day", () => {
     ).toHaveTextContent("Nov 2, 2026");
   });
 });
+
+describe("LeaseTermsTab — how often rent is paid", () => {
+  let form: any;
+  const onAutoAdjust = jest.fn();
+
+  function Harness({
+    type = LeaseTypeEnum.MONTH_TO_MONTH,
+    paymentFrequency = "monthly",
+    endDate = "",
+    lateFeeType = "percentage",
+    isLimitedEdit = false,
+    annualRentAllowed = true,
+  }: {
+    type?: LeaseTypeEnum;
+    paymentFrequency?: string;
+    endDate?: string;
+    lateFeeType?: string;
+    isLimitedEdit?: boolean;
+    annualRentAllowed?: boolean;
+  }) {
+    form = useForm<any>({
+      initialValues: {
+        type,
+        templateType: "",
+        duration: { startDate: "2026-11-01", endDate, moveInDate: "" },
+        fees: {
+          paymentFrequency,
+          rentAmount: 1000,
+          annualRentAmount: 0,
+          lateFeeType,
+        },
+      },
+    });
+    return (
+      <LeaseTermsTab
+        leaseForm={form}
+        cuid="CUID001"
+        isLimitedEdit={isLimitedEdit}
+        onAutoAdjust={onAutoAdjust}
+        annualRentAllowed={annualRentAllowed}
+        handleOnChange={(value: string, field?: string) =>
+          form.setFieldValue(field!, value)
+        }
+      />
+    );
+  }
+
+  beforeEach(() => onAutoAdjust.mockClear());
+
+  const frequencySelect = () => document.getElementById("paymentFrequency")!;
+
+  it("switching to yearly makes the lease fixed-term and reports what it changed", () => {
+    render(<Harness />);
+
+    fireEvent.click(frequencySelect());
+    fireEvent.click(screen.getByRole("option", { name: "Yearly" }));
+
+    expect(form.values.type).toBe(LeaseTypeEnum.FIXED_TERM);
+    expect(form.values.fees.annualRentAmount).toBe(12000);
+    expect(form.values.fees.lateFeeType).toBe("fixed");
+    expect(onAutoAdjust).toHaveBeenCalledWith([
+      expect.stringContaining("Annual rent set to"),
+      "Late fee changed from a percentage to a fixed amount",
+      "Lease type changed from month-to-month to fixed-term",
+    ]);
+  });
+
+  it("offers only fixed-term for a yearly lease", () => {
+    render(
+      <Harness type={LeaseTypeEnum.FIXED_TERM} paymentFrequency="annual" />
+    );
+
+    fireEvent.click(document.getElementById("leaseType")!);
+    expect(
+      screen.queryByRole("option", { name: "Month to Month" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Fixed Term" })
+    ).toBeInTheDocument();
+  });
+
+  it("still offers month-to-month for a monthly lease", () => {
+    render(
+      <Harness type={LeaseTypeEnum.FIXED_TERM} paymentFrequency="monthly" />
+    );
+
+    fireEvent.click(document.getElementById("leaseType")!);
+    expect(
+      screen.getByRole("option", { name: "Month to Month" })
+    ).toBeInTheDocument();
+  });
+
+  it("suggests a 12-month end date and applies it only when asked", () => {
+    render(
+      <Harness
+        type={LeaseTypeEnum.FIXED_TERM}
+        paymentFrequency="annual"
+        endDate="2027-03-01"
+      />
+    );
+
+    expect(
+      screen.getByText(
+        /Earliest end date: Oct 31, 2027 — leases paid yearly run at least 12 months/
+      )
+    ).toBeInTheDocument();
+    expect(form.values.duration.endDate).toBe("2027-03-01");
+
+    fireEvent.click(screen.getByRole("button", { name: "Use Oct 31, 2027" }));
+
+    expect(form.values.duration.endDate).toBe("2027-10-31");
+    expect(
+      screen.queryByRole("button", { name: /Use Oct 31, 2027/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it("doesn't ask how often rent is paid outside markets that pay yearly", () => {
+    render(<Harness annualRentAllowed={false} />);
+
+    expect(document.getElementById("paymentFrequency")).not.toBeInTheDocument();
+  });
+
+  it("still shows a lease that's already paid yearly, wherever the property is", () => {
+    render(
+      <Harness
+        type={LeaseTypeEnum.FIXED_TERM}
+        paymentFrequency="annual"
+        annualRentAllowed={false}
+      />
+    );
+
+    expect(frequencySelect()).toBeInTheDocument();
+  });
+
+  it("locks how often rent is paid on a lease that can only be partly edited", () => {
+    render(<Harness paymentFrequency="annual" isLimitedEdit />);
+
+    expect(frequencySelect()).toBeDisabled();
+  });
+});

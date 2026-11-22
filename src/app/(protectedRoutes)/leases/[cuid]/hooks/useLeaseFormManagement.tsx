@@ -103,6 +103,35 @@ export function useLeaseFormManagement({
     validate: zod4Resolver(leaseSchema),
   });
 
+  // Fields the form changed on its own (e.g. switching rent to yearly), confirmed in a
+  // popup on submit before the save goes ahead
+  const [autoAdjustments, setAutoAdjustments] = useState<string[]>([]);
+  const [pendingSubmit, setPendingSubmit] = useState<(() => void) | null>(null);
+  const recordAutoAdjustments = useCallback((changes: string[]) => {
+    setAutoAdjustments((previous) => [...new Set([...previous, ...changes])]);
+  }, []);
+  const confirmAutoAdjustments = useCallback(
+    (proceed: () => void) => {
+      if (!autoAdjustments.length) {
+        proceed();
+        return;
+      }
+      setPendingSubmit(() => proceed);
+    },
+    [autoAdjustments]
+  );
+  const autoAdjustmentsConfirm = {
+    isOpen: !!pendingSubmit,
+    changes: autoAdjustments,
+    onConfirm: () => {
+      const proceed = pendingSubmit;
+      setPendingSubmit(null);
+      setAutoAdjustments([]);
+      proceed?.();
+    },
+    onReview: () => setPendingSubmit(null),
+  };
+
   const {
     isDuplicating,
     duplicateSource,
@@ -268,6 +297,14 @@ export function useLeaseFormManagement({
           }
 
           leaseForm.setFieldValue("templateType", templateType);
+
+          // Yearly rent is a market option; a property outside those markets is monthly
+          if (
+            !property.annualRentAllowed &&
+            leaseForm.values.fees.paymentFrequency === "annual"
+          ) {
+            leaseForm.setFieldValue("fees.paymentFrequency", "monthly");
+          }
 
           if (property.financialInfo) {
             if (property.financialInfo.rentAmount) {
@@ -791,6 +828,8 @@ export function useLeaseFormManagement({
             handleOnChange={handleOnChange}
             cuid={cuid}
             isLimitedEdit={isLimitedEdit}
+            onAutoAdjust={recordAutoAdjustments}
+            annualRentAllowed={!!selectedProperty?.annualRentAllowed}
           />
         ),
       },
@@ -1026,5 +1065,7 @@ export function useLeaseFormManagement({
     handleUtilityToggle,
     hasTabErrors,
     isTabCompleted,
+    confirmAutoAdjustments,
+    autoAdjustmentsConfirm,
   };
 }
