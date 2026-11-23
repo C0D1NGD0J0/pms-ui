@@ -14,8 +14,8 @@
 
   // Info Banner (blue - for informational messages)
   .info-banner {
-    background-color: themeColor('alice-blue');
-    border-left: 4px solid themeColor('brand-ink');
+    background-color: themeColor("alice-blue");
+    border-left: 4px solid themeColor("brand-ink");
 
     p {
       margin: 0;
@@ -44,12 +44,12 @@
   // Warning Banner (yellow - for warnings/alerts)
   .alert-warning {
     // Tint (not light-gold) so it sits on whichever surface the theme provides
-    background-color: themeColor('warning', 0.12);
-    border: 1px solid themeColor('warning');
+    background-color: themeColor("warning", 0.12);
+    border: 1px solid themeColor("warning");
 
     i {
       font-size: $fs-lg;
-      color: themeColor('warning');
+      color: themeColor("warning");
       flex-shrink: 0;
     }
 
@@ -70,6 +70,8 @@
         margin: $space-sm 0;
         list-style: inside disc;
         padding-left: $space-lg;
+        // Same size as the rest of the warning, not the larger body text
+        font-size: $fs-sm;
 
         li {
           margin-bottom: $space-xs;
@@ -81,13 +83,31 @@
       }
 
       a {
-        color: themeColor('brand-ink');
+        color: themeColor("brand-ink");
         text-decoration: underline;
         font-size: $fs-sm;
 
         &:hover {
-          color: themeColor('brand-ink', 0.8);
+          color: themeColor("brand-ink", 0.8);
         }
+      }
+    }
+
+    // "+N more" / "Show less" under a property list, styled like the warning's links
+    &__toggle {
+      display: block;
+      margin: 0 0 $space-sm $space-lg;
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: $fs-sm;
+      color: themeColor("brand-ink");
+      text-decoration: underline;
+      cursor: pointer;
+
+      &:hover {
+        color: themeColor("brand-ink", 0.8);
       }
     }
   }
@@ -96,7 +116,7 @@
   .form-actions {
     margin-top: $space-xl;
     padding: $space-lg;
-    border-top: 1px solid themeColor('light-grey', 0.3);
+    border-top: 1px solid themeColor("light-grey", 0.3);
     @include flex(row, flex-end, center, $space-md);
 
     @include breakpoint($bp-sm, max) {
@@ -110,21 +130,21 @@
 
   // Co-Tenant Card
   .cotenant-card {
-    border: 1px solid themeColor('light-grey');
+    border: 1px solid themeColor("light-grey");
     border-radius: $border-radius-md;
     padding: $space-lg;
-    background: themeColor('white');
+    background: themeColor("white");
 
     &__header {
       @include flex(row, space-between, center, $space-md);
       margin-bottom: $space-lg;
       padding-bottom: $space-md;
-      border-bottom: 1px solid themeColor('light-grey', 0.5);
+      border-bottom: 1px solid themeColor("light-grey", 0.5);
 
       h5 {
         font-size: $fs-sm;
         font-weight: $fw-bold;
-        color: themeColor('primary');
+        color: themeColor("primary");
       }
     }
   }

@@ -37,6 +37,7 @@ import { useGetLeaseByLuid } from "./useGetLeaseByLuid";
 import { useAvailableTenants } from "./useAvailableTenants";
 import { useLeaseDuplication } from "./useLeaseDuplication";
 import { useLeaseableProperties } from "./useLeaseableProperties";
+import { useAutoAdjustmentsConfirm } from "./useAutoAdjustmentsConfirm";
 import {
   PropertySelectionTab,
   FinancialDetailsTab,
@@ -102,6 +103,13 @@ export function useLeaseFormManagement({
     validateInputOnBlur: true,
     validate: zod4Resolver(leaseSchema),
   });
+
+  // Fields the form changed on its own (e.g. switching rent to yearly), confirmed on save
+  const {
+    recordAutoAdjustments,
+    confirmAutoAdjustments,
+    autoAdjustmentsConfirm,
+  } = useAutoAdjustmentsConfirm();
 
   const {
     isDuplicating,
@@ -268,6 +276,14 @@ export function useLeaseFormManagement({
           }
 
           leaseForm.setFieldValue("templateType", templateType);
+
+          // Yearly rent is a market option; a property outside those markets is monthly
+          if (
+            !property.annualRentAllowed &&
+            leaseForm.values.fees.paymentFrequency === "annual"
+          ) {
+            leaseForm.setFieldValue("fees.paymentFrequency", "monthly");
+          }
 
           if (property.financialInfo) {
             if (property.financialInfo.rentAmount) {
@@ -791,6 +807,8 @@ export function useLeaseFormManagement({
             handleOnChange={handleOnChange}
             cuid={cuid}
             isLimitedEdit={isLimitedEdit}
+            onAutoAdjust={recordAutoAdjustments}
+            annualRentAllowed={!!selectedProperty?.annualRentAllowed}
           />
         ),
       },
@@ -1026,5 +1044,7 @@ export function useLeaseFormManagement({
     handleUtilityToggle,
     hasTabErrors,
     isTabCompleted,
+    confirmAutoAdjustments,
+    autoAdjustmentsConfirm,
   };
 }

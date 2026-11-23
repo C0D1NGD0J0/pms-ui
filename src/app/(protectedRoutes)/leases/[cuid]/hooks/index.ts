@@ -4,6 +4,8 @@ export { useGetLeaseByLuid, useGetRenewalFormData } from "./useGetLeaseByLuid";
 export { useGetLeasePreview, useLeasePreview } from "./useLeasePreview";
 export { useLeaseableProperties } from "./useLeaseableProperties";
 export { useLeaseFormManagement } from "./useLeaseFormManagement";
+export { useAutoAdjustmentsConfirm } from "./useAutoAdjustmentsConfirm";
+export type { AutoAdjustmentChanges } from "./useAutoAdjustmentsConfirm";
 export { useLeaseDuplication } from "./useLeaseDuplication";
 export { useLeaseRenewal } from "./useLeaseRenewal";
 export { useLeaseTemplates } from "./useLeaseTemplates";

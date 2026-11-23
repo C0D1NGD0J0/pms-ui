@@ -15,11 +15,13 @@ import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
 import { leaseRenewalSchema } from "@validations/lease.validations";
 import type { LeaseRentGuideline } from "@interfaces/lease.interface";
+import { useAutoAdjustmentsConfirm } from "@leases/hooks/useAutoAdjustmentsConfirm";
 import {
   ComplianceDrawerTrigger,
   ComplianceDrawer,
 } from "@components/Compliance";
 import {
+  AutoAdjustmentsConfirmModal,
   ScheduleRenewalModal,
   FinancialDetailsTab,
   RenewalSummaryCard,
@@ -81,11 +83,19 @@ export function LeaseRenewalView({
   const [hasFailedSubmit, setHasFailedSubmit] = React.useState(false);
   const [openSectionId, setOpenSectionId] = React.useState("lease-terms");
 
+  // Details a frequency change filled in or changed are confirmed in a popup first —
+  // the same hook as lease create and edit
+  const {
+    recordAutoAdjustments,
+    confirmAutoAdjustments,
+    autoAdjustmentsConfirm,
+  } = useAutoAdjustmentsConfirm();
+
   const handleSubmit = renewalForm.onSubmit(
     (values) => {
       setHasFailedSubmit(false);
       setPendingFormData(values);
-      setShowScheduleModal(true);
+      confirmAutoAdjustments(() => setShowScheduleModal(true));
     },
     () => setHasFailedSubmit(true)
   );
@@ -140,6 +150,10 @@ export function LeaseRenewalView({
               cuid={cuid}
               leaseForm={renewalForm}
               handleOnChange={handleOnChange}
+              onAutoAdjust={recordAutoAdjustments}
+              annualRentAllowed={
+                !!renewalInitialValues.property?.annualRentAllowed
+              }
             />
           </div>
         ),
@@ -362,6 +376,8 @@ export function LeaseRenewalView({
         isLoading={isSubmitting}
         guidelineWarning={guidelineWarning}
       />
+
+      <AutoAdjustmentsConfirmModal {...autoAdjustmentsConfirm} />
 
       {rentGuideline && (
         <ComplianceDrawer

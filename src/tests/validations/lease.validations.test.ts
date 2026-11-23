@@ -8,10 +8,12 @@ import {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+// Local calendar dates, as the form sends them. toISOString() would give the UTC date, which
+// in the evening west of UTC is already tomorrow — "yesterday" would then be today.
 function futureDateISO(daysFromNow: number): string {
   const d = new Date();
   d.setDate(d.getDate() + daysFromNow);
-  return d.toISOString().slice(0, 10);
+  return toDateInputString(d);
 }
 
 // Build a minimal valid lease payload. Override any field via `overrides`.
@@ -117,7 +119,7 @@ describe("leaseSchema — start and end dates", () => {
     const result = await leaseSchema.safeParseAsync(
       validLease({
         duration: {
-          startDate: yesterday.toISOString().slice(0, 10),
+          startDate: toDateInputString(yesterday),
           endDate: futureDateISO(120),
         },
       })
@@ -161,5 +163,119 @@ describe("leaseSchema — start and end dates", () => {
       const paths = result.error.issues.map((i) => i.path.join("."));
       expect(paths).toContain("duration.endDate");
     }
+  });
+});
+
+// ── Yearly rent ───────────────────────────────────────────────────────────────
+
+describe("leaseSchema — yearly rent", () => {
+  const yearlyFees = (overrides: Record<string, unknown> = {}) => ({
+    rentAmount: 100000,
+    currency: "NGN",
+    rentDueDay: 1,
+    securityDeposit: 0,
+    acceptedPaymentMethod: PaymentMethodEnum.BANK_TRANSFER,
+    paymentFrequency: "annual",
+    annualRentAmount: 1200000,
+    ...overrides,
+  });
+
+  // Leases paid yearly run at least 12 months
+  const fieldErrors = async (fees: Record<string, unknown>) => {
+    const result = await leaseSchema.safeParseAsync(
+      validLease({
+        fees,
+        duration: { startDate: futureDateISO(1), endDate: futureDateISO(400) },
+      })
+    );
+    return result.success
+      ? []
+      : result.error.issues.map((i) => i.path.join("."));
+  };
+
+  it("accepts a yearly lease with an annual rent and bank transfer", async () => {
+    expect(await fieldErrors(yearlyFees())).toEqual([]);
+  });
+
+  it("requires the annual rent on a yearly lease", async () => {
+    expect(await fieldErrors(yearlyFees({ annualRentAmount: 0 }))).toContain(
+      "fees.annualRentAmount"
+    );
+  });
+
+  it("only allows a fixed late fee on a yearly lease", async () => {
+    const errors = await fieldErrors(
+      yearlyFees({
+        lateFeeType: "percentage",
+        lateFeePercentage: 5,
+        lateFeeDays: 5,
+      })
+    );
+    expect(errors).toContain("fees.lateFeeType");
+  });
+
+  it("does not ask monthly leases for an annual rent", async () => {
+    expect(
+      await fieldErrors(
+        yearlyFees({ paymentFrequency: "monthly", annualRentAmount: undefined })
+      )
+    ).toEqual([]);
+  });
+});
+
+// ── Leases paid yearly ───────────────────────────────────────────────────────
+
+describe("leaseSchema — leases paid yearly", () => {
+  const yearly = (
+    duration: Record<string, string>,
+    type = LeaseTypeEnum.FIXED_TERM
+  ) =>
+    validLease({
+      type,
+      duration,
+      fees: {
+        rentAmount: 1000,
+        annualRentAmount: 12000,
+        paymentFrequency: "annual",
+        currency: "USD",
+        rentDueDay: 1,
+        securityDeposit: 500,
+        acceptedPaymentMethod: PaymentMethodEnum.AUTO_DEBIT,
+      },
+    });
+
+  const issuePaths = async (lease: unknown) => {
+    const result = await leaseSchema.safeParseAsync(lease);
+    return result.success
+      ? []
+      : result.error.issues.map((i) => i.path.join("."));
+  };
+
+  // Local calendar dates, the way the form sends them
+  const startDate = futureDateISO(1);
+  const plus = (years: number, days: number) => {
+    const [y, m, d] = startDate.split("-").map(Number);
+    const date = new Date(y + years, m - 1, d + days);
+    return toDateInputString(date);
+  };
+
+  it("accepts a full year (ending the day before the anniversary)", async () => {
+    expect(
+      await issuePaths(yearly({ startDate, endDate: plus(1, -1) }))
+    ).toEqual([]);
+  });
+
+  it("rejects a term shorter than 12 months", async () => {
+    expect(
+      await issuePaths(yearly({ startDate, endDate: plus(1, -2) }))
+    ).toContain("duration.endDate");
+  });
+
+  it("rejects month-to-month", async () => {
+    expect(
+      await issuePaths(
+        yearly({ startDate, endDate: plus(1, 0) }, LeaseTypeEnum.MONTH_TO_MONTH)
+      )
+    ).toContain("type");
   });
 });

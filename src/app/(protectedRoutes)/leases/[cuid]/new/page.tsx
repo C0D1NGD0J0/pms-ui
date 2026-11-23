@@ -1,5 +1,6 @@
 "use client";
 
+import { AutoAdjustmentsConfirmModal } from "@leases/components";
 import {
   withActiveSubscription,
   withClientAccess,
@@ -17,7 +18,12 @@ interface CreateLeaseProps {
 function CreateLease({ params }: CreateLeaseProps) {
   const logicProps = useLeaseFormLogic({ params });
 
-  return <LeaseFormView {...logicProps} />;
+  return (
+    <>
+      <LeaseFormView {...logicProps} />
+      <AutoAdjustmentsConfirmModal {...logicProps.autoAdjustmentsConfirm} />
+    </>
+  );
 }
 
 export default withClientAccess(withActiveSubscription(CreateLease), {

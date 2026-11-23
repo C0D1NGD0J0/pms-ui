@@ -100,32 +100,37 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
       return;
     }
 
-    try {
-      const leaseData = {
-        ...formManagement.leaseForm.values,
-        cuid: client.cuid,
-        duration: {
-          ...formManagement.leaseForm.values.duration,
-          startDate: formManagement.leaseForm.values.duration.startDate,
-          endDate: formManagement.leaseForm.values.duration.endDate,
-          ...(formManagement.leaseForm.values.duration.moveInDate && {
-            moveInDate: formManagement.leaseForm.values.duration.moveInDate,
-          }),
-        },
-        coTenants: formManagement.leaseForm.values.coTenants?.filter(
-          (ct) => ct.name && ct.email && ct.phone
-        ),
-      };
+    const submitLease = async () => {
+      try {
+        const leaseData = {
+          ...formManagement.leaseForm.values,
+          cuid: client.cuid,
+          duration: {
+            ...formManagement.leaseForm.values.duration,
+            startDate: formManagement.leaseForm.values.duration.startDate,
+            endDate: formManagement.leaseForm.values.duration.endDate,
+            ...(formManagement.leaseForm.values.duration.moveInDate && {
+              moveInDate: formManagement.leaseForm.values.duration.moveInDate,
+            }),
+          },
+          coTenants: formManagement.leaseForm.values.coTenants?.filter(
+            (ct) => ct.name && ct.email && ct.phone
+          ),
+        };
 
-      await leaseMedia.upload(getPickedLeaseFiles(leaseData), () =>
-        createLeaseMutation.mutateAsync(leaseData)
-      );
-    } catch {
-      // Error already handled by createLeaseMutation onError
-    }
+        await leaseMedia.upload(getPickedLeaseFiles(leaseData), () =>
+          createLeaseMutation.mutateAsync(leaseData)
+        );
+      } catch {
+        // Error already handled by createLeaseMutation onError
+      }
+    };
+
+    formManagement.confirmAutoAdjustments(() => void submitLease());
   }, [
     client,
     formManagement.leaseForm,
+    formManagement.confirmAutoAdjustments,
     createLeaseMutation,
     leaseMedia,
     openNotification,
@@ -187,6 +192,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
 
   return {
     cuid,
+    autoAdjustmentsConfirm: formManagement.autoAdjustmentsConfirm,
     leaseForm: formManagement.leaseForm,
     isSubmitting: createLeaseMutation.isPending,
     isFormValid: formManagement.isFormValid,
