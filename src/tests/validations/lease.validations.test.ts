@@ -8,10 +8,12 @@ import {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+// Local calendar dates, as the form sends them. toISOString() would give the UTC date, which
+// in the evening west of UTC is already tomorrow — "yesterday" would then be today.
 function futureDateISO(daysFromNow: number): string {
   const d = new Date();
   d.setDate(d.getDate() + daysFromNow);
-  return d.toISOString().slice(0, 10);
+  return toDateInputString(d);
 }
 
 // Build a minimal valid lease payload. Override any field via `overrides`.
@@ -117,7 +119,7 @@ describe("leaseSchema — start and end dates", () => {
     const result = await leaseSchema.safeParseAsync(
       validLease({
         duration: {
-          startDate: yesterday.toISOString().slice(0, 10),
+          startDate: toDateInputString(yesterday),
           endDate: futureDateISO(120),
         },
       })
