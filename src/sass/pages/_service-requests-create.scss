@@ -226,7 +226,7 @@
 
 .sr-media-hint {
   font-size: $fs-sm;
-  color: themeColor("grey");
+  color: themeColor("danger", 0.6);
   font-weight: $fw-normal;
   text-transform: none;
   letter-spacing: 0;

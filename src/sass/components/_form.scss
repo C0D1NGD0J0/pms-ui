@@ -71,7 +71,7 @@
   // 1rem is 10px here, so 0.75rem rendered ~7.5px — use the small-text token
   font-size: $fs-sm;
   line-height: 1.5;
-  color: themeColor("grey");
+  color: themeColor("danger", 0.7);
 }
 
 // Form label
@@ -412,7 +412,9 @@
   background: themeColor("card-bg");
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.15s ease, background 0.15s ease,
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
     box-shadow 0.15s ease;
   text-align: left;
   width: 100%;
@@ -430,7 +432,9 @@
     font-weight: $fw-normal;
     color: themeColor("primary-text");
     line-height: 1.3;
-    transition: color 0.15s ease, font-weight 0.15s ease;
+    transition:
+      color 0.15s ease,
+      font-weight 0.15s ease;
 
     body[data-theme="dark"] & {
       color: hslaGen($white-color);
@@ -438,12 +442,24 @@
   }
 
   // Color variants — icon tint when unselected
-  &--primary  .section-tile__icon { color: hslaGen($primary-color); }
-  &--success  .section-tile__icon { color: hslaGen($success-color); }
-  &--info     .section-tile__icon { color: hslaGen($primary-color); } // use primary instead of blue-ink (too dark for dark mode)
-  &--warning  .section-tile__icon { color: hslaGen($warning-color); }
-  &--danger   .section-tile__icon { color: hslaGen($danger-color); }
-  &--secondary .section-tile__icon { color: hslaGen($secondary-color); }
+  &--primary .section-tile__icon {
+    color: hslaGen($primary-color);
+  }
+  &--success .section-tile__icon {
+    color: hslaGen($success-color);
+  }
+  &--info .section-tile__icon {
+    color: hslaGen($primary-color);
+  } // use primary instead of blue-ink (too dark for dark mode)
+  &--warning .section-tile__icon {
+    color: hslaGen($warning-color);
+  }
+  &--danger .section-tile__icon {
+    color: hslaGen($danger-color);
+  }
+  &--secondary .section-tile__icon {
+    color: hslaGen($secondary-color);
+  }
 
   // Selected state — checkmark + bold label, color-specific border/bg/icon
   &--selected {
@@ -465,48 +481,74 @@
       line-height: 1;
     }
 
-    .section-tile__label { font-weight: $fw-bold; }
+    .section-tile__label {
+      font-weight: $fw-bold;
+    }
 
     // Default selected (primary)
     border-color: themeColor("brand", 0.6);
     background: themeColor("brand", 0.12);
-    &::after { background: hslaGen($primary-color); }
-    .section-tile__icon { color: hslaGen($primary-color); }
+    &::after {
+      background: hslaGen($primary-color);
+    }
+    .section-tile__icon {
+      color: hslaGen($primary-color);
+    }
   }
 
   &--success#{&}--selected {
     border-color: hslaGen($success-color, 0.5);
     background: hslaGen($success-color, 0.12);
-    &::after { background: hslaGen($success-color); }
-    .section-tile__icon { color: hslaGen($success-color); }
+    &::after {
+      background: hslaGen($success-color);
+    }
+    .section-tile__icon {
+      color: hslaGen($success-color);
+    }
   }
 
   &--info#{&}--selected {
     border-color: themeColor("brand", 0.5);
     background: themeColor("brand", 0.12);
-    &::after { background: hslaGen($primary-color); }
-    .section-tile__icon { color: hslaGen($primary-color); }
+    &::after {
+      background: hslaGen($primary-color);
+    }
+    .section-tile__icon {
+      color: hslaGen($primary-color);
+    }
   }
 
   &--warning#{&}--selected {
     border-color: hslaGen($warning-color, 0.5);
     background: hslaGen($warning-color, 0.12);
-    &::after { background: hslaGen($warning-color); }
-    .section-tile__icon { color: hslaGen($warning-color); }
+    &::after {
+      background: hslaGen($warning-color);
+    }
+    .section-tile__icon {
+      color: hslaGen($warning-color);
+    }
   }
 
   &--danger#{&}--selected {
     border-color: hslaGen($danger-color, 0.5);
     background: hslaGen($danger-color, 0.1);
-    &::after { background: hslaGen($danger-color); }
-    .section-tile__icon { color: hslaGen($danger-color); }
+    &::after {
+      background: hslaGen($danger-color);
+    }
+    .section-tile__icon {
+      color: hslaGen($danger-color);
+    }
   }
 
   &--secondary#{&}--selected {
     border-color: hslaGen($secondary-color, 0.5);
     background: hslaGen($secondary-color, 0.12);
-    &::after { background: hslaGen($secondary-color); }
-    .section-tile__icon { color: hslaGen($secondary-color); }
+    &::after {
+      background: hslaGen($secondary-color);
+    }
+    .section-tile__icon {
+      color: hslaGen($secondary-color);
+    }
   }
 
   &:hover:not(.section-tile--selected):not(:disabled) {
@@ -1281,7 +1323,6 @@
     border: 0.1rem solid themeColor("brand-ink", 0.12);
   }
 }
-
 
 // "Always sent" list in notification preferences
 .notification-preferences__required {
