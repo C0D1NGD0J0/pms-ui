@@ -1166,6 +1166,11 @@
         "annualRent": "Annual rent set to {amount} (12 × the monthly rent)",
         "lateFeeFixed": "Late fee changed from a percentage to a fixed amount",
         "fixedTerm": "Lease type changed from month-to-month to fixed-term"
+      },
+      "needsUnits": {
+        "summary": "{count, plural, one {# property is} other {# properties are}} hidden",
+        "detail": "The following properties require units before they can be leased:",
+        "link": "Add units to these properties →"
       }
     },
     "coTenants": {

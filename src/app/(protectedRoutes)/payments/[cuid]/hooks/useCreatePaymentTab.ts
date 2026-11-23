@@ -63,6 +63,9 @@ export const annualRentPeriodFor = (
   leaseStart: Date | string,
   dueDate: Date
 ) => {
+  // Each date is read the way it's stored: the lease start is a date-only value kept as UTC
+  // midnight (UTC getters give the stored day), while dueDate comes from parseISO("YYYY-MM-DD"),
+  // which is local midnight (local getters give the picked day).
   const start = new Date(leaseStart);
   const startMonth = start.getUTCMonth();
   const beforeAnniversary =

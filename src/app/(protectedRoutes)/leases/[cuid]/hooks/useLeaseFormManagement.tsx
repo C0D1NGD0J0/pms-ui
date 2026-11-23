@@ -37,6 +37,7 @@ import { useGetLeaseByLuid } from "./useGetLeaseByLuid";
 import { useAvailableTenants } from "./useAvailableTenants";
 import { useLeaseDuplication } from "./useLeaseDuplication";
 import { useLeaseableProperties } from "./useLeaseableProperties";
+import { useAutoAdjustmentsConfirm } from "./useAutoAdjustmentsConfirm";
 import {
   PropertySelectionTab,
   FinancialDetailsTab,
@@ -103,34 +104,12 @@ export function useLeaseFormManagement({
     validate: zod4Resolver(leaseSchema),
   });
 
-  // Fields the form changed on its own (e.g. switching rent to yearly), confirmed in a
-  // popup on submit before the save goes ahead
-  const [autoAdjustments, setAutoAdjustments] = useState<string[]>([]);
-  const [pendingSubmit, setPendingSubmit] = useState<(() => void) | null>(null);
-  const recordAutoAdjustments = useCallback((changes: string[]) => {
-    setAutoAdjustments((previous) => [...new Set([...previous, ...changes])]);
-  }, []);
-  const confirmAutoAdjustments = useCallback(
-    (proceed: () => void) => {
-      if (!autoAdjustments.length) {
-        proceed();
-        return;
-      }
-      setPendingSubmit(() => proceed);
-    },
-    [autoAdjustments]
-  );
-  const autoAdjustmentsConfirm = {
-    isOpen: !!pendingSubmit,
-    changes: autoAdjustments,
-    onConfirm: () => {
-      const proceed = pendingSubmit;
-      setPendingSubmit(null);
-      setAutoAdjustments([]);
-      proceed?.();
-    },
-    onReview: () => setPendingSubmit(null),
-  };
+  // Fields the form changed on its own (e.g. switching rent to yearly), confirmed on save
+  const {
+    recordAutoAdjustments,
+    confirmAutoAdjustments,
+    autoAdjustmentsConfirm,
+  } = useAutoAdjustmentsConfirm();
 
   const {
     isDuplicating,

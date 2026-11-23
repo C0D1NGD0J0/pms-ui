@@ -15,6 +15,7 @@ import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
 import { leaseRenewalSchema } from "@validations/lease.validations";
 import type { LeaseRentGuideline } from "@interfaces/lease.interface";
+import { useAutoAdjustmentsConfirm } from "@leases/hooks/useAutoAdjustmentsConfirm";
 import {
   ComplianceDrawerTrigger,
   ComplianceDrawer,
@@ -82,37 +83,22 @@ export function LeaseRenewalView({
   const [hasFailedSubmit, setHasFailedSubmit] = React.useState(false);
   const [openSectionId, setOpenSectionId] = React.useState("lease-terms");
 
-  // Details a frequency change filled in or changed are confirmed in a popup first
-  const [autoAdjustments, setAutoAdjustments] = React.useState<string[]>([]);
-  const [isConfirmingAdjustments, setIsConfirmingAdjustments] =
-    React.useState(false);
-  const recordAutoAdjustments = React.useCallback((changes: string[]) => {
-    setAutoAdjustments((previous) => [...new Set([...previous, ...changes])]);
-  }, []);
+  // Details a frequency change filled in or changed are confirmed in a popup first —
+  // the same hook as lease create and edit
+  const {
+    recordAutoAdjustments,
+    confirmAutoAdjustments,
+    autoAdjustmentsConfirm,
+  } = useAutoAdjustmentsConfirm();
 
   const handleSubmit = renewalForm.onSubmit(
     (values) => {
       setHasFailedSubmit(false);
       setPendingFormData(values);
-      if (autoAdjustments.length) {
-        setIsConfirmingAdjustments(true);
-      } else {
-        setShowScheduleModal(true);
-      }
+      confirmAutoAdjustments(() => setShowScheduleModal(true));
     },
     () => setHasFailedSubmit(true)
   );
-
-  const handleAdjustmentsConfirmed = () => {
-    setIsConfirmingAdjustments(false);
-    setAutoAdjustments([]);
-    setShowScheduleModal(true);
-  };
-
-  const handleAdjustmentsReview = () => {
-    setIsConfirmingAdjustments(false);
-    setPendingFormData(null);
-  };
 
   const handleConfirmSchedule = () => {
     if (pendingFormData) {
@@ -391,12 +377,7 @@ export function LeaseRenewalView({
         guidelineWarning={guidelineWarning}
       />
 
-      <AutoAdjustmentsConfirmModal
-        isOpen={isConfirmingAdjustments}
-        changes={autoAdjustments}
-        onConfirm={handleAdjustmentsConfirmed}
-        onReview={handleAdjustmentsReview}
-      />
+      <AutoAdjustmentsConfirmModal {...autoAdjustmentsConfirm} />
 
       {rentGuideline && (
         <ComplianceDrawer

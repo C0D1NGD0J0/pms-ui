@@ -715,7 +715,7 @@ describe("useLeaseFormManagement", () => {
 
     const reportAutoAdjust = (
       result: ReturnType<typeof renderCreate>["result"],
-      changes: string[]
+      changes: Record<string, string | null>
     ) => {
       const leaseTerms = result.current.accordionItems.find(
         (item) => item.id === "lease-terms"
@@ -739,9 +739,9 @@ describe("useLeaseFormManagement", () => {
 
     it("opens the confirmation popup and saves only once confirmed", () => {
       const { result } = renderCreate();
-      reportAutoAdjust(result, [
-        "Lease type changed from month-to-month to fixed-term",
-      ]);
+      reportAutoAdjust(result, {
+        fixedTerm: "Lease type changed from month-to-month to fixed-term",
+      });
       const proceed = jest.fn();
 
       act(() => result.current.confirmAutoAdjustments(proceed));
@@ -762,9 +762,37 @@ describe("useLeaseFormManagement", () => {
       expect(proceed).toHaveBeenCalledTimes(2);
     });
 
+    it("doesn't ask about the annual rent once rent is monthly again", () => {
+      const { result } = renderCreate();
+      reportAutoAdjust(result, {
+        annualRent: "Annual rent set to $12,000.00",
+        fixedTerm: "Lease type changed from month-to-month to fixed-term",
+      });
+      reportAutoAdjust(result, { annualRent: null });
+
+      act(() => result.current.confirmAutoAdjustments(jest.fn()));
+
+      // The lease type change still applies, so it's still confirmed
+      expect(result.current.autoAdjustmentsConfirm.changes).toEqual([
+        "Lease type changed from month-to-month to fixed-term",
+      ]);
+    });
+
+    it("saves without asking when the only change was withdrawn", () => {
+      const { result } = renderCreate();
+      reportAutoAdjust(result, { annualRent: "Annual rent set to $12,000.00" });
+      reportAutoAdjust(result, { annualRent: null });
+      const proceed = jest.fn();
+
+      act(() => result.current.confirmAutoAdjustments(proceed));
+
+      expect(proceed).toHaveBeenCalled();
+      expect(result.current.autoAdjustmentsConfirm.isOpen).toBe(false);
+    });
+
     it("goes back to the form without saving when the user wants to review", () => {
       const { result } = renderCreate();
-      reportAutoAdjust(result, ["Annual rent set to $12,000.00"]);
+      reportAutoAdjust(result, { annualRent: "Annual rent set to $12,000.00" });
       const proceed = jest.fn();
 
       act(() => result.current.confirmAutoAdjustments(proceed));

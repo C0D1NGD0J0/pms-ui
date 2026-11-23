@@ -114,5 +114,16 @@ describe("FinancialDetailsTab — yearly rent and bank transfer", () => {
     expect(
       document.getElementById("paymentInstructions")
     ).not.toBeInTheDocument();
+
+    // A card lease is paid online, so bank details don't belong on it
+    rerender(
+      <FinancialDetailsTab
+        leaseForm={formWithFees({ acceptedPaymentMethod: "credit_card" })}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(
+      document.getElementById("paymentInstructions")
+    ).not.toBeInTheDocument();
   });
 });

@@ -95,6 +95,7 @@ export const PropertySelectionTab = ({
   isLimitedEdit = false,
 }: Props) => {
   const t = useTranslations("leases.form.leasingBlocked");
+  const tUnits = useTranslations("leases.form.needsUnits");
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
 
   // Properties that fail the ownership checks are listed, disabled, with the reason
@@ -119,13 +120,8 @@ export const PropertySelectionTab = ({
         <div className="alert-warning">
           <Icon name="bx-info-circle" />
           <div>
-            <strong>
-              {filteredCount}{" "}
-              {filteredCount === 1 ? "property is" : "properties are"} hidden
-            </strong>
-            <p>
-              The following properties require units before they can be leased:
-            </p>
+            <strong>{tUnits("summary", { count: filteredCount })}</strong>
+            <p>{tUnits("detail")}</p>
             <CollapsiblePropertyList
               items={filteredProperties}
               renderItem={(prop) => (
@@ -134,9 +130,7 @@ export const PropertySelectionTab = ({
                 </>
               )}
             />
-            <Link href={`/properties/${cuid}`}>
-              Add units to these properties →
-            </Link>
+            <Link href={`/properties/${cuid}`}>{tUnits("link")}</Link>
           </div>
         </div>
       )}

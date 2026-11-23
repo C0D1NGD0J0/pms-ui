@@ -950,6 +950,11 @@
         "annualRent": "Loyer annuel fixé à {amount} (12 × le loyer mensuel)",
         "lateFeeFixed": "Frais de retard passés d'un pourcentage à un montant fixe",
         "fixedTerm": "Type de bail passé de mensuel à durée déterminée"
+      },
+      "needsUnits": {
+        "summary": "{count, plural, one {# propriété est masquée} other {# propriétés sont masquées}}",
+        "detail": "Ces propriétés ont besoin d'unités avant de pouvoir être louées :",
+        "link": "Ajouter des unités à ces propriétés →"
       }
     },
     "coTenants": {

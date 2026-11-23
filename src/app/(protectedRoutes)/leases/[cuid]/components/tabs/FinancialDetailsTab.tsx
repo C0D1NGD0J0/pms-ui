@@ -27,6 +27,13 @@ import {
 const currencyLabel = (code?: string) =>
   CURRENCY_OPTIONS.find((option) => option.value === code)?.label ?? code ?? "";
 
+const OFFLINE_PAYMENT_METHODS: string[] = [
+  "bank-transfer",
+  "e-transfer",
+  "cash",
+  "check",
+];
+
 const FIXED_LATE_FEE_OPTIONS = LATE_FEE_TYPE_OPTIONS.filter(
   (option) => option.value !== "percentage"
 );
@@ -53,7 +60,10 @@ export const FinancialDetailsTab = ({
   const isPercentage = lateFeeType === "percentage";
   const isAnnual = leaseForm.values.fees.paymentFrequency === "annual";
   const paymentMethod = leaseForm.values.fees.acceptedPaymentMethod;
-  const isOfflinePayment = !!paymentMethod && paymentMethod !== "auto-debit";
+  // Methods the tenant pays outside the app — only these get payment instructions
+  const isOfflinePayment = OFFLINE_PAYMENT_METHODS.includes(
+    paymentMethod as string
+  );
 
   const handleLateFeeTypeChange = (
     value: string | React.ChangeEvent<HTMLSelectElement>

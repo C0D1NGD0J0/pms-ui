@@ -279,7 +279,7 @@ export interface LeaseableProperty {
   address: string;
   propertyType: string;
   leasingBlockedReason?: PropertyLeasingBlock | null;
-  /** Rent can be billed yearly in this property's market (Nigeria for now) */
+  /** Rent can be billed yearly in this property's market (Nigeria for now; pms-api MARKET_RULES) */
   annualRentAllowed?: boolean;
   financialInfo?: {
     rentAmount?: number;

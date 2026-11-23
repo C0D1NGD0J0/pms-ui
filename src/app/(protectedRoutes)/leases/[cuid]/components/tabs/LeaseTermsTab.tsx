@@ -8,6 +8,7 @@ import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { toDateInputString, formatDate } from "@utils/dateFormatter";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
 import { RENT_FREQUENCY_OPTIONS, LEASE_TYPE_OPTIONS } from "@utils/constants";
+import type { AutoAdjustmentChanges } from "@leases/hooks/useAutoAdjustmentsConfirm";
 import {
   annualLeaseMinimumEndDate,
   monthlyFromAnnual,
@@ -35,9 +36,13 @@ interface Props {
   handleOnChange: (e: any, field?: string) => void;
   cuid: string;
   isLimitedEdit?: boolean;
-  /** Told what a frequency change filled in or changed, for confirmation on submit */
-  onAutoAdjust?: (changes: string[]) => void;
-  /** Rent paid yearly is offered only in markets where it's the norm */
+  /** Told what a frequency change filled in or changed, for confirmation on save */
+  onAutoAdjust?: (changes: AutoAdjustmentChanges) => void;
+  /**
+   * Rent paid yearly is offered only in markets where it's the norm (Nigeria for now). The API
+   * decides per property from its country — see MARKET_RULES in pms-api app/utils/marketRules.ts
+   * for why it's the property's country (not currency or account) and why unknown means monthly.
+   */
   annualRentAllowed?: boolean;
 }
 
@@ -99,32 +104,35 @@ export const LeaseTermsTab = ({
   ) => {
     const next = typeof value === "string" ? value : value.target.value;
     leaseForm.setFieldValue("fees.paymentFrequency", next as any);
-    if (next !== "annual") return;
+    if (next !== "annual") {
+      // Monthly again: the annual rent no longer applies. The late fee and lease type changes
+      // are still in effect, so they stay listed.
+      onAutoAdjust?.({ annualRent: null });
+      return;
+    }
 
     const { fees } = leaseForm.values;
-    const changes: string[] = [];
+    const changes: AutoAdjustmentChanges = {};
     // Start from the monthly rent already filled in (e.g. from the property)
     const annual =
       Number(fees.annualRentAmount) || Number(fees.rentAmount) * 12;
     if (!Number(fees.annualRentAmount) && annual > 0) {
-      changes.push(
-        t("form.autoAdjust.annualRent", {
-          amount: formatCurrencyDisplay(annual),
-        })
-      );
+      changes.annualRent = t("form.autoAdjust.annualRent", {
+        amount: formatCurrencyDisplay(annual),
+      });
     }
     leaseForm.setFieldValue("fees.annualRentAmount", annual);
     leaseForm.setFieldValue("fees.rentAmount", monthlyFromAnnual(annual));
     if (fees.lateFeeType === "percentage") {
       leaseForm.setFieldValue("fees.lateFeeType", "fixed");
       leaseForm.setFieldValue("fees.lateFeePercentage", undefined);
-      changes.push(t("form.autoAdjust.lateFeeFixed"));
+      changes.lateFeeFixed = t("form.autoAdjust.lateFeeFixed");
     }
     if (leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH) {
       leaseForm.setFieldValue("type", LeaseTypeEnum.FIXED_TERM);
-      changes.push(t("form.autoAdjust.fixedTerm"));
+      changes.fixedTerm = t("form.autoAdjust.fixedTerm");
     }
-    if (changes.length) onAutoAdjust?.(changes);
+    if (Object.keys(changes).length) onAutoAdjust?.(changes);
   };
 
   let frequencyHint = "";

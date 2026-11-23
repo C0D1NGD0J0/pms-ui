@@ -185,11 +185,22 @@ describe("LeaseTermsTab — how often rent is paid", () => {
     expect(form.values.type).toBe(LeaseTypeEnum.FIXED_TERM);
     expect(form.values.fees.annualRentAmount).toBe(12000);
     expect(form.values.fees.lateFeeType).toBe("fixed");
-    expect(onAutoAdjust).toHaveBeenCalledWith([
-      expect.stringContaining("Annual rent set to"),
-      "Late fee changed from a percentage to a fixed amount",
-      "Lease type changed from month-to-month to fixed-term",
-    ]);
+    expect(onAutoAdjust).toHaveBeenCalledWith({
+      annualRent: expect.stringContaining("Annual rent set to"),
+      lateFeeFixed: "Late fee changed from a percentage to a fixed amount",
+      fixedTerm: "Lease type changed from month-to-month to fixed-term",
+    });
+  });
+
+  it("withdraws the annual rent entry when switched back to monthly", () => {
+    render(<Harness />);
+
+    fireEvent.click(frequencySelect());
+    fireEvent.click(screen.getByRole("option", { name: "Yearly" }));
+    fireEvent.click(frequencySelect());
+    fireEvent.click(screen.getByRole("option", { name: "Monthly" }));
+
+    expect(onAutoAdjust).toHaveBeenLastCalledWith({ annualRent: null });
   });
 
   it("offers only fixed-term for a yearly lease", () => {

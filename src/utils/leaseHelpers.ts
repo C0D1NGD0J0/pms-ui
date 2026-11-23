@@ -26,8 +26,10 @@ export const monthlyFromAnnual = (annual: number): number =>
   Math.round((annual / 12) * 100) / 100;
 
 /**
- * Earliest end date ("YYYY-MM-DD") for a lease paid yearly: a full year from the start, so
- * the end date is the day before the first anniversary. The API applies the same rule.
+ * Earliest end date ("YYYY-MM-DD") for a lease paid yearly: a full year from the start. The end
+ * date is the lease's last day (inclusive), so a lease starting Nov 1, 2026 can end Oct 31, 2027
+ * — 365 days — and the first anniversary (Nov 1) starts the next lease-year. The first year's
+ * rent is due on the start date. The API applies the same rule (validateAnnualLeaseTerm).
  */
 export const annualLeaseMinimumEndDate = (startDate: string): string =>
   format(
