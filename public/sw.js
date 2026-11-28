@@ -1,7 +1,7 @@
 // ─── Cache Config ────────────────────────────────────────────────────────────
-// pd-8931ce01 is replaced at build time by scripts/stamp-sw.sh with the git
+// __SW_VERSION__ is replaced at build time by scripts/stamp-sw.sh with the git
 // commit hash, so every deploy automatically busts the old cache.
-const CACHE_VERSION = "pd-8931ce01";
+const CACHE_VERSION = "__SW_VERSION__";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const API_CACHE = `api-${CACHE_VERSION}`;
 

@@ -18,6 +18,9 @@ jest.mock("@theme/theme.config", () => ({
   useTheme: () => ({ setTheme: mockSetTheme, clearTheme: mockClearTheme }),
 }));
 jest.mock("@utils/registerSW", () => ({ registerServiceWorker: jest.fn() }));
+jest.mock("@hooks/useAppVersionCheck", () => ({
+  useAppVersionCheck: jest.fn(),
+}));
 jest.mock("@components/Loading", () => ({ Loading: () => null }));
 jest.mock("@tanstack/react-query", () => ({
   useIsFetching: () => 0,

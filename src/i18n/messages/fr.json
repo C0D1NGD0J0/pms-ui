@@ -29,7 +29,13 @@
     "tagline": "Votre gestion locative, un seul tableau de bord",
     "description": "PropertyDesk centralise toute votre gestion locative — collectez les loyers, signez les baux et suivez les demandes d'entretien depuis un seul endroit.",
     "metaDescription": "PropertyDesk — la gestion immobilière simplifiée",
-    "metaKeywords": "PropertyDesk, gestion immobilière, propriétaire, locataire, gestion locative"
+    "metaKeywords": "PropertyDesk, gestion immobilière, propriétaire, locataire, gestion locative",
+    "updateAvailable": {
+      "title": "Une nouvelle version est disponible",
+      "description": "PropertyDesk a été mis à jour. Rechargez pour obtenir la dernière version — enregistrez d'abord votre travail en cours.",
+      "reload": "Recharger",
+      "later": "Plus tard"
+    }
   },
   "common": {
     "legal": {
