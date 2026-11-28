@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/nextjs";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import React, { useEffect, useState } from "react";
+import { reloadOnChunkLoadError } from "@utils/chunkLoadError";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
@@ -23,6 +24,7 @@ export default function Error({ error, reset }: ErrorProps) {
   const [isRetrying, setIsRetrying] = useState(false);
 
   useEffect(() => {
+    if (reloadOnChunkLoadError(error)) return;
     Sentry.captureException(error);
   }, [error]);
 
