@@ -23,6 +23,8 @@ export const reloadOnChunkLoadError = (error: unknown): boolean => {
     if (Date.now() - lastReloadAt < RELOAD_COOLDOWN_MS) return false;
     sessionStorage.setItem(RELOAD_STORAGE_KEY, String(Date.now()));
   } catch {
+    // Without storage the cooldown can't stop a reload loop, so don't reload;
+    // returning false lets the error boundary report it instead.
     return false;
   }
 

@@ -19,6 +19,13 @@ fi
 sed -i.bak -E "s/const CACHE_VERSION = \"[^\"]*\"/const CACHE_VERSION = \"pd-${VERSION}\"/" "$SW_FILE"
 rm -f "${SW_FILE}.bak"
 
+# sed exits 0 even when nothing matched (e.g. sw.js reformatted) — fail loudly
+# rather than ship a stale cache version.
+if ! grep -q "const CACHE_VERSION = \"pd-${VERSION}\"" "$SW_FILE"; then
+  echo "Error: could not stamp CACHE_VERSION in $SW_FILE" >&2
+  exit 1
+fi
+
 # Compared against NEXT_PUBLIC_BUILD_VERSION by useAppVersionCheck to detect a new deploy.
 printf '{ "version": "%s" }\n' "$VERSION" > "$VERSION_FILE"
 

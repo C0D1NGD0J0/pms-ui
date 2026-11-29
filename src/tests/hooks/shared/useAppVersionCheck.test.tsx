@@ -64,6 +64,28 @@ describe("useAppVersionCheck", () => {
     expect(mockConfirm).not.toHaveBeenCalled();
   });
 
+  it("checks periodically while the tab stays open", async () => {
+    jest.useFakeTimers();
+    mockDeployedVersion("def456");
+    renderHook(() => useAppVersionCheck());
+
+    jest.advanceTimersByTime(10 * 60 * 1000);
+    jest.useRealTimers();
+    await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+  });
+
+  it.each([
+    ["the request fails", () => Promise.reject(new Error("offline"))],
+    ["the response is not OK", () => Promise.resolve({ ok: false })],
+  ])("stays quiet when %s", async (_case, fetchImpl) => {
+    global.fetch = jest.fn(fetchImpl) as jest.Mock;
+    renderHook(() => useAppVersionCheck());
+
+    returnToTab();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    expect(mockConfirm).not.toHaveBeenCalled();
+  });
+
   it("does nothing outside production", () => {
     process.env = { ...process.env, NODE_ENV: "development" };
     mockDeployedVersion("def456");
