@@ -29,7 +29,13 @@
     "tagline": "Your Rental Operation, One Dashboard",
     "description": "You got into real estate to build wealth, not to chase rent checks. PropertyDesk puts your entire rental operation in one dashboard — so you can spend less time managing and more time growing.",
     "metaDescription": "PropertyDesk — property management that just works",
-    "metaKeywords": "PropertyDesk, property management, landlord, tenant, rental management"
+    "metaKeywords": "PropertyDesk, property management, landlord, tenant, rental management",
+    "updateAvailable": {
+      "title": "A new version is available",
+      "description": "PropertyDesk has been updated. Reload to get the latest version — save anything you're working on first.",
+      "reload": "Reload",
+      "later": "Later"
+    }
   },
   "common": {
     "legal": {

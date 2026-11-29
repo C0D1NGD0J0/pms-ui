@@ -27,29 +27,18 @@ const STEP_LINKS: Record<
     icon: "bx-building-house",
   },
   unit: { href: (cuid) => `/properties/${cuid}`, icon: "bx-door-open" },
-  paymentGateway: {
+  payments: {
     href: (cuid) => `/client/${cuid}/account_settings?activeTab=payment`,
     icon: "bx-wallet",
   },
-  payoutBank: {
-    href: (cuid) => `/client/${cuid}/account_settings?activeTab=payment`,
-    icon: "bx-bank",
-  },
-  staff: { href: (cuid) => `/users/${cuid}`, icon: "bx-group" },
-  vendor: { href: (cuid) => `/users/${cuid}/vendors`, icon: "bx-wrench" },
   tenant: { href: (cuid) => `/users/${cuid}`, icon: "bx-user" },
-  tenantPayment: {
-    href: (cuid) => `/users/${cuid}`,
-    icon: "bx-credit-card-alt",
-  },
   lease: { href: (cuid) => `/leases/${cuid}`, icon: "bx-file" },
 };
 
-const SETUP_SECTION_KEYS = ["accountSetup", "teamSetup", "tenantSetup"];
+const SETUP_SECTION_KEYS = ["accountSetup", "tenantSetup"];
 
 const SECTION_ICONS: Record<string, string> = {
   accountSetup: "bx-cog",
-  teamSetup: "bx-group",
   tenantSetup: "bx-home",
   core: "bx-user",
   employee: "bx-briefcase",

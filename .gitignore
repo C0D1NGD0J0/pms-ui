@@ -156,3 +156,6 @@ src/test-data/index.tsx
 app-documentation/
 # Internal docs
 docs/
+
+# Generated at build time by scripts/stamp-sw.sh
+public/version.json

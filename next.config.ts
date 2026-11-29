@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { execSync } from "child_process";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
@@ -11,7 +12,19 @@ const MARKETING_SITE_URL = "https://propertydesk.live";
 // already gate both, so Vercel only compiles.
 const isVercelBuild = !!process.env.VERCEL;
 
+// Must match the version scripts/stamp-sw.sh writes to public/version.json.
+const resolveBuildVersion = (): string => {
+  if (process.env.VERCEL_GIT_COMMIT_SHA)
+    return process.env.VERCEL_GIT_COMMIT_SHA;
+  try {
+    return execSync("git rev-parse --short HEAD").toString().trim();
+  } catch {
+    return "dev";
+  }
+};
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_BUILD_VERSION: resolveBuildVersion() },
   eslint: { ignoreDuringBuilds: isVercelBuild },
   typescript: { ignoreBuildErrors: isVercelBuild },
   async redirects() {
