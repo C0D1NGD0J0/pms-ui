@@ -1582,7 +1582,23 @@
       "vendorReversalDescription": "Refunding the tenant will reverse the vendor payout on Stripe. Confirm to continue.",
       "vendorReversalConfirm": "Reverse vendor payout & refund",
       "vendorReversalBack": "Go back",
-      "refundFailedTitle": "Last refund attempt failed"
+      "refundFailedTitle": "Last refund attempt failed",
+      "proof": {
+        "title": "Tenant's proof of payment",
+        "reviewNeeded": "The tenant says they paid this charge outside the app and sent proof. Check it against your bank records, then approve or reject it.",
+        "reviewProof": "Review proof",
+        "reviewHint": "Approving records this charge as paid with the tenant's receipt. Rejecting keeps it owed and tells the tenant your reason.",
+        "notesLabel": "Notes (required to reject — the tenant sees this)",
+        "approve": "Approve payment",
+        "reject": "Reject proof",
+        "rejectedTitle": "Proof rejected",
+        "rejectedMessage": "The tenant has been told why. The charge is still owed.",
+        "paidAt": "Date paid",
+        "bankName": "Bank (sent from)",
+        "senderName": "Sender's name",
+        "reference": "Reference",
+        "submittedAt": "Sent on"
+      }
     },
     "financialReports": {
       "title": "Financial Reports",
@@ -1715,7 +1731,34 @@
       "payNow": "Pay Now",
       "retryPayment": "Retry Payment",
       "maxRetries": "Maximum retry attempts reached — please contact your property manager",
-      "paymentsDisabled": "Online payments have been disabled by your property manager"
+      "paymentsDisabled": "Online payments have been disabled by your property manager",
+      "proof": {
+        "title": "Send proof of payment",
+        "description": "Paid outside the app? Upload your receipt and the payment details. Your property manager checks them and confirms the payment.",
+        "sendProof": "Send proof of payment",
+        "howToPay": "How to pay",
+        "awaitingTitle": "Proof sent — awaiting confirmation",
+        "awaitingMessage": "Your property manager is checking your proof of payment. This charge shows as paid once they confirm it.",
+        "rejectedTitle": "Proof of payment not accepted",
+        "rejectedMessage": "Your property manager didn't accept your last proof: {reason}. Please check it and send it again.",
+        "receiptRequired": "Please attach your receipt.",
+        "receiptHint": "JPG, PNG, WEBP or PDF, up to {size}MB",
+        "amountHint": "The full amount of this charge",
+        "fields": {
+          "receipt": "Receipt",
+          "amount": "Amount paid",
+          "paidAt": "Date paid",
+          "bankName": "Bank (sent from)",
+          "senderName": "Sender's name",
+          "reference": "Transfer reference / cheque number"
+        },
+        "cancel": "Cancel",
+        "submit": "Send proof",
+        "sentTitle": "Proof sent",
+        "sentMessage": "Your property manager will check it and confirm your payment.",
+        "failedTitle": "Could not send proof",
+        "failedMessage": "Please try again."
+      }
     },
     "serviceRequests": {
       "title": "Service Requests",

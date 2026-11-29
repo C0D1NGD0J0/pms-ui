@@ -94,7 +94,8 @@ interface PaymentDetailViewProps {
   setShowReviewForm: (v: boolean) => void;
   reviewNotes: string;
   setReviewNotes: (v: string) => void;
-  handleReviewPayment: () => void;
+  handleReviewPayment: (decision?: "approve" | "reject") => void;
+  isTenantProofReview?: boolean;
   cancelReason: string;
   setCancelReason: (v: string) => void;
   isVoidingManualPayment: boolean;
@@ -152,6 +153,7 @@ export function PaymentDetailView({
   reviewNotes,
   setReviewNotes,
   handleReviewPayment,
+  isTenantProofReview = false,
   cancelReason,
   setCancelReason,
   isVoidingManualPayment,
@@ -256,7 +258,11 @@ export function PaymentDetailView({
               )}
               {canReview && !showReviewForm && !showCancelConfirm && (
                 <Button
-                  label="Review & Confirm"
+                  label={
+                    isTenantProofReview
+                      ? t("detail.proof.reviewProof")
+                      : "Review & Confirm"
+                  }
                   className="btn btn-primary"
                   onClick={() => setShowReviewForm(true)}
                   icon={<Icon name="bx-check-shield" />}
@@ -319,10 +325,52 @@ export function PaymentDetailView({
             <div className="alert alert--warning">
               <Icon name="bx-info-circle" />
               <span>
-                This payment was recorded by a staff member and requires manager
-                review before it is confirmed.
+                {isTenantProofReview
+                  ? t("detail.proof.reviewNeeded")
+                  : "This payment was recorded by a staff member and requires manager review before it is confirmed."}
               </span>
             </div>
+          </div>
+        )}
+
+        {/* The tenant's proof of an offline payment; the receipt is in the summary below */}
+        {payment?.tenantProof && (
+          <div className="flex-row">
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <PanelHeader header={{ title: t("detail.proof.title") }} />
+                <PanelContent>
+                  <div className="detail-grid">
+                    {(
+                      [
+                        [
+                          "paidAt",
+                          formatDate(payment.tenantProof.paidAt, {
+                            displayFormat: "shortMonth",
+                          }),
+                        ],
+                        ["bankName", payment.tenantProof.bankName],
+                        ["senderName", payment.tenantProof.senderName],
+                        ["reference", payment.tenantProof.reference],
+                        [
+                          "submittedAt",
+                          formatDate(payment.tenantProof.submittedAt, {
+                            displayFormat: "shortMonth",
+                          }),
+                        ],
+                      ] as const
+                    ).map(([field, value]) => (
+                      <div className="detail-row" key={field}>
+                        <span className="detail-label">
+                          {t(`detail.proof.${field}`)}
+                        </span>
+                        <span className="detail-value">{value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
           </div>
         )}
 
@@ -583,13 +631,28 @@ export function PaymentDetailView({
           <div className="flex-row">
             <PanelsWrapper>
               <Panel variant="alt-2">
-                <PanelHeader header={{ title: "Review & Confirm Payment" }} />
+                <PanelHeader
+                  header={{
+                    title: isTenantProofReview
+                      ? t("detail.proof.reviewProof")
+                      : "Review & Confirm Payment",
+                  }}
+                />
                 <PanelContent>
                   <div className="resource-form">
+                    {isTenantProofReview && (
+                      <p className="text-muted">
+                        {t("detail.proof.reviewHint")}
+                      </p>
+                    )}
                     <FormField>
                       <FormLabel
                         htmlFor="reviewNotes"
-                        label="Notes (optional)"
+                        label={
+                          isTenantProofReview
+                            ? t("detail.proof.notesLabel")
+                            : "Notes (optional)"
+                        }
                       />
                       <TextArea
                         id="reviewNotes"
@@ -603,14 +666,28 @@ export function PaymentDetailView({
                     </FormField>
                     <div className="flex-row gap-sm">
                       <Button
-                        label="Confirm Payment"
+                        label={
+                          isTenantProofReview
+                            ? t("detail.proof.approve")
+                            : "Confirm Payment"
+                        }
                         className="btn btn-primary"
-                        onClick={handleReviewPayment}
+                        onClick={() => handleReviewPayment("approve")}
                         disabled={isReviewing}
                         loading={isReviewing}
                         loadingText="Confirming..."
                         icon={<Icon name="bx-check" />}
                       />
+                      {isTenantProofReview && (
+                        <Button
+                          label={t("detail.proof.reject")}
+                          className="btn btn-danger"
+                          onClick={() => handleReviewPayment("reject")}
+                          // The tenant is told why, so a reason is required
+                          disabled={isReviewing || !reviewNotes.trim()}
+                          icon={<Icon name="bx-x-circle" />}
+                        />
+                      )}
                       <Button
                         label={tc("cancel")}
                         className="btn btn-default"

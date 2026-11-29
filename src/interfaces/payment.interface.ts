@@ -181,6 +181,9 @@ export interface PaymentRecord {
     address?: string;
     startDate?: string;
     endDate?: string;
+    // How the tenant pays: offline leases pay outside the app and send proof
+    acceptedPaymentMethod?: string;
+    paymentInstructions?: string;
     propertyManager?: {
       fullName: string;
       email: string;
@@ -260,6 +263,14 @@ export interface PaymentRecord {
   };
   managerReviewRequired?: boolean;
   managerReview?: { reviewedBy?: string; reviewedAt?: string; notes?: string };
+  // Details of the tenant's proof of an offline payment (its receipt is in `receipt`)
+  tenantProof?: {
+    paidAt: string;
+    bankName: string;
+    senderName: string;
+    reference: string;
+    submittedAt: string;
+  };
   paymentSource?: "cron" | "pm_initiated" | "staff_initiated";
   metadata?: Record<string, any>;
   createdAt: string;

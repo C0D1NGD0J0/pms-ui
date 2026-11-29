@@ -201,9 +201,9 @@ export const usePayment = (cuid: string, pytuid: string) => {
   });
 
   const reviewPaymentMutation = useMutation({
-    mutationFn: (data: { notes?: string }) =>
+    mutationFn: (data: { notes?: string; decision?: "approve" | "reject" }) =>
       paymentService.reviewPayment(cuid, pytuid, data),
-    onSuccess: async () => {
+    onSuccess: async (_result, data) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
@@ -212,6 +212,14 @@ export const usePayment = (cuid: string, pytuid: string) => {
           queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
         }),
       ]);
+      if (data.decision === "reject") {
+        openNotification(
+          "success",
+          t("detail.proof.rejectedTitle"),
+          t("detail.proof.rejectedMessage")
+        );
+        return;
+      }
       openNotification(
         "success",
         "Payment Confirmed",

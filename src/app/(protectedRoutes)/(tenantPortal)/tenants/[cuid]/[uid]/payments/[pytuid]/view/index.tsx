@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
@@ -10,6 +11,7 @@ import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
+import type { PaymentProofFormValues } from "@validations/payment.validations";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
@@ -23,6 +25,7 @@ import {
 } from "@components/Panel";
 
 import { PayConfirmModal } from "../../components/PayConfirmModal";
+import { SendPaymentProofModal } from "../../components/SendPaymentProofModal";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   acss_debit: "Bank Debit (ACSS)",
@@ -73,6 +76,16 @@ interface TenantPaymentDetailViewProps {
   handlePay: () => void;
   handleConfirmPay: () => void;
   handlePayWithCard: () => void;
+  canSendProof: boolean;
+  isAwaitingConfirmation: boolean;
+  proofRejectionReason?: string;
+  paymentInstructions?: string;
+  showProofForm: boolean;
+  setShowProofForm: (v: boolean) => void;
+  isSubmittingProof: boolean;
+  handleSubmitProof: (values: PaymentProofFormValues, receipt: File) => void;
+  handleProofFileError: (message: string) => void;
+  currencySymbol: string;
 }
 
 export function TenantPaymentDetailView({
@@ -96,8 +109,19 @@ export function TenantPaymentDetailView({
   handlePay,
   handleConfirmPay,
   handlePayWithCard,
+  canSendProof,
+  isAwaitingConfirmation,
+  proofRejectionReason,
+  paymentInstructions,
+  showProofForm,
+  setShowProofForm,
+  isSubmittingProof,
+  handleSubmitProof,
+  handleProofFileError,
+  currencySymbol,
 }: TenantPaymentDetailViewProps) {
   const t = useTranslations("tenantPortal.payments");
+  const tProof = useTranslations("tenantPortal.payments.proof");
   const timelineItems = payment ? buildPaymentTimeline(payment) : [];
   const isPaymentInFlight = isPaying || isRedirecting;
   const isMutating = isPaymentInFlight || isDownloadingReceipt;
@@ -185,6 +209,16 @@ export function TenantPaymentDetailView({
                 </span>
               </Tooltip>
             ) : null}
+            {canSendProof && (
+              <Button
+                label={tProof("sendProof")}
+                className="btn btn-primary"
+                type="button"
+                onClick={() => setShowProofForm(true)}
+                disabled={isMutating || isSubmittingProof}
+                icon={<Icon name="bx-upload" />}
+              />
+            )}
             <Button
               label="Download Receipt"
               className="btn btn-outline"
@@ -203,6 +237,34 @@ export function TenantPaymentDetailView({
           </div>
         }
       />
+
+      {/* Paid outside the app: how to pay, and where the tenant's proof stands */}
+      {paymentInstructions && !isAwaitingConfirmation && (
+        <Banner
+          type="info"
+          icon="bx-info-circle"
+          title={tProof("howToPay")}
+          description={paymentInstructions}
+        />
+      )}
+      {isAwaitingConfirmation && (
+        <Banner
+          type="info"
+          icon="bx-time-five"
+          title={tProof("awaitingTitle")}
+          description={tProof("awaitingMessage")}
+        />
+      )}
+      {proofRejectionReason && (
+        <Banner
+          type="warning"
+          icon="bx-error-circle"
+          title={tProof("rejectedTitle")}
+          description={tProof("rejectedMessage", {
+            reason: proofRejectionReason,
+          })}
+        />
+      )}
 
       <div className="flex-row">
         <PanelsWrapper>
@@ -525,6 +587,16 @@ export function TenantPaymentDetailView({
         isProcessing={isPaying}
         isRedirecting={isRedirecting}
         pmName={pmName}
+      />
+
+      <SendPaymentProofModal
+        isOpen={showProofForm}
+        amountInCents={payment.baseAmount}
+        currencySymbol={currencySymbol}
+        isSubmitting={isSubmittingProof}
+        onClose={() => setShowProofForm(false)}
+        onSubmit={handleSubmitProof}
+        onError={handleProofFileError}
       />
     </div>
   );
