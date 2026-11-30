@@ -193,6 +193,18 @@ class PaymentService {
     });
   }
 
+  // Tenant proof of an offline payment: `receipt.file` plus amount, paidAt, bank, sender, reference
+  async submitPaymentProof(
+    cuid: string,
+    pytuid: string,
+    data: FormData
+  ): Promise<{ success: boolean; data: any }> {
+    return axios.post(`${this.baseUrl}/${cuid}/${pytuid}/proof`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+      formId: `payment-proof-${pytuid}`,
+    });
+  }
+
   // A reason is required by the API when voiding a manually recorded PAID payment
   async cancelPayment(
     cuid: string,
@@ -421,10 +433,11 @@ class PaymentService {
     );
   }
 
+  // Confirms a staff manual entry, or approves / rejects a tenant's proof (reason in notes)
   async reviewPayment(
     cuid: string,
     pytuid: string,
-    data: { notes?: string } = {}
+    data: { notes?: string; decision?: "approve" | "reject" } = {}
   ): Promise<{ success: boolean; data: any }> {
     return axios.patch(`${this.baseUrl}/${cuid}/${pytuid}/review`, data, {
       formId: `review-payment-${pytuid}`,

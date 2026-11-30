@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
+import { useTranslations } from "next-intl";
 import { EventTypes } from "@services/events";
 import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
@@ -14,6 +15,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, use } from "react";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
+import { getCurrencyInfo, dollarsToCents } from "@utils/currencyMapper";
+import { PaymentProofFormValues } from "@validations/payment.validations";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   isPaymentActionable,
@@ -37,6 +40,8 @@ export function useTenantPaymentDetailLogic({
   const { user } = useAuth();
   const { openNotification } = useNotification();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showProofForm, setShowProofForm] = useState(false);
+  const tProof = useTranslations("tenantPortal.payments.proof");
 
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
@@ -167,6 +172,48 @@ export function useTenantPaymentDetailLogic({
     if (url) openExternal(url);
   };
 
+  // Proof of an offline payment: the receipt + details go to the landlord's review queue
+  const { mutate: submitProof, isPending: isSubmittingProof } = useMutation({
+    mutationFn: ({
+      values,
+      receipt,
+    }: {
+      values: PaymentProofFormValues;
+      receipt: File;
+    }) => {
+      const formData = new FormData();
+      formData.append("receipt.file", receipt);
+      formData.append("amount", dollarsToCents(values.amount).toString());
+      formData.append("paidAt", new Date(values.paidAt).toISOString());
+      formData.append("bankName", values.bankName.trim());
+      formData.append("senderName", values.senderName.trim());
+      formData.append("reference", values.reference.trim());
+      return paymentService.submitPaymentProof(cuid, pytuid, formData);
+    },
+    onSuccess: () => {
+      setShowProofForm(false);
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+      });
+      openNotification("success", tProof("sentTitle"), tProof("sentMessage"));
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        tProof("failedTitle"),
+        error?.response?.data?.message ||
+          error?.message ||
+          tProof("failedMessage")
+      );
+    },
+  });
+
+  const handleSubmitProof = (values: PaymentProofFormValues, receipt: File) =>
+    submitProof({ values, receipt });
+
+  const handleProofFileError = (message: string) =>
+    openNotification("error", tProof("failedTitle"), message);
+
   const handlePay = () => setShowConfirm(true);
 
   const handleConfirmPay = () => {
@@ -180,9 +227,31 @@ export function useTenantPaymentDetailLogic({
 
   const totalAmount = payment?.baseAmount ?? 0;
 
+  const isOpenCharge =
+    !!payment &&
+    [
+      PaymentRecordStatus.PENDING,
+      PaymentRecordStatus.OVERDUE,
+      PaymentRecordStatus.FAILED,
+    ].includes(payment.status);
+  // Proof waits in the landlord's review queue; the charge stays owed until it's approved
+  const isAwaitingConfirmation =
+    isOpenCharge && !!payment?.managerReviewRequired && !!payment?.tenantProof;
+  // The landlord's reason when they didn't accept the last proof
+  const proofRejectionReason =
+    isOpenCharge && !payment?.managerReviewRequired && payment?.tenantProof
+      ? payment?.managerReview?.notes
+      : undefined;
+  const isOfflineLease =
+    !!payment?.leaseInfo?.acceptedPaymentMethod &&
+    payment.leaseInfo.acceptedPaymentMethod !== "auto-debit";
+  const canSendProof =
+    isOpenCharge && isOfflineLease && !isAwaitingConfirmation;
+
   const canPay =
     !!payment &&
     onlinePaymentsEnabled &&
+    !isAwaitingConfirmation &&
     isPaymentActionable(payment as any, 5) &&
     payment.paymentType !== "late_fee";
 
@@ -225,5 +294,17 @@ export function useTenantPaymentDetailLogic({
     handleConfirmPay,
     handlePayWithCard: handlePayWithCardForThis,
     ExternalLinkModal,
+    canSendProof,
+    isAwaitingConfirmation,
+    proofRejectionReason,
+    paymentInstructions: isOfflineLease
+      ? payment?.leaseInfo?.paymentInstructions
+      : undefined,
+    showProofForm,
+    setShowProofForm,
+    isSubmittingProof,
+    handleSubmitProof,
+    handleProofFileError,
+    currencySymbol: getCurrencyInfo(payment?.currency ?? "USD").symbol,
   };
 }

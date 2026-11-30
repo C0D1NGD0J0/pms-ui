@@ -1346,7 +1346,23 @@
       "vendorReversalDescription": "Le remboursement du locataire annulera le versement au fournisseur sur Stripe. Confirmez pour continuer.",
       "vendorReversalConfirm": "Annuler le versement au fournisseur et rembourser",
       "vendorReversalBack": "Retour",
-      "refundFailedTitle": "La dernière tentative de remboursement a échoué"
+      "refundFailedTitle": "La dernière tentative de remboursement a échoué",
+      "proof": {
+        "title": "Preuve de paiement du locataire",
+        "reviewNeeded": "Le locataire indique avoir payé ce montant en dehors de l'application et a envoyé une preuve. Vérifiez-la dans vos relevés bancaires, puis approuvez-la ou refusez-la.",
+        "reviewProof": "Examiner la preuve",
+        "reviewHint": "Approuver enregistre ce montant comme payé avec le reçu du locataire. Refuser le laisse dû et informe le locataire de votre raison.",
+        "notesLabel": "Notes (obligatoires pour refuser — le locataire les voit)",
+        "approve": "Approuver le paiement",
+        "reject": "Refuser la preuve",
+        "rejectedTitle": "Preuve refusée",
+        "rejectedMessage": "Le locataire a été informé de la raison. Le montant reste dû.",
+        "paidAt": "Date du paiement",
+        "bankName": "Banque (d'envoi)",
+        "senderName": "Nom de l'expéditeur",
+        "reference": "Référence",
+        "submittedAt": "Envoyée le"
+      }
     },
     "financialReports": {
       "title": "Rapports financiers",
@@ -1471,7 +1487,34 @@
       "payNow": "Payer maintenant",
       "retryPayment": "Réessayer le paiement",
       "maxRetries": "Nombre maximum de tentatives atteint — contactez votre gestionnaire",
-      "paymentsDisabled": "Les paiements en ligne ont été désactivés par votre gestionnaire"
+      "paymentsDisabled": "Les paiements en ligne ont été désactivés par votre gestionnaire",
+      "proof": {
+        "title": "Envoyer une preuve de paiement",
+        "description": "Vous avez payé en dehors de l'application? Téléversez votre reçu et les détails du paiement. Votre gestionnaire immobilier les vérifie et confirme le paiement.",
+        "sendProof": "Envoyer une preuve de paiement",
+        "howToPay": "Comment payer",
+        "awaitingTitle": "Preuve envoyée — en attente de confirmation",
+        "awaitingMessage": "Votre gestionnaire immobilier vérifie votre preuve de paiement. Ce montant sera indiqué comme payé une fois confirmé.",
+        "rejectedTitle": "Preuve de paiement refusée",
+        "rejectedMessage": "Votre gestionnaire immobilier n'a pas accepté votre dernière preuve : {reason}. Veuillez la vérifier et l'envoyer de nouveau.",
+        "receiptRequired": "Veuillez joindre votre reçu.",
+        "receiptHint": "JPG, PNG, WEBP ou PDF, jusqu'à {size} Mo",
+        "amountHint": "Le montant total de ce paiement",
+        "fields": {
+          "receipt": "Reçu",
+          "amount": "Montant payé",
+          "paidAt": "Date du paiement",
+          "bankName": "Banque (d'envoi)",
+          "senderName": "Nom de l'expéditeur",
+          "reference": "Référence du virement / numéro du chèque"
+        },
+        "cancel": "Annuler",
+        "submit": "Envoyer la preuve",
+        "sentTitle": "Preuve envoyée",
+        "sentMessage": "Votre gestionnaire immobilier la vérifiera et confirmera votre paiement.",
+        "failedTitle": "Impossible d'envoyer la preuve",
+        "failedMessage": "Veuillez réessayer."
+      }
     },
     "serviceRequests": {
       "title": "Demandes de service",

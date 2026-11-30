@@ -108,3 +108,23 @@ export const defaultRecordManualPaymentValues: RecordManualPaymentFormValues = {
   year: "",
   description: "",
 };
+
+// ── Tenant proof of an offline payment ───────────────────────────────────────
+// Mirrors the API: every field is required, and the amount is the full charge.
+
+export const paymentProofSchema = z.object({
+  amount: z
+    .number({ error: "Amount must be a number" })
+    .min(0.01, "Amount must be greater than 0"),
+  paidAt: z
+    .string()
+    .min(1, "Payment date is required")
+    .refine((value) => !isFuturePaymentDate(value), {
+      message: "Payment date cannot be in the future",
+    }),
+  bankName: z.string().trim().min(1, "Bank name is required").max(100),
+  senderName: z.string().trim().min(1, "Sender name is required").max(100),
+  reference: z.string().trim().min(1, "Reference is required").max(100),
+});
+
+export type PaymentProofFormValues = z.infer<typeof paymentProofSchema>;

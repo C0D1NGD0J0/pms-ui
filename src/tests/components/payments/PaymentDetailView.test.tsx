@@ -316,3 +316,86 @@ describe("PaymentDetailView — Vendor payout status", () => {
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 });
+
+describe("PaymentDetailView — tenant proof of payment", () => {
+  const proofPayment: PaymentRecord = {
+    ...basePayment,
+    managerReviewRequired: true,
+    receipt: {
+      url: "https://signed.example/r.pdf",
+      filename: "receipt.pdf",
+    } as any,
+    tenantProof: {
+      paidAt: "2026-04-27",
+      bankName: "RBC",
+      senderName: "Jane Doe",
+      reference: "TRF-88213",
+      submittedAt: "2026-04-28T10:00:00.000Z",
+    },
+  };
+  const proofProps = {
+    ...defaultProps,
+    payment: proofPayment,
+    canReview: true,
+    isTenantProofReview: true,
+  };
+
+  it("shows the tenant's payment details and a proof review prompt", () => {
+    render(<PaymentDetailView {...proofProps} />);
+
+    expect(screen.getByText("Tenant's proof of payment")).toBeInTheDocument();
+    expect(screen.getByText("RBC")).toBeInTheDocument();
+    expect(screen.getByText("TRF-88213")).toBeInTheDocument();
+    expect(
+      screen.getByText(/sent proof\. Check it against your bank records/)
+    ).toBeInTheDocument();
+    expect(screen.getByText("Review proof")).toBeInTheDocument();
+  });
+
+  it("offers approve and reject, with reject needing a reason", () => {
+    const handleReviewPayment = jest.fn();
+    const { rerender } = render(
+      <PaymentDetailView
+        {...proofProps}
+        showReviewForm
+        handleReviewPayment={handleReviewPayment}
+      />
+    );
+
+    fireEvent.click(screen.getByText("Approve payment"));
+    expect(handleReviewPayment).toHaveBeenCalledWith("approve");
+    expect(screen.getByText("Reject proof").closest("button")).toBeDisabled();
+
+    rerender(
+      <PaymentDetailView
+        {...proofProps}
+        showReviewForm
+        reviewNotes="Not on our statement"
+        handleReviewPayment={handleReviewPayment}
+      />
+    );
+    fireEvent.click(screen.getByText("Reject proof"));
+    expect(handleReviewPayment).toHaveBeenCalledWith("reject");
+  });
+
+  it("keeps the staff-entry review unchanged (confirm only, no reject)", () => {
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={{
+          ...basePayment,
+          status: PaymentRecordStatus.PAID,
+          managerReviewRequired: true,
+        }}
+        canReview
+        showReviewForm
+      />
+    );
+
+    expect(screen.getByText("Confirm Payment")).toBeInTheDocument();
+    expect(screen.queryByText("Reject proof")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Tenant's proof of payment")
+    ).not.toBeInTheDocument();
+  });
+});

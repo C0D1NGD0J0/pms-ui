@@ -27,18 +27,11 @@ npx tsc --noEmit || {
   exit 1
 }
 
-# Unit tests
-echo "🧪 Running tests..."
-npm test -- --ci || {
+# Unit tests — only those affected by changes since main, to keep pushes fast.
+# The full suite and the production build run in CI on every pull request.
+echo "🧪 Running affected tests..."
+npx jest --ci --changedSince=origin/main --passWithNoTests || {
   echo "❌ Tests failed. Please fix the failing tests before pushing."
-  exit 1
-}
-
-# Build (clean .next first to avoid stale turbopack cache conflicts)
-echo "🔨 Building project..."
-rm -rf .next
-npm run build || {
-  echo "❌ Build failed. Please fix the build errors before pushing."
   exit 1
 }
 

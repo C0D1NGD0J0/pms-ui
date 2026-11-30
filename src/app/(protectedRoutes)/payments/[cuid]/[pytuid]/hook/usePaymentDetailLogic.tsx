@@ -273,9 +273,17 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     }
   };
 
-  const handleReviewPayment = async () => {
+  // A tenant's proof of an offline payment waits on an open charge; a staff entry is already paid
+  const isTenantProofReview =
+    !!payment?.managerReviewRequired &&
+    !!payment?.tenantProof &&
+    payment.status !== PaymentRecordStatus.PAID;
+
+  const handleReviewPayment = async (
+    decision: "approve" | "reject" = "approve"
+  ) => {
     try {
-      await reviewPayment({ notes: reviewNotes.trim() || undefined });
+      await reviewPayment({ notes: reviewNotes.trim() || undefined, decision });
       setShowReviewForm(false);
       setReviewNotes("");
     } catch {
@@ -343,5 +351,6 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     reviewNotes,
     setReviewNotes,
     handleReviewPayment,
+    isTenantProofReview,
   };
 }

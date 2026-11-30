@@ -309,6 +309,41 @@ describe("Payment Service", () => {
     });
   });
 
+  describe("submitPaymentProof", () => {
+    it("posts the receipt and details as multipart to the proof route", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+      const formData = new FormData();
+
+      await paymentService.submitPaymentProof("test-cuid", "PYT1", formData);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/PYT1/proof",
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          formId: "payment-proof-PYT1",
+        }
+      );
+    });
+  });
+
+  describe("reviewPayment", () => {
+    it("sends the approve / reject decision with the notes", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.reviewPayment("test-cuid", "PYT1", {
+        decision: "reject",
+        notes: "Not on our statement",
+      });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/PYT1/review",
+        { decision: "reject", notes: "Not on our statement" },
+        { formId: "review-payment-PYT1" }
+      );
+    });
+  });
+
   describe("recordManualPayment", () => {
     it("should record manual payment successfully", async () => {
       // Service returns `result` directly, passes hardcoded multipart/form-data header.
