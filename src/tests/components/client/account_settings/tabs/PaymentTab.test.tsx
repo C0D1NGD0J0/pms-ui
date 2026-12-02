@@ -52,25 +52,22 @@ let mockPayoutAccount: {
   account: null,
   isLoading: false,
 };
-jest.mock(
-  "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount",
-  () => ({
-    usePayoutAccount: () => mockPayoutAccount,
-    usePayoutBanks: () => ({
-      bankOptions: [{ value: "058", label: "Guaranty Trust Bank" }],
-      isLoading: false,
-    }),
-    useResolvedAccountName: () => ({
-      accountName: null,
-      isChecking: false,
-      errorMessage: null,
-    }),
-    useSavePayoutBankAccount: () => ({
-      saveBankAccount: jest.fn(),
-      isSaving: false,
-    }),
-  })
-);
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => mockPayoutAccount,
+  usePayoutBanks: () => ({
+    bankOptions: [{ value: "058", label: "Guaranty Trust Bank" }],
+    isLoading: false,
+  }),
+  useResolvedAccountName: () => ({
+    accountName: null,
+    isChecking: false,
+    errorMessage: null,
+  }),
+  useSavePayoutBankAccount: () => ({
+    saveBankAccount: jest.fn(),
+    isSaving: false,
+  }),
+}));
 
 const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<
   typeof useCurrentUser

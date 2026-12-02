@@ -1,7 +1,7 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { PayoutBankAccountSection } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/PayoutBankAccountSection";
+import { PayoutBankAccountSection } from "@components/PayoutBankAccountSection";
 
 const mockSaveBankAccount = jest.fn();
 let mockResolved: {
@@ -10,23 +10,20 @@ let mockResolved: {
   errorMessage: string | null;
 } = { accountName: null, isChecking: false, errorMessage: null };
 
-jest.mock(
-  "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount",
-  () => ({
-    usePayoutBanks: () => ({
-      bankOptions: [
-        { value: "058", label: "Guaranty Trust Bank" },
-        { value: "035A", label: "ALAT by WEMA" },
-      ],
-      isLoading: false,
-    }),
-    useResolvedAccountName: () => mockResolved,
-    useSavePayoutBankAccount: () => ({
-      saveBankAccount: mockSaveBankAccount,
-      isSaving: false,
-    }),
-  })
-);
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutBanks: () => ({
+    bankOptions: [
+      { value: "058", label: "Guaranty Trust Bank" },
+      { value: "035A", label: "ALAT by WEMA" },
+    ],
+    isLoading: false,
+  }),
+  useResolvedAccountName: () => mockResolved,
+  useSavePayoutBankAccount: () => ({
+    saveBankAccount: mockSaveBankAccount,
+    isSaving: false,
+  }),
+}));
 
 const savedAccount = {
   provider: "paystack" as const,

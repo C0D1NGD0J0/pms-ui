@@ -17,16 +17,13 @@ jest.mock("@store/auth.store", () => ({
   useAuth: () => ({ user: { paymentProcessor: mockPaymentProcessor } }),
 }));
 
-jest.mock(
-  "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount",
-  () => ({
-    usePayoutAccount: () => ({
-      provider: "paystack",
-      isLoading: false,
-      account: { bank: { accountNumberLast4: "6789" } },
-    }),
-  })
-);
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => ({
+    provider: "paystack",
+    isLoading: false,
+    account: { bank: { accountNumberLast4: "6789" } },
+  }),
+}));
 
 import { fireEvent } from "@testing-library/react";
 import { PayoutsTab } from "@app/(protectedRoutes)/payments/[cuid]/components/PayoutsTab";

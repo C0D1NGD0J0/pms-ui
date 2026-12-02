@@ -2,7 +2,10 @@ import React from "react";
 import { paymentService } from "@services/payment";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useResolvedAccountName } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount";
+import {
+  PAYOUT_ACCOUNT_QUERY_KEYS,
+  useResolvedAccountName,
+} from "@hooks/usePayoutBankAccount";
 
 jest.mock("@services/payment", () => ({
   paymentService: { resolvePayoutBankAccount: jest.fn() },
@@ -94,5 +97,16 @@ describe("useResolvedAccountName", () => {
 
     await waitFor(() => expect(result.current.errorMessage).toBeTruthy());
     expect(result.current.accountName).toBeNull();
+  });
+});
+
+describe("PAYOUT_ACCOUNT_QUERY_KEYS", () => {
+  it("keeps a vendor's bank lookups apart from the landlord's", () => {
+    expect(PAYOUT_ACCOUNT_QUERY_KEYS.banks("C1", "V1")).not.toEqual(
+      PAYOUT_ACCOUNT_QUERY_KEYS.banks("C1")
+    );
+    expect(
+      PAYOUT_ACCOUNT_QUERY_KEYS.resolve("C1", "058", "0123456789", "V1")
+    ).not.toEqual(PAYOUT_ACCOUNT_QUERY_KEYS.resolve("C1", "058", "0123456789"));
   });
 });

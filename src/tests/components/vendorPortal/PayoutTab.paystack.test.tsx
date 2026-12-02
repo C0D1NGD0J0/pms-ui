@@ -10,19 +10,15 @@ let mockBankPayout: {
 } = { provider: "paystack", account: null, isLoading: false };
 const mockSection = jest.fn();
 
-jest.mock(
-  "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount",
-  () => ({ usePayoutAccount: () => mockBankPayout })
-);
-jest.mock(
-  "@app/(protectedRoutes)/client/[cuid]/account_settings/components/PayoutBankAccountSection",
-  () => ({
-    PayoutBankAccountSection: (props: Record<string, unknown>) => {
-      mockSection(props);
-      return <div>Bank account form</div>;
-    },
-  })
-);
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => mockBankPayout,
+}));
+jest.mock("@components/PayoutBankAccountSection", () => ({
+  PayoutBankAccountSection: (props: Record<string, unknown>) => {
+    mockSection(props);
+    return <div>Bank account form</div>;
+  },
+}));
 jest.mock(
   "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/dashboard/hooks/useVendorPayoutActions",
   () => ({

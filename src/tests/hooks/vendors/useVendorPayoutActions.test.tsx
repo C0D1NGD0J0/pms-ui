@@ -1,6 +1,7 @@
 import React from "react";
 import { vendorService } from "@services/vendors";
 import { renderHook, waitFor, act } from "@testing-library/react";
+import { PAYOUT_ACCOUNT_QUERY_KEYS } from "@hooks/usePayoutBankAccount";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useVendorPayoutActions } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/dashboard/hooks/useVendorPayoutActions";
 
@@ -23,10 +24,11 @@ jest.mock("@hooks/useExternalLink", () => ({
 
 const mockedVendorService = vendorService as jest.Mocked<typeof vendorService>;
 
-const renderActions = () => {
-  const queryClient = new QueryClient({
+const renderActions = (
+  queryClient = new QueryClient({
     defaultOptions: { mutations: { retry: false } },
-  });
+  })
+) => {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -75,5 +77,23 @@ describe("useVendorPayoutActions — setting up payouts", () => {
       )
     );
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("uses the cached payout setup instead of fetching it again", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false } },
+    });
+    queryClient.setQueryData(PAYOUT_ACCOUNT_QUERY_KEYS.account("C1", "V1"), {
+      success: true,
+      data: { provider: "paystack", account: null },
+    });
+    const { result } = renderActions(queryClient);
+
+    act(() => result.current.initiateOnboarding());
+
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith("/vendors/C1/U1/account?tab=payout")
+    );
+    expect(mockedVendorService.getPayoutAccount).not.toHaveBeenCalled();
   });
 });
