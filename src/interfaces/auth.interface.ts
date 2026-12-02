@@ -82,7 +82,8 @@ export interface ICurrentUser {
     needsOnboarding: boolean;
     accountId?: string;
     accountType?: string;
-    onboardedAt?: string;
+    /** null until onboarding completes, as in IPayoutAccountDetails */
+    onboardedAt?: string | null;
   };
   employeeInfo?: {
     department?:

@@ -18,12 +18,11 @@ import {
   PayoutBankAccountFormValues,
   payoutBankAccountSchema,
 } from "@validations/payment.validations";
-
 import {
   useSavePayoutBankAccount,
   useResolvedAccountName,
   usePayoutBanks,
-} from "../hooks/usePayoutBankAccount";
+} from "@hooks/usePayoutBankAccount";
 
 interface PayoutBankAccountSectionProps {
   cuid: string;

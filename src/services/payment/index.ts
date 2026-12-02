@@ -306,7 +306,6 @@ class PaymentService {
     return axios.get(`${this.baseUrl}/${cuid}/payout-account/schedule`);
   }
 
-  // Payouts are weekly (free) or instant (paid) — only the weekday is configurable
   /** Which payout setup the account uses (stripe | paystack) and what is set up. */
   async getPayoutAccount(
     cuid: string
@@ -350,6 +349,7 @@ class PaymentService {
     });
   }
 
+  // Payouts are weekly (free) or instant (paid) — only the weekday is configurable
   async updatePayoutSchedule(
     cuid: string,
     data: { interval: "weekly"; weeklyAnchor: Weekday }

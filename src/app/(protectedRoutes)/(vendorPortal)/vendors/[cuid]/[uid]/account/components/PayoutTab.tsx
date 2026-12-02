@@ -7,14 +7,14 @@ import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { ListItem } from "@components/ListItem/ListItem";
+import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
+import { PayoutBankAccountSection } from "@components/PayoutBankAccountSection";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
-import { usePayoutAccount } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount";
-import { PayoutBankAccountSection } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/PayoutBankAccountSection";
 
 import { PayoutSetupModal } from "../../dashboard/components/PayoutSetupModal";
 import { useVendorPayoutActions } from "../../dashboard/hooks/useVendorPayoutActions";

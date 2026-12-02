@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { vendorService } from "@services/vendors";
-import { useMutation } from "@tanstack/react-query";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { payoutAccountQueryOptions } from "@hooks/usePayoutBankAccount";
 
 interface UseVendorPayoutActionsProps {
   cuid: string;
@@ -20,12 +21,16 @@ export function useVendorPayoutActions({
   const { openNotification } = useNotification();
   const { openExternal, ExternalLinkModal } = useExternalLink();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const bankFormPath = `/vendors/${cuid}/${uid}/account?tab=payout`;
 
   const initiateOnboardingMutation = useMutation({
     mutationFn: async () => {
-      // Nigerian clients pay vendors by bank transfer: the vendor adds a bank account instead
-      const setup = await vendorService.getPayoutAccount(cuid, vuid);
+      // Nigerian clients pay vendors by bank transfer: the vendor adds a bank account instead.
+      // Reads through the cache, so pages that already know the provider don't refetch it.
+      const setup = await queryClient.fetchQuery(
+        payoutAccountQueryOptions(cuid, vuid)
+      );
       if (setup?.data?.provider === "paystack") {
         return { bankForm: true as const };
       }

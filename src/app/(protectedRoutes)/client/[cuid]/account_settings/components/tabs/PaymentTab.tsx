@@ -11,17 +11,17 @@ import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
 import { ButtonSpinner } from "@components/ButtonSpinner";
 import { ExpandableCard } from "@components/ExpandableCard";
+import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { CURRENT_USER_QUERY_KEY, CLIENT_QUERY_KEYS } from "@src/utils";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
 import { FormInput, Button, Select, Toggle } from "@components/FormElements";
+import { PayoutBankAccountSection } from "@components/PayoutBankAccountSection";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
-import { usePayoutAccount } from "../../hooks/usePayoutBankAccount";
 import { useGetClientDetails } from "../../hooks/useGetClientDetails";
-import { PayoutBankAccountSection } from "../PayoutBankAccountSection";
 
 interface PaymentTabProps {
   cuid: string;

@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { Button, Select } from "@components/FormElements";
 import { formatCurrency, formatDate } from "@utils/index";
+import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
 import { type Weekday, WEEKDAYS } from "@interfaces/payment.interface";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {
@@ -17,7 +18,6 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
-import { usePayoutAccount } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePayoutBankAccount";
 
 import { PayoutCard } from "./PayoutCard";
 import {

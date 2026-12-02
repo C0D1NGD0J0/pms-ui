@@ -153,15 +153,17 @@ export const usePayment = (cuid: string, pytuid: string) => {
       const isTransferSent = result?.data?.status === "processing";
       openNotification(
         "success",
-        isTransferSent ? "Transfer Sent" : "Vendor Paid",
-        result?.message ?? "The vendor payout has been initiated successfully."
+        isTransferSent
+          ? t("notifications.vendorTransferSentTitle")
+          : t("notifications.vendorPaidTitle"),
+        result?.message ?? t("notifications.vendorPaidMessage")
       );
     },
     onError: (error: any) => {
       openNotification(
         "error",
-        "Vendor Payout Failed",
-        getApiErrorMessage(error, "Failed to pay vendor. Please try again.")
+        t("notifications.vendorPayoutFailedTitle"),
+        getApiErrorMessage(error, t("notifications.vendorPayoutFailedMessage"))
       );
     },
   });

@@ -13,11 +13,20 @@ export const PAYOUT_ACCOUNT_QUERY_KEYS = {
     `/payments/${cuid}/payout-account`,
     vuid ?? null,
   ],
-  banks: (cuid: string) => [`/payments/${cuid}/payout-account/banks`],
-  resolve: (cuid: string, bankCode: string, accountNumber: string) => [
+  banks: (cuid: string, vuid?: string) => [
+    `/payments/${cuid}/payout-account/banks`,
+    vuid ?? null,
+  ],
+  resolve: (
+    cuid: string,
+    bankCode: string,
+    accountNumber: string,
+    vuid?: string
+  ) => [
     `/payments/${cuid}/payout-account/banks/resolve`,
     bankCode,
     accountNumber,
+    vuid ?? null,
   ],
 };
 
@@ -50,13 +59,18 @@ const payoutApi = (cuid: string, vuid?: string) =>
 
 const ACCOUNT_NUMBER_PATTERN = /^\d{10}$/;
 
+/** Shared with queryClient.fetchQuery so one-off provider checks reuse the cached answer. */
+export const payoutAccountQueryOptions = (cuid: string, vuid?: string) => ({
+  queryKey: PAYOUT_ACCOUNT_QUERY_KEYS.account(cuid, vuid),
+  queryFn: () => payoutApi(cuid, vuid).getAccount(),
+  staleTime: 60 * 1000,
+});
+
 /** Which payout setup the account uses (stripe | paystack) and what is set up. */
 export function usePayoutAccount(cuid: string, enabled = true, vuid?: string) {
   const { data, isLoading, error } = useQuery({
-    queryKey: PAYOUT_ACCOUNT_QUERY_KEYS.account(cuid, vuid),
-    queryFn: () => payoutApi(cuid, vuid).getAccount(),
+    ...payoutAccountQueryOptions(cuid, vuid),
     enabled: !!cuid && enabled,
-    staleTime: 60 * 1000,
     throwOnError: false,
   });
 
@@ -71,7 +85,7 @@ export function usePayoutAccount(cuid: string, enabled = true, vuid?: string) {
 /** Nigerian banks for the payout form; the API caches the list for a day. */
 export function usePayoutBanks(cuid: string, enabled: boolean, vuid?: string) {
   const { data, isLoading } = useQuery({
-    queryKey: PAYOUT_ACCOUNT_QUERY_KEYS.banks(cuid),
+    queryKey: PAYOUT_ACCOUNT_QUERY_KEYS.banks(cuid, vuid),
     queryFn: () => payoutApi(cuid, vuid).listBanks(),
     enabled: !!cuid && enabled,
     staleTime: 60 * 60 * 1000,
@@ -107,7 +121,8 @@ export function useResolvedAccountName(
     queryKey: PAYOUT_ACCOUNT_QUERY_KEYS.resolve(
       cuid,
       debouncedBankCode,
-      debouncedAccountNumber
+      debouncedAccountNumber,
+      vuid
     ),
     queryFn: () =>
       payoutApi(cuid, vuid).resolve({
