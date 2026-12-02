@@ -140,7 +140,7 @@ export const usePayment = (cuid: string, pytuid: string) => {
 
   const payVendorMutation = useMutation({
     mutationFn: (mruid: string) => paymentService.payVendor(cuid, mruid),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
@@ -149,10 +149,12 @@ export const usePayment = (cuid: string, pytuid: string) => {
           queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
         }),
       ]);
+      // Bank transfers (Nigerian accounts) show as paid once the bank confirms them
+      const isTransferSent = result?.data?.status === "processing";
       openNotification(
         "success",
-        "Vendor Paid",
-        "The vendor payout has been initiated successfully."
+        isTransferSent ? "Transfer Sent" : "Vendor Paid",
+        result?.message ?? "The vendor payout has been initiated successfully."
       );
     },
     onError: (error: any) => {
