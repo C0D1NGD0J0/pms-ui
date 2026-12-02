@@ -498,7 +498,7 @@
       "noActivePlan": "No active plan",
       "payoutsEnabled": "Payouts enabled",
       "payoutsNotEnabled": "Payouts not yet enabled",
-      "stripeNotConfigured": "Stripe Connect not configured",
+      "payoutNotConfigured": "Payout account not set up",
       "pendingSetup": "Pending setup",
       "notConnected": "Not connected",
       "actionRequired": "Action required",
@@ -1455,7 +1455,9 @@
         "no_instant_balance": "no balance is ready for instant payout, or no debit card is linked to your payout account",
         "pricing_unavailable": "temporarily unavailable"
       },
-      "instantCappedNote": "Instant payouts are limited to 9,999 per payout. The rest of your balance goes out with your weekly payout."
+      "instantCappedNote": "Instant payouts are limited to 9,999 per payout. The rest of your balance goes out with your weekly payout.",
+      "bankPayoutTitle": "Rent goes straight to your bank",
+      "bankPayoutDesc": "Rent settles directly into your bank account ending {last4}. Balance and payout history aren't shown here."
     },
     "reports": "Reports",
     "search": "Search tenant...",
@@ -1678,6 +1680,38 @@
       "chargeAlreadySettled": "This charge has already been paid or refunded and cannot be paid again.",
       "futurePaymentDate": "Payment date cannot be in the future",
       "generic": "Failed to record payment. Please try again."
+    },
+    "payoutAccount": {
+      "sectionTitle": "PAYOUT BANK ACCOUNT",
+      "title": "Bank account for rent payouts",
+      "description": "Rent from your tenants is paid straight into this bank account.",
+      "bank": "Bank",
+      "bankPlaceholder": "Choose your bank",
+      "searchBanks": "Search banks...",
+      "accountNumber": "Account number",
+      "accountNumberHint": "Your 10-digit account number",
+      "accountName": "Account name",
+      "checking": "Checking account...",
+      "confirmName": "Make sure this is your account before saving.",
+      "save": "Save bank account",
+      "saveChange": "Save new bank account",
+      "change": "Change bank account",
+      "cancel": "Cancel",
+      "managersNotified": "Your account managers will be notified of this change.",
+      "addedOn": "Added on",
+      "status": "Status",
+      "active": "Active",
+      "pending": "Pending",
+      "added": "Bank account added",
+      "changed": "Bank account changed",
+      "savedMessage": "Rent payouts will go to this account.",
+      "saveFailed": "Couldn't save bank account",
+      "saveFailedDesc": "Please check the details and try again.",
+      "verifyFailed": "We couldn't verify this bank account.",
+      "vendorPayoutsSoon": "Paying vendors by bank transfer from the app is coming soon. For now, pay vendors outside the app.",
+      "vendorTitle": "Bank account for your payouts",
+      "vendorDescription": "Payments for completed jobs are sent to this bank account.",
+      "vendorChangeHint": "Future payouts will go to the new account."
     }
   },
   "tenantPortal": {

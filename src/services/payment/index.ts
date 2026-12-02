@@ -1,9 +1,12 @@
 import axios from "@configs/axios";
 import { getPaymentProcessorUrls } from "@utils/helpers";
 import {
+  IPayoutBankAccountInput,
   RefundPaymentRequest,
   PaymentListResponse,
+  IPayoutAccountInfo,
   InstantPayoutQuote,
+  IPayoutBank,
   Weekday,
 } from "@interfaces/payment.interface";
 
@@ -304,6 +307,49 @@ class PaymentService {
   }
 
   // Payouts are weekly (free) or instant (paid) — only the weekday is configurable
+  /** Which payout setup the account uses (stripe | paystack) and what is set up. */
+  async getPayoutAccount(
+    cuid: string
+  ): Promise<{ success: boolean; data: IPayoutAccountInfo }> {
+    return axios.get(`${this.baseUrl}/${cuid}/payout-account`);
+  }
+
+  async listPayoutBanks(
+    cuid: string
+  ): Promise<{ success: boolean; data: IPayoutBank[] }> {
+    return axios.get(`${this.baseUrl}/${cuid}/payout-account/banks`);
+  }
+
+  /** The account holder's name, shown for the landlord to confirm. */
+  async resolvePayoutBankAccount(
+    cuid: string,
+    data: IPayoutBankAccountInput
+  ): Promise<{ success: boolean; data: { accountName: string } }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/payout-account/banks/resolve`,
+      data
+    );
+  }
+
+  async addPayoutBankAccount(
+    cuid: string,
+    data: IPayoutBankAccountInput
+  ): Promise<{ success: boolean; data: unknown; message?: string }> {
+    return axios.post(`${this.baseUrl}/${cuid}/payout-account/bank`, data, {
+      formId: "add-payout-bank-account",
+    });
+  }
+
+  /** Managers are alerted on every change, since this decides where rent goes. */
+  async changePayoutBankAccount(
+    cuid: string,
+    data: IPayoutBankAccountInput
+  ): Promise<{ success: boolean; data: unknown; message?: string }> {
+    return axios.patch(`${this.baseUrl}/${cuid}/payout-account/bank`, data, {
+      formId: "change-payout-bank-account",
+    });
+  }
+
   async updatePayoutSchedule(
     cuid: string,
     data: { interval: "weekly"; weeklyAnchor: Weekday }
@@ -363,11 +409,16 @@ class PaymentService {
     );
   }
 
+  /** status "processing": a bank transfer (Nigerian accounts) awaiting the bank's confirmation */
   async payVendor(
     cuid: string,
     mruid: string
-  ): Promise<{ success: boolean; data: any }> {
-    return axios.post<{ success: boolean; data: any }>(
+  ): Promise<{
+    success: boolean;
+    data: { status: "paid" | "processing" } | null;
+    message?: string;
+  }> {
+    return axios.post(
       `${this.baseUrl}/${cuid}/vendor-payout/${mruid}`,
       {},
       { formId: `pay-vendor-${mruid}` }

@@ -494,7 +494,7 @@
       "noActivePlan": "Aucun plan actif",
       "payoutsEnabled": "Versements activés",
       "payoutsNotEnabled": "Versements pas encore activés",
-      "stripeNotConfigured": "Stripe Connect non configuré",
+      "payoutNotConfigured": "Compte de versement non configuré",
       "pendingSetup": "Configuration en attente",
       "notConnected": "Non connecté",
       "actionRequired": "Action requise",
@@ -1228,7 +1228,9 @@
         "no_instant_balance": "aucun solde n'est prêt pour un versement instantané, ou aucune carte de débit n'est liée à votre compte de versement",
         "pricing_unavailable": "temporairement indisponible"
       },
-      "instantCappedNote": "Les versements instantanés sont limités à 9 999 par versement. Le reste de votre solde sera envoyé avec votre versement hebdomadaire."
+      "instantCappedNote": "Les versements instantanés sont limités à 9 999 par versement. Le reste de votre solde sera envoyé avec votre versement hebdomadaire.",
+      "bankPayoutTitle": "Les loyers vont directement à votre banque",
+      "bankPayoutDesc": "Les loyers sont versés directement dans votre compte bancaire se terminant par {last4}. Le solde et l'historique des versements ne sont pas affichés ici."
     },
     "reports": "Rapports",
     "search": "Rechercher un locataire...",
@@ -1436,6 +1438,38 @@
       "chargeAlreadySettled": "Ces frais ont déjà été payés ou remboursés et ne peuvent pas être payés de nouveau.",
       "futurePaymentDate": "La date du paiement ne peut pas être dans le futur",
       "generic": "Échec de l'enregistrement du paiement. Veuillez réessayer."
+    },
+    "payoutAccount": {
+      "sectionTitle": "COMPTE BANCAIRE DE VERSEMENT",
+      "title": "Compte bancaire pour les versements de loyer",
+      "description": "Les loyers de vos locataires sont versés directement dans ce compte bancaire.",
+      "bank": "Banque",
+      "bankPlaceholder": "Choisissez votre banque",
+      "searchBanks": "Rechercher une banque...",
+      "accountNumber": "Numéro de compte",
+      "accountNumberHint": "Votre numéro de compte à 10 chiffres",
+      "accountName": "Nom du titulaire",
+      "checking": "Vérification du compte...",
+      "confirmName": "Assurez-vous qu'il s'agit bien de votre compte avant d'enregistrer.",
+      "save": "Enregistrer le compte bancaire",
+      "saveChange": "Enregistrer le nouveau compte bancaire",
+      "change": "Changer de compte bancaire",
+      "cancel": "Annuler",
+      "managersNotified": "Les gestionnaires de votre compte seront avisés de ce changement.",
+      "addedOn": "Ajouté le",
+      "status": "Statut",
+      "active": "Actif",
+      "pending": "En attente",
+      "added": "Compte bancaire ajouté",
+      "changed": "Compte bancaire modifié",
+      "savedMessage": "Les versements de loyer iront dans ce compte.",
+      "saveFailed": "Impossible d'enregistrer le compte bancaire",
+      "saveFailedDesc": "Vérifiez les renseignements et réessayez.",
+      "verifyFailed": "Nous n'avons pas pu vérifier ce compte bancaire.",
+      "vendorPayoutsSoon": "Le paiement des fournisseurs par virement depuis l'application arrive bientôt. Pour l'instant, payez-les en dehors de l'application.",
+      "vendorTitle": "Compte bancaire pour vos versements",
+      "vendorDescription": "Les paiements des travaux terminés sont envoyés à ce compte bancaire.",
+      "vendorChangeHint": "Les prochains versements iront dans le nouveau compte."
     }
   },
   "tenantPortal": {

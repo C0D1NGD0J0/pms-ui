@@ -467,3 +467,38 @@ export interface InstantPayoutQuote {
   net: number;
   currency?: string;
 }
+
+// ── Payout account (payment settings) ────────────────────────────────────────
+
+/** "stripe": Stripe Connect. "paystack": Nigerian accounts, paid out to a bank account. */
+export type PayoutProvider = "stripe" | "paystack";
+
+/** Only the last 4 characters of identifiers come from the API. */
+export interface IPayoutAccountDetails {
+  provider: PayoutProvider;
+  accountIdLast4: string;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  onboardedAt: string | null;
+  bank: {
+    bankName: string;
+    accountName: string;
+    accountNumberLast4: string;
+  } | null;
+}
+
+/** Which payout setup the account uses, and what is set up (null until then). */
+export interface IPayoutAccountInfo {
+  provider: PayoutProvider;
+  account: IPayoutAccountDetails | null;
+}
+
+export interface IPayoutBank {
+  name: string;
+  code: string;
+}
+
+export interface IPayoutBankAccountInput {
+  bankCode: string;
+  accountNumber: string;
+}

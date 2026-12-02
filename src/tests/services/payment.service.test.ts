@@ -721,4 +721,60 @@ describe("Payment Service", () => {
       expect(result).toBe(pdf);
     });
   });
+
+  describe("payout bank account (Nigerian accounts)", () => {
+    const body = { bankCode: "058", accountNumber: "0123456789" };
+
+    it("reads which payout setup the account uses", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { provider: "paystack", account: null },
+      });
+
+      const result = await paymentService.getPayoutAccount("test-cuid");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account"
+      );
+      expect(result.data.provider).toBe("paystack");
+    });
+
+    it("lists banks and checks an account", async () => {
+      mockedAxios.get.mockResolvedValue({ success: true, data: [] });
+      mockedAxios.post.mockResolvedValue({
+        success: true,
+        data: { accountName: "ADEBAYO TOLU" },
+      });
+
+      await paymentService.listPayoutBanks("test-cuid");
+      await paymentService.resolvePayoutBankAccount("test-cuid", body);
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/banks"
+      );
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/banks/resolve",
+        body
+      );
+    });
+
+    it("adds with POST and changes with PATCH, each guarded against double submits", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.addPayoutBankAccount("test-cuid", body);
+      await paymentService.changePayoutBankAccount("test-cuid", body);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/bank",
+        body,
+        { formId: "add-payout-bank-account" }
+      );
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/bank",
+        body,
+        { formId: "change-payout-bank-account" }
+      );
+    });
+  });
 });

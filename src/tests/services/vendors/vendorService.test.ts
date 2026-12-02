@@ -545,4 +545,40 @@ describe("VendorService", () => {
       );
     });
   });
+
+  describe("payout bank account (Nigerian clients)", () => {
+    const body = { bankCode: "058", accountNumber: "0123456789" };
+    const base = `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account`;
+
+    it("reads the payout setup, lists banks and checks an account", async () => {
+      mockedAxios.get.mockResolvedValue({ success: true, data: {} } as any);
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} } as any);
+
+      await vendorService.getPayoutAccount(mockCuid, mockVuid);
+      await vendorService.listPayoutBanks(mockCuid, mockVuid);
+      await vendorService.resolvePayoutBankAccount(mockCuid, mockVuid, body);
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(base);
+      expect(mockedAxios.get).toHaveBeenCalledWith(`${base}/banks`);
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${base}/banks/resolve`,
+        body
+      );
+    });
+
+    it("adds with POST and changes with PATCH, guarded against double submits", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} } as any);
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} } as any);
+
+      await vendorService.addPayoutBankAccount(mockCuid, mockVuid, body);
+      await vendorService.changePayoutBankAccount(mockCuid, mockVuid, body);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(`${base}/bank`, body, {
+        formId: `add-vendor-payout-bank-${mockVuid}`,
+      });
+      expect(mockedAxios.patch).toHaveBeenCalledWith(`${base}/bank`, body, {
+        formId: `change-vendor-payout-bank-${mockVuid}`,
+      });
+    });
+  });
 });
