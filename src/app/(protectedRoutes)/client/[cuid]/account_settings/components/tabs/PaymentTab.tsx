@@ -2,14 +2,15 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { clientService } from "@services/client";
 import { formatDate } from "@utils/dateFormatter";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
 import { ButtonSpinner } from "@components/ButtonSpinner";
 import { ExpandableCard } from "@components/ExpandableCard";
-import { getApiErrorMessage, obfuscate } from "@utils/helpers";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -18,7 +19,9 @@ import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
 import { FormInput, Button, Select, Toggle } from "@components/FormElements";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
+import { usePayoutAccount } from "../../hooks/usePayoutBankAccount";
 import { useGetClientDetails } from "../../hooks/useGetClientDetails";
+import { PayoutBankAccountSection } from "../PayoutBankAccountSection";
 
 interface PaymentTabProps {
   cuid: string;
@@ -38,6 +41,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     isViewingDashboard,
   } = usePaymentSetup(cuid);
   const { openNotification } = useNotification();
+  const tPayout = useTranslations("payments.payoutAccount");
   const queryClient = useQueryClient();
   const [country, setCountry] = useState("US");
   const [countryCode, setCountryCode] = useState("US");
@@ -71,6 +75,8 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   });
 
   const { data: clientDetails } = useGetClientDetails(cuid);
+  // Which payout setup this account uses; Nigerian accounts add a bank account instead of Stripe
+  const payoutAccount = usePayoutAccount(cuid, isSuperAdmin);
 
   const depositRefundApprovalMutation = useMutation({
     mutationFn: (val: boolean) =>
@@ -99,6 +105,34 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     },
   });
 
+  const depositRefundSection = (
+    <div className="section">
+      <h5 className="section__title">DEPOSIT REFUND APPROVAL</h5>
+      <div className="settings-card">
+        <div className="settings-card__body">
+          <div className="toggle-container">
+            <div className="toggle-label">
+              <h4>Require deposit refund approval</h4>
+              <p>
+                When enabled, deposit refunds are staged as &apos;Pending
+                Refund&apos; and must be manually released by a manager or admin
+                before funds are sent.
+              </p>
+            </div>
+            <Toggle
+              name="requireDepositRefundApproval"
+              initialState={
+                clientDetails?.settings?.requireDepositRefundApproval ?? false
+              }
+              onChange={(val) => depositRefundApprovalMutation.mutate(val)}
+              disabled={depositRefundApprovalMutation.isPending}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   if (!isSuperAdmin) {
     return (
       <div className="resource-form">
@@ -115,6 +149,51 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             <h3>Access Restricted</h3>
             <p>Only account owners can manage payment processing setup.</p>
           </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  if (payoutAccount.isLoading) {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Payment Processing"
+          description="Loading payment status..."
+        >
+          <Loading description="Loading payment information..." />
+        </FormSection>
+      </div>
+    );
+  }
+
+  if (payoutAccount.provider === "paystack") {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Payment Processing"
+          description="Collect rent online, paid straight into your bank account"
+        >
+          <PayoutBankAccountSection
+            cuid={cuid}
+            account={payoutAccount.account}
+          />
+          {payoutAccount.account && depositRefundSection}
+          {payoutAccount.account && (
+            <div className="section">
+              <h5 className="section__title">VENDOR PAYOUT CONFIGURATION</h5>
+              <div className="settings-card">
+                <div className="settings-card__body">
+                  <div className="settings-card__info-row">
+                    <Icon name="bx-info-circle" />
+                    <p className="settings-card__hint settings-card__hint--flush">
+                      {tPayout("vendorPayoutsSoon")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </FormSection>
       </div>
     );
@@ -389,9 +468,10 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   }
 
   if (chargesEnabled) {
-    const onboardedAt = paymentProcessor?.onboardedAt;
-    const accountId = paymentProcessor?.accountId
-      ? obfuscate(paymentProcessor.accountId, 4)
+    // Account details come from the payout-account endpoint, not the current user
+    const onboardedAt = payoutAccount.account?.onboardedAt;
+    const accountId = payoutAccount.account?.accountIdLast4
+      ? `••••${payoutAccount.account.accountIdLast4}`
       : undefined;
 
     return (
@@ -530,35 +610,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             </div>
           </div>
 
-          {/* Deposit Refund Approval */}
-          <div className="section">
-            <h5 className="section__title">DEPOSIT REFUND APPROVAL</h5>
-            <div className="settings-card">
-              <div className="settings-card__body">
-                <div className="toggle-container">
-                  <div className="toggle-label">
-                    <h4>Require deposit refund approval</h4>
-                    <p>
-                      When enabled, deposit refunds are staged as &apos;Pending
-                      Refund&apos; and must be manually released by a manager or
-                      admin before funds are sent.
-                    </p>
-                  </div>
-                  <Toggle
-                    name="requireDepositRefundApproval"
-                    initialState={
-                      clientDetails?.settings?.requireDepositRefundApproval ??
-                      false
-                    }
-                    onChange={(val) =>
-                      depositRefundApprovalMutation.mutate(val)
-                    }
-                    disabled={depositRefundApprovalMutation.isPending}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          {depositRefundSection}
 
           {/* Vendor Payout Configuration */}
           <div className="section">
