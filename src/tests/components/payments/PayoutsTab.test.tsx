@@ -9,14 +9,19 @@ jest.mock("@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts", () => ({
   useInstantPayout: jest.fn(),
 }));
 
+let mockPaymentProcessor: Record<string, unknown> = {
+  isSetup: true,
+  chargesEnabled: true,
+};
 jest.mock("@store/auth.store", () => ({
-  useAuth: () => ({
-    user: {
-      paymentProcessor: {
-        isSetup: true,
-        chargesEnabled: true,
-      },
-    },
+  useAuth: () => ({ user: { paymentProcessor: mockPaymentProcessor } }),
+}));
+
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => ({
+    provider: "paystack",
+    isLoading: false,
+    account: { bank: { accountNumberLast4: "6789" } },
   }),
 }));
 
@@ -68,6 +73,7 @@ const emptyHistory = {
 describe("PayoutsTab", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPaymentProcessor = { isSetup: true, chargesEnabled: true };
     mockBalance.mockReturnValue(idleBalance);
     mockHistory.mockReturnValue(emptyHistory);
     mockSchedule.mockReturnValue({
@@ -81,6 +87,34 @@ describe("PayoutsTab", () => {
     mockInstantPayout.mockReturnValue({
       requestInstantPayout,
       isPending: false,
+    });
+  });
+
+  describe("bank payout (Nigerian) account", () => {
+    beforeEach(() => {
+      mockPaymentProcessor = {
+        isSetup: true,
+        chargesEnabled: true,
+        provider: "paystack",
+      };
+    });
+
+    it("explains rent goes straight to the bank and hides the Stripe payout views", () => {
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(
+        screen.getByText("Rent goes straight to your bank")
+      ).toBeInTheDocument();
+      expect(screen.getByText(/ending 6789/)).toBeInTheDocument();
+      expect(screen.queryByText("Available Balance")).not.toBeInTheDocument();
+    });
+
+    it("does not call the Stripe-only balance, history or schedule endpoints", () => {
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(mockBalance).toHaveBeenCalledWith("cuid-001", false);
+      expect(mockHistory).toHaveBeenCalledWith("cuid-001", false);
+      expect(mockSchedule).toHaveBeenCalledWith("cuid-001", false);
     });
   });
 

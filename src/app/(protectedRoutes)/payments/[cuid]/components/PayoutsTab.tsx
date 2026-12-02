@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { Button, Select } from "@components/FormElements";
 import { formatCurrency, formatDate } from "@utils/index";
+import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
 import { type Weekday, WEEKDAYS } from "@interfaces/payment.interface";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {
@@ -35,9 +36,12 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const { user } = useAuth();
   const pp = user?.paymentProcessor;
   const isConnected = pp?.isSetup && pp?.chargesEnabled;
-  const balance = usePayoutBalance(cuid);
-  const history = usePayoutHistory(cuid);
-  const schedule = usePayoutSchedule(cuid);
+  // Nigerian accounts are paid straight to a bank account; balance and history are Stripe views
+  const isBankPayout = pp?.provider === "paystack";
+  const bankPayout = usePayoutAccount(cuid, isBankPayout && !!isConnected);
+  const balance = usePayoutBalance(cuid, !isBankPayout);
+  const history = usePayoutHistory(cuid, !isBankPayout);
+  const schedule = usePayoutSchedule(cuid, !isBankPayout);
   const instantPayout = useInstantPayout(cuid);
 
   const savedWeekday = schedule.schedule?.weeklyAnchor as Weekday | undefined;
@@ -55,6 +59,28 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
     label: t(`payouts.weekdays.${day}`),
   }));
   const instant = balance.instant;
+
+  if (isConnected && isBankPayout) {
+    return (
+      <div className="payouts-tab">
+        <EmptyState
+          icon={{ name: "bx-building-house", variant: "boxicon" }}
+          title={t("payouts.bankPayoutTitle")}
+          description={t("payouts.bankPayoutDesc", {
+            last4: bankPayout.account?.bank?.accountNumberLast4 ?? "••••",
+          })}
+          action={
+            <Link
+              href={`/client/${cuid}/account_settings?activeTab=payment`}
+              className="btn btn-outline"
+            >
+              <Icon name="bx-edit-alt" /> {t("payoutAccount.change")}
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
 
   if (!isConnected) {
     return (

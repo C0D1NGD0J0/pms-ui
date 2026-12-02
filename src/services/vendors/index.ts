@@ -1,6 +1,11 @@
 import axios from "@configs/axios";
 import { IFilteredVendorsParams } from "@src/interfaces";
 import { IListResponseWithPagination } from "@interfaces/user.interface";
+import type {
+  IPayoutBankAccountInput,
+  IPayoutAccountInfo,
+  IPayoutBank,
+} from "@interfaces/payment.interface";
 
 interface VendorReviewsResponse {
   success: boolean;
@@ -230,6 +235,64 @@ class VendorService {
       console.error("Error getting payout dashboard link:", error);
       throw error;
     }
+  }
+
+  // ── Payout bank account (vendors of Paystack / Nigerian clients) ──────────
+
+  /** Which payout setup applies for this client (stripe | paystack) and what is set up. */
+  async getPayoutAccount(
+    cuid: string,
+    vuid: string
+  ): Promise<{ success: boolean; data: IPayoutAccountInfo }> {
+    return axios.get(`${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account`);
+  }
+
+  async listPayoutBanks(
+    cuid: string,
+    vuid: string
+  ): Promise<{ success: boolean; data: IPayoutBank[] }> {
+    return axios.get(
+      `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/banks`
+    );
+  }
+
+  async resolvePayoutBankAccount(
+    cuid: string,
+    vuid: string,
+    data: IPayoutBankAccountInput
+  ): Promise<{ success: boolean; data: { accountName: string } }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/banks/resolve`,
+      data
+    );
+  }
+
+  async addPayoutBankAccount(
+    cuid: string,
+    vuid: string,
+    data: IPayoutBankAccountInput
+  ): Promise<{ success: boolean; data: unknown; message?: string }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/bank`,
+      data,
+      {
+        formId: `add-vendor-payout-bank-${vuid}`,
+      }
+    );
+  }
+
+  async changePayoutBankAccount(
+    cuid: string,
+    vuid: string,
+    data: IPayoutBankAccountInput
+  ): Promise<{ success: boolean; data: unknown; message?: string }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/bank`,
+      data,
+      {
+        formId: `change-vendor-payout-bank-${vuid}`,
+      }
+    );
   }
 
   async syncPayoutAccountStatus(cuid: string, vuid: string) {

@@ -7,6 +7,7 @@ import {
 } from "@validations/auth.validations";
 
 import { UserClient } from "./client.interface";
+import type { PayoutProvider } from "./payment.interface";
 
 export type ISignupForm = z.infer<typeof SignupSchema>;
 export type IResetPasswordForm = z.infer<typeof ResetPasswordSchema>;
@@ -73,13 +74,16 @@ export interface ICurrentUser {
   sub: string;
   subscription?: IUserSubscription;
   paymentProcessor?: {
+    /** "paystack": Nigerian accounts, paid out to a bank account. Missing = stripe */
+    provider?: PayoutProvider;
     isSetup: boolean;
     chargesEnabled: boolean;
     payoutsEnabled: boolean;
     needsOnboarding: boolean;
     accountId?: string;
     accountType?: string;
-    onboardedAt?: string;
+    /** null until onboarding completes, as in IPayoutAccountDetails */
+    onboardedAt?: string | null;
   };
   employeeInfo?: {
     department?:

@@ -392,12 +392,14 @@ export function useMaintenanceRequest(
       }
       return { prev };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       invalidateSingle();
+      // Bank transfers (Nigerian accounts) show as paid once the bank confirms them
+      const isTransferSent = result?.data?.status === "processing";
       openNotification(
         "success",
-        "Vendor Paid",
-        "The vendor has been paid successfully."
+        isTransferSent ? "Transfer Sent" : "Vendor Paid",
+        result?.message ?? "The vendor has been paid successfully."
       );
     },
     onError: (error, _, context) => {

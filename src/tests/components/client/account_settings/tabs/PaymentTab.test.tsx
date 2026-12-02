@@ -42,6 +42,33 @@ jest.mock(
   })
 );
 
+// Which payout setup the account uses; Stripe by default
+let mockPayoutAccount: {
+  provider: string | null;
+  account: any;
+  isLoading: boolean;
+} = {
+  provider: "stripe",
+  account: null,
+  isLoading: false,
+};
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => mockPayoutAccount,
+  usePayoutBanks: () => ({
+    bankOptions: [{ value: "058", label: "Guaranty Trust Bank" }],
+    isLoading: false,
+  }),
+  useResolvedAccountName: () => ({
+    accountName: null,
+    isChecking: false,
+    errorMessage: null,
+  }),
+  useSavePayoutBankAccount: () => ({
+    saveBankAccount: jest.fn(),
+    isSaving: false,
+  }),
+}));
+
 const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<
   typeof useCurrentUser
 >;
@@ -63,6 +90,7 @@ describe("PaymentTab", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPayoutAccount = { provider: "stripe", account: null, isLoading: false };
     mockUseUnifiedPermissions.mockReturnValue({
       isSuperAdmin: true,
       isManagerOrAbove: true,
@@ -262,6 +290,19 @@ describe("PaymentTab", () => {
         refreshUser: jest.fn(),
         isLoading: false,
       } as any);
+      // Account details come from the payout-account endpoint
+      mockPayoutAccount = {
+        provider: "stripe",
+        isLoading: false,
+        account: {
+          provider: "stripe",
+          accountIdLast4: "ZHli",
+          chargesEnabled: true,
+          payoutsEnabled: true,
+          onboardedAt: "2025-01-15T10:00:00.000Z",
+          bank: null,
+        },
+      };
     });
 
     it("should render active status UI", () => {
@@ -335,6 +376,73 @@ describe("PaymentTab", () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
       expect(screen.getByText("Payouts Pending")).toBeInTheDocument();
+    });
+  });
+
+  describe("Bank payout (Nigerian) account", () => {
+    beforeEach(() => {
+      mockUseCurrentUser.mockReturnValue({
+        user: { email: "pm@example.com", cuid: "test-cuid" } as any,
+        refreshUser: jest.fn(),
+        isLoading: false,
+      } as any);
+    });
+
+    it("shows the bank account form instead of Stripe setup when nothing is set up", () => {
+      mockPayoutAccount = {
+        provider: "paystack",
+        account: null,
+        isLoading: false,
+      };
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(
+        screen.getByText("Bank account for rent payouts")
+      ).toBeInTheDocument();
+      expect(screen.getByText("Save bank account")).toBeInTheDocument();
+      expect(
+        screen.queryByText("Enable Online Payments")
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the saved bank, the refund setting and the vendor note once set up", () => {
+      mockPayoutAccount = {
+        provider: "paystack",
+        isLoading: false,
+        account: {
+          provider: "paystack",
+          accountIdLast4: "1234",
+          chargesEnabled: true,
+          payoutsEnabled: true,
+          onboardedAt: "2026-11-20T10:00:00.000Z",
+          bank: {
+            bankName: "Guaranty Trust Bank",
+            accountName: "ADEBAYO TOLU",
+            accountNumberLast4: "6789",
+          },
+        },
+      };
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(screen.getByText("Guaranty Trust Bank")).toBeInTheDocument();
+      expect(screen.getByText("••••6789")).toBeInTheDocument();
+      expect(screen.getByText("Change bank account")).toBeInTheDocument();
+      expect(screen.getByText("DEPOSIT REFUND APPROVAL")).toBeInTheDocument();
+      expect(
+        screen.getByText(/Paying vendors by bank transfer/)
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("View Payment Dashboard")
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows a loading state while the payout setup is being checked", () => {
+      mockPayoutAccount = { provider: null, account: null, isLoading: true };
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(
+        screen.getByText("Loading payment information...")
+      ).toBeInTheDocument();
     });
   });
 });

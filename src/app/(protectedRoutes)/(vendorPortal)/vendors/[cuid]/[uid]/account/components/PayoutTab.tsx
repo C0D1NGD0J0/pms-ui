@@ -3,9 +3,12 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
+import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { ListItem } from "@components/ListItem/ListItem";
+import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
+import { PayoutBankAccountSection } from "@components/PayoutBankAccountSection";
 import {
   PanelsWrapper,
   PanelContent,
@@ -30,6 +33,8 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
     openDashboard,
     isDashboardLoading,
   } = useVendorPayoutActions({ cuid, vuid, uid });
+  // Nigerian clients pay vendors by bank transfer: the vendor adds a bank account, not Stripe
+  const bankPayout = usePayoutAccount(cuid, true, vuid);
 
   const payoutAccount = user?.vendorInfo?.payoutAccount;
   const isSetup = payoutAccount?.isSetup ?? false;
@@ -38,6 +43,27 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
   const isFullyActive = payoutsEnabled && chargesEnabled;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
+
+  if (bankPayout.isLoading) {
+    return <Loading description="Loading payout account..." />;
+  }
+
+  if (bankPayout.provider === "paystack") {
+    return (
+      <PanelsWrapper>
+        <Panel>
+          <PanelHeader header={{ title: "Payout Account" }} />
+          <PanelContent>
+            <PayoutBankAccountSection
+              cuid={cuid}
+              vuid={vuid}
+              account={bankPayout.account}
+            />
+          </PanelContent>
+        </Panel>
+      </PanelsWrapper>
+    );
+  }
 
   if (!isSetup) {
     return (

@@ -128,3 +128,22 @@ export const paymentProofSchema = z.object({
 });
 
 export type PaymentProofFormValues = z.infer<typeof paymentProofSchema>;
+
+// ── Payout bank account (Nigerian accounts) ──────────────────────────────────
+// Mirrors the API. Bank codes come from the bank list and can contain letters (e.g. "035A").
+
+export const payoutBankAccountSchema = z.object({
+  bankCode: z
+    .string()
+    .trim()
+    .min(1, "Please choose your bank")
+    .regex(/^[0-9A-Za-z]{2,12}$/, "Please choose your bank"),
+  accountNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, "Account number must be 10 digits"),
+});
+
+export type PayoutBankAccountFormValues = z.infer<
+  typeof payoutBankAccountSchema
+>;
