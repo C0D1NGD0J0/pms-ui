@@ -96,6 +96,7 @@ describe("transformLeaseForDuplication", () => {
       lateFeeType: "fixed",
       lateFeePercentage: 0,
       acceptedPaymentMethod: ["bank_transfer", "credit_card"],
+      processingFeePayer: "landlord",
       paymentFrequency: "monthly",
       annualRentAmount: undefined,
       paymentInstructions: "",

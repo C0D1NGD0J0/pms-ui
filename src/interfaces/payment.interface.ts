@@ -191,6 +191,7 @@ export interface PaymentRecord {
   baseAmount: number; // Amount in cents
   processingFee: number; // Stripe gateway fee estimate in cents (2.9% + $0.30)
   applicationFee?: number; // Platform's application fee in cents (what platform keeps)
+  tenantFee?: number; // Bank-transfer fee the tenant pays on top of baseAmount, in cents
   lineItems?: {
     description: string;
     amountInCents: number;
@@ -336,6 +337,7 @@ export interface PaymentListItem {
   baseAmount: number;
   processingFee: number;
   applicationFee?: number; // Platform's application fee in cents
+  tenantFee?: number; // Bank-transfer fee the tenant pays on top of baseAmount, in cents
   status: PaymentRecordStatus;
   paymentType: PaymentRecordType;
   paymentMethod: PaymentMethod;
