@@ -1,7 +1,11 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { FinancialDetailsTab } from "@app/(protectedRoutes)/leases/[cuid]/components/tabs/FinancialDetailsTab";
+
+// The lease form reads the payment account status from the signed-in user
+const mockAuth = { user: null as any };
+jest.mock("@store/auth.store", () => ({ useAuth: () => mockAuth }));
 
 const formWith = (pid: string, currency: string) =>
   ({
@@ -125,5 +129,109 @@ describe("FinancialDetailsTab — yearly rent and bank transfer", () => {
     expect(
       document.getElementById("paymentInstructions")
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("FinancialDetailsTab — bank-transfer fee payer", () => {
+  const formWithMethod = (acceptedPaymentMethod: string) => {
+    const form = formWith("PID001", "USD");
+    form.values.fees = { ...form.values.fees, acceptedPaymentMethod };
+    return form;
+  };
+  const feePayerField = () => document.getElementById("processingFeePayer");
+
+  it("shows the fee payer control only for auto-debit leases", () => {
+    const { rerender } = render(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("auto-debit")}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(feePayerField()).toBeInTheDocument();
+    // Defaults to the landlord when the lease has no value yet
+    expect(feePayerField()).toHaveTextContent("Landlord pays");
+    expect(
+      screen.getByText("Card fees are always deducted from your payout.")
+    ).toBeInTheDocument();
+
+    rerender(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("credit_card")}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(feePayerField()).not.toBeInTheDocument();
+
+    rerender(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("cash")}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(feePayerField()).not.toBeInTheDocument();
+  });
+
+  it("sets fees.processingFeePayer when the tenant is chosen", () => {
+    const handleOnChange = jest.fn();
+    render(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("auto-debit")}
+        handleOnChange={handleOnChange}
+      />
+    );
+
+    fireEvent.click(feePayerField()!);
+    fireEvent.click(screen.getByRole("option", { name: "Tenant pays" }));
+
+    expect(handleOnChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target: expect.objectContaining({ value: "tenant" }),
+      }),
+      "fees.processingFeePayer"
+    );
+  });
+});
+
+describe("FinancialDetailsTab — auto-debit needs payment setup", () => {
+  const autoDebitForm = () => {
+    const form = formWith("PID001", "USD");
+    form.values.fees = {
+      ...form.values.fees,
+      acceptedPaymentMethod: "auto-debit",
+    };
+    return form;
+  };
+  const warning = () => screen.queryByText(/Finish payment setup/);
+
+  afterEach(() => {
+    mockAuth.user = null;
+  });
+
+  it("warns when the payment account can't charge and pay out yet", () => {
+    mockAuth.user = {
+      paymentProcessor: { chargesEnabled: true, payoutsEnabled: false },
+    };
+    render(
+      <FinancialDetailsTab
+        leaseForm={autoDebitForm()}
+        handleOnChange={jest.fn()}
+      />
+    );
+
+    expect(warning()).toBeInTheDocument();
+  });
+
+  it("shows no warning once payment setup is finished", () => {
+    mockAuth.user = {
+      paymentProcessor: { chargesEnabled: true, payoutsEnabled: true },
+    };
+    render(
+      <FinancialDetailsTab
+        leaseForm={autoDebitForm()}
+        handleOnChange={jest.fn()}
+      />
+    );
+
+    expect(warning()).not.toBeInTheDocument();
   });
 });

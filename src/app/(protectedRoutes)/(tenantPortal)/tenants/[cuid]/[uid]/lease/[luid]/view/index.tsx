@@ -234,6 +234,15 @@ export function TenantLeaseDetailView({
           },
         ]
       : []),
+    ...(lease.fees.acceptedPaymentMethod === "auto-debit"
+      ? [
+          {
+            icon: <Icon name="bx-transfer" color={warningColor} />,
+            label: "Bank-Transfer Fee",
+            value: `Paid by ${lease.fees.processingFeePayer === "tenant" ? "tenant" : "landlord"}`,
+          },
+        ]
+      : []),
   ];
 
   const propertyItems = [
