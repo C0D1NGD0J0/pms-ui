@@ -148,6 +148,10 @@ describe("FinancialDetailsTab — bank-transfer fee payer", () => {
       />
     );
     expect(feePayerField()).toBeInTheDocument();
+    // Rate and cap come from BANK_TRANSFER_FEE, not the translation
+    expect(
+      screen.getByText("Bank-transfer fee (1.25%, max $8.00)")
+    ).toBeInTheDocument();
     // Defaults to the landlord when the lease has no value yet
     expect(feePayerField()).toHaveTextContent("Landlord pays");
     expect(

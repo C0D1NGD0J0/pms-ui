@@ -1,8 +1,9 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
-import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
+import { useTranslations, useLocale } from "next-intl";
+import { formatCurrency } from "@utils/currencyMapper";
 import { monthlyFromAnnual } from "@utils/leaseHelpers";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import {
@@ -23,6 +24,7 @@ import {
   PROCESSING_FEE_PAYER_OPTIONS,
   PAYMENT_METHOD_OPTIONS,
   LATE_FEE_TYPE_OPTIONS,
+  BANK_TRANSFER_FEE,
   CURRENCY_OPTIONS,
 } from "@utils/constants";
 
@@ -57,6 +59,7 @@ export const FinancialDetailsTab = ({
   getAutoFillHint,
 }: Props) => {
   const t = useTranslations("leases");
+  const locale = useLocale();
   const { user } = useAuth();
   // Auto-debit leases bill through the payment account; the API rejects them until it's ready
   const onlinePaymentsReady = !!(
@@ -323,7 +326,13 @@ export const FinancialDetailsTab = ({
           >
             <FormLabel
               htmlFor="processingFeePayer"
-              label={t("form.processingFeePayer")}
+              label={t("form.processingFeePayer", {
+                rate: BANK_TRANSFER_FEE.percentRate.toLocaleString(locale),
+                cap: formatCurrency(
+                  BANK_TRANSFER_FEE.capCents,
+                  leaseForm.values.fees.currency
+                ),
+              })}
             />
             <Select
               id="processingFeePayer"

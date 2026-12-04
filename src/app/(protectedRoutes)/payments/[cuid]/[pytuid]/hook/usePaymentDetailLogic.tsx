@@ -283,7 +283,6 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     }
   };
 
-  // What the tenant was charged: rent plus any bank-transfer fee passed to them
   const totalAmount = payment
     ? payment.baseAmount + (payment.tenantFee ?? 0)
     : 0;

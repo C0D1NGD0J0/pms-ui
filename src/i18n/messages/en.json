@@ -1156,7 +1156,7 @@
       "annualDueHint": "Rent is due once a year, on the anniversary of the lease start date.",
       "frequencyLockedHint": "This can't change once the lease is active.",
       "annualLateFeeHint": "Leases paid yearly use a fixed late fee.",
-      "processingFeePayer": "Bank-transfer fee (1.25%, max $8)",
+      "processingFeePayer": "Bank-transfer fee ({rate}%, max {cap})",
       "processingFeePayerHint": "Card fees are always deducted from your payout.",
       "autoDebitNeedsOnboarding": "Finish payment setup (Settings → Payment) before using auto-debit. Cash, cheque and e-transfer leases work now.",
       "paymentInstructions": "Payment instructions",
@@ -1736,6 +1736,9 @@
       "paymentStatus": "Payment Status",
       "leaseOverview": "Lease Overview",
       "financialTerms": "Financial Terms",
+      "bankTransferFee": "Bank-Transfer Fee",
+      "feePaidByLandlord": "Paid by landlord",
+      "feePaidByTenant": "Paid by tenant",
       "propertyAndUnit": "Property & Unit",
       "includedUtilities": "Included Utilities",
       "renewalRequestModal": {

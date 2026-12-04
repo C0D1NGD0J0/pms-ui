@@ -938,7 +938,7 @@
       "annualDueHint": "Le loyer est dû une fois par an, à la date anniversaire du début du bail.",
       "frequencyLockedHint": "Ce choix ne peut plus changer une fois le bail actif.",
       "annualLateFeeHint": "Un bail payé une fois par an utilise des frais de retard fixes.",
-      "processingFeePayer": "Frais de virement bancaire (1,25 %, max 8 $)",
+      "processingFeePayer": "Frais de virement bancaire ({rate} %, max {cap})",
       "processingFeePayerHint": "Les frais de carte sont toujours déduits de votre versement.",
       "autoDebitNeedsOnboarding": "Terminez la configuration des paiements (Paramètres → Paiement) avant d'utiliser le prélèvement automatique. Les baux payés en espèces, par chèque ou virement Interac fonctionnent déjà.",
       "paymentInstructions": "Instructions de paiement",
@@ -1490,6 +1490,9 @@
       "paymentStatus": "Statut du paiement",
       "leaseOverview": "Aperçu du bail",
       "financialTerms": "Conditions financières",
+      "bankTransferFee": "Frais de virement bancaire",
+      "feePaidByLandlord": "Payés par le propriétaire",
+      "feePaidByTenant": "Payés par le locataire",
       "propertyAndUnit": "Propriété et unité",
       "includedUtilities": "Services inclus",
       "renewalRequestModal": {

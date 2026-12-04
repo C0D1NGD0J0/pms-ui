@@ -178,7 +178,6 @@ export function useTenantPaymentDetailLogic({
 
   const handlePayWithCardForThis = () => handlePayWithCard(pytuid);
 
-  // Rent plus the bank-transfer fee when the lease passes it to the tenant
   const totalAmount = payment
     ? payment.baseAmount + (payment.tenantFee ?? 0)
     : 0;

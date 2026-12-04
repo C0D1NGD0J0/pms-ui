@@ -238,8 +238,11 @@ export function TenantLeaseDetailView({
       ? [
           {
             icon: <Icon name="bx-transfer" color={warningColor} />,
-            label: "Bank-Transfer Fee",
-            value: `Paid by ${lease.fees.processingFeePayer === "tenant" ? "tenant" : "landlord"}`,
+            label: t("bankTransferFee"),
+            value:
+              lease.fees.processingFeePayer === "tenant"
+                ? t("feePaidByTenant")
+                : t("feePaidByLandlord"),
           },
         ]
       : []),
