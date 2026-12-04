@@ -1295,7 +1295,7 @@ export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
 export const BANK_TRANSFER_FEE = {
   percentRate: 1.25,
   landlordCapCents: 1500,
-  tenantCapCents: 800,
+  tenantCapCents: 1200,
 };
 
 // Who pays the bank-transfer fee on auto-debit leases

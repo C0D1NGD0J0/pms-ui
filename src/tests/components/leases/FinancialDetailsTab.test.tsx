@@ -140,13 +140,13 @@ describe("FinancialDetailsTab — bank-transfer fee payer", () => {
   };
   const feePayerField = () => document.getElementById("processingFeePayer");
 
-  it("shows the lower $8 cap when the tenant pays the bank fee", () => {
+  it("shows the lower $12 cap when the tenant pays the bank fee", () => {
     const form = formWithMethod("auto-debit");
     form.values.fees = { ...form.values.fees, processingFeePayer: "tenant" };
     render(<FinancialDetailsTab leaseForm={form} handleOnChange={jest.fn()} />);
 
     expect(
-      screen.getByText("Bank-transfer fee (1.25%, max $8.00)")
+      screen.getByText("Bank-transfer fee (1.25%, max $12.00)")
     ).toBeInTheDocument();
   });
 
