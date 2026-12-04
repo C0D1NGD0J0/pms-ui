@@ -140,6 +140,16 @@ describe("FinancialDetailsTab — bank-transfer fee payer", () => {
   };
   const feePayerField = () => document.getElementById("processingFeePayer");
 
+  it("shows the lower $8 cap when the tenant pays the bank fee", () => {
+    const form = formWithMethod("auto-debit");
+    form.values.fees = { ...form.values.fees, processingFeePayer: "tenant" };
+    render(<FinancialDetailsTab leaseForm={form} handleOnChange={jest.fn()} />);
+
+    expect(
+      screen.getByText("Bank-transfer fee (1.25%, max $8.00)")
+    ).toBeInTheDocument();
+  });
+
   it("shows the fee payer control only for auto-debit leases", () => {
     const { rerender } = render(
       <FinancialDetailsTab
@@ -150,7 +160,7 @@ describe("FinancialDetailsTab — bank-transfer fee payer", () => {
     expect(feePayerField()).toBeInTheDocument();
     // Rate and cap come from BANK_TRANSFER_FEE, not the translation
     expect(
-      screen.getByText("Bank-transfer fee (1.25%, max $8.00)")
+      screen.getByText("Bank-transfer fee (1.25%, max $15.00)")
     ).toBeInTheDocument();
     // Defaults to the landlord when the lease has no value yet
     expect(feePayerField()).toHaveTextContent("Landlord pays");
