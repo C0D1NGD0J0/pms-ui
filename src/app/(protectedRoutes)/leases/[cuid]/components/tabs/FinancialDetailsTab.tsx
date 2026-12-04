@@ -328,11 +328,8 @@ export const FinancialDetailsTab = ({
               htmlFor="processingFeePayer"
               label={t("form.processingFeePayer", {
                 rate: BANK_TRANSFER_FEE.percentRate.toLocaleString(locale),
-                // The cap depends on who pays: lower when it's passed on to the tenant
                 cap: formatCurrency(
-                  leaseForm.values.fees.processingFeePayer === "tenant"
-                    ? BANK_TRANSFER_FEE.tenantCapCents
-                    : BANK_TRANSFER_FEE.landlordCapCents,
+                  BANK_TRANSFER_FEE.capCents,
                   leaseForm.values.fees.currency
                 ),
               })}

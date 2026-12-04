@@ -1290,12 +1290,11 @@ export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
   },
 ];
 
-// Mirrors pms-api platform.config.json (achPercentRate, achFeeCapCents, achTenantFeeCapCents);
-// update both together. The cap is lower when the tenant pays the fee.
+// Mirrors pms-api platform.config.json (achPercentRate, achFeeCapCents); update both together.
+// The same fee applies whoever pays it.
 export const BANK_TRANSFER_FEE = {
-  percentRate: 1.25,
-  landlordCapCents: 1500,
-  tenantCapCents: 1200,
+  percentRate: 1.5,
+  capCents: 1200,
 };
 
 // Who pays the bank-transfer fee on auto-debit leases
