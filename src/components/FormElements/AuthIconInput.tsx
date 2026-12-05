@@ -9,6 +9,7 @@ interface AuthIconInputProps {
   rightIcon?: string;
   onRightIconClick?: () => void;
   error?: string;
+  hint?: React.ReactNode;
   name?: string;
   autoComplete?: string;
   label?: string;
@@ -25,6 +26,7 @@ export const AuthIconInput: React.FC<AuthIconInputProps> = ({
   rightIcon,
   onRightIconClick,
   error,
+  hint,
   name,
   autoComplete,
   label,
@@ -83,6 +85,7 @@ export const AuthIconInput: React.FC<AuthIconInputProps> = ({
           ></i>
         )}
       </div>
+      {hint && <span className="auth-icon-input__hint">{hint}</span>}
       {error && <span className="auth-icon-input__error">{error}</span>}
     </div>
   );

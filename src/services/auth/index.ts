@@ -10,6 +10,15 @@ class AuthService {
     this.baseUrl = `/api/v1/auth`;
   }
 
+  /** ISO-2 codes a landlord can sign up from (public; the API enforces the same list). */
+  getSignupCountries = async () => {
+    const res = await axios.get<{
+      success: boolean;
+      data: { countries: string[] };
+    }>(`${this.baseUrl}/signup_countries`);
+    return res.data;
+  };
+
   signup = async (data: ISignupForm) => {
     try {
       const res = await axios.post(`${this.baseUrl}/signup`, data, {
@@ -198,6 +207,21 @@ class AuthService {
     } catch (error) {
       throw error;
     }
+  };
+
+  /** The owner's linked account in the other market; the API switches the session to it. */
+  addLinkedAccount = async (
+    cuid: string,
+    data: { displayName: string; location: string }
+  ) => {
+    const res = await axios.post<{
+      msg: string;
+      activeAccount: { cuid: string; clientDisplayName: string };
+    }>(`${this.baseUrl}/${cuid}/add_account`, data, {
+      ...this.axiosConfig,
+      formId: "add-linked-account",
+    });
+    return res;
   };
 
   switchClientAccount = async (cuid: string) => {

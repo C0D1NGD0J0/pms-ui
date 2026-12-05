@@ -17,6 +17,7 @@ interface LocationAutocompleteProps {
     field?: string
   ) => void;
   error?: string;
+  hint?: React.ReactNode;
 }
 
 export function LocationAutocomplete({
@@ -27,6 +28,7 @@ export function LocationAutocomplete({
   value,
   onChange,
   error,
+  hint,
 }: LocationAutocompleteProps) {
   const [inputValue, setInputValue] = useState(value);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -100,6 +102,7 @@ export function LocationAutocomplete({
         value={inputValue}
         onChange={handleInputChange}
         error={error}
+        hint={hint}
         autoComplete="off"
       />
       {open && (

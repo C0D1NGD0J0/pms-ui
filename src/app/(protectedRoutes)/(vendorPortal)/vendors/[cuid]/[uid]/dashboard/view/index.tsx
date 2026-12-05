@@ -34,6 +34,7 @@ export function VendorDashboardView({
   setShowSetupModal,
   initiateOnboarding,
   isInitiating,
+  isBankTransfer,
   isPrimaryVendor,
   myActiveJobs,
   myCompletedJobs,
@@ -264,6 +265,7 @@ export function VendorDashboardView({
       <PayoutSetupModal
         isOpen={showSetupModal}
         isInitiating={isInitiating}
+        isBankTransfer={isBankTransfer}
         onClose={() => setShowSetupModal(false)}
         onSetup={initiateOnboarding}
       />

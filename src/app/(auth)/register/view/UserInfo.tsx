@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { ISignupForm } from "@interfaces/auth.interface";
 import {
@@ -9,11 +10,19 @@ import {
   Checkbox,
 } from "@components/FormElements";
 
+export interface LocationCountry {
+  code: string;
+  name: string;
+  currency: string;
+  isSupported: boolean;
+}
+
 export default function UserInfo({
   formContext,
   onChange,
   onChangePlan,
   selectedPlan,
+  locationCountry,
 }: {
   onChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement> | string,
@@ -25,7 +34,20 @@ export default function UserInfo({
   >;
   onChangePlan?: () => void;
   selectedPlan?: string | null;
+  locationCountry?: LocationCountry | null;
 }) {
+  const t = useTranslations("auth.register.location");
+  // The country sets the account's currency and how rent is collected, and can't be changed
+  // once payments are set up — so say which country the account will be in before submitting
+  const locationHint = !locationCountry
+    ? t("hint")
+    : locationCountry.isSupported
+      ? t("accountCountry", {
+          country: locationCountry.name,
+          currency: locationCountry.currency,
+        })
+      : t("countryUnavailable", { country: locationCountry.name });
+
   return (
     <>
       <div className="auth-form-grid">
@@ -87,9 +109,12 @@ export default function UserInfo({
       />
 
       <LocationFieldWithDetect
+        label={t("label")}
+        placeholder={t("placeholder")}
         value={formContext.values.location}
         onChange={(location) => onChange(location, "location")}
         error={formContext.errors.location as string}
+        hint={locationHint}
       />
 
       <div className="auth-field-with-action">

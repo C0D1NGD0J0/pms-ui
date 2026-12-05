@@ -5,7 +5,10 @@ import { vendorService } from "@services/vendors";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { payoutAccountQueryOptions } from "@hooks/usePayoutBankAccount";
+import {
+  payoutAccountQueryOptions,
+  usePayoutAccount,
+} from "@hooks/usePayoutBankAccount";
 
 interface UseVendorPayoutActionsProps {
   cuid: string;
@@ -23,6 +26,9 @@ export function useVendorPayoutActions({
   const router = useRouter();
   const queryClient = useQueryClient();
   const bankFormPath = `/vendors/${cuid}/${uid}/account?tab=payout`;
+  // Paystack vendors add a bank account here; there's no provider redirect or ID check
+  const { provider } = usePayoutAccount(cuid, !!vuid, vuid);
+  const isBankTransfer = provider === "paystack";
 
   const initiateOnboardingMutation = useMutation({
     mutationFn: async () => {
@@ -93,6 +99,7 @@ export function useVendorPayoutActions({
   });
 
   return {
+    isBankTransfer,
     initiateOnboarding: initiateOnboardingMutation.mutate,
     isInitiating: initiateOnboardingMutation.isPending,
     openDashboard: openDashboardMutation.mutate,

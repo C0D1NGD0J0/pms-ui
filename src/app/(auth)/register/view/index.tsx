@@ -14,11 +14,11 @@ import {
   AuthFormPanel,
 } from "@components/AuthLayout";
 
-import UserInfo from "./UserInfo";
 import CompanyInfo from "./CompanyInfo";
 import SetPasswordModal from "./SetPasswordModal";
 import SubscriptionPlans from "./SubscriptionPlans";
 import AccountTypeSelection from "./AccountTypeSelection";
+import UserInfo, { type LocationCountry } from "./UserInfo";
 
 interface RegisterViewProps {
   form: UseFormReturnType<ISignupForm, (values: ISignupForm) => ISignupForm>;
@@ -46,6 +46,7 @@ interface RegisterViewProps {
   isLoadingPlans: boolean;
   isPlansError: boolean;
   registrationSuccess: boolean;
+  locationCountry?: LocationCountry | null;
   preselectedInterval?: BillingInterval;
 }
 
@@ -66,6 +67,7 @@ export function RegisterView({
   isLoadingPlans,
   isPlansError,
   registrationSuccess,
+  locationCountry,
   preselectedInterval,
 }: RegisterViewProps) {
   const t = useTranslations("auth");
@@ -332,6 +334,7 @@ export function RegisterView({
                 onChange={handleOnChange}
                 onChangePlan={goToPlanSelection}
                 selectedPlan={selectedPlan}
+                locationCountry={locationCountry}
               />
             ) : (
               <CompanyInfo formContext={form} onChange={handleOnChange} />

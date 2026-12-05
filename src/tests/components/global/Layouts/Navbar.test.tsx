@@ -13,6 +13,24 @@ jest.mock("@store/auth.store", () => ({
 // Mock useUnifiedPermissions
 jest.mock("@hooks/useUnifiedPermissions");
 
+// Live notification streams need EventSource, which jsdom lacks
+jest.mock("@src/store/sseNotification.store", () => ({
+  useSSENotifications: () => ({
+    notifications: [],
+    announcements: [],
+    isConnected: false,
+    isConnecting: false,
+    hasError: false,
+  }),
+  useSSENotificationActions: () => ({
+    initializeConnection: jest.fn(),
+    markAsRead: jest.fn(),
+    markAllAsRead: jest.fn(),
+    reconnect: jest.fn(),
+    disconnectStreams: jest.fn(),
+  }),
+}));
+
 // GlobalSearch has its own tests — keep the Navbar tests about visibility only
 jest.mock("@components/Layouts/Navbar/GlobalSearch", () => ({
   GlobalSearch: () => <div data-testid="global-search" />,
@@ -437,6 +455,53 @@ describe("Navbar Component", () => {
       ).toBeInTheDocument();
 
       jest.useRealTimers();
+    });
+  });
+
+  describe("linked account", () => {
+    const renderOwner = (overrides: Record<string, any> = {}) => {
+      (authStore.useAuth as jest.Mock).mockReturnValue({
+        isLoggedIn: true,
+        user: {
+          client: { cuid: "CA_CUID_0001" },
+          clients: [
+            { cuid: "CA_CUID_0001", clientDisplayName: "Toronto Homes" },
+          ],
+          subscription: { plan: { name: "growth", status: "active" } },
+          ...overrides,
+        },
+      });
+      mockUseUnifiedPermissions.mockReturnValue({
+        currentRole: 6,
+        getRoleTitle: () => "Super Admin",
+        isSuperAdmin: true,
+      } as ReturnType<typeof useUnifiedPermissions>);
+      render(<Navbar />);
+      fireEvent.mouseEnter(document.querySelector(".user-avatar")!);
+    };
+
+    it("offers Add account to an owner on a paid plan with one account", () => {
+      renderOwner();
+      expect(screen.getByText("Add account")).toBeInTheDocument();
+    });
+
+    it("hides Add account on the free plan", () => {
+      renderOwner({
+        subscription: { plan: { name: "essential", status: "active" } },
+      });
+      expect(screen.queryByText("Add account")).not.toBeInTheDocument();
+    });
+
+    it("hides Add account once the owner has a linked account", () => {
+      renderOwner({
+        clients: [
+          { cuid: "CA_CUID_0001", clientDisplayName: "Toronto Homes" },
+          { cuid: "NG_CUID_0001", clientDisplayName: "Lagos Homes" },
+        ],
+      });
+
+      expect(screen.queryByText("Add account")).not.toBeInTheDocument();
+      expect(screen.getByText("Switch Account")).toBeInTheDocument();
     });
   });
 });

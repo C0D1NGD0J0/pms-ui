@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
@@ -11,13 +12,16 @@ interface AccountVerificationBannerProps {
   isVerified: boolean;
   gracePeriodExpired: boolean;
   daysRemaining: number | null;
+  method?: "identity" | "bank_account" | null;
 }
 
 export function AccountVerificationBanner({
   isVerified,
   gracePeriodExpired,
   daysRemaining,
+  method,
 }: AccountVerificationBannerProps) {
+  const t = useTranslations("accountVerification.bankAccount");
   const { client } = useAuth();
   const router = useRouter();
   const permissions = useUnifiedPermissions();
@@ -29,7 +33,11 @@ export function AccountVerificationBanner({
   }
 
   const isSuperAdmin = permissions.isSuperAdmin;
-  const verificationUrl = `/client/${client?.cuid}/account_settings?activeTab=identification`;
+  // Paystack has no identity check: adding the payout bank account verifies the account
+  const isBankAccountVerification = method === "bank_account";
+  const verificationUrl = isBankAccountVerification
+    ? `/client/${client?.cuid}/account_settings?activeTab=payment`
+    : `/client/${client?.cuid}/account_settings?activeTab=identification`;
 
   const handleVerifyClick = () => {
     router.push(verificationUrl);
@@ -40,11 +48,19 @@ export function AccountVerificationBanner({
     const bannerType = gracePeriodExpired ? "error" : "warning";
     const icon = gracePeriodExpired ? "bx-error-circle" : "bx-info-circle";
 
-    const title = gracePeriodExpired
-      ? "Account Verification Required"
-      : "Please Verify Your Account";
+    const title = isBankAccountVerification
+      ? t("title")
+      : gracePeriodExpired
+        ? "Account Verification Required"
+        : "Please Verify Your Account";
 
-    const description = gracePeriodExpired ? (
+    const description = isBankAccountVerification ? (
+      gracePeriodExpired ? (
+        t("expired")
+      ) : (
+        t("description", { days: daysRemaining ?? 0 })
+      )
+    ) : gracePeriodExpired ? (
       <>
         Your verification grace period has expired. Some account features are
         now restricted until verification is complete.
@@ -79,7 +95,7 @@ export function AccountVerificationBanner({
         onDismiss={() => setIsDismissed(true)}
         actions={[
           {
-            label: "Verify Account",
+            label: isBankAccountVerification ? t("action") : "Verify Account",
             onClick: handleVerifyClick,
             variant: "primary",
           },

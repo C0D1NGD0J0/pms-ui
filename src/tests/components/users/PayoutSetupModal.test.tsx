@@ -101,3 +101,23 @@ describe("PayoutSetupModal", () => {
     });
   });
 });
+
+describe("PayoutSetupModal — bank transfer (Paystack vendors)", () => {
+  it("asks for a bank account instead of an identity check", () => {
+    const onSetup = jest.fn();
+    render(
+      <PayoutSetupModal
+        isOpen
+        isInitiating={false}
+        onClose={jest.fn()}
+        onSetup={onSetup}
+        isBankTransfer
+      />
+    );
+
+    expect(screen.getByText(/no ID documents needed/)).toBeInTheDocument();
+    expect(screen.queryByText("Identity verification")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Add bank account"));
+    expect(onSetup).toHaveBeenCalled();
+  });
+});

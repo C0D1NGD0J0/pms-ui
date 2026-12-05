@@ -324,7 +324,15 @@
       "password": {
         "title": "Set Your Password",
         "subtitle": "Almost there! Create a secure password for your account."
-      }
+      },
+      "location": {
+        "label": "Location (city and country)",
+        "placeholder": "City, Country — e.g. Lagos, Nigeria",
+        "hint": "Include your country. It sets your account's currency and how rent is collected, and can't be changed once payments are set up.",
+        "accountCountry": "Your account will be set up for {country}, in {currency}. This can't be changed once payments are set up.",
+        "countryUnavailable": "We're not available in {country} yet."
+      },
+      "countryUnavailable": "We're not available in {country} yet."
     },
     "forgotPassword": {
       "title": "Forgot Password?",
@@ -376,7 +384,7 @@
         "dataCollection": "We collect information necessary to provide property management services, including your contact details, employment information, and activity within the platform.",
         "communication": "You may receive email notifications about property updates, maintenance requests, lease changes, and other operational communications relevant to your role.",
         "dataRetention": "Your data is retained for the duration of your account activity and as required by applicable regulations. You may request data deletion at any time.",
-        "thirdParty": "We use trusted third-party services for payment processing (Stripe), communication, and analytics. Your data is shared only as necessary to provide these services."
+        "thirdParty": "We use trusted third-party services for payment processing (Stripe and Paystack), communication, and analytics. Your data is shared only as necessary to provide these services."
       }
     }
   },
@@ -434,6 +442,20 @@
     "sidebar": {
       "expand": "Expand Sidebar",
       "collapse": "Collapse Sidebar"
+    },
+    "linkedAccount": {
+      "menuItem": "Add account",
+      "title": "Add a linked account",
+      "description": "For properties in the other region: add a Nigerian account if your account is outside Nigeria, or the reverse. It uses your current plan and sets up its own payout account.",
+      "displayName": "Account name",
+      "location": "Where the properties are",
+      "locationPlaceholder": "City, Country — e.g. Lagos, Nigeria",
+      "cancel": "Cancel",
+      "submit": "Create and switch",
+      "created": "Linked account created",
+      "createdMessage": "You're now in {name}. Set up its payout account under Account settings.",
+      "locationHint": "Include the country. It sets the new account's currency and how rent is collected.",
+      "accountCountry": "The new account will be set up for {country}, in {currency}."
     }
   },
   "breadcrumb": {
@@ -1177,7 +1199,8 @@
         "summary": "{count, plural, one {# property is} other {# properties are}} hidden",
         "detail": "The following properties require units before they can be leased:",
         "link": "Add units to these properties →"
-      }
+      },
+      "usdOfflineHint": "USD is available for rent paid outside the app. Automatic debit is naira only."
     },
     "coTenants": {
       "title": "Co-Tenants (Optional)",
@@ -1539,7 +1562,6 @@
       "platformFee": "Platform Fee",
       "platformFeeBreakdown": "Fee Breakdown",
       "tenantCharged": "Tenant Charged",
-      "gatewayFee": "Gateway Fee (Stripe)",
       "pmPayout": "PM Net Payout",
       "platformRevenue": "Platform Revenue",
       "total": "Total",
@@ -1581,7 +1603,7 @@
       "refundAmountPlaceholder": "Leave blank to refund the remaining {amount}",
       "refundableHint": "Up to {amount} can be refunded",
       "vendorReversalTitle": "The vendor has already been paid for this maintenance request",
-      "vendorReversalDescription": "Refunding the tenant will reverse the vendor payout on Stripe. Confirm to continue.",
+      "vendorReversalDescription": "Refunding the tenant will also reverse the vendor's payout. Confirm to continue.",
       "vendorReversalConfirm": "Reverse vendor payout & refund",
       "vendorReversalBack": "Go back",
       "refundFailedTitle": "Last refund attempt failed",
@@ -1618,7 +1640,6 @@
       "noIncomeData": "No Income Data",
       "noExpenseData": "No Expense Data",
       "totalCollected": "Application Fees Collected",
-      "stripeFees": "Stripe Gateway Fees",
       "netPlatformRevenue": "Net Platform Revenue",
       "pmNetPayout": "PM Net Payouts",
       "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
@@ -1939,6 +1960,13 @@
       "policyNumber": "Policy Number",
       "expirationDate": "Expiration Date",
       "insuranceCertificate": "Insurance Certificate"
+    },
+    "payoutSetup": {
+      "bankTransfer": {
+        "description": "Add the bank account you want to be paid into. We check the account holder's name with your bank — no ID documents needed.",
+        "note": "You're paid by bank transfer once the tenant's payment for the job has cleared.",
+        "action": "Add bank account"
+      }
     }
   },
   "guestPass": {
@@ -2743,7 +2771,6 @@
       "noIncomeData": "No Income Data",
       "noExpenseData": "No Expense Data",
       "totalCollected": "Application Fees Collected",
-      "stripeFees": "Stripe Gateway Fees",
       "netPlatformRevenue": "Net Platform Revenue",
       "pmNetPayout": "PM Net Payouts",
       "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
@@ -3015,6 +3042,44 @@
       "yearBuilt": "Year Built",
       "leaseNumber": "Lease Number",
       "unitNumber": "Unit Number"
+    }
+  },
+  "accountVerification": {
+    "bankAccount": {
+      "title": "Add your payout bank account",
+      "description": "Your account is verified when you add the bank account rent is paid into. You have {days, plural, one {# day} other {# days}} left before some features are restricted.",
+      "expired": "Some account features are restricted until you add the bank account rent is paid into.",
+      "action": "Add bank account",
+      "verifiedDescription": "Your account was verified when you added your payout bank account.",
+      "cardDescription": "Add the bank account rent is paid into. The account holder's name is checked with your bank, and that verifies your account.",
+      "sectionTitle": "Account Verification",
+      "sectionDescription": "Verified through your payout bank account"
+    },
+    "identity": {
+      "sectionTitle": "Identity Verification",
+      "sectionDescription": "Confirm your identity to unlock all account features",
+      "verifiedTitle": "Account Verified",
+      "verified": "Verified",
+      "notVerified": "Not Verified",
+      "verifiedDescription": "Your identity has been successfully verified.",
+      "pendingTitle": "Verification In Progress",
+      "pendingStatus": "Pending Review",
+      "pendingDescription": "Your identity document has been submitted and is being processed. This page will update automatically.",
+      "failedTitle": "Verification Unsuccessful",
+      "failedStatus": "Failed",
+      "failedDescription": "Your identity could not be verified. Please try again.",
+      "retry": "Retry Verification",
+      "requiredTitle": "Verification Required",
+      "graceExpired": "Grace Period Expired",
+      "requiredDescription": "Your grace period has expired. Key actions are blocked until you complete identity verification.",
+      "verify": "Verify Identity",
+      "verifyTitle": "Verify Your Identity",
+      "daysRemaining": "{days, plural, one {# day} other {# days}} remaining",
+      "graceEndsToday": "Grace period ends today",
+      "verifyDescriptionGrace": "Complete identity verification to avoid restrictions on creating properties, leases, or inviting users.",
+      "verifyDescription": "Verify your identity to unlock all platform features.",
+      "document": "Document:",
+      "starting": "Starting..."
     }
   }
 }

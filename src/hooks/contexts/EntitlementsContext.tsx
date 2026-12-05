@@ -32,6 +32,8 @@ interface VerificationInfo {
   requiresVerification: boolean;
   gracePeriodExpired: boolean;
   daysRemaining: number | null;
+  // "bank_account": Paystack accounts are verified by adding their payout bank account
+  method?: "identity" | "bank_account" | null;
   accountCreatedAt: Date;
 }
 

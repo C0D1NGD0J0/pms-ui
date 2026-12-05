@@ -1,7 +1,20 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { FinancialDetailsTab } from "@app/(protectedRoutes)/leases/[cuid]/components/tabs/FinancialDetailsTab";
+
+let mockAccountCurrency = "CAD";
+jest.mock("@store/auth.store", () => ({
+  useAuth: () => ({ user: { client: { cuid: "CUID000001" } } }),
+}));
+jest.mock(
+  "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/useGetClientDetails",
+  () => ({
+    useGetClientDetails: () => ({
+      data: { settings: { defaultCurrency: mockAccountCurrency } },
+    }),
+  })
+);
 
 const formWith = (pid: string, currency: string) =>
   ({
@@ -125,5 +138,96 @@ describe("FinancialDetailsTab — yearly rent and bank transfer", () => {
     expect(
       document.getElementById("paymentInstructions")
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("FinancialDetailsTab — USD on a naira account", () => {
+  beforeEach(() => {
+    mockAccountCurrency = "NGN";
+  });
+  afterEach(() => {
+    mockAccountCurrency = "CAD";
+  });
+
+  const nairaForm = (fees: Record<string, unknown>) => {
+    const form = formWith("PID001", "NGN");
+    form.values.fees = { ...form.values.fees, ...fees };
+    return form;
+  };
+  const currencyInput = () =>
+    document.querySelector('input[name="fees.currency"]') as HTMLInputElement;
+
+  it("lets the landlord pick naira or USD for rent paid outside the app", () => {
+    render(
+      <FinancialDetailsTab
+        leaseForm={nairaForm({ acceptedPaymentMethod: "bank-transfer" })}
+        handleOnChange={jest.fn()}
+        canChooseCurrency
+      />
+    );
+
+    expect(currencyInput()).toHaveAttribute("type", "hidden");
+    expect(currencyInput()).toHaveValue("NGN");
+    expect(
+      screen.getByText(/USD is available for rent paid outside the app/)
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the currency read-only for automatic debit, which is naira only", () => {
+    render(
+      <FinancialDetailsTab
+        leaseForm={nairaForm({ acceptedPaymentMethod: "auto-debit" })}
+        handleOnChange={jest.fn()}
+        canChooseCurrency
+      />
+    );
+
+    expect(currencyField()).toBeDisabled();
+  });
+
+  it("keeps the currency read-only on a renewal", () => {
+    render(
+      <FinancialDetailsTab
+        leaseForm={nairaForm({ acceptedPaymentMethod: "bank-transfer" })}
+        handleOnChange={jest.fn()}
+      />
+    );
+
+    expect(currencyField()).toBeDisabled();
+  });
+
+  it("switches a USD lease back to naira when automatic debit is chosen", () => {
+    const form = nairaForm({
+      acceptedPaymentMethod: "bank-transfer",
+      currency: "USD",
+    });
+    render(
+      <FinancialDetailsTab
+        leaseForm={form}
+        handleOnChange={jest.fn()}
+        canChooseCurrency
+      />
+    );
+
+    fireEvent.click(document.getElementById("paymentMethod")!);
+    const autoDebit = screen
+      .getAllByRole("option")
+      .find((option) => /auto/i.test(option.textContent ?? ""))!;
+    fireEvent.click(autoDebit);
+
+    expect(form.setFieldValue).toHaveBeenCalledWith("fees.currency", "NGN");
+  });
+
+  it("never offers USD on a non-naira account", () => {
+    mockAccountCurrency = "CAD";
+    render(
+      <FinancialDetailsTab
+        leaseForm={nairaForm({ acceptedPaymentMethod: "bank-transfer" })}
+        handleOnChange={jest.fn()}
+        canChooseCurrency
+      />
+    );
+
+    expect(currencyField()).toBeDisabled();
   });
 });

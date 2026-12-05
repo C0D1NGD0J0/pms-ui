@@ -27,11 +27,12 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
 
   const { vendor, isLoading } = useGetVendor(cuid, vuid);
 
-  const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
-    cuid,
-    vuid,
-    uid,
-  });
+  const { initiateOnboarding, isInitiating, isBankTransfer } =
+    useVendorPayoutActions({
+      cuid,
+      vuid,
+      uid,
+    });
 
   // Team member: single stats call — backend auto-scopes to this technician
   const { data: myStatsData, isLoading: myStatsLoading } = useQuery({
@@ -121,6 +122,7 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
     setShowSetupModal,
     initiateOnboarding,
     isInitiating,
+    isBankTransfer,
     isPrimaryVendor,
     myActiveJobs,
     myCompletedJobs,

@@ -1,6 +1,8 @@
 export type UserClient = {
   cuid: string;
   displayName: string;
+  // What the API sends for the account name
+  clientDisplayName?: string;
   isConnected: boolean;
   isSuspended?: boolean;
 };
@@ -13,7 +15,10 @@ export interface IClientAccountType {
 
 export interface IClientIdentityVerification {
   sessionId?: string;
-  sessionStatus?: "requires_input" | "stripe_verified";
+  sessionStatus?:
+    | "requires_input"
+    | "stripe_verified"
+    | "bank_account_verified";
   documentType?: string;
   issuingCountry?: string;
   expiryDate?: Date | string | null;

@@ -283,4 +283,29 @@ describe("AuthService", () => {
       expect(response.success).toBe(true);
     });
   });
+
+  describe("addLinkedAccount", () => {
+    it("creates the linked account from the current account", async () => {
+      const activeAccount = {
+        cuid: "NG_CUID_0001",
+        clientDisplayName: "Lagos Homes",
+      };
+      mockedAxios.post.mockResolvedValue({
+        msg: "Linked account created",
+        activeAccount,
+      });
+
+      const result = await authService.addLinkedAccount("CA_CUID_0001", {
+        displayName: "Lagos Homes",
+        location: "Lekki, Lagos, Nigeria",
+      });
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/auth/CA_CUID_0001/add_account",
+        { displayName: "Lagos Homes", location: "Lekki, Lagos, Nigeria" },
+        expect.objectContaining({ formId: "add-linked-account" })
+      );
+      expect(result.activeAccount).toEqual(activeAccount);
+    });
+  });
 });

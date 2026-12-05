@@ -1,5 +1,6 @@
 import {
   getPaymentProcessorUrls,
+  getStatedCountry,
   getApiErrorCode,
   obfuscate,
 } from "@utils/helpers";
@@ -110,4 +111,23 @@ describe("getApiErrorCode", () => {
     expect(getApiErrorCode(new Error("network"))).toBe(undefined);
     expect(getApiErrorCode(undefined)).toBe(undefined);
   });
+});
+
+describe("getStatedCountry", () => {
+  it.each([
+    ["Lagos, Lagos, Nigeria", "NG"],
+    ["Lekki, Nigeria", "NG"],
+    ["Toronto, Ontario, Canada", "CA"],
+    ["Nigeria", "NG"],
+    ["Ikeja, NG", "NG"],
+  ])("reads the country from %s", (location, code) => {
+    expect(getStatedCountry(location)?.code).toBe(code);
+  });
+
+  it.each(["London", "Lagos", "", "Somewhere, Atlantis"])(
+    "returns null when no country is named (%s)",
+    (location) => {
+      expect(getStatedCountry(location)).toBeNull();
+    }
+  );
 });
