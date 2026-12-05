@@ -286,4 +286,44 @@ describe("PayConfirmModal", () => {
       expect(container.firstChild).toBeNull();
     });
   });
+
+  describe("Paystack", () => {
+    const paystackCard = {
+      hasPaymentMethod: true,
+      provider: "paystack" as const,
+      card: { hasCard: true, brand: "visa", last4: "4081" },
+    };
+
+    it("charges the saved card, not a bank account", () => {
+      render(
+        <PayConfirmModal {...defaultProps} paymentMethod={paystackCard} />
+      );
+
+      expect(screen.getByText("Visa ···· 4081")).toBeInTheDocument();
+      expect(screen.getByText("Saved card")).toBeInTheDocument();
+      expect(screen.queryByText(/linked bank account/)).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/charge the amount above to your saved card/)
+      ).toBeInTheDocument();
+    });
+
+    it("says the card will be saved when paying by card for the first time", () => {
+      render(
+        <PayConfirmModal
+          {...defaultProps}
+          paymentMethod={{
+            hasPaymentMethod: false,
+            provider: "paystack",
+            card: { hasCard: false },
+          }}
+        />
+      );
+
+      expect(screen.getByText("Secure card checkout")).toBeInTheDocument();
+      expect(
+        screen.getByText(/card will be saved for automatic rent payments/)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Stripe/)).not.toBeInTheDocument();
+    });
+  });
 });

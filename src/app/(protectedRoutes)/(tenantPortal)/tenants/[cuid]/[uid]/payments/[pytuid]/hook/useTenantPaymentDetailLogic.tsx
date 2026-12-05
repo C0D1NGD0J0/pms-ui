@@ -8,7 +8,6 @@ import { EventTypes } from "@services/events";
 import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
-import { useCardPayment } from "@hooks/useCardPayment";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -18,6 +17,11 @@ import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { getCurrencyInfo, dollarsToCents } from "@utils/currencyMapper";
 import { PaymentProofFormValues } from "@validations/payment.validations";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  useConfirmCardReturn,
+  CARD_RETURN_PARAMS,
+  useCardPayment,
+} from "@hooks/useCardPayment";
 import {
   isPaymentActionable,
   MAX_PAYMENT_RETRIES,
@@ -75,13 +79,25 @@ export function useTenantPaymentDetailLogic({
     )
   );
 
-  // Handle Stripe redirect-back params. Show feedback immediately; the webhook
-  // will update the payment status asynchronously via SSE + cache invalidation.
+  const { confirmCardReturn } = useConfirmCardReturn(cuid);
+
+  // Handle the card checkout's redirect-back params. A Paystack return carries a
+  // `reference` and is confirmed right away; a Stripe return is settled by the webhook.
   useEffect(() => {
     const paymentSuccess = searchParams.get("payment_success");
     const paymentCancelled = searchParams.get("payment_cancelled");
+    const reference = searchParams.get("reference");
 
-    if (paymentSuccess === "true") {
+    if (reference) {
+      confirmCardReturn(pytuid, reference);
+      const clean = new URLSearchParams(searchParams.toString());
+      CARD_RETURN_PARAMS.forEach((param) => clean.delete(param));
+      const qs = clean.toString();
+      router.replace(
+        `/tenants/${cuid}/${uid}/payments/${pytuid}${qs ? `?${qs}` : ""}`,
+        { scroll: false }
+      );
+    } else if (paymentSuccess === "true") {
       openNotification(
         "success",
         "Payment submitted",

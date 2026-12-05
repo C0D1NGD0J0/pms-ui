@@ -116,7 +116,11 @@ export function TenantDashboardView({
     () => !!userUid && bankSetupFlag.isSet(userUid)
   );
 
-  const showBankBanner = onlinePaymentsEnabled && bankBannerVisible;
+  // Paystack has no bank to link: the first card payment saves the card for autopay
+  const isPaystack = paymentMethod?.provider === "paystack";
+  const savedCardLast4 = paymentMethod?.card?.last4;
+  const showBankBanner =
+    onlinePaymentsEnabled && bankBannerVisible && !isPaystack;
 
   const handleSetupPayment = async () => {
     try {
@@ -350,16 +354,21 @@ export function TenantDashboardView({
                   . The actual charge may include additional fees.
                   {activeLease.acceptedPaymentMethod ===
                   PaymentMethodEnum.AUTO_DEBIT
-                    ? paymentMethod?.hasPaymentMethod
-                      ? ` Your linked account (••••${paymentMethod.last4}) will be charged automatically.`
-                      : " Set up your bank account to enable autopay."
+                    ? isPaystack
+                      ? paymentMethod?.hasPaymentMethod
+                        ? ` ${t("savedCardCharged", { last4: savedCardLast4 ?? "" })}`
+                        : ` ${t("payByCardForAutopay")}`
+                      : paymentMethod?.hasPaymentMethod
+                        ? ` Your linked account (••••${paymentMethod.last4}) will be charged automatically.`
+                        : " Set up your bank account to enable autopay."
                     : " Please arrange payment with your property manager."}
                 </>
               }
               actions={
                 activeLease.acceptedPaymentMethod ===
                   PaymentMethodEnum.AUTO_DEBIT &&
-                !paymentMethod?.hasPaymentMethod
+                !paymentMethod?.hasPaymentMethod &&
+                !isPaystack
                   ? [
                       {
                         label: "Set Up Now",
@@ -424,25 +433,33 @@ export function TenantDashboardView({
                   </>
                 )}
                 {!firstActionablePayment.failure?.reason &&
-                  (paymentMethod?.hasPaymentMethod
-                    ? " Click Pay Now to initiate payment from your linked bank account."
-                    : " Set up your bank account to enable online payments.")}
+                  (isPaystack
+                    ? ` ${paymentMethod?.hasPaymentMethod ? t("payNowSavedCard") : t("payByCardSavesCard")}`
+                    : paymentMethod?.hasPaymentMethod
+                      ? " Click Pay Now to initiate payment from your linked bank account."
+                      : " Set up your bank account to enable online payments.")}
               </>
             }
             actions={[
-              paymentMethod?.hasPaymentMethod
+              isPaystack && !paymentMethod?.hasPaymentMethod
                 ? {
-                    label: isPayingFirst ? "Processing..." : "Pay Now",
+                    label: t("payByCard"),
                     onClick: handleDashboardPayNow,
                     variant: "primary",
-                    loading: isPayingFirst,
-                    disabled: isPayingFirst,
                   }
-                : {
-                    label: "Set Up Payment & Pay",
-                    onClick: handleSetupPayment,
-                    variant: "primary",
-                  },
+                : paymentMethod?.hasPaymentMethod
+                  ? {
+                      label: isPayingFirst ? "Processing..." : "Pay Now",
+                      onClick: handleDashboardPayNow,
+                      variant: "primary",
+                      loading: isPayingFirst,
+                      disabled: isPayingFirst,
+                    }
+                  : {
+                      label: "Set Up Payment & Pay",
+                      onClick: handleSetupPayment,
+                      variant: "primary",
+                    },
             ]}
           />
         )}

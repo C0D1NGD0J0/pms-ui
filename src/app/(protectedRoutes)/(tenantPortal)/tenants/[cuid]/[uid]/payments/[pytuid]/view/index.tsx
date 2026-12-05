@@ -347,7 +347,7 @@ export function TenantPaymentDetailView({
                 {payment.receipt?.url && (
                   <div className="detail-row">
                     <span className="detail-label">
-                      {payment.isManualEntry ? "Receipt" : "Stripe receipt"}
+                      {payment.isManualEntry ? "Receipt" : t("cardReceipt")}
                     </span>
                     <span className="detail-value">
                       <a
