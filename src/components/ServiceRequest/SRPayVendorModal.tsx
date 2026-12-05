@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "@utils/currencyMapper";
 import { Button, Modal } from "@components/FormElements";
 
@@ -21,6 +22,7 @@ export function SRPayVendorModal({
   onClose,
   onConfirm,
 }: PayVendorModalProps) {
+  const t = useTranslations("payments.payVendor");
   const handleClose = () => {
     if (isLoading) return;
     onClose();
@@ -39,10 +41,7 @@ export function SRPayVendorModal({
           </strong>{" "}
           to <strong>{vendorName ?? "the assigned vendor"}</strong>?
         </p>
-        <p className="mr-invoice-note">
-          This will initiate a Stripe transfer from your Connect account to the
-          vendor&apos;s payout account. The action cannot be undone.
-        </p>
+        <p className="mr-invoice-note">{t("transferNote")}</p>
       </Modal.Content>
       <Modal.Footer>
         <Button

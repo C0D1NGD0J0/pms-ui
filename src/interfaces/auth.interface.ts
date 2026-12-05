@@ -80,8 +80,6 @@ export interface ICurrentUser {
     chargesEnabled: boolean;
     payoutsEnabled: boolean;
     needsOnboarding: boolean;
-    accountId?: string;
-    accountType?: string;
     /** null until onboarding completes, as in IPayoutAccountDetails */
     onboardedAt?: string | null;
   };

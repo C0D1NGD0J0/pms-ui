@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@components/Icon";
 import { humanize } from "@utils/helpers";
+import { useTranslations } from "next-intl";
 import { Button } from "@components/FormElements";
 import type {
   StripePaymentMethodType,
@@ -62,6 +63,7 @@ export function PaymentMethodCard({
   onlinePaymentsEnabled,
 }: PaymentMethodCardProps) {
   const [isManaging, setIsManaging] = useState(false);
+  const t = useTranslations("tenantPortal.payments.savedCard");
 
   if (!onlinePaymentsEnabled) return null;
 
@@ -74,6 +76,38 @@ export function PaymentMethodCard({
     return (
       <div className="pm-compact">
         <div className="pm-compact__sub">Loading payment methods...</div>
+      </div>
+    );
+  }
+
+  // Paystack has no bank debit: the card from the first card payment is used for autopay
+  if (paymentMethod?.provider === "paystack") {
+    const card = paymentMethod.card;
+    return (
+      <div className="pm-compact">
+        <div className="pm-compact__card panel">
+          <div className="pm-compact__card-header">
+            <span className="pm-compact__card-title">
+              <Icon name="bx-credit-card" />
+              {t("title")}
+            </span>
+          </div>
+          <div className="pm-compact__card-body">
+            {card?.hasCard ? (
+              <>
+                <div className="pm-compact__name">{formatCardLabel(card)}</div>
+                <div className="pm-compact__sub">{t("savedHint")}</div>
+              </>
+            ) : (
+              <>
+                <div className="pm-compact__name pm-compact__name--muted">
+                  {t("none")}
+                </div>
+                <div className="pm-compact__sub">{t("noneHint")}</div>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     );
   }

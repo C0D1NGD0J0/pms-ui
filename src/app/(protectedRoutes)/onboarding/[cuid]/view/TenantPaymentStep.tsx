@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { authService } from "@services/auth";
 import { Loading } from "@components/Loading";
@@ -25,6 +26,7 @@ export function TenantPaymentStep({
   onDashboard,
 }: TenantPaymentStepProps) {
   const { user } = useAuth();
+  const tCard = useTranslations("tenantPortal.payments.firstCardPayment");
 
   const {
     activeLease,
@@ -342,6 +344,46 @@ export function TenantPaymentStep({
             <div className="btn-group">
               <Button
                 label="Go to Dashboard"
+                className="btn btn-primary btn-full"
+                type="button"
+                onClick={onDashboard}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Paystack: no bank to link — the card from the first card payment is saved for autopay
+  if (paymentSetupData?.reason === "card_saved_on_first_payment") {
+    return (
+      <div className="onboarding-content">
+        <div className="onboarding-content__visual">
+          <div className="onboarding-visual-card">
+            <div className="onboarding-visual-card__icon">
+              <Icon name="bx-credit-card" />
+            </div>
+            <h3 className="onboarding-visual-card__title">{tCard("title")}</h3>
+            <p className="onboarding-visual-card__description">
+              {tCard("description")}
+            </p>
+          </div>
+        </div>
+
+        <div className="onboarding-content__payment">
+          <div className="onboarding-form-panel">
+            <div className="onboarding-form-panel__section">
+              <h3 className="onboarding-form-panel__section-title">
+                {tCard("noActionTitle")}
+              </h3>
+              <p className="onboarding-form-panel__section-hint">
+                {tCard("noActionHint")}
+              </p>
+            </div>
+            <div className="btn-group">
+              <Button
+                label={tCard("goToDashboard")}
                 className="btn btn-primary btn-full"
                 type="button"
                 onClick={onDashboard}
