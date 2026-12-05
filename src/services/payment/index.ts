@@ -451,11 +451,13 @@ class PaymentService {
         mruid: string;
         title: string;
         amountInCents: number;
+        currency: string;
         status: string;
         paidAt?: string;
         createdAt: string;
       }[];
       stats: {
+        currency: string;
         totalPaidInCents: number;
         pendingPayoutInCents: number;
         completedJobs: number;

@@ -21,6 +21,7 @@ interface PaymentPropertyGroup {
   payments: PaymentListItem[];
   statusCounts: Partial<Record<string, number>>;
   totalAmount: number;
+  currency: string;
   count: number;
 }
 
@@ -71,14 +72,18 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   const grouped = useMemo<PaymentPropertyGroup[]>(() => {
     const map = new Map<string, PaymentPropertyGroup>();
     for (const p of payments) {
-      const key = p.property || "Unknown Property";
+      const property = p.property || "Unknown Property";
+      const paymentCurrency = p.currency || currency;
+      // One group per currency, so a total never adds naira and USD together
+      const key = `${property}::${paymentCurrency}`;
       if (!map.has(key)) {
         map.set(key, {
           key,
-          property: key,
+          property,
           payments: [],
           statusCounts: {},
           totalAmount: 0,
+          currency: paymentCurrency,
           count: 0,
         });
       }
@@ -89,7 +94,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       group.count++;
     }
     return Array.from(map.values());
-  }, [payments]);
+  }, [payments, currency]);
 
   // ── Group-level columns (parent rows) ───────────────────────────────────────
 
@@ -119,9 +124,9 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         title: t("table.total"),
         dataIndex: "totalAmount",
         width: 140,
-        render: (value: number) => (
+        render: (value: number, group: PaymentPropertyGroup) => (
           <span className="pmt-group-total">
-            {formatCurrency(value, currency)}
+            {formatCurrency(value, group.currency)}
           </span>
         ),
       },
@@ -225,7 +230,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
               className={`payment-amount${isRefunded ? " payment-amount--refunded" : ""}`}
             >
               {isRefunded ? "- " : ""}
-              {formatCurrency(displayAmount, currency)}
+              {formatCurrency(displayAmount, record.currency || currency)}
             </span>
           );
         },

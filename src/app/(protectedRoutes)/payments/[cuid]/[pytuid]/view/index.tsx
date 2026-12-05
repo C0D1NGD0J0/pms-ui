@@ -593,7 +593,7 @@ export function PaymentDetailView({
                       </div>
                       {isManualRelease && (
                         <p className="form-help-text">
-                          No Stripe transaction will be created. This records
+                          No online transaction will be created. This records
                           the refund in the system only.
                         </p>
                       )}
