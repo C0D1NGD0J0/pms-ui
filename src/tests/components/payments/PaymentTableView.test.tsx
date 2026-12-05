@@ -47,5 +47,13 @@ describe("PaymentTableView — currencies", () => {
     expect(
       screen.queryByText(formatCurrency(508000000, "NGN"))
     ).not.toBeInTheDocument();
+
+    // Both rows are the same property; the USD one says so
+    expect(document.body.textContent?.includes("12 Admiralty Way (USD)")).toBe(
+      true
+    );
+    expect(document.body.textContent?.includes("12 Admiralty Way (NGN)")).toBe(
+      false
+    );
   });
 });

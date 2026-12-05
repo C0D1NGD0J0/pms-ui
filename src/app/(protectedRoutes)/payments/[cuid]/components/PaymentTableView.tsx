@@ -103,12 +103,17 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       {
         title: t("table.property"),
         dataIndex: "property",
-        render: (value: string) => (
+        // A property with leases in two currencies gets two rows; label the one in the other currency
+        render: (value: string, group: PaymentPropertyGroup) => (
           <span className="pmt-group-name">
-            {renderTruncatedText(value, "150px")}
+            {renderTruncatedText(
+              group.currency !== currency
+                ? `${value} (${group.currency})`
+                : value,
+              "150px"
+            )}
           </span>
         ),
-        // renderTruncatedText(value, "150px"),
       },
       {
         title: t("pageTitle"),

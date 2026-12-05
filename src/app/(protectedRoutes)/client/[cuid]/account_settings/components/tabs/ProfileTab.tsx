@@ -38,6 +38,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const { verifyMutation } = useIdentityVerification(cuid);
   const router = useRouter();
   const tBank = useTranslations("accountVerification.bankAccount");
+  const tId = useTranslations("accountVerification.identity");
   // Paystack accounts have no identity check: adding the payout bank account verifies them
   const isBankAccountVerification =
     useEntitlements().verification?.method === "bank_account" ||
@@ -56,8 +57,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       return {
         modifier: "verified",
         icon: "bx-check-shield",
-        title: "Account Verified",
-        statusLabel: "Verified",
+        title: tId("verifiedTitle"),
+        statusLabel: tId("verified"),
         statusMod: "success",
         description: tBank("verifiedDescription"),
         showVerifyBtn: false,
@@ -68,8 +69,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         icon: "bx-building-house",
         title: tBank("title"),
         statusLabel: gracePeriodExpired
-          ? "Grace Period Expired"
-          : "Not Verified",
+          ? tId("graceExpired")
+          : tId("notVerified"),
         statusMod: gracePeriodExpired ? "danger" : "warning",
         description: gracePeriodExpired
           ? tBank("expired")
@@ -81,63 +82,61 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       return {
         modifier: "verified",
         icon: "bx-check-shield",
-        title: "Account Verified",
-        statusLabel: "Verified",
+        title: tId("verifiedTitle"),
+        statusLabel: tId("verified"),
         statusMod: "success",
-        description: "Your identity has been successfully verified.",
+        description: tId("verifiedDescription"),
         showVerifyBtn: false,
       };
     if (sessionStatus === "stripe_verified")
       return {
         modifier: "pending",
         icon: "bx-time-five",
-        title: "Verification In Progress",
-        statusLabel: "Pending Review",
+        title: tId("pendingTitle"),
+        statusLabel: tId("pendingStatus"),
         statusMod: "info",
-        description:
-          "Your identity document has been submitted and is being processed. This page will update automatically.",
+        description: tId("pendingDescription"),
         showVerifyBtn: false,
       };
     if (sessionStatus === "requires_input")
       return {
         modifier: "error",
         icon: "bx-error-circle",
-        title: "Verification Unsuccessful",
-        statusLabel: "Failed",
+        title: tId("failedTitle"),
+        statusLabel: tId("failedStatus"),
         statusMod: "danger",
-        description: "Your identity could not be verified. Please try again.",
+        description: tId("failedDescription"),
         showVerifyBtn: true,
-        verifyBtnLabel: "Retry Verification",
+        verifyBtnLabel: tId("retry"),
       };
     if (gracePeriodExpired)
       return {
         modifier: "error",
         icon: "bx-lock",
-        title: "Verification Required",
-        statusLabel: "Grace Period Expired",
+        title: tId("requiredTitle"),
+        statusLabel: tId("graceExpired"),
         statusMod: "danger",
-        description:
-          "Your grace period has expired. Key actions are blocked until you complete identity verification.",
+        description: tId("requiredDescription"),
         showVerifyBtn: true,
-        verifyBtnLabel: "Verify Identity",
+        verifyBtnLabel: tId("verify"),
       };
     return {
       modifier: "unverified",
       icon: "bx-id-card",
-      title: "Verify Your Identity",
+      title: tId("verifyTitle"),
       statusLabel:
         daysRemaining !== null
           ? daysRemaining > 0
-            ? `${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining`
-            : "Grace period ends today"
-          : "Not Verified",
+            ? tId("daysRemaining", { days: daysRemaining })
+            : tId("graceEndsToday")
+          : tId("notVerified"),
       statusMod: daysRemaining !== null ? "warning" : "muted",
       description:
         daysRemaining !== null
-          ? "Complete identity verification to avoid restrictions on creating properties, leases, or inviting users."
-          : "Verify your identity to unlock all platform features.",
+          ? tId("verifyDescriptionGrace")
+          : tId("verifyDescription"),
       showVerifyBtn: true,
-      verifyBtnLabel: "Verify Identity",
+      verifyBtnLabel: tId("verify"),
     };
   })();
 
@@ -214,8 +213,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               }
             />
             {(clientInfo as IClient).isVerified
-              ? "Account Verified"
-              : "Not Verified"}
+              ? tId("verifiedTitle")
+              : tId("notVerified")}
           </span>
           <span
             className={`status-badge ${form.values.dataProcessingConsent ? "status-badge-active" : "status-badge-error"}`}
@@ -237,12 +236,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           title={
             isBankAccountVerification
               ? tBank("sectionTitle")
-              : "Identity Verification"
+              : tId("sectionTitle")
           }
           description={
             isBankAccountVerification
               ? tBank("sectionDescription")
-              : "Identity verification for KYC compliance"
+              : tId("sectionDescription")
           }
         >
           <div
@@ -262,7 +261,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <p>{cardConfig.description}</p>
               {isVerified && identityVerification?.documentType && (
                 <p className="verification-card__document">
-                  Document:{" "}
+                  {tId("document")}{" "}
                   <strong>
                     {identityVerification.documentType.replace(/_/g, " ")}
                   </strong>
@@ -276,8 +275,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 <Button
                   label={
                     verifyMutation.isPending
-                      ? "Starting..."
-                      : (cardConfig.verifyBtnLabel ?? "Verify Identity")
+                      ? tId("starting")
+                      : (cardConfig.verifyBtnLabel ?? tId("verify"))
                   }
                   onClick={() =>
                     isBankAccountVerification

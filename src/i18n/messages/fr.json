@@ -2818,6 +2818,32 @@
       "cardDescription": "Ajoutez le compte bancaire sur lequel les loyers sont versés. Le nom du titulaire est vérifié auprès de votre banque, ce qui vérifie votre compte.",
       "sectionTitle": "Vérification du compte",
       "sectionDescription": "Vérifié grâce à votre compte bancaire de versement"
+    },
+    "identity": {
+      "sectionTitle": "Vérification d'identité",
+      "sectionDescription": "Confirmez votre identité pour débloquer toutes les fonctionnalités du compte",
+      "verifiedTitle": "Compte vérifié",
+      "verified": "Vérifié",
+      "notVerified": "Non vérifié",
+      "verifiedDescription": "Votre identité a été vérifiée avec succès.",
+      "pendingTitle": "Vérification en cours",
+      "pendingStatus": "En cours d'examen",
+      "pendingDescription": "Votre pièce d'identité a été soumise et est en cours de traitement. Cette page se mettra à jour automatiquement.",
+      "failedTitle": "Vérification échouée",
+      "failedStatus": "Échec",
+      "failedDescription": "Votre identité n'a pas pu être vérifiée. Veuillez réessayer.",
+      "retry": "Réessayer la vérification",
+      "requiredTitle": "Vérification requise",
+      "graceExpired": "Délai de grâce expiré",
+      "requiredDescription": "Votre délai de grâce a expiré. Les actions clés sont bloquées jusqu'à ce que vous terminiez la vérification d'identité.",
+      "verify": "Vérifier l'identité",
+      "verifyTitle": "Vérifiez votre identité",
+      "daysRemaining": "{days, plural, one {# jour restant} other {# jours restants}}",
+      "graceEndsToday": "Le délai de grâce se termine aujourd'hui",
+      "verifyDescriptionGrace": "Terminez la vérification d'identité pour éviter les restrictions sur la création de propriétés, de baux ou l'invitation d'utilisateurs.",
+      "verifyDescription": "Vérifiez votre identité pour débloquer toutes les fonctionnalités de la plateforme.",
+      "document": "Document :",
+      "starting": "Démarrage..."
     }
   }
 }

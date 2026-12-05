@@ -202,7 +202,8 @@ export function useRegisterLogic(config?: RegisterConfig) {
     }
   };
 
-  // The API refuses other countries too; checking here tells the user before they submit
+  // The API refuses other countries too; checking here tells the user before they submit.
+  // If this list fails to load, the form lets the country through and the API's message shows instead.
   const { data: signupCountries } = useQuery({
     queryKey: ["auth", "signup-countries"],
     queryFn: () => authService.getSignupCountries(),

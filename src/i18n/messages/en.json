@@ -3054,6 +3054,32 @@
       "cardDescription": "Add the bank account rent is paid into. The account holder's name is checked with your bank, and that verifies your account.",
       "sectionTitle": "Account Verification",
       "sectionDescription": "Verified through your payout bank account"
+    },
+    "identity": {
+      "sectionTitle": "Identity Verification",
+      "sectionDescription": "Confirm your identity to unlock all account features",
+      "verifiedTitle": "Account Verified",
+      "verified": "Verified",
+      "notVerified": "Not Verified",
+      "verifiedDescription": "Your identity has been successfully verified.",
+      "pendingTitle": "Verification In Progress",
+      "pendingStatus": "Pending Review",
+      "pendingDescription": "Your identity document has been submitted and is being processed. This page will update automatically.",
+      "failedTitle": "Verification Unsuccessful",
+      "failedStatus": "Failed",
+      "failedDescription": "Your identity could not be verified. Please try again.",
+      "retry": "Retry Verification",
+      "requiredTitle": "Verification Required",
+      "graceExpired": "Grace Period Expired",
+      "requiredDescription": "Your grace period has expired. Key actions are blocked until you complete identity verification.",
+      "verify": "Verify Identity",
+      "verifyTitle": "Verify Your Identity",
+      "daysRemaining": "{days, plural, one {# day} other {# days}} remaining",
+      "graceEndsToday": "Grace period ends today",
+      "verifyDescriptionGrace": "Complete identity verification to avoid restrictions on creating properties, leases, or inviting users.",
+      "verifyDescription": "Verify your identity to unlock all platform features.",
+      "document": "Document:",
+      "starting": "Starting..."
     }
   }
 }

@@ -411,6 +411,9 @@ export const getPersonName = (person: {
 }): string =>
   person.fullName?.trim() || person.displayName?.trim() || person.email || "";
 
+// Loaded on first use: the list never changes and the signup form checks on every keystroke
+let allCountries: ReturnType<typeof Country.getAllCountries> | undefined;
+
 /**
  * The country a location names itself ("Lagos, Nigeria", "Toronto, Ontario, Canada"). A bare
  * city is ambiguous ("London" is in Canada, the UK and the US), so it returns null. Same rule
@@ -425,7 +428,8 @@ export const getStatedCountry = (
     .filter(Boolean);
   const last = parts[parts.length - 1];
   if (!last) return null;
-  const country = Country.getAllCountries().find(
+  allCountries ??= Country.getAllCountries();
+  const country = allCountries.find(
     (c) =>
       c.name.toLowerCase() === last ||
       (parts.length > 1 && c.isoCode.toLowerCase() === last)
