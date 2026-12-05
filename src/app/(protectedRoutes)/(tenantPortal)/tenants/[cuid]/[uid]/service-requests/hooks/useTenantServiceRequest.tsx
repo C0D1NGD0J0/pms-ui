@@ -137,7 +137,8 @@ export function useTenantServiceRequest(
     handleConfirmPay,
     handlePayWithCard,
   } = useCardPayment(cuid, uid, {
-    cardSuccessUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/tenants/${cuid}/${uid}/service-requests/${mruid}?payment_success=true`,
+    cardSuccessUrl: (pytuid: string) =>
+      `${window.location.origin}/tenants/${cuid}/${uid}/service-requests/${mruid}?payment_success=true&pytuid=${pytuid}`,
   });
 
   const handlePayNow = useCallback(() => {
