@@ -197,4 +197,50 @@ describe("useRegisterLogic Hook", () => {
       });
     });
   });
+
+  describe("account country", () => {
+    beforeEach(() => {
+      mockAuthService.getSignupCountries.mockResolvedValue({
+        countries: ["CA", "NG"],
+      });
+    });
+
+    it("shows which country and currency the account will be set up in", async () => {
+      const { result } = renderHook(() => useRegisterLogic(), {
+        wrapper: TestWrapper,
+      });
+
+      act(() =>
+        result.current.form.setFieldValue("location", "Lagos, Lagos, Nigeria")
+      );
+
+      await waitFor(() =>
+        expect(result.current.locationCountry).toEqual({
+          code: "NG",
+          name: "Nigeria",
+          currency: "NGN",
+          isSupported: true,
+        })
+      );
+    });
+
+    it("stops the signup for a country we don't serve yet", async () => {
+      const { result } = renderHook(() => useRegisterLogic(), {
+        wrapper: TestWrapper,
+      });
+      act(() => result.current.form.setFieldValue("location", "Accra, Ghana"));
+      await waitFor(() =>
+        expect(result.current.locationCountry?.isSupported).toBe(false)
+      );
+
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
+
+      expect(mockAuthService.signup).not.toHaveBeenCalled();
+      expect(result.current.form.errors.location).toMatch(
+        /not available in Ghana/
+      );
+    });
+  });
 });

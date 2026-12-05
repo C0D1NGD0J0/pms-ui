@@ -1,5 +1,6 @@
 import _ from "lodash";
 import axios, { AxiosError } from "axios";
+import { Country } from "country-state-city";
 import {
   NestedQueryParams,
   IErrorReturnData,
@@ -409,3 +410,25 @@ export const getPersonName = (person: {
   email?: string | null;
 }): string =>
   person.fullName?.trim() || person.displayName?.trim() || person.email || "";
+
+/**
+ * The country a location names itself ("Lagos, Nigeria", "Toronto, Ontario, Canada"). A bare
+ * city is ambiguous ("London" is in Canada, the UK and the US), so it returns null. Same rule
+ * the API uses at signup, where the country sets the account's currency.
+ */
+export const getStatedCountry = (
+  location: string
+): { code: string; name: string } | null => {
+  const parts = (location ?? "")
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+  const last = parts[parts.length - 1];
+  if (!last) return null;
+  const country = Country.getAllCountries().find(
+    (c) =>
+      c.name.toLowerCase() === last ||
+      (parts.length > 1 && c.isoCode.toLowerCase() === last)
+  );
+  return country ? { code: country.isoCode, name: country.name } : null;
+};
