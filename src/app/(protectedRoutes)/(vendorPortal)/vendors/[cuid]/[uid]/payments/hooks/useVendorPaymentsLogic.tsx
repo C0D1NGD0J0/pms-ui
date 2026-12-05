@@ -18,6 +18,7 @@ export interface EarningRow {
   mruid: string;
   title: string;
   amountInCents: number;
+  currency: string;
   status: string;
   paidAt?: string;
   createdAt: string;
@@ -55,11 +56,12 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
     isFetching: earningsFetching,
   } = useVendorEarnings(cuid);
 
-  const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
-    cuid,
-    vuid,
-    uid,
-  });
+  const { initiateOnboarding, isInitiating, isBankTransfer } =
+    useVendorPayoutActions({
+      cuid,
+      vuid,
+      uid,
+    });
 
   // Runs once on mount: refresh auth state and handle the post-onboarding
   // redirect back from Stripe. Empty deps is intentional — payoutConfiguredParam
@@ -83,6 +85,7 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
     earningsLoading || (earningsFetching && earningItems.length === 0);
 
   const stats = earningsData?.data?.stats ?? {
+    currency: "USD",
     totalPaidInCents: 0,
     pendingPayoutInCents: 0,
     completedJobs: 0,
@@ -97,13 +100,21 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
     isPrimaryVendor,
     earningsIsLoading,
     earningItems,
-    totalPaidDisplay: formatCurrency(stats.totalPaidInCents),
-    pendingPayoutDisplay: formatCurrency(stats.pendingPayoutInCents),
-    expectedEarningsDisplay: formatCurrency(stats.expectedEarningsInCents),
+    // The account's currency (naira for Nigerian accounts), not a "$" default
+    totalPaidDisplay: formatCurrency(stats.totalPaidInCents, stats.currency),
+    pendingPayoutDisplay: formatCurrency(
+      stats.pendingPayoutInCents,
+      stats.currency
+    ),
+    expectedEarningsDisplay: formatCurrency(
+      stats.expectedEarningsInCents,
+      stats.currency
+    ),
     showPayoutSetup,
     showSetupModal,
     setShowSetupModal,
     initiateOnboarding,
     isInitiating,
+    isBankTransfer,
   };
 }

@@ -31,6 +31,7 @@ interface VendorPaymentsViewProps {
   setShowSetupModal: (open: boolean) => void;
   initiateOnboarding: () => void;
   isInitiating: boolean;
+  isBankTransfer?: boolean;
 }
 
 export function VendorPaymentsView({
@@ -47,6 +48,7 @@ export function VendorPaymentsView({
   setShowSetupModal,
   initiateOnboarding,
   isInitiating,
+  isBankTransfer,
 }: VendorPaymentsViewProps) {
   const t = useTranslations("vendorPortal.payments");
 
@@ -72,7 +74,8 @@ export function VendorPaymentsView({
       {
         title: t("amount"),
         dataIndex: "amountInCents",
-        render: (value: number) => formatCurrency(value, "USD"),
+        render: (value: number, record: EarningRow) =>
+          formatCurrency(value, record.currency),
       },
       {
         title: t("status"),
@@ -177,6 +180,7 @@ export function VendorPaymentsView({
       <PayoutSetupModal
         isOpen={showSetupModal}
         isInitiating={isInitiating}
+        isBankTransfer={isBankTransfer}
         onClose={() => setShowSetupModal(false)}
         onSetup={initiateOnboarding}
       />
