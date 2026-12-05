@@ -183,10 +183,10 @@ export function useConfirmCardReturn(cuid: string) {
 
       // Only promise automatic payments when the card really was saved
       const method = await authService.getPaymentMethod(cuid).catch(() => null);
-      queryClient.setQueryData(
-        PAYMENT_QUERY_KEYS.getTenantPaymentMethod(cuid),
-        method
-      );
+      const methodKey = PAYMENT_QUERY_KEYS.getTenantPaymentMethod(cuid);
+      // A failed lookup must not overwrite the cached card with null; refetch instead
+      if (method) queryClient.setQueryData(methodKey, method);
+      else queryClient.invalidateQueries({ queryKey: methodKey });
       openNotification(
         "success",
         t("paidTitle"),

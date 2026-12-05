@@ -89,6 +89,24 @@ describe("useConfirmCardReturn", () => {
     );
   });
 
+  it("keeps the cached card when the payment method lookup fails", async () => {
+    mockConfirm.mockResolvedValue({
+      success: true,
+      data: { status: PaymentRecordStatus.PAID },
+    });
+    mockGetMethod.mockRejectedValue(new Error("network"));
+    const { result, queryClient } = renderConfirm();
+    const methodKey = PAYMENT_QUERY_KEYS.getTenantPaymentMethod("C1");
+    const cachedCard = { hasPaymentMethod: true, card: { hasCard: true } };
+    queryClient.setQueryData(methodKey, cachedCard);
+
+    act(() => result.current.confirmCardReturn("PYT1", "psk-abc"));
+
+    await waitFor(() => expect(mockOpenNotification).toHaveBeenCalled());
+    expect(queryClient.getQueryData(methodKey)).toEqual(cachedCard);
+    expect(queryClient.getQueryState(methodKey)?.isInvalidated).toBe(true);
+  });
+
   it("shows a processing notice when the payment isn't settled yet", async () => {
     mockConfirm.mockResolvedValue({
       success: true,
