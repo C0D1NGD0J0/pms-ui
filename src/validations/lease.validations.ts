@@ -87,6 +87,7 @@ const leaseFeesSchema = z.object({
   acceptedPaymentMethod: z.nativeEnum(PaymentMethodEnum, {
     error: "Payment method is required",
   }),
+  processingFeePayer: z.enum(["landlord", "tenant"]).optional(),
   // Yearly leases send annualRentAmount; rentAmount is then annual / 12 (set by the form)
   paymentFrequency: z.enum(["monthly", "annual"]).optional(),
   annualRentAmount: z
@@ -577,6 +578,7 @@ export const leaseTabFields = {
     "fees.rentDueDay",
     "fees.currency",
     "fees.acceptedPaymentMethod",
+    "fees.processingFeePayer",
     "fees.lateFeeAmount",
     "fees.lateFeeDays",
     "fees.lateFeeType",
