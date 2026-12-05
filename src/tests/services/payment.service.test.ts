@@ -777,4 +777,25 @@ describe("Payment Service", () => {
       );
     });
   });
+
+  describe("confirmCardCheckout", () => {
+    it("confirms the returned checkout reference for that charge", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { status: "paid" },
+      });
+
+      const result = await paymentService.confirmCardCheckout(
+        "C1",
+        "PYT1",
+        "psk-abc"
+      );
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/C1/PYT1/card-checkout/confirm",
+        { reference: "psk-abc" }
+      );
+      expect(result.data.status).toBe("paid");
+    });
+  });
 });

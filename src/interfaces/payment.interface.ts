@@ -7,8 +7,6 @@ export interface PaymentProcessor {
   chargesEnabled: boolean; // Has PM completed KYC verification? (can accept charges)
   payoutsEnabled: boolean; // Can PM receive payouts to bank account?
   needsOnboarding: boolean; // Needs to complete Stripe KYC?
-  accountId?: string; // Stripe Connect account ID (acct_xxx)
-  accountType?: string; // "express" | "standard" | "custom"
   onboardedAt?: string; // ISO date when KYC was completed
 }
 
@@ -428,6 +426,8 @@ export interface PaymentMethodCardInfo {
 
 export interface PaymentMethodData {
   hasPaymentMethod: boolean;
+  // Paystack accounts save a card on the first card payment; there is no bank debit
+  provider?: PayoutProvider;
   bankName?: string;
   last4?: string;
   accountType?: string;

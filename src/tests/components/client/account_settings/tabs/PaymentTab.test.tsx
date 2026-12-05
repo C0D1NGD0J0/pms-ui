@@ -283,7 +283,6 @@ describe("PaymentTab", () => {
             chargesEnabled: true,
             payoutsEnabled: true,
             needsOnboarding: false,
-            accountId: "acct_1T8NiTPwh03BZHli",
             onboardedAt: "2025-01-15T10:00:00.000Z",
           },
         } as any,

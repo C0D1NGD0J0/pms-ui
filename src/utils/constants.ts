@@ -724,6 +724,7 @@ export const PAYMENT_QUERY_KEYS = {
   getPaymentByPytuid: (cuid: string, pytuid: string) => [
     `/payments/${cuid}/${pytuid}`,
   ],
+  getTenantPaymentMethod: (cuid: string) => ["tenant-payment-method", cuid],
   getActiveLeases: (cuid: string) => [`/leases/${cuid}/active`],
   getActiveTenants: (cuid: string, pagination?: PaginationQuery) => [
     `/users/${cuid}/active-tenants`,

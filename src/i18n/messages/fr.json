@@ -1475,6 +1475,9 @@
       "vendorTitle": "Compte bancaire pour vos versements",
       "vendorDescription": "Les paiements des travaux terminés sont envoyés à ce compte bancaire.",
       "vendorChangeHint": "Les prochains versements iront dans le nouveau compte."
+    },
+    "payVendor": {
+      "transferNote": "Le montant est envoyé sur le compte de versement du fournisseur. Un virement bancaire peut prendre jusqu'à un jour ouvrable. Cette action est irréversible."
     }
   },
   "tenantPortal": {
@@ -1507,7 +1510,12 @@
       "paymentDue": "Paiement dû",
       "leaseExpiringSoon": "Bail expirant bientôt",
       "leaseExpiringDesc": "Votre bail expire dans {days, plural, one {# jour} other {# jours}}. Veuillez contacter votre gestionnaire immobilier pour les options de renouvellement.",
-      "leaseExpiredDesc": "Votre bail a expiré. Veuillez contacter votre gestionnaire immobilier pour discuter de vos options."
+      "leaseExpiredDesc": "Votre bail a expiré. Veuillez contacter votre gestionnaire immobilier pour discuter de vos options.",
+      "savedCardCharged": "Votre carte enregistrée (••••{last4}) sera débitée automatiquement.",
+      "payByCardForAutopay": "Payez votre premier montant par carte pour activer les paiements automatiques.",
+      "payNowSavedCard": "Cliquez sur Payer maintenant pour débiter votre carte enregistrée.",
+      "payByCardSavesCard": "Payez par carte — la carte sera ensuite enregistrée pour les paiements automatiques.",
+      "payByCard": "Payer par carte"
     },
     "payments": {
       "title": "Mes paiements",
@@ -1553,7 +1561,37 @@
         "sentMessage": "Votre gestionnaire immobilier la vérifiera et confirmera votre paiement.",
         "failedTitle": "Impossible d'envoyer la preuve",
         "failedMessage": "Veuillez réessayer."
-      }
+      },
+      "cardReturn": {
+        "paidTitle": "Paiement reçu",
+        "paidMessage": "Merci — votre paiement a été enregistré.",
+        "paidCardSavedMessage": "Merci — votre paiement a été enregistré et votre carte est enregistrée pour les paiements automatiques.",
+        "processingTitle": "Paiement en cours",
+        "processingMessage": "Votre paiement est en cours de traitement. Le statut sera mis à jour sous peu.",
+        "failed": "Nous n'avons pas encore pu confirmer votre paiement par carte. Si vous avez été débité, il apparaîtra ici sous peu."
+      },
+      "payModal": {
+        "secureCardCheckout": "Paiement sécurisé par carte",
+        "savedCard": "Carte enregistrée",
+        "cardSavedOnFirstPayment": "Votre carte sera enregistrée pour les paiements de loyer automatiques.",
+        "chargeSavedCard": "En cliquant sur Confirmer le paiement, vous autorisez {pmName} à débiter le montant ci-dessus sur votre carte enregistrée. Cette opération est irréversible une fois soumise.",
+        "yourPropertyManager": "votre gestionnaire immobilier",
+        "paySavedCardInstead": "Payer avec la carte enregistrée"
+      },
+      "savedCard": {
+        "title": "Carte enregistrée",
+        "savedHint": "Utilisée pour les paiements automatiques",
+        "none": "Aucune carte enregistrée",
+        "noneHint": "Payez une fois par carte et elle sera enregistrée pour les paiements automatiques"
+      },
+      "firstCardPayment": {
+        "title": "Payer le loyer par carte",
+        "description": "Votre premier loyer est payé par carte. Cette carte est ensuite enregistrée et les loyers suivants y sont débités automatiquement.",
+        "noActionTitle": "Rien à associer",
+        "noActionHint": "Lorsque votre premier paiement est prêt, payez-le par carte depuis votre page de paiements.",
+        "goToDashboard": "Aller au tableau de bord"
+      },
+      "cardReceipt": "Reçu de paiement"
     },
     "serviceRequests": {
       "title": "Demandes de service",

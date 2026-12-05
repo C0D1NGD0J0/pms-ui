@@ -1717,6 +1717,9 @@
       "vendorTitle": "Bank account for your payouts",
       "vendorDescription": "Payments for completed jobs are sent to this bank account.",
       "vendorChangeHint": "Future payouts will go to the new account."
+    },
+    "payVendor": {
+      "transferNote": "The money is sent to the vendor's payout account. A bank transfer can take up to a business day to arrive. This can't be undone."
     }
   },
   "tenantPortal": {
@@ -1751,7 +1754,12 @@
       "leaseExpired": "Lease Expired",
       "leaseExpiresToday": "Your lease expires today. Please contact your property manager to discuss your options.",
       "leaseExpiringDesc": "Your lease expires in {days, plural, one {# day} other {# days}}. Please contact your property manager about renewal options.",
-      "leaseExpiredDesc": "Your lease has expired. Please contact your property manager to discuss your options."
+      "leaseExpiredDesc": "Your lease has expired. Please contact your property manager to discuss your options.",
+      "savedCardCharged": "Your saved card (••••{last4}) will be charged automatically.",
+      "payByCardForAutopay": "Pay your first charge by card to turn on automatic payments.",
+      "payNowSavedCard": "Click Pay Now to charge your saved card.",
+      "payByCardSavesCard": "Pay it by card — the card is then saved for automatic payments.",
+      "payByCard": "Pay by card"
     },
     "payments": {
       "title": "My Payments",
@@ -1797,7 +1805,37 @@
         "sentMessage": "Your property manager will check it and confirm your payment.",
         "failedTitle": "Could not send proof",
         "failedMessage": "Please try again."
-      }
+      },
+      "cardReturn": {
+        "paidTitle": "Payment received",
+        "paidMessage": "Thank you — your payment has been recorded.",
+        "paidCardSavedMessage": "Thank you — your payment has been recorded and your card is saved for automatic payments.",
+        "processingTitle": "Payment processing",
+        "processingMessage": "Your payment is being processed. The status will update shortly.",
+        "failed": "We couldn't confirm your card payment yet. If you were charged, it will appear here shortly."
+      },
+      "payModal": {
+        "secureCardCheckout": "Secure card checkout",
+        "savedCard": "Saved card",
+        "cardSavedOnFirstPayment": "Your card will be saved for automatic rent payments.",
+        "chargeSavedCard": "By clicking Confirm Payment, you authorize {pmName} to charge the amount above to your saved card. This cannot be reversed once submitted.",
+        "yourPropertyManager": "your property manager",
+        "paySavedCardInstead": "Pay with saved card instead"
+      },
+      "savedCard": {
+        "title": "Saved card",
+        "savedHint": "Used for automatic payments",
+        "none": "No card saved yet",
+        "noneHint": "Pay a charge by card once and the card is saved for automatic payments"
+      },
+      "firstCardPayment": {
+        "title": "Pay rent by card",
+        "description": "Your first rent payment is made by card. That card is then saved, and later rent is charged to it automatically.",
+        "noActionTitle": "Nothing to link",
+        "noActionHint": "When your first charge is ready, pay it by card from your payments page.",
+        "goToDashboard": "Go to Dashboard"
+      },
+      "cardReceipt": "Payment receipt"
     },
     "serviceRequests": {
       "title": "Service Requests",

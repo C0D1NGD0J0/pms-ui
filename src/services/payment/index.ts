@@ -4,6 +4,7 @@ import {
   IPayoutBankAccountInput,
   RefundPaymentRequest,
   PaymentListResponse,
+  PaymentRecordStatus,
   IPayoutAccountInfo,
   InstantPayoutQuote,
   IPayoutBank,
@@ -506,6 +507,20 @@ class PaymentService {
       { successUrl, cancelUrl },
       { formId: `card-checkout-${pytuid}` }
     );
+  }
+
+  /** Records a card checkout as soon as the tenant is back, without waiting for the webhook. */
+  async confirmCardCheckout(
+    cuid: string,
+    pytuid: string,
+    reference: string
+  ): Promise<{ success: boolean; data: { status: PaymentRecordStatus } }> {
+    return axios.get<{
+      success: boolean;
+      data: { status: PaymentRecordStatus };
+    }>(`${this.baseUrl}/${cuid}/${pytuid}/card-checkout/confirm`, {
+      reference,
+    });
   }
   async scanReceipt(
     cuid: string,
