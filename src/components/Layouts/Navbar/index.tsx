@@ -5,17 +5,21 @@ import { Icon } from "@components/Icon";
 import { usePublish } from "@hooks/event";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useLogout } from "@hooks/useLogout";
 import { authService } from "@services/auth";
 import { EventTypes } from "@services/events";
 import TenantLogo from "@components/TenantLogo";
 import { useAuthActions } from "@store/auth.store";
 import { useShellMode } from "@hooks/useShellMode";
-import { useQueryClient } from "@tanstack/react-query";
+import { useErrorHandler } from "@hooks/useErrorHandler";
+import { useNotification } from "@hooks/useNotification";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { LogoutFeedbackModal } from "@components/LogoutFeedbackModal";
+import { LinkedAccountFormValues } from "@validations/auth.validations";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import { useInvalidateEntitlements } from "@hooks/useEntitlementsQuery";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -26,6 +30,7 @@ import {
 
 import { GlobalSearch } from "./GlobalSearch";
 import NotificationDropdown from "./NotificationDropdown";
+import { AddLinkedAccountModal } from "./AddLinkedAccountModal";
 
 interface MenuItem {
   icon: string;
@@ -42,8 +47,17 @@ export const Navbar: React.FC = () => {
   const queryClient = useQueryClient();
   const { setClient } = useAuthActions();
   const invalidateEntitlements = useInvalidateEntitlements();
-  const { currentRole, getRoleTitle, isVendor, isTenant, isStaffOrAbove } =
-    useUnifiedPermissions();
+  const {
+    currentRole,
+    getRoleTitle,
+    isVendor,
+    isTenant,
+    isStaffOrAbove,
+    isSuperAdmin,
+  } = useUnifiedPermissions();
+  const tLinked = useTranslations("nav.linkedAccount");
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
   const { isPortalUser, setShellMode } = useShellMode();
 
   // Account switcher state
@@ -53,38 +67,62 @@ export const Navbar: React.FC = () => {
   const [_, setIsSwitchingAccount] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
+
+  // One linked account per owner, sharing a paid plan (the API enforces the same rules)
+  const canAddLinkedAccount =
+    isSuperAdmin &&
+    (user?.clients?.length ?? 0) === 1 &&
+    user?.subscription?.plan?.name !== "essential" &&
+    user?.subscription?.plan?.status === "active";
+
+  const goToAccount = useCallback(
+    (activeAccount: { cuid: string; clientDisplayName: string }) => {
+      setClient({
+        cuid: activeAccount.cuid,
+        displayName: activeAccount.clientDisplayName,
+        isConnected: true,
+      });
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+      invalidateEntitlements();
+      publish(EventTypes.ACCOUNT_SWITCHED, activeAccount);
+      publish(EventTypes.GET_CURRENT_USER, activeAccount);
+      setIsAccountModalOpen(false);
+      setIsUserDropdownOpen(false);
+      router.push(`/dashboard/${activeAccount.cuid}`);
+    },
+    [setClient, queryClient, invalidateEntitlements, publish, router]
+  );
+
+  const addLinkedAccount = useMutation({
+    mutationFn: (values: LinkedAccountFormValues) =>
+      authService.addLinkedAccount(user!.client.cuid, values),
+    onSuccess: (res) => {
+      setIsAddAccountOpen(false);
+      openNotification(
+        "success",
+        tLinked("created"),
+        tLinked("createdMessage", {
+          name: res.activeAccount.clientDisplayName,
+        })
+      );
+      goToAccount(res.activeAccount);
+    },
+    onError: (error) => handleMutationError(error),
+  });
 
   const handleAccountSwitch = useCallback(async () => {
     if (!selectedAccount || selectedAccount === user?.client?.cuid) return;
     setIsSwitchingAccount(true);
     try {
       const res = await authService.switchClientAccount(selectedAccount);
-      setClient({
-        cuid: res.activeAccount.cuid,
-        displayName: res.activeAccount.clientDisplayName,
-        isConnected: true,
-      });
-      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
-      invalidateEntitlements();
-      publish(EventTypes.ACCOUNT_SWITCHED, res.activeAccount);
-      publish(EventTypes.GET_CURRENT_USER, res.activeAccount);
-      setIsAccountModalOpen(false);
-      setIsUserDropdownOpen(false);
-      router.push(`/dashboard/${res.activeAccount.cuid}`);
+      goToAccount(res.activeAccount);
     } catch {
       // error handled by axios interceptor
     } finally {
       setIsSwitchingAccount(false);
     }
-  }, [
-    selectedAccount,
-    user?.client?.cuid,
-    setClient,
-    queryClient,
-    invalidateEntitlements,
-    publish,
-    router,
-  ]);
+  }, [selectedAccount, user?.client?.cuid, goToAccount]);
 
   // Map UserRole enum value → CSS modifier string
   const ROLE_CSS: Record<number, string> = {
@@ -397,6 +435,21 @@ export const Navbar: React.FC = () => {
                   </Link>
                 </li>
               )}
+              {canAddLinkedAccount && (
+                <li>
+                  <Link
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsAddAccountOpen(true);
+                      setIsUserDropdownOpen(false);
+                    }}
+                  >
+                    <Icon name="bx-plus-circle" />
+                    {tLinked("menuItem")}
+                  </Link>
+                </li>
+              )}
               {isPortalUser && (
                 <li>
                   <Link
@@ -441,12 +494,21 @@ export const Navbar: React.FC = () => {
           isOpen={isAccountModalOpen}
           userAccounts={(user?.clients || []).map((c) => ({
             cuid: c.cuid,
-            clientDisplayName: c.displayName,
+            clientDisplayName: c.clientDisplayName ?? c.displayName,
           }))}
           selectedClient={selectedAccount}
           onSelect={setSelectedAccount}
           onCancel={() => setIsAccountModalOpen(false)}
           onConfirm={handleAccountSwitch}
+        />
+      )}
+
+      {canAddLinkedAccount && (
+        <AddLinkedAccountModal
+          isOpen={isAddAccountOpen}
+          isSubmitting={addLinkedAccount.isPending}
+          onClose={() => setIsAddAccountOpen(false)}
+          onSubmit={(values) => addLinkedAccount.mutate(values)}
         />
       )}
 

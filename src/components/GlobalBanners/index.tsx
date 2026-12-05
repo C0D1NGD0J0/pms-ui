@@ -105,6 +105,7 @@ export function GlobalBanners() {
         isVerified={verification.isVerified}
         gracePeriodExpired={verification.gracePeriodExpired}
         daysRemaining={verification.daysRemaining}
+        method={verification.method}
       />
     );
   }

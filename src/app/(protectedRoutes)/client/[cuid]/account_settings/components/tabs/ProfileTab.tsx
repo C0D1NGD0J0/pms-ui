@@ -2,6 +2,9 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useEntitlements } from "@hooks/contexts";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
@@ -33,6 +36,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
     clientInfo;
   const sessionStatus = identityVerification?.sessionStatus;
   const { verifyMutation } = useIdentityVerification(cuid);
+  const router = useRouter();
+  const tBank = useTranslations("accountVerification.bankAccount");
+  // Paystack accounts have no identity check: adding the payout bank account verifies them
+  const isBankAccountVerification =
+    useEntitlements().verification?.method === "bank_account" ||
+    sessionStatus === "bank_account_verified";
 
   const daysRemaining = verificationDeadline
     ? Math.ceil(
@@ -43,6 +52,31 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const gracePeriodExpired = daysRemaining !== null && daysRemaining <= 0;
 
   const cardConfig = (() => {
+    if (isVerified && isBankAccountVerification)
+      return {
+        modifier: "verified",
+        icon: "bx-check-shield",
+        title: "Account Verified",
+        statusLabel: "Verified",
+        statusMod: "success",
+        description: tBank("verifiedDescription"),
+        showVerifyBtn: false,
+      };
+    if (isBankAccountVerification)
+      return {
+        modifier: gracePeriodExpired ? "error" : "unverified",
+        icon: "bx-building-house",
+        title: tBank("title"),
+        statusLabel: gracePeriodExpired
+          ? "Grace Period Expired"
+          : "Not Verified",
+        statusMod: gracePeriodExpired ? "danger" : "warning",
+        description: gracePeriodExpired
+          ? tBank("expired")
+          : tBank("cardDescription"),
+        showVerifyBtn: true,
+        verifyBtnLabel: tBank("action"),
+      };
     if (isVerified)
       return {
         modifier: "verified",
@@ -200,8 +234,16 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
       {isSuperAdmin && (
         <FormSection
-          title="Identity Verification"
-          description="Identity verification for KYC compliance"
+          title={
+            isBankAccountVerification
+              ? tBank("sectionTitle")
+              : "Identity Verification"
+          }
+          description={
+            isBankAccountVerification
+              ? tBank("sectionDescription")
+              : "Identity verification for KYC compliance"
+          }
         >
           <div
             className={`verification-card verification-card--${cardConfig.modifier}`}
@@ -237,10 +279,24 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                       ? "Starting..."
                       : (cardConfig.verifyBtnLabel ?? "Verify Identity")
                   }
-                  onClick={() => verifyMutation.mutate()}
+                  onClick={() =>
+                    isBankAccountVerification
+                      ? router.push(
+                          `/client/${cuid}/account_settings?activeTab=payment`
+                        )
+                      : verifyMutation.mutate()
+                  }
                   className="btn-primary"
                   disabled={verifyMutation.isPending}
-                  icon={<Icon name="bx-id-card" />}
+                  icon={
+                    <Icon
+                      name={
+                        isBankAccountVerification
+                          ? "bx-building-house"
+                          : "bx-id-card"
+                      }
+                    />
+                  }
                 />
               </div>
             )}
