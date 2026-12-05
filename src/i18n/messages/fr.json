@@ -323,7 +323,15 @@
       "password": {
         "title": "Définissez votre mot de passe",
         "subtitle": "Presque terminé ! Créez un mot de passe sécurisé pour votre compte."
-      }
+      },
+      "location": {
+        "label": "Emplacement (ville et pays)",
+        "placeholder": "Ville, Pays — ex. Lagos, Nigeria",
+        "hint": "Indiquez votre pays. Il détermine la devise de votre compte et la façon dont les loyers sont encaissés, et ne peut plus être modifié une fois les paiements configurés.",
+        "accountCountry": "Votre compte sera configuré pour {country}, en {currency}. Cela ne pourra plus être modifié une fois les paiements configurés.",
+        "countryUnavailable": "Nous ne sommes pas encore disponibles en/au {country}."
+      },
+      "countryUnavailable": "Nous ne sommes pas encore disponibles en/au {country}."
     },
     "forgotPassword": {
       "title": "Mot de passe oublié ?",
@@ -375,7 +383,7 @@
         "dataCollection": "Nous collectons les informations nécessaires pour fournir des services de gestion immobilière, y compris vos coordonnées, vos informations professionnelles et votre activité sur la plateforme.",
         "communication": "Vous pouvez recevoir des notifications par courriel concernant les mises à jour de propriétés, les demandes d'entretien, les changements de bail et autres communications opérationnelles pertinentes à votre rôle.",
         "dataRetention": "Vos données sont conservées pendant la durée de votre activité de compte et selon les réglementations applicables. Vous pouvez demander la suppression de vos données à tout moment.",
-        "thirdParty": "Nous utilisons des services tiers de confiance pour le traitement des paiements (Stripe), la communication et l'analyse. Vos données ne sont partagées que dans la mesure nécessaire pour fournir ces services."
+        "thirdParty": "Nous utilisons des services tiers de confiance pour le traitement des paiements (Stripe et Paystack), la communication et l'analyse. Vos données ne sont partagées que dans la mesure nécessaire pour fournir ces services."
       }
     }
   },
@@ -432,6 +440,20 @@
     "sidebar": {
       "expand": "Développer le panneau",
       "collapse": "Réduire le panneau"
+    },
+    "linkedAccount": {
+      "menuItem": "Ajouter un compte",
+      "title": "Ajouter un compte lié",
+      "description": "Pour les propriétés de l'autre région : ajoutez un compte nigérian si votre compte est hors du Nigeria, ou l'inverse. Il utilise votre forfait actuel et configure son propre compte de versement.",
+      "displayName": "Nom du compte",
+      "location": "Emplacement des propriétés",
+      "locationPlaceholder": "Ville, Pays — ex. Lagos, Nigeria",
+      "cancel": "Annuler",
+      "submit": "Créer et basculer",
+      "created": "Compte lié créé",
+      "createdMessage": "Vous êtes maintenant dans {name}. Configurez son compte de versement dans les paramètres du compte.",
+      "locationHint": "Indiquez le pays. Il détermine la devise du nouveau compte et la façon dont les loyers sont encaissés.",
+      "accountCountry": "Le nouveau compte sera configuré pour {country}, en {currency}."
     }
   },
   "breadcrumb": {
@@ -961,7 +983,8 @@
         "summary": "{count, plural, one {# propriété est masquée} other {# propriétés sont masquées}}",
         "detail": "Ces propriétés ont besoin d'unités avant de pouvoir être louées :",
         "link": "Ajouter des unités à ces propriétés →"
-      }
+      },
+      "usdOfflineHint": "L'USD est possible pour un loyer payé en dehors de l'application. Le prélèvement automatique est en naira uniquement."
     },
     "coTenants": {
       "title": "Co-locataires (optionnel)",
@@ -1345,7 +1368,7 @@
       "refundAmountPlaceholder": "Laissez vide pour rembourser le solde de {amount}",
       "refundableHint": "Jusqu'à {amount} peut être remboursé",
       "vendorReversalTitle": "Le fournisseur a déjà été payé pour cette demande d'entretien",
-      "vendorReversalDescription": "Le remboursement du locataire annulera le versement au fournisseur sur Stripe. Confirmez pour continuer.",
+      "vendorReversalDescription": "Le remboursement du locataire annulera aussi le versement au fournisseur. Confirmez pour continuer.",
       "vendorReversalConfirm": "Annuler le versement au fournisseur et rembourser",
       "vendorReversalBack": "Retour",
       "refundFailedTitle": "La dernière tentative de remboursement a échoué",
@@ -1691,6 +1714,13 @@
       "policyNumber": "Numéro de police",
       "expirationDate": "Date d'expiration",
       "insuranceCertificate": "Certificat d'assurance"
+    },
+    "payoutSetup": {
+      "bankTransfer": {
+        "description": "Ajoutez le compte bancaire sur lequel vous souhaitez être payé. Nous vérifions le nom du titulaire auprès de votre banque — aucune pièce d'identité n'est nécessaire.",
+        "note": "Vous êtes payé par virement bancaire une fois le paiement du locataire pour la tâche encaissé.",
+        "action": "Ajouter un compte bancaire"
+      }
     }
   },
   "guestPass": {
@@ -2776,6 +2806,18 @@
       "bankTransfer": "Virement bancaire",
       "monthly": "Mensuel",
       "yearly": "Annuel"
+    }
+  },
+  "accountVerification": {
+    "bankAccount": {
+      "title": "Ajoutez votre compte bancaire de versement",
+      "description": "Votre compte est vérifié lorsque vous ajoutez le compte bancaire sur lequel les loyers sont versés. Il vous reste {days, plural, one {# jour} other {# jours}} avant que certaines fonctionnalités soient restreintes.",
+      "expired": "Certaines fonctionnalités sont restreintes jusqu'à ce que vous ajoutiez le compte bancaire sur lequel les loyers sont versés.",
+      "action": "Ajouter un compte bancaire",
+      "verifiedDescription": "Votre compte a été vérifié lorsque vous avez ajouté votre compte bancaire de versement.",
+      "cardDescription": "Ajoutez le compte bancaire sur lequel les loyers sont versés. Le nom du titulaire est vérifié auprès de votre banque, ce qui vérifie votre compte.",
+      "sectionTitle": "Vérification du compte",
+      "sectionDescription": "Vérifié grâce à votre compte bancaire de versement"
     }
   }
 }

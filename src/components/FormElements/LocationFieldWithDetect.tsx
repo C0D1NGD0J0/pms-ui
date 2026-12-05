@@ -10,6 +10,7 @@ interface LocationFieldWithDetectProps {
   value: string;
   onChange: (location: string) => void;
   error?: string;
+  hint?: React.ReactNode;
   name?: string;
   label?: string;
   placeholder?: string;
@@ -20,6 +21,7 @@ export function LocationFieldWithDetect({
   value,
   onChange,
   error,
+  hint,
   name = "location",
   label = "Location",
   placeholder = "City, State",
@@ -48,6 +50,7 @@ export function LocationFieldWithDetect({
           onChange(typeof picked === "string" ? picked : picked.target.value)
         }
         error={error}
+        hint={hint}
       />
       <FieldActionButton
         onClick={handleDetectLocation}
