@@ -399,6 +399,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
               financialSummary={responseData.financialSummary}
               leasePayments={leasePayments}
               leaseStatus={lease?.status}
+              processingFeePayer={lease?.fees?.processingFeePayer}
             />
           ),
         },

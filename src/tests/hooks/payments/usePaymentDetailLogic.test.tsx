@@ -76,6 +76,21 @@ describe("usePaymentDetailLogic", () => {
     mockPayment = onlinePaid;
   });
 
+  describe("total", () => {
+    it("is the base amount when the landlord pays the bank fee", async () => {
+      const { result } = await renderLogic();
+      expect(result.current.totalAmount).toBe(20000);
+    });
+
+    it("adds the bank fee the tenant paid", async () => {
+      mockPayment = { ...onlinePaid, tenantFee: 250 };
+      const { result } = await renderLogic();
+      expect(result.current.totalAmount).toBe(20250);
+      // Refunds stay capped at the rent; the fee is non-refundable
+      expect(result.current.refundableAmount).toBe(15000);
+    });
+  });
+
   describe("refunds", () => {
     it("caps refunds at the remaining amount and flags partial refunds", async () => {
       const { result } = await renderLogic();
