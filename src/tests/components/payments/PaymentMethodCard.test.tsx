@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { PaymentMethodCard } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/payments/components/PaymentMethodCard";
 
 const props = {
@@ -28,7 +28,25 @@ describe("PaymentMethodCard — Paystack", () => {
     expect(screen.getByText("Used for automatic payments")).toBeInTheDocument();
     expect(screen.queryByText("Bank Account")).not.toBeInTheDocument();
     expect(screen.queryByText("Backup Card")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("lets the tenant remove the saved card", () => {
+    const onRemove = jest.fn();
+    render(
+      <PaymentMethodCard
+        {...props}
+        onRemove={onRemove}
+        paymentMethod={{
+          hasPaymentMethod: true,
+          provider: "paystack",
+          card: { hasCard: true, brand: "visa", last4: "4081" },
+        }}
+      />
+    );
+
+    fireEvent.click(screen.getByText("Remove"));
+
+    expect(onRemove).toHaveBeenCalled();
   });
 
   it("explains the card is saved on the first card payment", () => {
@@ -44,6 +62,7 @@ describe("PaymentMethodCard — Paystack", () => {
     );
 
     expect(screen.getByText("No card saved yet")).toBeInTheDocument();
+    expect(screen.queryByText("Remove")).not.toBeInTheDocument();
     expect(screen.queryByText("Add Card")).not.toBeInTheDocument();
   });
 

@@ -117,3 +117,35 @@ describe("TenantPaymentDetailView — paying outside the app", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("TenantPaymentDetailView — refunds", () => {
+  it("shows the refund from the payment's refund details", () => {
+    render(
+      <TenantPaymentDetailView
+        {...baseProps}
+        payment={{
+          ...payment,
+          status: PaymentRecordStatus.PAID,
+          refund: {
+            amount: 50000,
+            refundedAt: "2026-05-01T00:00:00.000Z",
+            reason: "Overpaid last month",
+          },
+        }}
+      />
+    );
+
+    // The title appears in the refund section and the timeline
+    expect(screen.getAllByText("Refund Processed").length).toBeGreaterThan(0);
+    expect(screen.getByText("$500.00")).toBeInTheDocument();
+    expect(screen.getAllByText("Overpaid last month").length).toBeGreaterThan(
+      0
+    );
+  });
+
+  it("shows no refund section when nothing was refunded", () => {
+    render(<TenantPaymentDetailView {...baseProps} />);
+
+    expect(screen.queryByText("Refund Processed")).not.toBeInTheDocument();
+  });
+});

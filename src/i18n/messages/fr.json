@@ -1387,7 +1387,8 @@
         "senderName": "Nom de l'expéditeur",
         "reference": "Référence",
         "submittedAt": "Envoyée le"
-      }
+      },
+      "refundReachedTenant": "Reçu par le locataire"
     },
     "financialReports": {
       "title": "Rapports financiers",
@@ -1487,7 +1488,6 @@
       "addedOn": "Ajouté le",
       "status": "Statut",
       "active": "Actif",
-      "pending": "En attente",
       "added": "Compte bancaire ajouté",
       "changed": "Compte bancaire modifié",
       "savedMessage": "Les versements de loyer iront dans ce compte.",
@@ -1497,7 +1497,9 @@
       "vendorPayoutsSoon": "Le paiement des fournisseurs par virement depuis l'application arrive bientôt. Pour l'instant, payez-les en dehors de l'application.",
       "vendorTitle": "Compte bancaire pour vos versements",
       "vendorDescription": "Les paiements des travaux terminés sont envoyés à ce compte bancaire.",
-      "vendorChangeHint": "Les prochains versements iront dans le nouveau compte."
+      "vendorChangeHint": "Les prochains versements iront dans le nouveau compte.",
+      "inactive": "Inactif",
+      "inactiveHint": "Les versements sur ce compte bancaire sont suspendus, les locataires ne peuvent donc pas payer en ligne. Changez de compte bancaire ou contactez le support."
     },
     "payVendor": {
       "transferNote": "Le montant est envoyé sur le compte de versement du fournisseur. Un virement bancaire peut prendre jusqu'à un jour ouvrable. Cette action est irréversible."
@@ -1605,7 +1607,13 @@
         "title": "Carte enregistrée",
         "savedHint": "Utilisée pour les paiements automatiques",
         "none": "Aucune carte enregistrée",
-        "noneHint": "Payez une fois par carte et elle sera enregistrée pour les paiements automatiques"
+        "noneHint": "Payez une fois par carte et elle sera enregistrée pour les paiements automatiques",
+        "remove": "Retirer",
+        "removeTitle": "Retirer la carte enregistrée ?",
+        "removeMessage": "Le loyer ne sera plus débité automatiquement jusqu'à ce que vous payiez à nouveau par carte. La carte utilisée sera alors enregistrée pour les paiements automatiques.",
+        "removedTitle": "Moyen de paiement retiré",
+        "removedMessage": "Il ne sera plus utilisé pour les prochains paiements.",
+        "removeFailed": "Impossible de retirer le moyen de paiement. Veuillez réessayer."
       },
       "firstCardPayment": {
         "title": "Payer le loyer par carte",

@@ -951,6 +951,18 @@ export function PaymentDetailView({
                           })}
                         </span>
                       </div>
+                      {refundDetails.processedAt && (
+                        <div className="detail-row">
+                          <span className="detail-label">
+                            {t("detail.refundReachedTenant")}
+                          </span>
+                          <span className="detail-value">
+                            {formatDate(refundDetails.processedAt, {
+                              displayFormat: "shortMonth",
+                            })}
+                          </span>
+                        </div>
+                      )}
                       {refundDetails.refundedBy && (
                         <div className="detail-row">
                           <span className="detail-label">Approved By</span>
