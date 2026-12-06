@@ -411,7 +411,7 @@ class PaymentService {
       success: boolean;
       data: { status: "ready"; url: string } | { status: "queued" };
     }>(`${this.baseUrl}/${cuid}/${pytuid}/receipt`);
-    return (result as any).data;
+    return result.data;
   }
 
   /** status "processing": a bank transfer (Nigerian accounts) awaiting the bank's confirmation */
