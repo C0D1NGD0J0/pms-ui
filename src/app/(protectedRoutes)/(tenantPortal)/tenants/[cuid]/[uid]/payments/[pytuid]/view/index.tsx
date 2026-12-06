@@ -9,6 +9,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { Tooltip } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { getRefundDetails } from "@utils/paymentHelpers";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
 import type { PaymentProofFormValues } from "@validations/payment.validations";
@@ -155,6 +156,7 @@ export function TenantPaymentDetailView({
   };
 
   const isRetry = payment.status === PaymentRecordStatus.FAILED;
+  const refund = getRefundDetails(payment);
 
   return (
     <div className="page payment-detail-page tenant-portal-payment-detail">
@@ -448,7 +450,7 @@ export function TenantPaymentDetailView({
                 </div>
               </div>
 
-              {payment.refundedAt && (
+              {refund.refundedAt && (
                 <div className="refund-section">
                   <div className="refund-header">
                     <Icon name="bx-revision" />
@@ -458,28 +460,23 @@ export function TenantPaymentDetailView({
                     <div className="detail-row">
                       <span className="detail-label">Refund Amount</span>
                       <span className="detail-value">
-                        {payment.refundAmount
-                          ? formatCurrency(
-                              payment.refundAmount,
-                              payment.currency
-                            )
+                        {refund.amount
+                          ? formatCurrency(refund.amount, payment.currency)
                           : "—"}
                       </span>
                     </div>
                     <div className="detail-row">
                       <span className="detail-label">Refund Date</span>
                       <span className="detail-value">
-                        {formatDate(payment.refundedAt, {
+                        {formatDate(refund.refundedAt, {
                           displayFormat: "shortMonth",
                         })}
                       </span>
                     </div>
-                    {payment.refundReason && (
+                    {refund.reason && (
                       <div className="detail-row">
                         <span className="detail-label">Reason</span>
-                        <span className="detail-value">
-                          {payment.refundReason}
-                        </span>
+                        <span className="detail-value">{refund.reason}</span>
                       </div>
                     )}
                   </div>
