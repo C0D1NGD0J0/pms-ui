@@ -1852,7 +1852,10 @@
         "noneHint": "Pay a charge by card once and the card is saved for automatic payments",
         "remove": "Remove",
         "removeTitle": "Remove saved card?",
-        "removeMessage": "Rent won't be charged automatically until you pay by card again. The card you use then is saved for automatic payments."
+        "removeMessage": "Rent won't be charged automatically until you pay by card again. The card you use then is saved for automatic payments.",
+        "removedTitle": "Payment method removed",
+        "removedMessage": "It won't be used for future payments.",
+        "removeFailed": "Could not remove the payment method. Please try again."
       },
       "firstCardPayment": {
         "title": "Pay rent by card",

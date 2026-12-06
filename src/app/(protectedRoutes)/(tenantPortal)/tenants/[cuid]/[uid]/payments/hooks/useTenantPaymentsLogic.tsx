@@ -149,17 +149,13 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
   const removeMethod = () =>
     removePaymentMethod(undefined, {
       onSuccess: () => {
-        openNotification("success", "Removed", "Payment method removed.");
-      },
-      onError: (err: any) => {
         openNotification(
-          "error",
-          "Cannot remove",
-          err?.response?.data?.message ||
-            err?.message ||
-            "Could not remove payment method."
+          "success",
+          tCard("removedTitle"),
+          tCard("removedMessage")
         );
       },
+      onError: (error) => handleMutationError(error, tCard("removeFailed")),
     });
 
   const handleRemoveMethod = () => {

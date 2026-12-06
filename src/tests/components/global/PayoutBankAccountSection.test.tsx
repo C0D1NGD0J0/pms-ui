@@ -142,7 +142,6 @@ describe("PayoutBankAccountSection", () => {
           account={{
             ...savedAccount,
             payoutsEnabled: false,
-            chargesEnabled: false,
           }}
         />
       );

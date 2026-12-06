@@ -129,7 +129,6 @@ export const PayoutBankAccountSection: React.FC<
                   <span
                     className={`status-badge ${account?.payoutsEnabled ? "active" : "warning"}`}
                   >
-                    {/* The daily status sync turns payouts off when the payout account is paused */}
                     {account?.payoutsEnabled ? t("active") : t("inactive")}
                   </span>
                 </span>

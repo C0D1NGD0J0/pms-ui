@@ -1610,7 +1610,10 @@
         "noneHint": "Payez une fois par carte et elle sera enregistrée pour les paiements automatiques",
         "remove": "Retirer",
         "removeTitle": "Retirer la carte enregistrée ?",
-        "removeMessage": "Le loyer ne sera plus débité automatiquement jusqu'à ce que vous payiez à nouveau par carte. La carte utilisée sera alors enregistrée pour les paiements automatiques."
+        "removeMessage": "Le loyer ne sera plus débité automatiquement jusqu'à ce que vous payiez à nouveau par carte. La carte utilisée sera alors enregistrée pour les paiements automatiques.",
+        "removedTitle": "Moyen de paiement retiré",
+        "removedMessage": "Il ne sera plus utilisé pour les prochains paiements.",
+        "removeFailed": "Impossible de retirer le moyen de paiement. Veuillez réessayer."
       },
       "firstCardPayment": {
         "title": "Payer le loyer par carte",
