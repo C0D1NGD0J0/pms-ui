@@ -136,8 +136,8 @@ export function useInspectionDetailLogic({
 
   const canGenerateReport = inspection
     ? [
+        // Matches the API, which only builds reports for these statuses
         InspectionStatus.SUBMITTED,
-        InspectionStatus.PENDING_REVIEW,
         InspectionStatus.APPROVED,
         InspectionStatus.DISPUTED,
       ].includes(inspection.status)
@@ -190,9 +190,8 @@ export function useInspectionDetailLogic({
       { iuid: inspection.iuid },
       {
         onSuccess: (response) => {
-          const url = response.data?.data?.url;
-          if (url && url !== "pending") {
-            openExternal(url);
+          if (response?.data?.status === "ready" && response.data.url) {
+            openExternal(response.data.url);
           }
         },
       }

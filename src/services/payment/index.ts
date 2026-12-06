@@ -399,15 +399,19 @@ class PaymentService {
     );
   }
 
-  /** Tenant's PDF receipt (with line items) for a paid charge. */
-  async downloadReceipt(cuid: string, pytuid: string): Promise<Blob> {
-    return axios.get<Blob>(
-      `${this.baseUrl}/${cuid}/${pytuid}/receipt`,
-      undefined,
-      {
-        responseType: "blob",
-      }
-    );
+  /**
+   * Tenant's PDF receipt for a paid charge: a signed download link when it's ready, otherwise
+   * "queued" — the worker makes it and the tenant gets an `invoice` resource-event when done.
+   */
+  async getReceipt(
+    cuid: string,
+    pytuid: string
+  ): Promise<{ status: "ready"; url: string } | { status: "queued" }> {
+    const result = await axios.get<{
+      success: boolean;
+      data: { status: "ready"; url: string } | { status: "queued" };
+    }>(`${this.baseUrl}/${cuid}/${pytuid}/receipt`);
+    return result.data;
   }
 
   /** status "processing": a bank transfer (Nigerian accounts) awaiting the bank's confirmation */

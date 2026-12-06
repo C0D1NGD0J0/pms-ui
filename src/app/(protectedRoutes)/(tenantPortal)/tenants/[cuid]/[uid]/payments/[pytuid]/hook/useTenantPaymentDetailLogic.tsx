@@ -11,12 +11,19 @@ import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, use } from "react";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { getCurrencyInfo, dollarsToCents } from "@utils/currencyMapper";
 import { PaymentProofFormValues } from "@validations/payment.validations";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  useLayoutEffect,
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+  use,
+} from "react";
 import {
   useConfirmCardReturn,
   CARD_RETURN_PARAMS,
@@ -33,6 +40,12 @@ import { useTenantPaymentMethod } from "../../hooks/useTenantPaymentMethod";
 interface TenantPaymentDetailLogicParams {
   params: Promise<{ cuid: string; uid: string; pytuid: string }>;
 }
+
+// Receipt download wait: listen for the worker's signal first, then poll as a fallback
+const RECEIPT_FAILED_ACTION = "document-failed";
+const RECEIPT_SIGNAL_WAIT_MS = 30_000;
+const RECEIPT_POLL_INTERVAL_MS = 3_000;
+const RECEIPT_POLL_ATTEMPTS = 10;
 
 export function useTenantPaymentDetailLogic({
   params,
@@ -62,17 +75,24 @@ export function useTenantPaymentDetailLogic({
     refetchOnMount: true,
   });
 
-  // The invoice PDF is generated in the background and announced with an `invoice`
-  // resource-event (published as PAYMENT_UPDATED) — refetch this payment when it lands.
+  // Set further down once the receipt helpers exist; the event handler calls the latest one
+  const onReceiptSignal = useRef<(action?: string) => void>(() => undefined);
+
+  // Receipt / invoice PDFs are made in the background and announced with an `invoice`
+  // resource-event (published as PAYMENT_UPDATED) — refetch this payment when it lands,
+  // and finish a receipt download that is waiting on it.
   useEvent(
     EventTypes.PAYMENT_UPDATED,
     useCallback(
-      (event: { resourceUId?: string; pytuid?: string } | null) => {
+      (
+        event: { resourceUId?: string; pytuid?: string; action?: string } | null
+      ) => {
         const eventPytuid = event?.resourceUId ?? event?.pytuid;
         if (!eventPytuid || eventPytuid === pytuid) {
           queryClient.invalidateQueries({
             queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
           });
+          if (eventPytuid === pytuid) onReceiptSignal.current(event?.action);
         }
       },
       [queryClient, cuid, pytuid]
@@ -155,33 +175,85 @@ export function useTenantPaymentDetailLogic({
   const isPaidOnline =
     payment?.status === PaymentRecordStatus.PAID && !payment?.isManualEntry;
 
-  const { mutate: downloadPdfReceipt, isPending: isDownloadingReceipt } =
-    useMutation({
-      mutationFn: () => paymentService.downloadReceipt(cuid, pytuid),
-      onSuccess: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `receipt-${pytuid}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-      },
-      onError: (error: any) => {
-        openNotification(
-          "error",
-          "Download failed",
-          error?.response?.data?.message ||
-            error?.message ||
-            "Could not download the receipt."
-        );
-      },
-    });
+  // One click: a ready receipt downloads at once. A queued one (only payments made before
+  // receipts were pre-generated) shows a spinner and downloads by itself when the worker's
+  // signal arrives; if no signal comes, poll a few times before giving up.
+  const [isDownloadingReceipt, setIsDownloadingReceipt] = useState(false);
+  const waitingForReceipt = useRef(false);
+  // A poll and the worker's signal can land together — only one request at a time
+  const isRequestingReceipt = useRef(false);
+  const receiptTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const stopWaitingForReceipt = () => {
+    waitingForReceipt.current = false;
+    receiptTimers.current.forEach(clearTimeout);
+    receiptTimers.current = [];
+    setIsDownloadingReceipt(false);
+  };
+
+  const failReceiptDownload = (error?: any) => {
+    stopWaitingForReceipt();
+    openNotification(
+      "error",
+      "Download failed",
+      error?.response?.data?.message ||
+        error?.message ||
+        "Could not download the receipt."
+    );
+  };
+
+  const requestReceipt = async () => {
+    if (isRequestingReceipt.current) return;
+    isRequestingReceipt.current = true;
+    try {
+      const result = await paymentService.getReceipt(cuid, pytuid);
+      if (result.status === "ready") {
+        stopWaitingForReceipt();
+        // Signed with Content-Disposition: attachment, so the browser downloads it and the
+        // page stays put — no new window, so popup blockers don't interfere
+        window.location.href = result.url;
+        return;
+      }
+      if (!waitingForReceipt.current) {
+        waitingForReceipt.current = true;
+        receiptTimers.current = [
+          ...Array.from({ length: RECEIPT_POLL_ATTEMPTS }, (_, i) =>
+            setTimeout(
+              () => waitingForReceipt.current && void requestReceipt(),
+              RECEIPT_SIGNAL_WAIT_MS + i * RECEIPT_POLL_INTERVAL_MS
+            )
+          ),
+          setTimeout(
+            () => waitingForReceipt.current && failReceiptDownload(),
+            RECEIPT_SIGNAL_WAIT_MS +
+              RECEIPT_POLL_ATTEMPTS * RECEIPT_POLL_INTERVAL_MS
+          ),
+        ];
+      }
+    } catch (error) {
+      failReceiptDownload(error);
+    } finally {
+      isRequestingReceipt.current = false;
+    }
+  };
+
+  // Updated after commit, not during render, so a discarded render can't leave a stale handler
+  useLayoutEffect(() => {
+    onReceiptSignal.current = (action?: string) => {
+      if (!waitingForReceipt.current) return;
+      if (action === RECEIPT_FAILED_ACTION) failReceiptDownload();
+      else void requestReceipt();
+    };
+  });
+
+  // Clear pending timers if the tenant leaves the page while waiting
+  useEffect(() => () => receiptTimers.current.forEach(clearTimeout), []);
 
   const handleDownloadReceipt = () => {
     if (isPaidOnline) {
-      downloadPdfReceipt();
+      if (isDownloadingReceipt) return;
+      setIsDownloadingReceipt(true);
+      void requestReceipt();
       return;
     }
     const url = payment?.receipt?.url || payment?.invoiceDocument?.url;
