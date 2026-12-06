@@ -1,14 +1,16 @@
 import { getApiErrorMessage, getApiErrorCode } from "@utils/helpers";
 import {
   PaymentRecordStatus,
+  PaymentRefundInfo,
   PaymentErrorCode,
   PaymentRecord,
 } from "@interfaces/payment.interface";
 
 /** Cumulative refunded cents — detail returns `refund.amount`, the list returns `refundAmount` */
-export const getRefundedAmount = (
-  payment: Pick<PaymentRecord, "refund" | "refundAmount">
-): number => payment.refund?.amount ?? payment.refundAmount ?? 0;
+export const getRefundedAmount = (payment: {
+  refund?: Pick<PaymentRefundInfo, "amount">;
+  refundAmount?: number;
+}): number => payment.refund?.amount ?? payment.refundAmount ?? 0;
 
 /**
  * Cents a release will send back for a PENDING_REFUND deposit. Mirrors the API: refunds staged
@@ -22,13 +24,13 @@ export const getPendingRefundAmount = (
   payment.baseAmount ??
   0;
 
-/** Refund details from either the detail (`refund` subdocument) or legacy flat fields */
+/** Refund details from the detail endpoint's `refund` subdocument */
 export const getRefundDetails = (payment: PaymentRecord) => ({
   amount: getRefundedAmount(payment),
-  refundedAt: payment.refund?.refundedAt ?? payment.refundedAt,
-  refundedBy: payment.refund?.refundedBy ?? payment.refundedBy,
-  reason: payment.refund?.reason ?? payment.refundReason,
-  gatewayRefundId: payment.refund?.gatewayRefundId ?? payment.gatewayRefundId,
+  refundedAt: payment.refund?.refundedAt,
+  refundedBy: payment.refund?.refundedBy,
+  reason: payment.refund?.reason,
+  gatewayRefundId: payment.refund?.gatewayRefundId,
   failureReason: payment.refund?.failureReason,
   failedAt: payment.refund?.failedAt,
   processedAt: payment.refund?.processedAt,
