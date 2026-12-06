@@ -206,10 +206,9 @@ export const useGenerateInspectionReport = (cuid: string) => {
       includePhotos?: boolean;
     }) => inspectionService.generateReport(cuid, iuid, includePhotos),
     onSuccess: (response, variables) => {
-      const url = response.data?.data?.url;
-      if (!url) {
+      if (response?.data?.status !== "ready") {
         message.success(
-          "Report is being generated. Refresh in a few moments to download."
+          "Report is being generated. You'll be notified when it's ready."
         );
       }
       queryClient.invalidateQueries({

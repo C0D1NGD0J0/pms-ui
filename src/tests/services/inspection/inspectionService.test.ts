@@ -271,4 +271,21 @@ describe("InspectionService", () => {
       expect(result).toEqual(mockResponse);
     });
   });
+
+  describe("generateReport", () => {
+    it("sends includePhotos in the query string, where the API reads it", async () => {
+      mockedAxios.post.mockResolvedValue({
+        success: true,
+        data: { status: "pending", url: "", filename: "r.pdf" },
+      });
+
+      await inspectionService.generateReport("client-1", "INS1", false);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/inspections/client-1/INS1/report",
+        {},
+        expect.objectContaining({ params: { includePhotos: false } })
+      );
+    });
+  });
 });

@@ -706,19 +706,30 @@ describe("Payment Service", () => {
     });
   });
 
-  describe("downloadReceipt", () => {
-    it("requests the tenant PDF receipt as a blob", async () => {
-      const pdf = new Blob(["%PDF"], { type: "application/pdf" });
-      mockedAxios.get.mockResolvedValue(pdf);
+  describe("getReceipt", () => {
+    it("returns the signed link when the receipt is ready", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { status: "ready", url: "https://s3/signed" },
+      });
 
-      const result = await paymentService.downloadReceipt("CUID1", "PYT1");
+      const result = await paymentService.getReceipt("CUID1", "PYT1");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/payments/CUID1/PYT1/receipt",
-        undefined,
-        { responseType: "blob" }
+        "/api/v1/payments/CUID1/PYT1/receipt"
       );
-      expect(result).toBe(pdf);
+      expect(result).toEqual({ status: "ready", url: "https://s3/signed" });
+    });
+
+    it("reports a queued receipt", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { status: "queued" },
+      });
+
+      expect(await paymentService.getReceipt("CUID1", "PYT1")).toEqual({
+        status: "queued",
+      });
     });
   });
 
