@@ -1622,7 +1622,8 @@
         "senderName": "Sender's name",
         "reference": "Reference",
         "submittedAt": "Sent on"
-      }
+      },
+      "refundReachedTenant": "Reached the tenant"
     },
     "financialReports": {
       "title": "Financial Reports",
@@ -1727,7 +1728,6 @@
       "addedOn": "Added on",
       "status": "Status",
       "active": "Active",
-      "pending": "Pending",
       "added": "Bank account added",
       "changed": "Bank account changed",
       "savedMessage": "Rent payouts will go to this account.",
@@ -1737,7 +1737,9 @@
       "vendorPayoutsSoon": "Paying vendors by bank transfer from the app is coming soon. For now, pay vendors outside the app.",
       "vendorTitle": "Bank account for your payouts",
       "vendorDescription": "Payments for completed jobs are sent to this bank account.",
-      "vendorChangeHint": "Future payouts will go to the new account."
+      "vendorChangeHint": "Future payouts will go to the new account.",
+      "inactive": "Inactive",
+      "inactiveHint": "Payouts to this bank account are paused, so tenants can't pay online. Change the bank account or contact support."
     },
     "payVendor": {
       "transferNote": "The money is sent to the vendor's payout account. A bank transfer can take up to a business day to arrive. This can't be undone."
@@ -1847,7 +1849,10 @@
         "title": "Saved card",
         "savedHint": "Used for automatic payments",
         "none": "No card saved yet",
-        "noneHint": "Pay a charge by card once and the card is saved for automatic payments"
+        "noneHint": "Pay a charge by card once and the card is saved for automatic payments",
+        "remove": "Remove",
+        "removeTitle": "Remove saved card?",
+        "removeMessage": "Rent won't be charged automatically until you pay by card again. The card you use then is saved for automatic payments."
       },
       "firstCardPayment": {
         "title": "Pay rent by card",

@@ -135,6 +135,24 @@ describe("PayoutBankAccountSection", () => {
       expect(document.getElementById("accountNumber")).toBeNull();
     });
 
+    it("says when payouts to the account are paused", () => {
+      render(
+        <PayoutBankAccountSection
+          cuid="C1"
+          account={{
+            ...savedAccount,
+            payoutsEnabled: false,
+            chargesEnabled: false,
+          }}
+        />
+      );
+
+      expect(screen.getByText("Inactive")).toBeInTheDocument();
+      expect(
+        screen.getByText(/Payouts to this bank account are paused/)
+      ).toBeInTheDocument();
+    });
+
     it("warns that managers will be notified and saves the change", () => {
       mockResolved = {
         accountName: "ADEBAYO TOLU",

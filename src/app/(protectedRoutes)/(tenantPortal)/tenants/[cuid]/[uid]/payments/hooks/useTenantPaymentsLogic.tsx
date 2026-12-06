@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { useEffect, use } from "react";
 import { useTour } from "@hooks/useTour";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
@@ -29,7 +30,8 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
   const isPendingDeactivation = user?.client?.pendingDeactivation ?? false;
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
-  const { openNotification } = useNotification();
+  const { openNotification, confirm } = useNotification();
+  const tCard = useTranslations("tenantPortal.payments.savedCard");
   const { handleMutationError } = useErrorHandler();
 
   // Fallback handler: Stripe may redirect here with payment_success or
@@ -144,7 +146,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
       handleMutationError(error, "Failed to set up card payment method."),
   });
 
-  const handleRemoveMethod = () => {
+  const removeMethod = () =>
     removePaymentMethod(undefined, {
       onSuccess: () => {
         openNotification("success", "Removed", "Payment method removed.");
@@ -159,6 +161,20 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
         );
       },
     });
+
+  const handleRemoveMethod = () => {
+    // A Paystack saved card is the only way rent is charged automatically, so confirm first
+    if (paymentMethod?.provider === "paystack") {
+      confirm({
+        title: tCard("removeTitle"),
+        message: tCard("removeMessage"),
+        confirmText: tCard("remove"),
+        type: "warning",
+        onConfirm: removeMethod,
+      });
+      return;
+    }
+    removeMethod();
   };
 
   useTour(TourId.TENANT_PAYMENTS, { waitForSelector: ".page-header" });

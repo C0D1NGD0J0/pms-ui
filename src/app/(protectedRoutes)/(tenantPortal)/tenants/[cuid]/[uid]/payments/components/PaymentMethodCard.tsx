@@ -91,6 +91,15 @@ export function PaymentMethodCard({
               <Icon name="bx-credit-card" />
               {t("title")}
             </span>
+            {card?.hasCard && (
+              <Button
+                label={isUpdating ? "..." : t("remove")}
+                className="pm-compact__action pm-compact__action--danger"
+                type="button"
+                onClick={onRemove}
+                disabled={isUpdating}
+              />
+            )}
           </div>
           <div className="pm-compact__card-body">
             {card?.hasCard ? (

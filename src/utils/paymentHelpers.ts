@@ -31,6 +31,7 @@ export const getRefundDetails = (payment: PaymentRecord) => ({
   gatewayRefundId: payment.refund?.gatewayRefundId ?? payment.gatewayRefundId,
   failureReason: payment.refund?.failureReason,
   failedAt: payment.refund?.failedAt,
+  processedAt: payment.refund?.processedAt,
   vendorTransferReversalId: payment.refund?.vendorTransferReversalId,
 });
 

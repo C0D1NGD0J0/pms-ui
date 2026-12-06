@@ -120,6 +120,7 @@ export interface PaymentRefundInfo {
   vendorTransferReversalId?: string; // Maintenance refund that pulled the vendor payout back
   failureReason?: string; // Last gateway refund failure — cleared when a refund succeeds
   failedAt?: string;
+  processedAt?: string; // Paystack confirmed a card refund reached the tenant
 }
 
 export interface RefundPaymentRequest {
