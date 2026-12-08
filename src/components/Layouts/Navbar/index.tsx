@@ -201,7 +201,12 @@ export const Navbar: React.FC = () => {
       href: "/register",
       authRequired: false,
     },
-    { icon: "bx-envelope", label: "", href: "/messages", authRequired: true },
+    {
+      icon: "bx-envelope",
+      label: "",
+      href: `/messages/${user?.client?.cuid ?? ""}`,
+      authRequired: true,
+    },
   ];
 
   const handleNotificationMouseEnter = useCallback(() => {
@@ -365,7 +370,7 @@ export const Navbar: React.FC = () => {
                 }
               >
                 <Image
-                  src={user?.avatarUrl || "/default-avatar.png"}
+                  src={user?.avatarUrl || "/assets/imgs/avatar.png"}
                   alt="User Avatar"
                   width={28}
                   height={28}
