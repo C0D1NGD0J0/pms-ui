@@ -19,9 +19,7 @@ test.describe("Navigation — SUPER_ADMIN", () => {
   });
 
   test("3.1.1 — sidebar renders and is visible", async ({ page }) => {
-    await expect(
-      page.locator(".sidebar, [class*='sidebar']").first()
-    ).toBeVisible();
+    await expect(page.locator(".sidebar").first()).toBeVisible();
   });
 
   test("3.1.1 — navbar renders", async ({ page }) => {

@@ -58,7 +58,8 @@ test.describe("Create Lease", () => {
 
   test("7.2.1 — create lease form is visible", async ({ page }) => {
     await gotoAndWait(page, `/leases/${T.cuid}/new`);
-    await expect(page.locator("form, [role='form']").first()).toBeVisible();
+    // The lease form is an accordion of sections, not a single <form>
+    await expect(page.locator(".resource-form").first()).toBeVisible();
   });
 });
 
