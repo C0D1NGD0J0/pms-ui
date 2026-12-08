@@ -201,12 +201,17 @@ export const Navbar: React.FC = () => {
       href: "/register",
       authRequired: false,
     },
-    {
-      icon: "bx-envelope",
-      label: "",
-      href: `/messages/${user?.client?.cuid ?? ""}`,
-      authRequired: true,
-    },
+    // Messages only exists per client, so the link waits until the client is known
+    ...(cuid
+      ? [
+          {
+            icon: "bx-envelope",
+            label: "",
+            href: `/messages/${cuid}`,
+            authRequired: true,
+          },
+        ]
+      : []),
   ];
 
   const handleNotificationMouseEnter = useCallback(() => {

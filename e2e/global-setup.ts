@@ -44,6 +44,8 @@ setup("authenticate vendor", async ({ page }) => {
   setup.skip(!credentials, "E2E_VENDOR_EMAIL not set");
 
   await loginThroughUi(page, credentials!);
-  await expect(page.locator(".page").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".vendor-portal-dashboard").first()).toBeVisible({
+    timeout: 20_000,
+  });
   await saveSession(page, SESSION_FILES.vendor);
 });
