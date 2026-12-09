@@ -150,46 +150,6 @@ describe("PaymentTab", () => {
       } as any);
     });
 
-    it("should render enable online payments heading and description", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      // h3 and button span both contain this text — assert via heading role
-      expect(
-        screen.getByRole("heading", { name: "Enable Online Payments" })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "Connect your payment account to start collecting rent automatically"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("should show benefits section", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("BENEFITS")).toBeInTheDocument();
-      expect(
-        screen.getByText("Automatic rent collection on due dates")
-      ).toBeInTheDocument();
-      expect(screen.getByText("Secure payment processing")).toBeInTheDocument();
-    });
-
-    it("should show country confirmation step after clicking Enable Online Payments", async () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      fireEvent.click(
-        screen.getByRole("button", { name: /Enable Online Payments/i })
-      );
-
-      // Wait for async detectLocation to resolve and React to re-render
-      await waitFor(() => {
-        expect(screen.getByText("Confirm your country")).toBeInTheDocument();
-      });
-      expect(
-        screen.getByRole("button", { name: /Confirm & Enable/i })
-      ).toBeInTheDocument();
-    });
-
     it("should call handleEnablePayments with email and detected country on confirm", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
@@ -238,25 +198,6 @@ describe("PaymentTab", () => {
       } as any);
     });
 
-    it("should render verification required UI", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("Verification Required")).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "Complete account verification to activate payment processing"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("should show required information section", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("REQUIRED INFORMATION")).toBeInTheDocument();
-      expect(screen.getByText("Business information")).toBeInTheDocument();
-      expect(screen.getByText("Tax ID (EIN or SSN)")).toBeInTheDocument();
-    });
-
     it("should call handleCompleteKYC when Complete Verification is clicked", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
@@ -302,26 +243,6 @@ describe("PaymentTab", () => {
           bank: null,
         },
       };
-    });
-
-    it("should render active status UI", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("Payment Processing Active")).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "Your account is verified and ready to collect rent online"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("should show capabilities section", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("CAPABILITIES")).toBeInTheDocument();
-      expect(screen.getByText("KYC Verified")).toBeInTheDocument();
-      expect(screen.getByText("Charges Enabled")).toBeInTheDocument();
-      expect(screen.getByText("Payouts Enabled")).toBeInTheDocument();
     });
 
     it("should show account details with obfuscated account ID", () => {

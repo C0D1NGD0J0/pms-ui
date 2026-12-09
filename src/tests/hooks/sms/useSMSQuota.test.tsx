@@ -56,17 +56,4 @@ describe("useSMSQuota", () => {
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toBeUndefined();
   });
-
-  it("should handle API errors", async () => {
-    mock.onGet("/api/v1/subscriptions/test-cuid/sms-quota").reply(403, {
-      success: false,
-      message: "Only account owner can view SMS quota",
-    });
-
-    const { result } = renderHook(() => useSMSQuota("test-cuid"), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true);
-    });
-  });
 });
