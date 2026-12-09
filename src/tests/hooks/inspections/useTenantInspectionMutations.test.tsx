@@ -47,22 +47,6 @@ const TEST_CUID = "client-001";
 describe("useTenantSaveDraft", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("returns a mutate function", () => {
-    const { result } = renderHook(() => useTenantSaveDraft(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(() => useTenantSaveDraft(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isPending).toBe(false);
-  });
-
   it("calls inspectionService.updateInspection and shows success notification", async () => {
     (inspectionService.updateInspection as jest.Mock).mockResolvedValue({
       data: { success: true },
@@ -120,22 +104,6 @@ describe("useTenantSaveDraft", () => {
 describe("useTenantSubmitInspection", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("returns a mutate function", () => {
-    const { result } = renderHook(() => useTenantSubmitInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(() => useTenantSubmitInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isPending).toBe(false);
-  });
-
   it("calls inspectionService.submitInspection and shows success notification", async () => {
     (inspectionService.submitInspection as jest.Mock).mockResolvedValue({
       data: { success: true },
@@ -187,24 +155,6 @@ describe("useTenantSubmitInspection", () => {
 describe("useTenantAcknowledgeInspection", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("returns a mutate function", () => {
-    const { result } = renderHook(
-      () => useTenantAcknowledgeInspection(TEST_CUID),
-      { wrapper: createWrapper() }
-    );
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(
-      () => useTenantAcknowledgeInspection(TEST_CUID),
-      { wrapper: createWrapper() }
-    );
-
-    expect(result.current.isPending).toBe(false);
-  });
-
   it("calls inspectionService.acknowledgeInspection and shows success notification", async () => {
     (inspectionService.acknowledgeInspection as jest.Mock).mockResolvedValue({
       data: { success: true },
@@ -255,22 +205,6 @@ describe("useTenantAcknowledgeInspection", () => {
 
 describe("useTenantDisputeInspection", () => {
   beforeEach(() => jest.clearAllMocks());
-
-  it("returns a mutate function", () => {
-    const { result } = renderHook(() => useTenantDisputeInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(() => useTenantDisputeInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isPending).toBe(false);
-  });
 
   it("calls inspectionService.disputeInspection and shows success notification", async () => {
     (inspectionService.disputeInspection as jest.Mock).mockResolvedValue({

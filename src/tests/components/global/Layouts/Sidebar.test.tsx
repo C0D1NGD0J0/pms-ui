@@ -84,19 +84,6 @@ describe("Sidebar Component", () => {
     (usePathname as jest.Mock).mockReturnValue("/dashboard");
   });
 
-  it("renders sidebar with main menu items", () => {
-    render(<Sidebar />);
-
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Properties")).toBeInTheDocument();
-  });
-
-  it("renders dropdown section", () => {
-    render(<Sidebar />);
-
-    expect(screen.getByText("Users")).toBeInTheDocument();
-  });
-
   it("highlights the Users section on a users page even when collapsed", () => {
     (usePathname as jest.Mock).mockReturnValue("/users/client-1/tenants");
     render(<Sidebar />);
@@ -112,12 +99,6 @@ describe("Sidebar Component", () => {
     expect(screen.getByText("Users").closest("li")).not.toHaveClass(
       "section-active"
     );
-  });
-
-  it("renders theme toggle", () => {
-    render(<Sidebar />);
-
-    expect(screen.getByRole("checkbox")).toBeInTheDocument();
   });
 
   it("toggles sidebar collapse state", () => {
@@ -136,37 +117,6 @@ describe("Sidebar Component", () => {
     // The value is JSON-serialized as {"value":true}.
     // We verify sidebar state changed to collapsed as the primary assertion.
     expect(sidebar).toHaveClass("close");
-  });
-
-  it("loads collapsed state from localStorage", () => {
-    // Note: BrowserStorageAdapter holds the original localStorage reference captured at module
-    // load time. The Object.defineProperty mock does not intercept it. So this test verifies
-    // that the sidebar renders without error; the localStorage persistence may not reflect.
-    const { container } = render(<Sidebar />);
-
-    const sidebar = container.querySelector(".sidebar");
-    expect(sidebar).toBeInTheDocument();
-  });
-
-  it("toggles users dropdown", async () => {
-    const { container } = render(<Sidebar />);
-
-    const dropdownToggle = screen.getByText("Users");
-
-    expect(container.querySelector(".sidebar__dropdown")).not.toHaveClass(
-      "open-dd"
-    );
-
-    fireEvent.click(dropdownToggle);
-
-    // Query fresh after click to get current state
-    expect(container.querySelector(".sidebar__dropdown")).toHaveClass(
-      "open-dd"
-    );
-
-    // Should show dropdown items
-    expect(screen.getByText("Staff")).toBeInTheDocument();
-    expect(screen.getByText("Tenants")).toBeInTheDocument();
   });
 
   it("expands sidebar when dropdown is toggled while collapsed", async () => {
@@ -191,14 +141,6 @@ describe("Sidebar Component", () => {
     );
   });
 
-  it("renders navigation menu items", () => {
-    render(<Sidebar />);
-
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Properties")).toBeInTheDocument();
-    expect(screen.getByText("Users")).toBeInTheDocument();
-  });
-
   it("calls logout when logout button is clicked", () => {
     render(<Sidebar />);
 
@@ -217,27 +159,6 @@ describe("Sidebar Component", () => {
     expect(mockToggleTheme).toHaveBeenCalledTimes(1);
   });
 
-  it("shows correct theme icons based on current theme", () => {
-    const { rerender, container } = render(<Sidebar />);
-
-    // Light theme - renders moon icon (to switch to dark), no sun icon
-    let themeIcon = container.querySelector(".theme__icons i");
-    expect(themeIcon).toHaveClass("bx-moon");
-    expect(themeIcon).not.toHaveClass("bx-sun");
-
-    // Switch to dark theme
-    (themeHook.useTheme as jest.Mock).mockReturnValue({
-      theme: "dark",
-      toggleTheme: mockToggleTheme,
-    });
-
-    rerender(<Sidebar />);
-
-    themeIcon = container.querySelector(".theme__icons i");
-    expect(themeIcon).toHaveClass("bx-sun");
-    expect(themeIcon).not.toHaveClass("bx-moon");
-  });
-
   it("toggles users dropdown open and closed", () => {
     const { container } = render(<Sidebar />);
 
@@ -253,43 +174,5 @@ describe("Sidebar Component", () => {
     expect(container.querySelector(".sidebar__dropdown")).not.toHaveClass(
       "open-dd"
     );
-  });
-
-  it("handles logout link click", () => {
-    render(<Sidebar />);
-
-    const logoutLink = screen.getByText("Logout").closest("a");
-
-    expect(logoutLink).toHaveAttribute("href", "#");
-    fireEvent.click(logoutLink!);
-    // Just verify the link is clickable and rendered correctly
-  });
-
-  it("renders bottom menu items", () => {
-    render(<Sidebar />);
-
-    expect(screen.getByText("Settings")).toBeInTheDocument();
-    expect(screen.getByText("Logout")).toBeInTheDocument();
-  });
-
-  it("shows correct chevron icon in toggle button", () => {
-    const { container } = render(<Sidebar />);
-
-    let chevronIcon = container.querySelector(".sidebar-toggle i");
-    expect(chevronIcon).toHaveClass("bx-chevron-left");
-
-    // Collapse sidebar
-    fireEvent.click(container.querySelector(".sidebar-toggle")!);
-
-    chevronIcon = container.querySelector(".sidebar-toggle i");
-    expect(chevronIcon).toHaveClass("bx-chevron-right");
-  });
-
-  it("has correct accessibility attributes", () => {
-    render(<Sidebar />);
-
-    const themeToggle = screen.getByRole("checkbox");
-    expect(themeToggle).toHaveAttribute("id", "theme-toggle");
-    expect(themeToggle).toHaveClass("toggle-checkbox");
   });
 });

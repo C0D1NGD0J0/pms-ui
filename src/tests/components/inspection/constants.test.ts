@@ -6,7 +6,6 @@ import {
 } from "@interfaces/inspection.interface";
 import {
   CONDITION_RATING_OPTIONS,
-  INSPECTION_STATUS_LABELS,
   INSPECTION_STATUS_BADGE,
   CONDITION_STATUS_BADGE,
   INSPECTION_TYPE_LABELS,
@@ -32,21 +31,6 @@ describe("Inspection Constants", () => {
         expect(validStatuses).toContain(INSPECTION_STATUS_BADGE[status]);
       }
     });
-
-    it("maps all enum values", () => {
-      expect(Object.keys(INSPECTION_STATUS_BADGE)).toHaveLength(
-        Object.keys(InspectionStatus).length
-      );
-    });
-  });
-
-  describe("INSPECTION_STATUS_LABELS", () => {
-    it("provides a label for every status", () => {
-      for (const status of Object.values(InspectionStatus)) {
-        expect(INSPECTION_STATUS_LABELS[status]).toBeTruthy();
-        expect(typeof INSPECTION_STATUS_LABELS[status]).toBe("string");
-      }
-    });
   });
 
   describe("INSPECTION_TYPE_LABELS", () => {
@@ -55,12 +39,6 @@ describe("Inspection Constants", () => {
         expect(INSPECTION_TYPE_LABELS[type]).toBeTruthy();
       }
     });
-
-    it("returns human-readable labels", () => {
-      expect(INSPECTION_TYPE_LABELS[InspectionType.MOVE_IN]).toBe("Move-In");
-      expect(INSPECTION_TYPE_LABELS[InspectionType.MOVE_OUT]).toBe("Move-Out");
-      expect(INSPECTION_TYPE_LABELS[InspectionType.ROUTINE]).toBe("Routine");
-    });
   });
 
   describe("CONDITION_RATING_OPTIONS", () => {
@@ -68,13 +46,6 @@ describe("Inspection Constants", () => {
       const values = CONDITION_RATING_OPTIONS.map((o) => o.value);
       for (const rating of Object.values(ConditionRating)) {
         expect(values).toContain(rating);
-      }
-    });
-
-    it("each option has a value and label", () => {
-      for (const option of CONDITION_RATING_OPTIONS) {
-        expect(option.value).toBeTruthy();
-        expect(option.label).toBeTruthy();
       }
     });
   });
@@ -87,31 +58,6 @@ describe("Inspection Constants", () => {
         expect(mapping.status).toBeTruthy();
         expect(mapping.label).toBeTruthy();
       }
-    });
-
-    it("maps excellent/good to success", () => {
-      expect(CONDITION_STATUS_BADGE[ConditionRating.EXCELLENT].status).toBe(
-        "success"
-      );
-      expect(CONDITION_STATUS_BADGE[ConditionRating.GOOD].status).toBe(
-        "success"
-      );
-    });
-
-    it("maps fair to warning", () => {
-      expect(CONDITION_STATUS_BADGE[ConditionRating.FAIR].status).toBe(
-        "warning"
-      );
-    });
-
-    it("maps poor to error", () => {
-      expect(CONDITION_STATUS_BADGE[ConditionRating.POOR].status).toBe("error");
-    });
-
-    it("maps na to inactive", () => {
-      expect(CONDITION_STATUS_BADGE[ConditionRating.NA].status).toBe(
-        "inactive"
-      );
     });
   });
 

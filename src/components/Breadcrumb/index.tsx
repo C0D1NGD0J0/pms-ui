@@ -50,6 +50,18 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   );
 };
 
+// Section roots such as /properties have no page (lists live at /properties/{cuid}),
+// and these sections have no page at /{section}/{cuid} either.
+const SECTIONS_WITHOUT_CLIENT_PAGE = ["users", "client"];
+
+const hasPage = (pathSegments: string[], index: number): boolean => {
+  if (index === pathSegments.length - 1) return false; // current page
+  if (index === 0) return false;
+  if (index === 1)
+    return !SECTIONS_WITHOUT_CLIENT_PAGE.includes(pathSegments[0]);
+  return true;
+};
+
 const generateBreadcrumbItems = (
   pathname: string,
   resolveSegment: (segment: string) => string
@@ -67,7 +79,7 @@ const generateBreadcrumbItems = (
 
     breadcrumbItems.push({
       title: resolveSegment(segment),
-      href: index < pathSegments.length - 1 ? currentPath : undefined,
+      href: hasPage(pathSegments, index) ? currentPath : undefined,
     });
   });
 

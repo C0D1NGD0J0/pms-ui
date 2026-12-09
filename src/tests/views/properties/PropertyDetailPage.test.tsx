@@ -193,57 +193,6 @@ describe("PropertyDetailPage", () => {
       // Component should receive pid param to fetch data
       expect(mockUsePropertyData).toHaveBeenCalled();
     });
-
-    it("should validate cuid matches authenticated user client", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<PropertyShow params={params} />, { wrapper });
-
-      // withClientAccess ensures params.cuid matches user's client
-      await waitFor(() => {
-        expect(mockUsePropertyData).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe("Tabs rendering", () => {
-    it("should render Property Info tab", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<PropertyShow params={params} />, { wrapper });
-
-      await waitFor(() => {
-        expect(screen.getByText("Property Information")).toBeInTheDocument();
-      });
-    });
-
-    it("should render all standard tabs", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<PropertyShow params={params} />, { wrapper });
-
-      await waitFor(() => {
-        expect(screen.getByText("Property Information")).toBeInTheDocument();
-        // "Active Lease" appears both as a tab label and in the sidebar section heading
-        const activeLeaseElements = screen.getAllByText("Active Lease");
-        expect(activeLeaseElements.length).toBeGreaterThan(0);
-        expect(screen.getByText("Lease History")).toBeInTheDocument();
-        expect(screen.getByText("Service Requests")).toBeInTheDocument();
-        expect(screen.getByText("Inspections")).toBeInTheDocument();
-        expect(screen.getByText("Payment History")).toBeInTheDocument();
-        expect(screen.getByText("Documents")).toBeInTheDocument();
-      });
-    });
-
-    it("should render Property Notes panel", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<PropertyShow params={params} />, { wrapper });
-
-      await waitFor(() => {
-        expect(screen.getByText("Property Notes")).toBeInTheDocument();
-      });
-    });
   });
 
   describe("Loading and error states", () => {

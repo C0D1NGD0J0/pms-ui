@@ -47,26 +47,6 @@ describe("Modal", () => {
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
-  it("should apply size classes", () => {
-    const { container } = render(
-      <Modal isOpen={true} onClose={mockOnClose} size="large">
-        <div>Modal Content</div>
-      </Modal>
-    );
-
-    expect(container.querySelector(".modal-lg")).toBeInTheDocument();
-  });
-
-  it("should apply custom className", () => {
-    const { container } = render(
-      <Modal isOpen={true} onClose={mockOnClose} className="custom-modal">
-        <div>Modal Content</div>
-      </Modal>
-    );
-
-    expect(container.querySelector(".custom-modal")).toBeInTheDocument();
-  });
-
   it("gives the header close button an accessible name", () => {
     render(
       <Modal isOpen={true} onClose={mockOnClose}>

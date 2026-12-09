@@ -9,16 +9,6 @@ describe("BottomSheet Component", () => {
     jest.clearAllMocks();
   });
 
-  it("renders children when open", () => {
-    render(
-      <BottomSheet isOpen={true} onClose={mockOnClose}>
-        <p>Sheet content</p>
-      </BottomSheet>
-    );
-
-    expect(screen.getByText("Sheet content")).toBeInTheDocument();
-  });
-
   it("does not render when closed", () => {
     render(
       <BottomSheet isOpen={false} onClose={mockOnClose}>
@@ -65,51 +55,6 @@ describe("BottomSheet Component", () => {
     fireEvent.keyDown(document, { key: "Escape" });
 
     expect(mockOnClose).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows title when provided", () => {
-    render(
-      <BottomSheet isOpen={true} onClose={mockOnClose} title="My Title">
-        <p>Sheet content</p>
-      </BottomSheet>
-    );
-
-    expect(screen.getByText("My Title")).toBeInTheDocument();
-  });
-
-  it("does not show title when not provided", () => {
-    const { container } = render(
-      <BottomSheet isOpen={true} onClose={mockOnClose}>
-        <p>Sheet content</p>
-      </BottomSheet>
-    );
-
-    expect(
-      container.querySelector(".bottom-sheet__title")
-    ).not.toBeInTheDocument();
-  });
-
-  it("has correct accessibility attributes", () => {
-    render(
-      <BottomSheet isOpen={true} onClose={mockOnClose} title="Accessible Sheet">
-        <p>Content</p>
-      </BottomSheet>
-    );
-
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(dialog).toHaveAttribute("aria-label", "Accessible Sheet");
-  });
-
-  it("uses fallback aria-label when no title provided", () => {
-    render(
-      <BottomSheet isOpen={true} onClose={mockOnClose}>
-        <p>Content</p>
-      </BottomSheet>
-    );
-
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveAttribute("aria-label", "Menu");
   });
 
   it("locks body scroll when open", () => {

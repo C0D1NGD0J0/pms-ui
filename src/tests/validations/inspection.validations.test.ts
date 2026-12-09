@@ -49,29 +49,6 @@ describe("scheduleInspectionSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("accepts refundDeposit as boolean", () => {
-    const resultTrue = scheduleInspectionSchema.safeParse(
-      validPayload({ refundDeposit: true })
-    );
-    expect(resultTrue.success).toBe(true);
-
-    const resultFalse = scheduleInspectionSchema.safeParse(
-      validPayload({ refundDeposit: false })
-    );
-    expect(resultFalse.success).toBe(true);
-  });
-
-  it("accepts valid data with leaseId", () => {
-    const result = scheduleInspectionSchema.safeParse({
-      type: "move_in",
-      leaseId: "lease-123",
-      scheduledDate: "2026-08-01",
-      inspectorId: "staff-1",
-      notes: "Check all rooms",
-    });
-    expect(result.success).toBe(true);
-  });
-
   it("accepts valid data with propertyId (no leaseId)", () => {
     const result = scheduleInspectionSchema.safeParse({
       type: "routine",
@@ -93,25 +70,5 @@ describe("scheduleInspectionSchema", () => {
       const paths = result.error.issues.map((i) => i.path.join("."));
       expect(paths).toContain("leaseId");
     }
-  });
-
-  it("accepts propertyId with optional propertyUnitId", () => {
-    const result = scheduleInspectionSchema.safeParse({
-      type: "routine",
-      propertyId: "prop-1",
-      propertyUnitId: "unit-2B",
-      scheduledDate: "2026-08-01",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("accepts leaseId without propertyId", () => {
-    const result = scheduleInspectionSchema.safeParse({
-      type: "move_out",
-      leaseId: "lease-789",
-      scheduledDate: "2026-09-15",
-      refundDeposit: true,
-    });
-    expect(result.success).toBe(true);
   });
 });

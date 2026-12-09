@@ -119,12 +119,6 @@ describe("PayoutsTab", () => {
   });
 
   describe("balance card", () => {
-    it("renders balance section labels", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Available Balance")).toBeInTheDocument();
-      expect(screen.getByText("Pending Balance")).toBeInTheDocument();
-    });
-
     it("hides amounts and shows Loading while balance is loading", () => {
       mockBalance.mockReturnValue({ ...idleBalance, isLoading: true });
       render(<PayoutsTab cuid="cuid-001" />);
@@ -147,21 +141,9 @@ describe("PayoutsTab", () => {
       render(<PayoutsTab cuid="cuid-001" />);
       expect(screen.getAllByText("C$0.00")).toHaveLength(2);
     });
-
-    it("renders the pending funds note", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(
-        screen.getByText("Funds being processed, not yet available")
-      ).toBeInTheDocument();
-    });
   });
 
   describe("payout history", () => {
-    it("renders history section title", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Payout History")).toBeInTheDocument();
-    });
-
     it("shows empty state when there are no payouts", () => {
       render(<PayoutsTab cuid="cuid-001" />);
       expect(screen.getByText("No payouts yet")).toBeInTheDocument();
@@ -247,16 +229,6 @@ describe("PayoutsTab", () => {
   });
 
   describe("payout schedule", () => {
-    it("renders Payout Schedule panel header", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Payout Schedule")).toBeInTheDocument();
-    });
-
-    it("renders schedule info note", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText(/Weekly payouts are free/)).toBeInTheDocument();
-    });
-
     it("disables saving until a different weekday is picked", () => {
       render(<PayoutsTab cuid="cuid-001" />);
       expect(

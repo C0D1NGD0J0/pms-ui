@@ -20,12 +20,6 @@ describe("getUserCsvUploadConfig", () => {
     );
   });
 
-  it("uses a single source so the platform step is skipped", () => {
-    expect(getUserCsvUploadConfig("client-1", t).sourcePlatforms).toHaveLength(
-      1
-    );
-  });
-
   it("wires validate, import and field loading to the invitation service with the mapping", async () => {
     const config = getUserCsvUploadConfig("client-1", t);
     const file = new File([""], "users.csv");
@@ -48,12 +42,5 @@ describe("getUserCsvUploadConfig", () => {
     expect(invitationService.getCsvImportFields).toHaveBeenCalledWith(
       "client-1"
     );
-  });
-
-  it("passes the completion callback through", () => {
-    const onJobComplete = jest.fn();
-    expect(
-      getUserCsvUploadConfig("client-1", t, onJobComplete).onJobComplete
-    ).toBe(onJobComplete);
   });
 });

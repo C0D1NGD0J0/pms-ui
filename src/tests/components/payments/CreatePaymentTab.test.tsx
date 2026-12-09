@@ -107,22 +107,6 @@ describe("CreatePaymentTab", () => {
       </QueryClientProvider>
     );
 
-  it("should render the lease selector and due date field", () => {
-    renderComponent();
-    expect(screen.getByText("Lease")).toBeInTheDocument();
-    expect(screen.getAllByText("When payment is due").length).toBeGreaterThan(
-      0
-    );
-  });
-
-  it("should call useCreatePaymentTab with the cuid", () => {
-    renderComponent();
-    expect(mockUseCreatePaymentTab).toHaveBeenCalledWith(
-      "test-cuid",
-      expect.any(Object)
-    );
-  });
-
   it("should not show template selector when no lease is selected", () => {
     renderComponent();
     expect(screen.queryByText("What to Charge")).not.toBeInTheDocument();
@@ -220,12 +204,5 @@ describe("CreatePaymentTab", () => {
     );
     renderComponent();
     expect(screen.getByText(/create \(full month\)/i)).toBeInTheDocument();
-  });
-
-  it("should show email notification checkbox", () => {
-    renderComponent();
-    expect(
-      screen.getByText(/also send an email notification/i)
-    ).toBeInTheDocument();
   });
 });

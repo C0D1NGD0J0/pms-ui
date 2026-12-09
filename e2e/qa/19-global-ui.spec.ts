@@ -23,9 +23,7 @@ test.describe("Navigation", () => {
   });
 
   test("19.1.3 — sidebar is visible on desktop", async ({ page }) => {
-    await expect(
-      page.locator(".sidebar, [class*='sidebar']").first()
-    ).toBeVisible();
+    await expect(page.locator(".sidebar").first()).toBeVisible();
   });
 
   test("19.1.4 — active nav item is highlighted", async ({ page }) => {
@@ -85,7 +83,7 @@ test.describe("Responsive — Mobile (375px)", () => {
     await gotoAndWait(page, "/dashboard");
     // Sidebar should be hidden or collapsed on mobile
     // (it may still be in the DOM but not visible)
-    const sidebar = page.locator(".sidebar, [class*='sidebar']").first();
+    const sidebar = page.locator(".sidebar").first();
     const isVisible = await sidebar.isVisible();
     // This is OK — the sidebar collapses to off-canvas on mobile
     // The important thing is the mobile menu toggle is visible

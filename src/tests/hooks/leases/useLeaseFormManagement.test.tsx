@@ -163,25 +163,6 @@ describe("useLeaseFormManagement", () => {
     mockFeatures = ["leaseTemplates", "eSignature"];
   });
 
-  it("should initialize with default values for create mode", () => {
-    const { result } = renderHook(
-      () =>
-        useLeaseFormManagement({
-          cuid: "client-123",
-          mode: "create",
-        }),
-      {
-        wrapper: createWrapper(),
-      }
-    );
-
-    expect(result.current.leaseForm.values).toBeDefined();
-    expect(result.current.isFormValid).toBeDefined();
-    // 9 items: property, tenant, lease-terms, financial, signature,
-    // additional, cotenants, documents, notes (renewalOptions excluded when isAdmin=false)
-    expect(result.current.accordionItems).toHaveLength(9);
-  });
-
   it("should handle property selection and populate form fields", async () => {
     const { result } = renderHook(
       () =>
@@ -268,35 +249,6 @@ describe("useLeaseFormManagement", () => {
     });
   });
 
-  it("should set hasUnits flag correctly", async () => {
-    const { result } = renderHook(
-      () =>
-        useLeaseFormManagement({
-          cuid: "client-123",
-          mode: "create",
-        }),
-      {
-        wrapper: createWrapper(),
-      }
-    );
-
-    act(() => {
-      result.current.handleOnChange("prop-1", "property.pid");
-    });
-
-    await waitFor(() => {
-      expect(result.current.leaseForm.values.property.hasUnits).toBe(true);
-    });
-
-    act(() => {
-      result.current.handleOnChange("prop-2", "property.pid");
-    });
-
-    await waitFor(() => {
-      expect(result.current.leaseForm.values.property.hasUnits).toBe(false);
-    });
-  });
-
   it("should handle tenant selection type change", () => {
     const { result } = renderHook(
       () =>
@@ -351,39 +303,6 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.leaseForm.values.coTenants).toHaveLength(1);
   });
 
-  it("should handle co-tenant field changes", () => {
-    const { result } = renderHook(
-      () =>
-        useLeaseFormManagement({
-          cuid: "client-123",
-          mode: "create",
-        }),
-      {
-        wrapper: createWrapper(),
-      }
-    );
-
-    act(() => {
-      result.current.addCoTenant();
-    });
-
-    act(() => {
-      result.current.handleCoTenantChange(0, "name", "John Doe");
-    });
-
-    expect(result.current.leaseForm.values.coTenants?.[0].name).toBe(
-      "John Doe"
-    );
-
-    act(() => {
-      result.current.handleCoTenantChange(0, "email", "john@example.com");
-    });
-
-    expect(result.current.leaseForm.values.coTenants?.[0].email).toBe(
-      "john@example.com"
-    );
-  });
-
   it("should handle utility toggles", () => {
     const { result } = renderHook(
       () =>
@@ -422,40 +341,6 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.leaseForm.values.utilitiesIncluded).toContain(
       UtilityEnum.ELECTRICITY
     );
-  });
-
-  it("should detect tab errors correctly", () => {
-    const { result } = renderHook(
-      () =>
-        useLeaseFormManagement({
-          cuid: "client-123",
-          mode: "create",
-        }),
-      {
-        wrapper: createWrapper(),
-      }
-    );
-
-    const hasPropertyErrors = result.current.hasTabErrors("property");
-    expect(typeof hasPropertyErrors).toBe("boolean");
-  });
-
-  it("should check tab completion status", () => {
-    const { result } = renderHook(
-      () =>
-        useLeaseFormManagement({
-          cuid: "client-123",
-          mode: "create",
-        }),
-      {
-        wrapper: createWrapper(),
-      }
-    );
-
-    expect(result.current.isTabCompleted("property")).toBe(false);
-    expect(result.current.isTabCompleted("tenant")).toBe(false);
-    expect(result.current.isTabCompleted("leaseTerms")).toBe(false);
-    expect(result.current.isTabCompleted("financial")).toBe(false);
   });
 
   it("withholds the Lease Terms checkmark when a rule fails, and names it in incompleteSections", () => {

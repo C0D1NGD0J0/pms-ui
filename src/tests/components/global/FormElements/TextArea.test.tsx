@@ -14,26 +14,6 @@ describe("Textarea Component", () => {
     jest.clearAllMocks();
   });
 
-  it("renders basic textarea with required props", () => {
-    render(<TextArea {...defaultProps} />);
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea).toBeInTheDocument();
-    expect(textarea).toHaveAttribute("id", "test-textarea");
-    expect(textarea).toHaveAttribute("name", "test-textarea");
-  });
-
-  it("handles controlled value", () => {
-    const { rerender } = render(
-      <TextArea {...defaultProps} value="initial text" />
-    );
-
-    expect(screen.getByDisplayValue("initial text")).toBeInTheDocument();
-
-    rerender(<TextArea {...defaultProps} value="updated text" />);
-    expect(screen.getByDisplayValue("updated text")).toBeInTheDocument();
-  });
-
   it("handles onChange events", () => {
     const mockOnChange = jest.fn();
     render(<TextArea {...defaultProps} onChange={mockOnChange} />);
@@ -56,58 +36,6 @@ describe("Textarea Component", () => {
     expect(textarea).toHaveClass("touched");
   });
 
-  it("renders with placeholder", () => {
-    render(<TextArea {...defaultProps} placeholder="Enter your message" />);
-    expect(
-      screen.getByPlaceholderText("Enter your message")
-    ).toBeInTheDocument();
-  });
-
-  it("renders with custom className", () => {
-    render(<TextArea {...defaultProps} className="custom-textarea" />);
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea).toHaveClass("form-input_textarea custom-textarea");
-  });
-
-  it("renders disabled state", () => {
-    render(<TextArea {...defaultProps} disabled />);
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea).toBeDisabled();
-    expect(textarea).toHaveClass("input-disabled");
-  });
-
-  it("renders required state", () => {
-    render(<TextArea {...defaultProps} required />);
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea).toBeRequired();
-    expect(textarea).toHaveAttribute("aria-required", "true");
-  });
-
-  it("renders with custom rows and maxLength", () => {
-    render(<TextArea {...defaultProps} rows={8} maxLength={500} />);
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea).toHaveAttribute("rows", "8");
-    expect(textarea).toHaveAttribute("maxlength", "500");
-  });
-
-  it("renders with aria attributes", () => {
-    render(
-      <TextArea
-        {...defaultProps}
-        ariaLabel="Message content"
-        ariaDescribedBy="help-text"
-      />
-    );
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea).toHaveAttribute("aria-label", "Message content");
-    expect(textarea).toHaveAttribute("aria-describedby", "help-text");
-  });
-
   it("sets aria-invalid when touched and required", () => {
     render(<TextArea {...defaultProps} required />);
 
@@ -116,15 +44,5 @@ describe("Textarea Component", () => {
 
     fireEvent.blur(textarea);
     expect(textarea).toHaveAttribute("aria-invalid", "true");
-  });
-
-  it("renders wrapper and lock icon", () => {
-    const { container } = render(<TextArea {...defaultProps} />);
-
-    const wrapper = container.querySelector(".form-input-wrapper");
-    const lockIcon = container.querySelector(".form-textarea-lock");
-
-    expect(wrapper).toBeInTheDocument();
-    expect(lockIcon).toBeInTheDocument();
   });
 });

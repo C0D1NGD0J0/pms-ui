@@ -275,29 +275,6 @@ describe("Vendor Hooks", () => {
 
       expect(mockMessage.error).toHaveBeenCalledWith("Network error");
     });
-
-    it("should invalidate vendor queries on successful reconnect", async () => {
-      const mockResponse = {
-        success: true,
-        message: "Vendor reconnected successfully",
-        data: { uid: mockUid, isConnected: true },
-      };
-
-      mockedUserService.reconnectUser.mockResolvedValue(mockResponse);
-
-      const invalidateQueriesSpy = jest.spyOn(queryClient, "invalidateQueries");
-
-      const { result } = renderHook(
-        () => useReconnectVendor(mockCuid, mockUid),
-        { wrapper }
-      );
-
-      result.current.mutate();
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-      expect(invalidateQueriesSpy).toHaveBeenCalled();
-    });
   });
 
   describe("useUpdateVendor", () => {

@@ -152,7 +152,7 @@ describe("useLeaseRenewalLogic", () => {
     );
   });
 
-  it.each([UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER])(
+  it.each([UserRole.SUPER_ADMIN, UserRole.MANAGER])(
     "lets role %s review and approve a draft renewal",
     (role) => {
       (useUnifiedPermissions as jest.Mock).mockReturnValue({

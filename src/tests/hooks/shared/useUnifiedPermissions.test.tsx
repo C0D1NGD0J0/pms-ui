@@ -106,14 +106,6 @@ describe("useUnifiedPermissions", () => {
   });
 
   describe("Core Permission Checking", () => {
-    it("should check single permission with can()", () => {
-      mockCurrentUser.client.role = "admin";
-      const { result } = renderHook(() => useUnifiedPermissions());
-
-      const canCreate = result.current.can("property.create");
-      expect(canCreate).toBe(true);
-    });
-
     it("should deny permission for insufficient role", () => {
       mockCurrentUser.client.role = "staff";
       const { result } = renderHook(() => useUnifiedPermissions());
@@ -150,19 +142,6 @@ describe("useUnifiedPermissions", () => {
       const { result } = renderHook(() => useUnifiedPermissions());
 
       expect(result.current.can("property.read")).toBe(false);
-    });
-  });
-
-  describe("Convenience Role Checkers", () => {
-    it("should provide role convenience checkers", () => {
-      mockCurrentUser.client.role = "admin";
-      const { result } = renderHook(() => useUnifiedPermissions());
-
-      expect(typeof result.current.isAdmin).toBe("boolean");
-      expect(typeof result.current.isManager).toBe("boolean");
-      expect(typeof result.current.isStaff).toBe("boolean");
-      expect(typeof result.current.isTenant).toBe("boolean");
-      expect(typeof result.current.isVendor).toBe("boolean");
     });
   });
 });

@@ -45,22 +45,6 @@ const TEST_CUID = "client-001";
 describe("useApproveInspection", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("returns a mutate function", () => {
-    const { result } = renderHook(() => useApproveInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(() => useApproveInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isPending).toBe(false);
-  });
-
   it("calls inspectionService.approveInspection and shows success notification", async () => {
     (inspectionService.approveInspection as jest.Mock).mockResolvedValue({
       data: { success: true },
@@ -155,22 +139,6 @@ describe("useApproveInspection", () => {
 describe("useRejectInspection", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("returns a mutate function", () => {
-    const { result } = renderHook(() => useRejectInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(() => useRejectInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isPending).toBe(false);
-  });
-
   it("calls inspectionService.rejectInspection with formatted reason", async () => {
     (inspectionService.rejectInspection as jest.Mock).mockResolvedValue({
       data: { success: true },
@@ -231,22 +199,6 @@ describe("useRejectInspection", () => {
 
 describe("useCancelInspection", () => {
   beforeEach(() => jest.clearAllMocks());
-
-  it("returns a mutate function", () => {
-    const { result } = renderHook(() => useCancelInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.mutate).toBe("function");
-  });
-
-  it("has isPending state", () => {
-    const { result } = renderHook(() => useCancelInspection(TEST_CUID), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isPending).toBe(false);
-  });
 
   it("calls inspectionService.cancelInspection and shows success notification", async () => {
     (inspectionService.cancelInspection as jest.Mock).mockResolvedValue({

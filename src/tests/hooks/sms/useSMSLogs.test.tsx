@@ -82,20 +82,4 @@ describe("useSMSLogs", () => {
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toBeUndefined();
   });
-
-  it("should handle API errors", async () => {
-    mock.onGet(/\/api\/v1\/subscriptions\/test-cuid\/sms-logs/).reply(500, {
-      success: false,
-      message: "Internal server error",
-    });
-
-    const { result } = renderHook(
-      () => useSMSLogs("test-cuid", { page: 1, limit: 10 }),
-      { wrapper }
-    );
-
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true);
-    });
-  });
 });

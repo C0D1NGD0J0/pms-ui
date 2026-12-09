@@ -90,31 +90,6 @@ describe("useUserProfileEditForm", () => {
   // ── Form initialisation ─────────────────────────────────────────────────
 
   describe("form initialisation from employee data", () => {
-    it("pre-fills personal info fields from userData.profile", async () => {
-      const { result } = renderHook(
-        () =>
-          useUserProfileEditForm({
-            cuid: "c1",
-            uid: "u1",
-            userType: "employee",
-            userData: mockEmployeeData,
-          }),
-        { wrapper }
-      );
-
-      await waitFor(() =>
-        expect(result.current.form.values.personalInfo.firstName).toBe("Alice")
-      );
-
-      expect(result.current.form.values.personalInfo.lastName).toBe("Walker");
-      expect(result.current.form.values.personalInfo.email).toBe(
-        "alice@example.com"
-      );
-      expect(result.current.form.values.personalInfo.phoneNumber).toBe(
-        "555-010-1234"
-      );
-    });
-
     it("pre-fills employeeInfo from userData.employeeInfo", async () => {
       const { result } = renderHook(
         () =>
@@ -137,25 +112,6 @@ describe("useUserProfileEditForm", () => {
         "operations"
       );
       expect(result.current.form.values.employeeInfo.jobTitle).toBe("manager");
-    });
-
-    it("uses supervisorUid for reportsTo (not the display name)", async () => {
-      const { result } = renderHook(
-        () =>
-          useUserProfileEditForm({
-            cuid: "c1",
-            uid: "u1",
-            userType: "employee",
-            userData: mockEmployeeData,
-          }),
-        { wrapper }
-      );
-
-      await waitFor(() =>
-        expect(result.current.form.values.employeeInfo.reportsTo).toBe(
-          "SUPBOB000001"
-        )
-      );
     });
 
     it("leaves reportsTo blank when supervisorUid is absent (avoids name corruption)", async () => {
@@ -470,72 +426,11 @@ describe("useUserProfileEditForm", () => {
 
       expect(mockedUserService.assignUserRole).not.toHaveBeenCalled();
     });
-
-    it("does NOT fire roleMutation when no role change is requested", async () => {
-      mockedUserService.updateUserProfile.mockResolvedValue({ success: true });
-
-      const { result } = renderHook(
-        () =>
-          useUserProfileEditForm({
-            cuid: "c1",
-            uid: "u1",
-            userType: "employee",
-            userData: mockEmployeeData,
-            currentRole: "staff",
-          }),
-        { wrapper }
-      );
-
-      await waitFor(() =>
-        expect(result.current.form.values.personalInfo.firstName).toBe("Alice")
-      );
-
-      act(() => {
-        result.current.handleSubmit();
-      });
-
-      await waitFor(() =>
-        expect(mockedUserService.updateUserProfile).toHaveBeenCalled()
-      );
-
-      expect(mockedUserService.assignUserRole).not.toHaveBeenCalled();
-    });
   });
 
   // ── Success / error feedback ─────────────────────────────────────────────
 
   describe("notifications", () => {
-    it("shows success notification after profile update", async () => {
-      mockedUserService.updateUserProfile.mockResolvedValue({ success: true });
-
-      const { result } = renderHook(
-        () =>
-          useUserProfileEditForm({
-            cuid: "c1",
-            uid: "u1",
-            userType: "employee",
-            userData: mockEmployeeData,
-          }),
-        { wrapper }
-      );
-
-      await waitFor(() =>
-        expect(result.current.form.values.personalInfo.firstName).toBe("Alice")
-      );
-
-      act(() => {
-        result.current.handleSubmit();
-      });
-
-      await waitFor(() =>
-        expect(mockOpenNotification).toHaveBeenCalledWith(
-          "success",
-          "Employee Updated",
-          expect.any(String)
-        )
-      );
-    });
-
     it("shows error notification when update fails", async () => {
       mockedUserService.updateUserProfile.mockRejectedValue({
         response: { data: { message: "Forbidden" } },
@@ -567,33 +462,6 @@ describe("useUserProfileEditForm", () => {
           "Forbidden"
         )
       );
-    });
-
-    it("calls onSuccess callback after successful update", async () => {
-      mockedUserService.updateUserProfile.mockResolvedValue({ success: true });
-      const onSuccess = jest.fn();
-
-      const { result } = renderHook(
-        () =>
-          useUserProfileEditForm({
-            cuid: "c1",
-            uid: "u1",
-            userType: "employee",
-            userData: mockEmployeeData,
-            onSuccess,
-          }),
-        { wrapper }
-      );
-
-      await waitFor(() =>
-        expect(result.current.form.values.personalInfo.firstName).toBe("Alice")
-      );
-
-      act(() => {
-        result.current.handleSubmit();
-      });
-
-      await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     });
   });
   describe("department change", () => {

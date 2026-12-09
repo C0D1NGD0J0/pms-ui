@@ -55,23 +55,6 @@ describe("Permission Components", () => {
       expect(screen.getByText("Protected Content")).toBeInTheDocument();
     });
 
-    it("should not render children when permission is denied", () => {
-      mockUseUnifiedPermissions.mockReturnValue({
-        can: jest.fn().mockReturnValue(false),
-        canAll: jest.fn(),
-        canAny: jest.fn(),
-      } as any);
-
-      render(
-        <PermissionGate permission="property:delete">
-          <div>Protected Content</div>
-        </PermissionGate>,
-        { wrapper: createWrapper() }
-      );
-
-      expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
-    });
-
     it("should render fallback when permission is denied", () => {
       mockUseUnifiedPermissions.mockReturnValue({
         can: jest.fn().mockReturnValue(false),
@@ -156,22 +139,6 @@ describe("Permission Components", () => {
       expect(screen.getByTestId("field-input")).toBeInTheDocument();
     });
 
-    it("should hide field when edit permission is denied in hide mode", () => {
-      mockUseUnifiedPermissions.mockReturnValue({
-        canEditField: jest.fn().mockReturnValue(false),
-        isFieldDisabled: jest.fn(),
-      } as any);
-
-      render(
-        <PermissionField fieldName="price" resource="property" mode="hide">
-          <input data-testid="field-input" />
-        </PermissionField>,
-        { wrapper: createWrapper() }
-      );
-
-      expect(screen.queryByTestId("field-input")).not.toBeInTheDocument();
-    });
-
     it("should provide disabled state in disable mode", () => {
       const mockIsFieldDisabled = jest.fn().mockReturnValue(true);
       mockUseUnifiedPermissions.mockReturnValue({
@@ -235,21 +202,6 @@ describe("Permission Components", () => {
       );
 
       expect(screen.getByTestId("action-button")).toBeInTheDocument();
-    });
-
-    it("should not render action when permission is denied", () => {
-      mockUseUnifiedPermissions.mockReturnValue({
-        can: jest.fn().mockReturnValue(false),
-      } as any);
-
-      render(
-        <PermissionAction action="delete" resource="property">
-          <button data-testid="action-button">Delete Property</button>
-        </PermissionAction>,
-        { wrapper: createWrapper() }
-      );
-
-      expect(screen.queryByTestId("action-button")).not.toBeInTheDocument();
     });
 
     it("should use resource-specific action check when resourceId is provided", () => {

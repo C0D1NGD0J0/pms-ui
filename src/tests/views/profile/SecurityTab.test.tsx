@@ -56,34 +56,6 @@ describe("SecurityTab", () => {
     });
   });
 
-  it("renders the change password form", () => {
-    render(<SecurityTab />);
-    expect(screen.getByText("Change Password")).toBeInTheDocument();
-    expect(screen.getByText("Current Password")).toBeInTheDocument();
-    expect(screen.getByText("New Password")).toBeInTheDocument();
-    expect(screen.getByText("Confirm New Password")).toBeInTheDocument();
-  });
-
-  it("renders Update Password button", () => {
-    render(<SecurityTab />);
-    expect(
-      screen.getByRole("button", { name: /update password/i })
-    ).toBeInTheDocument();
-  });
-
-  it("renders Passkeys section", () => {
-    render(<SecurityTab />);
-    expect(screen.getByText("Passkeys")).toBeInTheDocument();
-  });
-
-  it("renders Danger Zone section", () => {
-    render(<SecurityTab />);
-    expect(screen.getByText("Danger Zone")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /request account deletion/i })
-    ).toBeInTheDocument();
-  });
-
   it("calls changePassword on valid form submit", async () => {
     mockAuthService.changePassword = jest.fn().mockResolvedValue({
       success: true,

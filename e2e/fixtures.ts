@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import fs from "fs";
-import path from "path";
 import { test as base, expect, Page } from "@playwright/test";
+import { TOUR_REGISTRY } from "../src/tours/registry";
+import { SESSION_FILES, readSessionStorage } from "./auth";
 
 // ---------------------------------------------------------------------------
 // SESSION STORAGE FIXTURE
@@ -18,31 +18,29 @@ import { test as base, expect, Page } from "@playwright/test";
 //
 // By putting this in a fixture, ALL spec files that import from './fixtures'
 // automatically get the sessionStorage injection — no beforeEach needed.
+// Projects pick whose session via the `sessionFile` option (playwright.config.ts).
 // ---------------------------------------------------------------------------
 
-const SESSION_FILE = path.join(__dirname, ".auth/session.json");
+// Product tours overlay the page on first visit and cover the elements tests look for.
+// Mark every tour completed the way src/tours/constants.ts stores it (tourStorage, "pms" namespace).
+const completedTourKeys = TOUR_REGISTRY.map(
+  (tour) => `pms:tour:${tour.id}:v${tour.version}:completed`
+);
 
-// Read the session file once at module load time (not per test).
-// This is safe because the session is created by global-setup before any
-// test runs, and the file doesn't change during the test run.
-let ssEntries: { name: string; value: string }[] = [];
-try {
-  const session = JSON.parse(fs.readFileSync(SESSION_FILE, "utf-8"));
-  ssEntries =
-    session.origins?.find(
-      (o: { origin: string }) => o.origin === "http://localhost:3000"
-    )?.sessionStorage ?? [];
-} catch {
-  // File doesn't exist yet — global-setup will create it before tests run
+/** Adds the tour suppression to any page, including ones from extra browser contexts. */
+export async function hideProductTours(page: Page): Promise<void> {
+  await page.addInitScript((tourKeys) => {
+    for (const key of tourKeys as string[]) {
+      localStorage.setItem(key, JSON.stringify({ value: true }));
+    }
+  }, completedTourKeys);
 }
 
-// Extend Playwright's built-in 'test' with a custom 'page' fixture.
-// The 'page' fixture wraps the default page and adds the init script.
-// Every test that uses { page } from this file gets the injection for free.
-export const test = base.extend<{ page: Page }>({
-  page: async ({ page }, use) => {
-    // addInitScript registers a script to run before any page JavaScript.
-    // Playwright calls this script on every navigation within the test.
+export const test = base.extend<{ page: Page; sessionFile: string }>({
+  sessionFile: [SESSION_FILES.admin, { option: true }],
+
+  page: async ({ page, sessionFile }, use) => {
+    // Runs before any page JavaScript, on every navigation within the test
     await page.addInitScript((entries) => {
       for (const { name, value } of entries as {
         name: string;
@@ -50,10 +48,10 @@ export const test = base.extend<{ page: Page }>({
       }[]) {
         sessionStorage.setItem(name, value);
       }
-    }, ssEntries);
+    }, readSessionStorage(sessionFile));
 
-    // 'use' hands the page back to the test. Everything after use() runs
-    // as teardown — nothing needed here.
+    await hideProductTours(page);
+
     await use(page);
   },
 });

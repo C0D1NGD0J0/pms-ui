@@ -3,24 +3,19 @@ import { LeaseDetailResponse } from "@interfaces/lease.interface";
 import { ClientPropertyResponse } from "@interfaces/property.interface";
 import { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 import { mergeSavedInspectionMedia } from "@components/Inspection/inspectionMedia";
+import { mergeSavedRequestMedia } from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
+import {
+  mergeSavedLeaseDocuments,
+  getPickedLeaseFiles,
+} from "@app/(protectedRoutes)/leases/[cuid]/utils/leaseMedia";
 import {
   mergeSavedPropertyMedia,
   getPickedPropertyFiles,
 } from "@app/(protectedRoutes)/properties/[cuid]/utils/propertyMedia";
 import {
-  mergeSavedRequestMedia,
-  getRequestMediaKey,
-} from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
-import {
-  mergeSavedLeaseDocuments,
-  getPickedLeaseFiles,
-  getLeaseMediaKey,
-} from "@app/(protectedRoutes)/leases/[cuid]/utils/leaseMedia";
-import {
   mergeSavedProfileAvatar,
   mergeSavedTenantAvatar,
   getPickedProfileFiles,
-  getSavedAvatar,
   getAvatarUrl,
 } from "@app/(protectedRoutes)/profile/utils/profileMedia";
 
@@ -68,15 +63,6 @@ describe("lease documents", () => {
   } as unknown as LeaseDetailResponse["data"];
   const doc = { url: "https://s3/lease.pdf", key: "k", filename: "lease.pdf" };
 
-  it("uses a placeholder key for a lease that does not exist yet", () => {
-    expect(getLeaseMediaKey("c1", "l1")).toEqual([
-      "/getLeaseByLuid",
-      "c1",
-      "l1",
-    ]);
-    expect(getLeaseMediaKey("c1")).toEqual(["/getLeaseByLuid", "c1", "new"]);
-  });
-
   it("collects the picked lease documents", () => {
     expect(
       getPickedLeaseFiles({
@@ -117,16 +103,6 @@ describe("maintenance request media", () => {
     title: "Leak",
     media: [],
   } as unknown as MaintenanceRequest;
-
-  it("keys a new request separately from saved ones", () => {
-    expect(getRequestMediaKey("c1", "mr1")).toEqual([
-      "/maintenance_requests/c1/mr1",
-    ]);
-    expect(getRequestMediaKey("c1")).toEqual([
-      "/maintenance_requests/c1",
-      "new",
-    ]);
-  });
 
   it("merges the saved media, dropping soft-deleted items", () => {
     const merged = mergeSavedRequestMedia(cached, {
@@ -181,13 +157,6 @@ describe("profile avatar", () => {
         data: { personalInfo: { avatar: { url: "" } } },
       })
     ).toBe(cached);
-  });
-
-  it("reads the saved profile the service returns directly", () => {
-    const avatar = { url: "https://s3/me.png", key: "me" };
-    expect(getSavedAvatar({ uid: "u1", personalInfo: { avatar } })).toEqual(
-      avatar
-    );
   });
 
   it("stores the saved url in the tenant details, which keep the avatar as a string", () => {

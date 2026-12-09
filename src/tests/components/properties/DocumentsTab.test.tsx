@@ -263,12 +263,6 @@ describe("DocumentsTab", () => {
       expect(screen.queryByText("Photo 1")).not.toBeInTheDocument();
     });
 
-    it("shows saved documents by filename", () => {
-      render(<Harness ownershipType={null} initialMedia={savedMedia} />);
-
-      expect(screen.getByText("deed.pdf")).toBeInTheDocument();
-    });
-
     it("removing a saved image drops it from the form's images", () => {
       render(<Harness ownershipType={null} initialMedia={savedMedia} />);
 

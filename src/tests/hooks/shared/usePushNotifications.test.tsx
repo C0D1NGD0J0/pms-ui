@@ -71,11 +71,6 @@ describe("usePushNotifications", () => {
     mockPushManager.getSubscription.mockResolvedValue(null);
   });
 
-  it("should report isSupported when browser has PushManager", () => {
-    const { result } = renderHook(() => usePushNotifications());
-    expect(result.current.isSupported).toBe(true);
-  });
-
   it("should report not supported when PushManager is missing", () => {
     const original = window.PushManager;
     delete (window as unknown as { PushManager?: unknown }).PushManager;

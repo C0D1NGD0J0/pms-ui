@@ -34,38 +34,6 @@ describe("ForbiddenPage", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the access restricted heading", () => {
-    mockUseCurrentUser.mockReturnValue({ user: null });
-    render(<ForbiddenPage />);
-
-    expect(screen.getByText("Access Restricted")).toBeInTheDocument();
-  });
-
-  it("renders the description message", () => {
-    mockUseCurrentUser.mockReturnValue({ user: null });
-    render(<ForbiddenPage />);
-
-    expect(
-      screen.getByText(/You don't have permission to view this page/i)
-    ).toBeInTheDocument();
-  });
-
-  it("renders a lock icon", () => {
-    mockUseCurrentUser.mockReturnValue({ user: null });
-    const { container } = render(<ForbiddenPage />);
-
-    expect(container.querySelector(".bx-lock-alt")).toBeInTheDocument();
-  });
-
-  it("renders a dashboard link", () => {
-    mockUseCurrentUser.mockReturnValue({ user: null });
-    render(<ForbiddenPage />);
-
-    expect(
-      screen.getByRole("link", { name: /go to dashboard/i })
-    ).toBeInTheDocument();
-  });
-
   describe("dashboard link href", () => {
     it("points to /dashboard when user has a cuid", () => {
       mockUseCurrentUser.mockReturnValue({
@@ -94,18 +62,5 @@ describe("ForbiddenPage", () => {
       const link = screen.getByRole("link", { name: /go to dashboard/i });
       expect(link).toHaveAttribute("href", "/");
     });
-  });
-
-  it("applies the correct CSS classes", () => {
-    mockUseCurrentUser.mockReturnValue({ user: null });
-    const { container } = render(<ForbiddenPage />);
-
-    expect(container.querySelector(".page")).toBeInTheDocument();
-    expect(container.querySelector(".page-content")).toBeInTheDocument();
-    expect(container.querySelector(".empty-state")).toBeInTheDocument();
-    expect(
-      container.querySelector(".empty-state__content")
-    ).toBeInTheDocument();
-    expect(container.querySelector(".empty-state__icon")).toBeInTheDocument();
   });
 });

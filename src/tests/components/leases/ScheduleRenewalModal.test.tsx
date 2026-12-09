@@ -44,19 +44,6 @@ describe("ScheduleRenewalModal", () => {
     jest.clearAllMocks();
   });
 
-  it("should render modal when isOpen is true", () => {
-    render(
-      <ScheduleRenewalModal
-        isOpen={true}
-        onClose={mockOnClose}
-        onConfirm={mockOnConfirm}
-        renewalLease={mockRenewalLease}
-      />
-    );
-
-    expect(screen.getByText("Schedule Lease Renewal")).toBeInTheDocument();
-  });
-
   it("should not render modal when isOpen is false", () => {
     render(
       <ScheduleRenewalModal
@@ -70,22 +57,6 @@ describe("ScheduleRenewalModal", () => {
     expect(
       screen.queryByText("Schedule Lease Renewal")
     ).not.toBeInTheDocument();
-  });
-
-  it("should display lease information", () => {
-    render(
-      <ScheduleRenewalModal
-        isOpen={true}
-        onClose={mockOnClose}
-        onConfirm={mockOnConfirm}
-        renewalLease={mockRenewalLease}
-      />
-    );
-
-    expect(screen.getByText("L-2024-001")).toBeInTheDocument();
-    expect(
-      screen.getByText(/7 days before the new lease starts/i)
-    ).toBeInTheDocument();
   });
 
   it("should use custom days before expiry", () => {

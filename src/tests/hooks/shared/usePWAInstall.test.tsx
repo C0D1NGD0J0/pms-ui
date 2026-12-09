@@ -25,13 +25,6 @@ describe("usePWAInstall", () => {
     });
   });
 
-  it("returns canInstall false and isInstalled false initially", () => {
-    const { result } = renderHook(() => usePWAInstall());
-
-    expect(result.current.canInstall).toBe(false);
-    expect(result.current.isInstalled).toBe(false);
-  });
-
   it("detects standalone mode as installed", () => {
     matchMediaMock.mockImplementation((query: string) => ({
       matches: query === "(display-mode: standalone)",

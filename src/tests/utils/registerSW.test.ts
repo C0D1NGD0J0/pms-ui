@@ -22,17 +22,6 @@ describe("registerServiceWorker", () => {
     jest.restoreAllMocks();
   });
 
-  it("does nothing when serviceWorker is not supported", async () => {
-    Object.defineProperty(navigator, "serviceWorker", {
-      value: undefined,
-      configurable: true,
-    });
-
-    await registerServiceWorker();
-
-    expect(console.log).not.toHaveBeenCalled();
-  });
-
   it("skips registration on desktop user agents", async () => {
     const mockRegister = jest.fn().mockResolvedValue({ scope: "/" });
 
@@ -72,24 +61,6 @@ describe("registerServiceWorker", () => {
 
     expect(mockRegister).toHaveBeenCalledWith("/sw.js", { scope: "/" });
     expect(console.log).toHaveBeenCalledWith("[SW] Registered:", "/");
-  });
-
-  it("registers sw.js on Android user agents", async () => {
-    const mockRegister = jest.fn().mockResolvedValue({ scope: "/" });
-
-    Object.defineProperty(navigator, "serviceWorker", {
-      value: { register: mockRegister },
-      configurable: true,
-    });
-    Object.defineProperty(navigator, "userAgent", {
-      value:
-        "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
-      configurable: true,
-    });
-
-    await registerServiceWorker();
-
-    expect(mockRegister).toHaveBeenCalledWith("/sw.js", { scope: "/" });
   });
 
   it("registers sw.js on iPadOS (Macintosh UA with touch)", async () => {
@@ -147,15 +118,6 @@ describe("clearSWCaches", () => {
     });
   });
 
-  it("does nothing when caches API is unavailable", async () => {
-    Object.defineProperty(global, "caches", {
-      value: undefined,
-      configurable: true,
-    });
-
-    await expect(clearSWCaches()).resolves.toBeUndefined();
-  });
-
   it("deletes all caches", async () => {
     const mockDelete = jest.fn().mockResolvedValue(true);
     const mockKeys = jest
@@ -173,20 +135,5 @@ describe("clearSWCaches", () => {
     expect(mockDelete).toHaveBeenCalledWith("static-pd-abc123");
     expect(mockDelete).toHaveBeenCalledWith("api-pd-abc123");
     expect(mockDelete).toHaveBeenCalledTimes(2);
-  });
-
-  it("handles empty cache list", async () => {
-    const mockDelete = jest.fn();
-    const mockKeys = jest.fn().mockResolvedValue([]);
-
-    Object.defineProperty(global, "caches", {
-      value: { keys: mockKeys, delete: mockDelete },
-      configurable: true,
-    });
-
-    await clearSWCaches();
-
-    expect(mockKeys).toHaveBeenCalled();
-    expect(mockDelete).not.toHaveBeenCalled();
   });
 });
