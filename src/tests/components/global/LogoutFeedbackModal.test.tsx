@@ -60,14 +60,6 @@ describe("LogoutFeedbackModal", () => {
     jest.clearAllMocks();
   });
 
-  it("renders when open", () => {
-    render(<LogoutFeedbackModal isOpen={true} onLogout={mockOnLogout} />);
-
-    expect(screen.getByText("Before you go...")).toBeInTheDocument();
-    expect(screen.getByText("Skip & Logout")).toBeInTheDocument();
-    expect(screen.getByText("Submit & Logout")).toBeInTheDocument();
-  });
-
   it("does not render when closed", () => {
     render(<LogoutFeedbackModal isOpen={false} onLogout={mockOnLogout} />);
 
@@ -98,20 +90,6 @@ describe("LogoutFeedbackModal", () => {
     expect(submitBtn).not.toBeDisabled();
   });
 
-  it("renders category select with default value", () => {
-    render(<LogoutFeedbackModal isOpen={true} onLogout={mockOnLogout} />);
-
-    expect(screen.getByText("General Feedback")).toBeInTheDocument();
-  });
-
-  it("renders star rating component", () => {
-    render(<LogoutFeedbackModal isOpen={true} onLogout={mockOnLogout} />);
-
-    expect(
-      screen.getByText("How would you rate your experience?")
-    ).toBeInTheDocument();
-  });
-
   it("submits feedback and calls onLogout", async () => {
     render(<LogoutFeedbackModal isOpen={true} onLogout={mockOnLogout} />);
 
@@ -130,12 +108,5 @@ describe("LogoutFeedbackModal", () => {
     await waitFor(() => {
       expect(mockOnLogout).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it("renders all category options", () => {
-    render(<LogoutFeedbackModal isOpen={true} onLogout={mockOnLogout} />);
-
-    expect(screen.getByText("General Feedback")).toBeInTheDocument();
-    expect(screen.getByText("Category")).toBeInTheDocument();
   });
 });

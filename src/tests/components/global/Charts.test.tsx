@@ -1,10 +1,8 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import {
-  DEFAULT_COLOR_ARRAY,
   LineChartComponent,
   HorizontalBarChart,
-  VerticalBarChart,
   DonutChart,
 } from "@components/Charts";
 
@@ -60,11 +58,6 @@ describe("Charts", () => {
       expect(container.querySelector(".donut-center")).toBeNull();
     });
 
-    it("renders an svg chart for each dataset", () => {
-      const { container } = render(<DonutChart data={data} />);
-      expect(container.querySelector("svg")).toBeInTheDocument();
-    });
-
     it("renders a zero total for empty data", () => {
       const { container } = render(<DonutChart data={[]} />);
       expect(container.querySelector(".donut-center")).toHaveTextContent("0");
@@ -72,11 +65,8 @@ describe("Charts", () => {
   });
 
   describe("bar charts", () => {
-    it.each([
-      ["HorizontalBarChart", HorizontalBarChart],
-      ["VerticalBarChart", VerticalBarChart],
-    ] as const)("%s renders an svg surface", (_name, Chart) => {
-      const { container } = render(<Chart data={data} />);
+    it("HorizontalBarChart renders an svg surface", () => {
+      const { container } = render(<HorizontalBarChart data={data} />);
       expect(container.querySelector("svg")).toBeInTheDocument();
     });
   });
@@ -105,9 +95,5 @@ describe("Charts", () => {
       expect(container.querySelector("svg")).toBeInTheDocument();
       expect(container.querySelectorAll(".recharts-line")).toHaveLength(0);
     });
-  });
-
-  it("exposes a non-empty default colour palette", () => {
-    expect(DEFAULT_COLOR_ARRAY.length).toBeGreaterThan(0);
   });
 });

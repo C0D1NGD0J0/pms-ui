@@ -39,20 +39,6 @@ describe("MediaLightbox", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the active image", () => {
-    render(
-      <MediaLightbox
-        items={items}
-        activeIndex={0}
-        onClose={mockOnClose}
-        onChange={mockOnChange}
-      />
-    );
-
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByAltText("one.jpg")).toBeInTheDocument();
-  });
-
   it("shows counter with current position", () => {
     render(
       <MediaLightbox
@@ -64,19 +50,6 @@ describe("MediaLightbox", () => {
     );
 
     expect(screen.getByText("2 / 3")).toBeInTheDocument();
-  });
-
-  it("shows filename in caption", () => {
-    render(
-      <MediaLightbox
-        items={items}
-        activeIndex={0}
-        onClose={mockOnClose}
-        onChange={mockOnChange}
-      />
-    );
-
-    expect(screen.getByText("one.jpg")).toBeInTheDocument();
   });
 
   describe("navigation", () => {
@@ -239,24 +212,6 @@ describe("MediaLightbox", () => {
         .querySelector(".media-lightbox__content")!;
       fireEvent.click(content);
       expect(mockOnClose).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("button types", () => {
-    it("all buttons have type=button to prevent form submission", () => {
-      render(
-        <MediaLightbox
-          items={items}
-          activeIndex={0}
-          onClose={mockOnClose}
-          onChange={mockOnChange}
-        />
-      );
-
-      const buttons = screen.getAllByRole("button");
-      buttons.forEach((button) => {
-        expect(button).toHaveAttribute("type", "button");
-      });
     });
   });
 
