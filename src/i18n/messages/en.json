@@ -1415,6 +1415,13 @@
       "placeholderDays": "e.g., {days}"
     }
   },
+  "inspections": {
+    "report": {
+      "queued": "Report is being generated. You'll be notified when it's ready.",
+      "failedTitle": "Report generation failed",
+      "failedMessage": "Failed to generate report. Please try again."
+    }
+  },
   "payments": {
     "pageTitle": "Payments",
     "paymentManagement": "Payment Management",
@@ -1864,7 +1871,11 @@
         "noActionHint": "When your first charge is ready, pay it by card from your payments page.",
         "goToDashboard": "Go to Dashboard"
       },
-      "cardReceipt": "Payment receipt"
+      "cardReceipt": "Payment receipt",
+      "receiptDownload": {
+        "failedTitle": "Download failed",
+        "failedMessage": "Could not download the receipt."
+      }
     },
     "serviceRequests": {
       "title": "Service Requests",

@@ -143,8 +143,8 @@ describe("useTenantPaymentDetailLogic — receipt download", () => {
     expect(result.current.isDownloadingReceipt).toBe(false);
     expect(mockOpenNotification).toHaveBeenCalledWith(
       "error",
-      "Download failed",
-      "Could not download the receipt."
+      "failedTitle",
+      "failedMessage"
     );
   });
 
@@ -183,8 +183,8 @@ describe("useTenantPaymentDetailLogic — receipt download", () => {
     expect(result.current.isDownloadingReceipt).toBe(false);
     expect(mockOpenNotification).toHaveBeenCalledWith(
       "error",
-      "Download failed",
-      "Could not download the receipt."
+      "failedTitle",
+      "failedMessage"
     );
   });
 
