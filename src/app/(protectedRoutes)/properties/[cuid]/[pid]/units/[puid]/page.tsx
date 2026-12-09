@@ -92,7 +92,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },
-    { title: "Properties", href: `/properties` },
+    { title: "Properties", href: `/properties/${cuid}` },
     { title: "Property", href: `/properties/${cuid}/${pid}` },
     { title: unit ? `Unit ${unit.unitNumber}` : "Unit Details" },
   ];
@@ -110,7 +110,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
           withBreadcrumb={true}
           breadcrumbItems={[
             { title: "Dashboard", href: "/dashboard" },
-            { title: "Properties", href: `/properties` },
+            { title: "Properties", href: `/properties/${cuid}` },
             { title: "Property", href: `/properties/${cuid}/${pid}` },
             { title: "Unit Details" },
           ]}

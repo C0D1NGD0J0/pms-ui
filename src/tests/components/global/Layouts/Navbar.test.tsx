@@ -150,6 +150,7 @@ describe("Navbar Component", () => {
   it("shows auth-required items when logged in", () => {
     (authStore.useAuth as jest.Mock).mockReturnValue({
       isLoggedIn: true,
+      user: { uid: "u1", client: { cuid: "C1" } },
     });
 
     render(<Navbar />);
@@ -502,6 +503,51 @@ describe("Navbar Component", () => {
 
       expect(screen.queryByText("Add account")).not.toBeInTheDocument();
       expect(screen.getByText("Switch Account")).toBeInTheDocument();
+    });
+  });
+
+  describe("messages link and avatar", () => {
+    const renderLoggedIn = (user: Record<string, unknown>) => {
+      (authStore.useAuth as jest.Mock).mockReturnValue({
+        isLoggedIn: true,
+        user,
+      });
+      render(<Navbar />);
+    };
+
+    it("points the messages icon at the active client's inbox", () => {
+      renderLoggedIn({ uid: "u1", client: { cuid: "CA_CUID_0001" } });
+
+      const messagesLink = document.querySelector('a[href^="/messages"]');
+      expect(messagesLink).toHaveAttribute("href", "/messages/CA_CUID_0001");
+    });
+
+    it("leaves the messages icon out until the client is known", () => {
+      renderLoggedIn({ uid: "u1" });
+
+      expect(document.querySelector('a[href^="/messages"]')).toBeNull();
+    });
+
+    it("falls back to the bundled avatar image when the user has none", () => {
+      renderLoggedIn({ uid: "u1", avatarUrl: null, client: { cuid: "C1" } });
+
+      expect(screen.getByAltText("User Avatar")).toHaveAttribute(
+        "src",
+        "/assets/imgs/avatar.png"
+      );
+    });
+
+    it("shows the user's own avatar when set", () => {
+      renderLoggedIn({
+        uid: "u1",
+        avatarUrl: "https://cdn.example.com/me.png",
+        client: { cuid: "C1" },
+      });
+
+      expect(screen.getByAltText("User Avatar")).toHaveAttribute(
+        "src",
+        "https://cdn.example.com/me.png"
+      );
     });
   });
 });

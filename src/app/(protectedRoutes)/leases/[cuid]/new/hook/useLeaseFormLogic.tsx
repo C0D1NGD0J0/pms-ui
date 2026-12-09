@@ -102,16 +102,21 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
 
     const submitLease = async () => {
       try {
+        const { values } = formManagement.leaseForm;
+        // The API rejects an empty move-in date and late fee days below 1, so leave
+        // both out when they're not set (the form defaults them to "" and 0)
+        const { moveInDate, ...duration } = values.duration;
+        const { lateFeeDays, ...fees } = values.fees;
         const leaseData = {
-          ...formManagement.leaseForm.values,
+          ...values,
           cuid: client.cuid,
           duration: {
-            ...formManagement.leaseForm.values.duration,
-            startDate: formManagement.leaseForm.values.duration.startDate,
-            endDate: formManagement.leaseForm.values.duration.endDate,
-            ...(formManagement.leaseForm.values.duration.moveInDate && {
-              moveInDate: formManagement.leaseForm.values.duration.moveInDate,
-            }),
+            ...duration,
+            ...(moveInDate && { moveInDate }),
+          },
+          fees: {
+            ...fees,
+            ...(lateFeeDays && lateFeeDays > 0 ? { lateFeeDays } : {}),
           },
           coTenants: formManagement.leaseForm.values.coTenants?.filter(
             (ct) => ct.name && ct.email && ct.phone

@@ -5,6 +5,11 @@ on:
     # 2:00 AM UTC daily
     - cron: "0 2 * * *"
   workflow_dispatch:
+    inputs:
+      api_ref:
+        description: "pms-api branch to test against"
+        required: false
+        default: main
 
 concurrency:
   group: nightly-tests
@@ -51,23 +56,100 @@ jobs:
     name: E2E Tests
     # Pinned: Playwright has no chromium build for ubuntu-latest (26.04) yet
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: [full-suite]
     permissions:
       contents: read
 
+    # The UI is tested against a real pms-api started in this job, seeded with the account the
+    # specs log in as (pms-api `npm run seed:e2e`). Throwaway credentials, so plain env is fine.
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5001
+      E2E_USER_EMAIL: wayne@example.com
+      E2E_USER_PASSWORD: Password
+      E2E_TENANT_EMAIL: e2e.tenant@example.com
+      E2E_VENDOR_EMAIL: e2e.vendor@example.com
+      QA_TENANT_UID: E2ETENANT001
+      QA_VENDOR_PORTAL_UID: GNTM8EMXMA2Z
+
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Checkout pms-api
+        uses: actions/checkout@v4
+        with:
+          repository: C0D1NGD0J0/pms-api
+          ref: ${{ inputs.api_ref || 'main' }}
+          path: pms-api
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            pms-api/package-lock.json
 
       - name: Install dependencies
         run: npm ci
+
+      # Development mode skips rate limiting and transactions (no replica set needed) and uses
+      # http-friendly cookies. Placeholder keys only — no external service is called.
+      - name: Start pms-api
+        working-directory: pms-api
+        env:
+          NODE_ENV: development
+          PORT: "5001"
+          DEV_DB_URL: mongodb://localhost:27017/pms_e2e
+          REDIS_URL: redis://localhost:6379
+          FRONTEND_URL: http://localhost:3000
+          JWT_SECRET: ci-test-secret
+          JWT_REFRESH_SECRET: ci-test-refresh-secret
+          # Every test reuses the session saved by global-setup. A refresh rotates the token, so the
+          # next test's saved copy looks like a replay and the session is revoked. Outlast the run.
+          JWT_EXPIREIN: 2h
+          JWT_EXTENDED_EXPIRY: 7d
+          JWT_EXTENDED_REFRESH_TOKEN_EXPIRY: 30d
+          STRIPE_SECRET_KEY: sk_test_ci_placeholder
+          AWS_REGION: ca-central-1
+          AWS_ACCESS_KEY: ci_placeholder
+          AWS_SECRET_KEY: ci_placeholder
+          AWS_BUCKET_NAME: ci-placeholder-bucket
+          EMAIL_PROVIDER_PASSWORD_PROD: re_ci_placeholder
+          TWILIO_ACCOUNT_SID: ACci_placeholder
+          TWILIO_AUTH_TOKEN: ci_placeholder
+          TWILIO_VERIFY_SERVICE_SID: VAci_placeholder
+          TWILIO_MESSAGING_SERVICE_SID: MGci_placeholder
+          HUSKY: "0"
+        run: |
+          npm ci
+          npm run seed:e2e
+          nohup node -r ts-node/register -r tsconfig-paths/register server.ts > ../api.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:5001/api/v1/healthcheck > /dev/null; then
+              echo "pms-api is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "pms-api did not become healthy"
+          tail -50 ../api.log
+          exit 1
+
+      - name: Build app
+        run: npm run build
 
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
@@ -83,6 +165,14 @@ jobs:
         with:
           name: playwright-report
           path: e2e/report/
+          retention-days: 7
+
+      - name: Upload pms-api log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pms-api-log
+          path: api.log
           retention-days: 7
 
   notify-on-failure:
