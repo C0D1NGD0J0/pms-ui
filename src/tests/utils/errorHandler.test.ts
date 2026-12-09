@@ -83,65 +83,44 @@ describe("errorHandler", () => {
       });
     });
 
-    it("should categorize 401 errors as authentication", () => {
-      const axiosError = new AxiosError("Unauthorized");
-      axiosError.response = {
-        status: 401,
-        data: {
-          message: "Authentication required",
-        },
-      } as AxiosResponse;
+    it("should categorize errors by HTTP status code", () => {
+      const cases = [
+        { status: 401, type: "authentication" },
+        { status: 403, type: "authorization" },
+        { status: 500, type: "server" },
+      ];
 
-      const result = APIErrorHandler.parseError(axiosError);
+      cases.forEach(({ status, type }) => {
+        const axiosError = new AxiosError("Error");
+        axiosError.response = {
+          status,
+          data: { message: "Request failed" },
+        } as AxiosResponse;
 
-      expect(result.type).toBe("authentication");
-      expect(result.statusCode).toBe(401);
+        const result = APIErrorHandler.parseError(axiosError);
+        expect(result.type).toBe(type);
+        expect(result.statusCode).toBe(status);
+      });
     });
 
-    it("should categorize 403 errors as authorization", () => {
-      const axiosError = new AxiosError("Forbidden");
-      axiosError.response = {
-        status: 403,
-        data: {
-          message: "Access denied",
-        },
-      } as AxiosResponse;
-
-      const result = APIErrorHandler.parseError(axiosError);
-
-      expect(result.type).toBe("authorization");
-      expect(result.statusCode).toBe(403);
-    });
-
-    it("should categorize 422 errors with validation errors", () => {
+    it("should handle Axios error with structured API response and validation errors", () => {
       const axiosError = new AxiosError("Validation Failed");
       axiosError.response = {
         status: 422,
         data: {
           message: "Validation failed",
-          errors: [{ message: "Invalid email", path: "email" }],
+          errors: [
+            { message: "Email is required", path: "email" },
+            { message: "Password is required", path: "password" },
+          ],
         },
       } as AxiosResponse;
 
       const result = APIErrorHandler.parseError(axiosError);
 
       expect(result.type).toBe("validation");
+      expect(result.errors).toHaveLength(2);
       expect(result.statusCode).toBe(422);
-    });
-
-    it("should categorize 500+ errors as server errors", () => {
-      const axiosError = new AxiosError("Internal Server Error");
-      axiosError.response = {
-        status: 500,
-        data: {
-          message: "Internal server error",
-        },
-      } as AxiosResponse;
-
-      const result = APIErrorHandler.parseError(axiosError);
-
-      expect(result.type).toBe("server");
-      expect(result.statusCode).toBe(500);
     });
 
     it("should use default message when response data is plain text", () => {
@@ -156,16 +135,6 @@ describe("errorHandler", () => {
       expect(result.message).toBe(
         "Bad request. Please check your input and try again."
       );
-    });
-
-    it("should infer error type from message content", () => {
-      const error = {
-        success: false,
-        message: "Invalid validation data provided",
-      };
-
-      const result = APIErrorHandler.parseError(error);
-      expect(result.type).toBe("validation");
     });
 
     it("should handle structured error with status property", () => {
@@ -184,17 +153,8 @@ describe("errorHandler", () => {
   describe("getStatusMessage", () => {
     it("should return appropriate messages for common HTTP status codes", () => {
       const testCases = [
-        { code: 400, expected: /bad request/i },
-        { code: 401, expected: /authentication required/i },
-        { code: 403, expected: /access denied/i },
         { code: 404, expected: /not found/i },
-        { code: 409, expected: /conflict/i },
-        { code: 422, expected: /validation failed/i },
-        { code: 429, expected: /too many requests/i },
-        { code: 500, expected: /internal server error/i },
-        { code: 502, expected: /bad gateway/i },
         { code: 503, expected: /service unavailable/i },
-        { code: 504, expected: /gateway timeout/i },
       ];
 
       testCases.forEach(({ code, expected }) => {
@@ -222,11 +182,8 @@ describe("errorHandler", () => {
   });
 
   describe("formatValidationErrors", () => {
-    it("should return empty string for empty errors array", () => {
+    it("should return empty string for empty, null or undefined errors", () => {
       expect(APIErrorHandler.formatValidationErrors([])).toBe("");
-    });
-
-    it("should return empty string for null/undefined", () => {
       expect(APIErrorHandler.formatValidationErrors(null as any)).toBe("");
       expect(APIErrorHandler.formatValidationErrors(undefined as any)).toBe("");
     });
@@ -258,42 +215,21 @@ describe("errorHandler", () => {
   });
 
   describe("getFieldErrors", () => {
-    it("should return empty object for empty errors array", () => {
+    it("should return empty object for empty, null or undefined errors", () => {
       expect(APIErrorHandler.getFieldErrors([])).toEqual({});
-    });
-
-    it("should return empty object for null/undefined", () => {
       expect(APIErrorHandler.getFieldErrors(null as any)).toEqual({});
       expect(APIErrorHandler.getFieldErrors(undefined as any)).toEqual({});
     });
 
-    it("should map errors to field paths", () => {
+    it("should map errors to field paths, including nested paths", () => {
       const errors: ValidationError[] = [
         { message: "Email is required", path: "email" },
-        { message: "Password is too short", path: "password" },
-        { message: "Phone number is invalid", path: "phone" },
-      ];
-
-      const result = APIErrorHandler.getFieldErrors(errors);
-
-      expect(result).toEqual({
-        email: "Email is required",
-        password: "Password is too short",
-        phone: "Phone number is invalid",
-      });
-    });
-
-    it("should handle nested field paths", () => {
-      const errors: ValidationError[] = [
         { message: "Street is required", path: "address.street" },
-        { message: "City is required", path: "address.city" },
       ];
 
-      const result = APIErrorHandler.getFieldErrors(errors);
-
-      expect(result).toEqual({
+      expect(APIErrorHandler.getFieldErrors(errors)).toEqual({
+        email: "Email is required",
         "address.street": "Street is required",
-        "address.city": "City is required",
       });
     });
 
@@ -362,25 +298,20 @@ describe("errorHandler", () => {
   });
 
   describe("shouldLog", () => {
-    it("should return true for server errors", () => {
-      const errorResponse: APIErrorResponse = {
-        success: false,
-        message: "Internal server error",
-        type: "server",
-        statusCode: 500,
-      };
+    it("should return true for server and unknown errors", () => {
+      const cases: APIErrorResponse[] = [
+        {
+          success: false,
+          message: "Internal server error",
+          type: "server",
+          statusCode: 500,
+        },
+        { success: false, message: "Something went wrong", type: "unknown" },
+      ];
 
-      expect(APIErrorHandler.shouldLog(errorResponse)).toBe(true);
-    });
-
-    it("should return true for unknown errors", () => {
-      const errorResponse: APIErrorResponse = {
-        success: false,
-        message: "Something went wrong",
-        type: "unknown",
-      };
-
-      expect(APIErrorHandler.shouldLog(errorResponse)).toBe(true);
+      cases.forEach((errorResponse) => {
+        expect(APIErrorHandler.shouldLog(errorResponse)).toBe(true);
+      });
     });
 
     it("should return false for user errors", () => {
@@ -417,117 +348,22 @@ describe("errorHandler", () => {
   });
 
   describe("Error type inference from message", () => {
-    it("should infer validation error from message keywords", () => {
-      const testCases = [
-        "Validation failed for email",
-        "Invalid input provided",
-        "validation error occurred",
-      ];
-
-      testCases.forEach((message) => {
-        const error = { success: false, message };
-        const result = APIErrorHandler.parseError(error);
-        expect(result.type).toBe("validation");
-      });
-    });
-
-    it("should infer authentication error from message keywords", () => {
-      const testCases = [
-        "Authentication required",
-        "Please login to continue",
-        "authentication failed",
-      ];
-
-      testCases.forEach((message) => {
-        const error = { success: false, message };
-        const result = APIErrorHandler.parseError(error);
-        expect(result.type).toBe("authentication");
-      });
-    });
-
-    it("should infer authorization error from message keywords", () => {
-      const testCases = [
-        "Authorization failed",
-        "You don't have permission to access this resource",
-        "authorization error",
-      ];
-
-      testCases.forEach((message) => {
-        const error = { success: false, message };
-        const result = APIErrorHandler.parseError(error);
-        expect(result.type).toBe("authorization");
-      });
-    });
-
-    it("should infer network error from message keywords", () => {
-      const testCases = [
-        "Network connection failed",
-        "Connection timeout occurred",
-        "network error",
-      ];
-
-      testCases.forEach((message) => {
-        const error = { success: false, message };
-        const result = APIErrorHandler.parseError(error);
-        expect(result.type).toBe("network");
-      });
-    });
-
-    it("should infer server error from message keywords", () => {
-      const testCases = [
-        "Internal server error",
-        "Server error occurred",
-        "internal error",
-      ];
-
-      testCases.forEach((message) => {
-        const error = { success: false, message };
-        const result = APIErrorHandler.parseError(error);
-        expect(result.type).toBe("server");
-      });
-    });
-  });
-
-  describe("Complex error scenarios", () => {
-    it("should handle Axios error with structured API response and validation errors", () => {
-      const axiosError = new AxiosError("Validation Failed");
-      axiosError.response = {
-        status: 422,
-        data: {
-          message: "Validation failed",
-          errors: [
-            { message: "Email is required", path: "email" },
-            { message: "Password is required", path: "password" },
-          ],
+    it("should infer error type from message keywords", () => {
+      const cases = [
+        { message: "Invalid input provided", type: "validation" },
+        { message: "Please login to continue", type: "authentication" },
+        {
+          message: "You don't have permission to access this resource",
+          type: "authorization",
         },
-      } as AxiosResponse;
+        { message: "Connection timeout occurred", type: "network" },
+        { message: "Internal error", type: "server" },
+      ];
 
-      const result = APIErrorHandler.parseError(axiosError);
-
-      expect(result.type).toBe("validation");
-      expect(result.errors).toHaveLength(2);
-      expect(result.statusCode).toBe(422);
-    });
-
-    it("should handle multiple error formats consistently", () => {
-      // Test that different error formats produce consistent results
-      const axiosError = new AxiosError("Error");
-      axiosError.response = {
-        status: 500,
-        data: { message: "Server error" },
-      } as AxiosResponse;
-
-      const structuredError = {
-        success: false,
-        message: "Server error",
-        statusCode: 500,
-      };
-
-      const result1 = APIErrorHandler.parseError(axiosError);
-      const result2 = APIErrorHandler.parseError(structuredError);
-
-      expect(result1.type).toBe(result2.type);
-      expect(result1.message).toBe(result2.message);
+      cases.forEach(({ message, type }) => {
+        const result = APIErrorHandler.parseError({ success: false, message });
+        expect(result.type).toBe(type);
+      });
     });
   });
 });

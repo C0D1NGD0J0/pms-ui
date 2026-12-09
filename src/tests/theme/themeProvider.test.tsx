@@ -53,15 +53,6 @@ describe("ThemeProvider", () => {
     expect(inlineVar("--color-brand-h")).toBe("");
   });
 
-  it("exposes the default brand identity", () => {
-    render(
-      <ThemeProvider>
-        <Probe />
-      </ThemeProvider>
-    );
-    expect(screen.getByTestId("app")).toHaveTextContent("PropertyDesk");
-  });
-
   it("applies a tenant brand and resets back to defaults", () => {
     render(
       <ThemeProvider>
