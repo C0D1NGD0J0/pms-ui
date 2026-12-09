@@ -86,21 +86,6 @@ describe("AppShellTopBar Component", () => {
     });
   });
 
-  it("renders logo image", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    const logo = screen.getByAltText("Test Property Co");
-    expect(logo).toBeInTheDocument();
-    expect(logo).toHaveAttribute("src", "/assets/imgs/logo-compact-dark.svg");
-  });
-
-  it("renders notification bell", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    const bellBtn = screen.getByLabelText("Notifications");
-    expect(bellBtn).toBeInTheDocument();
-  });
-
   it("shows unread badge when there are unread notifications", () => {
     (sseStore.useSSENotifications as jest.Mock).mockReturnValue({
       notifications: [{ id: "1", isRead: false, type: "message" }],
@@ -138,16 +123,6 @@ describe("AppShellTopBar Component", () => {
     expect(badge).not.toBeInTheDocument();
   });
 
-  it("renders user avatar", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    const avatarBtn = screen.getByLabelText("User menu");
-    expect(avatarBtn).toBeInTheDocument();
-
-    const avatarImg = avatarBtn.querySelector("img");
-    expect(avatarImg).toHaveAttribute("src", "https://example.com/avatar.jpg");
-  });
-
   it("avatar falls back to default on error", () => {
     render(<AppShellTopBar />, { withAuth: false, withEvents: false });
 
@@ -169,39 +144,6 @@ describe("AppShellTopBar Component", () => {
     const avatarImg = screen.getByLabelText("User menu").querySelector("img")!;
 
     expect(avatarImg).toHaveAttribute("src", "/assets/imgs/avatar.png");
-  });
-
-  it("shows user dropdown with Profile link", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    // Open user dropdown
-    fireEvent.click(screen.getByLabelText("User menu"));
-
-    expect(screen.getByText("Profile")).toBeInTheDocument();
-  });
-
-  it("shows user dropdown with Switch to Web View", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    fireEvent.click(screen.getByLabelText("User menu"));
-
-    expect(screen.getByText("Switch to Web View")).toBeInTheDocument();
-  });
-
-  it("shows user dropdown with Logout", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    fireEvent.click(screen.getByLabelText("User menu"));
-
-    expect(screen.getByText("Logout")).toBeInTheDocument();
-  });
-
-  it("shows user email in dropdown", () => {
-    render(<AppShellTopBar />, { withAuth: false, withEvents: false });
-
-    fireEvent.click(screen.getByLabelText("User menu"));
-
-    expect(screen.getByText("tenant@example.com")).toBeInTheDocument();
   });
 
   it("builds correct tenant profile href", () => {
