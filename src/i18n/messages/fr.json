@@ -1188,6 +1188,13 @@
       "placeholderDays": "ex. {days}"
     }
   },
+  "inspections": {
+    "report": {
+      "queued": "Le rapport est en cours de génération. Vous serez averti dès qu'il sera prêt.",
+      "failedTitle": "Échec de la génération du rapport",
+      "failedMessage": "Impossible de générer le rapport. Veuillez réessayer."
+    }
+  },
   "payments": {
     "pageTitle": "Paiements",
     "paymentManagement": "Gestion des paiements",
@@ -1622,7 +1629,11 @@
         "noActionHint": "Lorsque votre premier paiement est prêt, payez-le par carte depuis votre page de paiements.",
         "goToDashboard": "Aller au tableau de bord"
       },
-      "cardReceipt": "Reçu de paiement"
+      "cardReceipt": "Reçu de paiement",
+      "receiptDownload": {
+        "failedTitle": "Échec du téléchargement",
+        "failedMessage": "Impossible de télécharger le reçu."
+      }
     },
     "serviceRequests": {
       "title": "Demandes de service",

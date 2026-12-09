@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { errorFormatter } from "@utils/helpers";
 import { inspectionService } from "@services/inspection";
 import { useNotification } from "@hooks/useNotification";
@@ -196,6 +197,7 @@ export const useTriggerAIAnalysis = (cuid: string) => {
 export const useGenerateInspectionReport = (cuid: string) => {
   const queryClient = useQueryClient();
   const { openNotification, message } = useNotification();
+  const t = useTranslations("inspections.report");
 
   return useMutation({
     mutationFn: ({
@@ -207,9 +209,7 @@ export const useGenerateInspectionReport = (cuid: string) => {
     }) => inspectionService.generateReport(cuid, iuid, includePhotos),
     onSuccess: (response, variables) => {
       if (response?.data?.status !== "ready") {
-        message.success(
-          "Report is being generated. You'll be notified when it's ready."
-        );
+        message.success(t("queued"));
       }
       queryClient.invalidateQueries({
         queryKey: ["inspection", cuid, variables.iuid],
@@ -218,11 +218,11 @@ export const useGenerateInspectionReport = (cuid: string) => {
     onError: (error: any) => {
       openNotification(
         "error",
-        "Report Generation Failed",
+        t("failedTitle"),
         errorFormatter(error) ||
           error?.response?.data?.message ||
           error?.message ||
-          "Failed to generate report. Please try again."
+          t("failedMessage")
       );
     },
   });

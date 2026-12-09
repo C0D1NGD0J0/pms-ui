@@ -59,6 +59,7 @@ export function useTenantPaymentDetailLogic({
   const [showConfirm, setShowConfirm] = useState(false);
   const [showProofForm, setShowProofForm] = useState(false);
   const tProof = useTranslations("tenantPortal.payments.proof");
+  const tReceipt = useTranslations("tenantPortal.payments.receiptDownload");
 
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
@@ -195,10 +196,10 @@ export function useTenantPaymentDetailLogic({
     stopWaitingForReceipt();
     openNotification(
       "error",
-      "Download failed",
+      tReceipt("failedTitle"),
       error?.response?.data?.message ||
         error?.message ||
-        "Could not download the receipt."
+        tReceipt("failedMessage")
     );
   };
 
