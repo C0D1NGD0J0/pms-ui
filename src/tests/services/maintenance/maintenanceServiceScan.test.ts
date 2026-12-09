@@ -54,35 +54,14 @@ describe("MaintenanceService.scanInvoice", () => {
         headers: { "Content-Type": "multipart/form-data" },
       })
     );
+    const formData = mockedAxios.post.mock.calls[0][1] as FormData;
+    expect(formData.get("invoice")).toBe(file);
 
     expect(result.success).toBe(true);
     expect(result.data.extracted.description).toBe("Plumbing repair");
     expect(result.data.extracted.amountInCents).toBe(18500);
     expect(result.data.extracted.lineItems).toHaveLength(1);
     expect(result.data.attachment?.url).toBe("https://s3.example.com/inv.jpg");
-  });
-
-  it("passes the file under the 'invoice' field name in FormData", async () => {
-    mockedAxios.post.mockResolvedValue({
-      success: true,
-      data: {
-        extracted: {
-          description: "Test",
-          amountInCents: 100,
-          currency: "USD",
-          lineItems: [],
-          confidence: 0.5,
-        },
-      },
-    });
-
-    const file = new File(["pdf-content"], "receipt.pdf", {
-      type: "application/pdf",
-    });
-    await maintenanceService.scanInvoice(CUID, MRUID, file);
-
-    const formData = mockedAxios.post.mock.calls[0][1] as FormData;
-    expect(formData.get("invoice")).toBeTruthy();
   });
 
   it("rejects when the API returns an error", async () => {
