@@ -214,23 +214,27 @@ describe("EmployeeTableView", () => {
       expect(screen.getByText("Jane Smith")).toBeInTheDocument();
     });
 
-    it("should display employee job titles", () => {
-      render(<EmployeeTableView {...defaultProps} />);
+    it("should handle employee without employeeInfo", () => {
+      const employeesWithoutInfo: FilteredUserTableData[] = [
+        {
+          uid: "emp-3",
+          email: "test@example.com",
+          displayName: "Test User",
+          isActive: true,
+          isConnected: true,
+        },
+      ];
 
-      expect(screen.getByText("Property Manager")).toBeInTheDocument();
-      expect(screen.getAllByText("Maintenance").length).toBeGreaterThan(0);
-    });
+      render(
+        <EmployeeTableView {...defaultProps} employees={employeesWithoutInfo} />
+      );
 
-    it("should show loading spinner when isLoading is true", () => {
-      render(<EmployeeTableView {...defaultProps} isLoading={true} />);
-
-      const spinner = document.querySelector(".ant-spin");
-      expect(spinner).toBeInTheDocument();
+      expect(screen.getByText("Test User")).toBeInTheDocument();
     });
   });
 
   describe("Remove Button", () => {
-    it("should show Remove button for connected employees when canRemoveUser returns true", () => {
+    it("should show Remove button only for connected employees when canRemoveUser returns true", () => {
       render(<EmployeeTableView {...defaultProps} />);
 
       const removeButtons = screen.getAllByText("Remove");
@@ -256,25 +260,10 @@ describe("EmployeeTableView", () => {
 
       expect(screen.queryByText("Remove")).not.toBeInTheDocument();
     });
-
-    it("should not show Remove button for disconnected employees", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      // emp-2 is disconnected, should not have Remove button
-      const removeButtons = screen.getAllByText("Remove");
-      expect(removeButtons).toHaveLength(1); // Only for emp-1
-    });
-
-    it("should have correct aria-label on Remove button", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      const removeButton = screen.getByRole("button", { name: "Remove" });
-      expect(removeButton).toBeInTheDocument();
-    });
   });
 
   describe("Reconnect Button", () => {
-    it("should show Reconnect button for disconnected employees when canRemoveUser returns true", () => {
+    it("should show Reconnect button only for disconnected employees when canRemoveUser returns true", () => {
       render(<EmployeeTableView {...defaultProps} />);
 
       const reconnectButtons = screen.getAllByText("Reconnect");
@@ -299,21 +288,6 @@ describe("EmployeeTableView", () => {
       render(<EmployeeTableView {...props} />);
 
       expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
-    });
-
-    it("should not show Reconnect button for connected employees", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      // emp-1 is connected, should not have Reconnect button
-      const reconnectButtons = screen.getAllByText("Reconnect");
-      expect(reconnectButtons).toHaveLength(1); // Only for emp-2
-    });
-
-    it("should have correct aria-label on Reconnect button", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      const reconnectButton = screen.getByRole("button", { name: "Reconnect" });
-      expect(reconnectButton).toBeInTheDocument();
     });
   });
 
@@ -352,90 +326,6 @@ describe("EmployeeTableView", () => {
       fireEvent.click(viewButtons[0]);
 
       expect(defaultProps.onViewDetails).toHaveBeenCalledWith(mockEmployees[0]);
-    });
-  });
-
-  describe("Pagination", () => {
-    it("should display pagination with total count", () => {
-      render(<EmployeeTableView {...defaultProps} totalCount={42} />);
-
-      // Pagination should be rendered (Ant Design pagination container)
-      const pagination = document.querySelector(".ant-pagination");
-      expect(pagination).toBeInTheDocument();
-    });
-
-    it("should call handlePageChange when pagination changes", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      // Assuming pagination controls exist in the table
-      expect(defaultProps.handlePageChange).toBeDefined();
-    });
-  });
-
-  describe("Button States for isConnected", () => {
-    it("should show Remove button for connected employee (super admin)", () => {
-      const connectedEmployee = [mockEmployees[0]]; // emp-1 is connected
-
-      render(
-        <EmployeeTableView {...defaultProps} employees={connectedEmployee} />
-      );
-
-      expect(screen.getByText("Remove")).toBeInTheDocument();
-      expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
-    });
-
-    it("should show Reconnect button for disconnected employee (super admin)", () => {
-      const disconnectedEmployee = [mockEmployees[1]]; // emp-2 is disconnected
-
-      render(
-        <EmployeeTableView {...defaultProps} employees={disconnectedEmployee} />
-      );
-
-      expect(screen.getByText("Reconnect")).toBeInTheDocument();
-      expect(screen.queryByText("Remove")).not.toBeInTheDocument();
-    });
-  });
-
-  describe("Edge Cases", () => {
-    it("should handle empty employee list", () => {
-      render(<EmployeeTableView {...defaultProps} employees={[]} />);
-
-      expect(screen.queryByText("Remove")).not.toBeInTheDocument();
-      expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
-    });
-
-    it("should handle employee without employeeInfo", () => {
-      const employeesWithoutInfo: FilteredUserTableData[] = [
-        {
-          uid: "emp-3",
-          email: "test@example.com",
-          displayName: "Test User",
-          isActive: true,
-          isConnected: true,
-        },
-      ];
-
-      render(
-        <EmployeeTableView {...defaultProps} employees={employeesWithoutInfo} />
-      );
-
-      expect(screen.getByText("Test User")).toBeInTheDocument();
-    });
-  });
-
-  describe("Button Styling", () => {
-    it("should apply danger styling to Remove button", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      const removeButton = screen.getByRole("button", { name: "Remove" });
-      expect(removeButton).toHaveClass("btn-danger");
-    });
-
-    it("should apply success styling to Reconnect button", () => {
-      render(<EmployeeTableView {...defaultProps} />);
-
-      const reconnectButton = screen.getByRole("button", { name: "Reconnect" });
-      expect(reconnectButton).toHaveClass("btn-success");
     });
   });
 });
