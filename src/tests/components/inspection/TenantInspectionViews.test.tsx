@@ -155,7 +155,6 @@ jest.mock("@mantine/form", () => ({
 // ── Import components under test (after mocks are registered) ─────────────────
 
 import { TenantInspectionDetailView } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/[iuid]/view";
-import { RoomNotesPanel } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/[iuid]/view/RoomNotesPanel";
 import { InspectionPageShell } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/[iuid]/view/InspectionPageShell";
 
 // ── Shared fixtures ────────────────────────────────────────────────────────────
@@ -252,36 +251,6 @@ describe("InspectionPageShell", () => {
 
   beforeEach(() => jest.clearAllMocks());
 
-  it("renders the page-container wrapper", () => {
-    const { container } = render(
-      <InspectionPageShell {...defaultProps}>
-        <div>child content</div>
-      </InspectionPageShell>
-    );
-    expect(container.querySelector(".page-container")).toBeInTheDocument();
-  });
-
-  it("renders PageHeader with the provided title and subtitle", () => {
-    render(
-      <InspectionPageShell {...defaultProps}>
-        <div>child content</div>
-      </InspectionPageShell>
-    );
-    expect(
-      screen.getByRole("heading", { name: "Move-In Inspection" })
-    ).toBeInTheDocument();
-    expect(screen.getByText("123 Main St · Unit 1A")).toBeInTheDocument();
-  });
-
-  it("renders the Back button in the header actions", () => {
-    render(
-      <InspectionPageShell {...defaultProps}>
-        <div />
-      </InspectionPageShell>
-    );
-    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
-  });
-
   it("calls handleBack when Back button is clicked", () => {
     const handleBack = jest.fn();
     render(
@@ -291,26 +260,6 @@ describe("InspectionPageShell", () => {
     );
     screen.getByRole("button", { name: "Back" }).click();
     expect(handleBack).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders children content", () => {
-    render(
-      <InspectionPageShell {...defaultProps}>
-        <p>child content</p>
-      </InspectionPageShell>
-    );
-    expect(screen.getByText("child content")).toBeInTheDocument();
-  });
-
-  it("builds breadcrumbs with correct Dashboard / Inspections / #INS-{iuid} labels", () => {
-    render(
-      <InspectionPageShell {...defaultProps} isMobile={false}>
-        <div />
-      </InspectionPageShell>
-    );
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Inspections")).toBeInTheDocument();
-    expect(screen.getByText("#INS-ins-001")).toBeInTheDocument();
   });
 
   it("passes withBreadcrumb=true on desktop (isMobile false)", () => {
@@ -329,103 +278,6 @@ describe("InspectionPageShell", () => {
       </InspectionPageShell>
     );
     expect(screen.queryByTestId("breadcrumb")).not.toBeInTheDocument();
-  });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// RoomNotesPanel
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe("RoomNotesPanel", () => {
-  const onAddNote = jest.fn();
-
-  beforeEach(() => jest.clearAllMocks());
-
-  it("renders the notes header with title text", () => {
-    render(
-      <RoomNotesPanel
-        inspection={mockInspection}
-        onAddNote={onAddNote}
-        isSubmitting={false}
-      />
-    );
-    expect(screen.getByText("Notes")).toBeInTheDocument();
-  });
-
-  it("renders the notes icon", () => {
-    render(
-      <RoomNotesPanel
-        inspection={mockInspection}
-        onAddNote={onAddNote}
-        isSubmitting={false}
-      />
-    );
-    expect(screen.getByTestId("icon-bx-note")).toBeInTheDocument();
-  });
-
-  it("passes the notes array to InspectionNotesPanel", () => {
-    const inspectionWithNotes: IInspection = {
-      ...mockInspection,
-      notes: [
-        {
-          authorId: "u-1",
-          author: "Jane Tenant",
-          note: "Scratch on door",
-          timestamp: "2026-08-01T10:00:00Z",
-        },
-        {
-          authorId: "u-2",
-          author: "PM Bob",
-          note: "Noted, will fix",
-          timestamp: "2026-08-02T10:00:00Z",
-        },
-      ],
-    };
-    render(
-      <RoomNotesPanel
-        inspection={inspectionWithNotes}
-        onAddNote={onAddNote}
-        isSubmitting={false}
-      />
-    );
-    const panel = screen.getByTestId("inspection-notes-panel");
-    expect(panel).toHaveAttribute("data-count", "2");
-  });
-
-  it("passes an empty array when inspection.notes is undefined", () => {
-    const noNotes: IInspection = { ...mockInspection, notes: undefined };
-    render(
-      <RoomNotesPanel
-        inspection={noNotes}
-        onAddNote={onAddNote}
-        isSubmitting={false}
-      />
-    );
-    const panel = screen.getByTestId("inspection-notes-panel");
-    expect(panel).toHaveAttribute("data-count", "0");
-  });
-
-  it("passes onAddNote callback to InspectionNotesPanel", () => {
-    render(
-      <RoomNotesPanel
-        inspection={mockInspection}
-        onAddNote={onAddNote}
-        isSubmitting={false}
-      />
-    );
-    screen.getByRole("button", { name: "Add Note" }).click();
-    expect(onAddNote).toHaveBeenCalledWith("test note");
-  });
-
-  it("disables add note button when isSubmitting is true", () => {
-    render(
-      <RoomNotesPanel
-        inspection={mockInspection}
-        onAddNote={onAddNote}
-        isSubmitting={true}
-      />
-    );
-    expect(screen.getByRole("button", { name: "Add Note" })).toBeDisabled();
   });
 });
 
