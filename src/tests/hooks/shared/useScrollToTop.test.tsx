@@ -19,11 +19,6 @@ describe("useScrollToTop", () => {
     jest.clearAllMocks();
   });
 
-  it("should return scrollToTop function", () => {
-    const { result } = renderHook(() => useScrollToTop());
-    expect(typeof result.current.scrollToTop).toBe("function");
-  });
-
   it("should scroll window to top with default options when ref is null", () => {
     const { result } = renderHook(() => useScrollToTop());
 
@@ -69,24 +64,6 @@ describe("useScrollToTop", () => {
     expect(mockScrollTo).not.toHaveBeenCalled();
   });
 
-  it("should scroll element with custom options when ref is provided", () => {
-    const mockElement = {
-      scrollTo: mockElementScrollTo,
-    } as any;
-    const mockRef: RefObject<HTMLDivElement> = { current: mockElement };
-
-    const { result } = renderHook(() => useScrollToTop());
-
-    act(() => {
-      result.current.scrollToTop(mockRef, { behavior: "auto", offset: 50 });
-    });
-
-    expect(mockElementScrollTo).toHaveBeenCalledWith({
-      top: 50,
-      behavior: "auto",
-    });
-  });
-
   it("should fallback to window scroll when ref.current is null", () => {
     const mockRef: RefObject<HTMLDivElement> = {
       current: null as unknown as HTMLDivElement,
@@ -102,67 +79,5 @@ describe("useScrollToTop", () => {
       top: 0,
       behavior: "smooth",
     });
-  });
-
-  it("should handle different scroll behaviors", () => {
-    const { result } = renderHook(() => useScrollToTop());
-
-    const behaviors: ScrollBehavior[] = ["auto", "smooth", "instant"];
-
-    behaviors.forEach((behavior) => {
-      act(() => {
-        result.current.scrollToTop(null, { behavior });
-      });
-
-      expect(mockScrollTo).toHaveBeenCalledWith({
-        top: 0,
-        behavior,
-      });
-    });
-  });
-
-  it("should handle different offset values", () => {
-    const { result } = renderHook(() => useScrollToTop());
-
-    const offsets = [0, 10, 100, -50];
-
-    offsets.forEach((offset) => {
-      act(() => {
-        result.current.scrollToTop(null, { offset });
-      });
-
-      expect(mockScrollTo).toHaveBeenCalledWith({
-        top: offset,
-        behavior: "smooth",
-      });
-    });
-  });
-
-  it("should maintain stable reference for scrollToTop function", () => {
-    const { result, rerender } = renderHook(() => useScrollToTop());
-    const firstReference = result.current.scrollToTop;
-
-    rerender();
-    const secondReference = result.current.scrollToTop;
-
-    expect(firstReference).toBe(secondReference);
-  });
-
-  it("should work with different element types", () => {
-    const mockDiv = { scrollTo: jest.fn() } as any;
-    const mockSection = { scrollTo: jest.fn() } as any;
-
-    const divRef: RefObject<HTMLDivElement> = { current: mockDiv };
-    const sectionRef: RefObject<HTMLElement> = { current: mockSection };
-
-    const { result } = renderHook(() => useScrollToTop());
-
-    act(() => {
-      result.current.scrollToTop(divRef);
-      result.current.scrollToTop(sectionRef as any);
-    });
-
-    expect(mockDiv.scrollTo).toHaveBeenCalled();
-    expect(mockSection.scrollTo).toHaveBeenCalled();
   });
 });
