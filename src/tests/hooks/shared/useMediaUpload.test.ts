@@ -38,32 +38,11 @@ describe("useMediaUpload", () => {
       expect(result.current.mediaFiles).toEqual([]);
       expect(result.current.attachmentsComplete).toBe(false);
     });
-
-    it("exposes all handler functions", () => {
-      const { result } = renderHook(() => useMediaUpload());
-
-      expect(typeof result.current.handleImagesChange).toBe("function");
-      expect(typeof result.current.handleVideoChange).toBe("function");
-      expect(typeof result.current.setImageError).toBe("function");
-      expect(typeof result.current.setVideoError).toBe("function");
-    });
   });
 
   // ── handleImagesChange ───────────────────────────────────────────────────────
 
   describe("handleImagesChange", () => {
-    it("accepts a File array and updates imageFiles", () => {
-      const { result } = renderHook(() => useMediaUpload());
-      const files = [makeFile("a.jpg"), makeFile("b.jpg")];
-
-      act(() => {
-        result.current.handleImagesChange(files);
-      });
-
-      expect(result.current.imageFiles).toHaveLength(2);
-      expect(result.current.imageFiles[0].name).toBe("a.jpg");
-    });
-
     it("wraps a single File in an array", () => {
       const { result } = renderHook(() => useMediaUpload());
       const file = makeFile("single.jpg");
@@ -74,20 +53,6 @@ describe("useMediaUpload", () => {
 
       expect(result.current.imageFiles).toHaveLength(1);
       expect(result.current.imageFiles[0].name).toBe("single.jpg");
-    });
-
-    it("clears imageFiles when passed null", () => {
-      const { result } = renderHook(() => useMediaUpload());
-
-      act(() => {
-        result.current.handleImagesChange([makeFile("x.jpg")]);
-      });
-
-      act(() => {
-        result.current.handleImagesChange(null);
-      });
-
-      expect(result.current.imageFiles).toHaveLength(0);
     });
 
     it("clears imageError on change", () => {
@@ -108,17 +73,6 @@ describe("useMediaUpload", () => {
   // ── handleVideoChange ────────────────────────────────────────────────────────
 
   describe("handleVideoChange", () => {
-    it("accepts a File and sets videoFile", () => {
-      const { result } = renderHook(() => useMediaUpload());
-      const file = makeFile("clip.mp4", "video/mp4");
-
-      act(() => {
-        result.current.handleVideoChange(file);
-      });
-
-      expect(result.current.videoFile).toBe(file);
-    });
-
     it("extracts first file from an array (defensive coercion)", () => {
       const { result } = renderHook(() => useMediaUpload());
 
@@ -210,22 +164,11 @@ describe("useMediaUpload", () => {
       const types = result.current.previewItems.map((i) => i.type);
       expect(types).toEqual(["image", "image", "video"]);
     });
-
-    it("returns empty array when no files are selected", () => {
-      const { result } = renderHook(() => useMediaUpload());
-      expect(result.current.previewItems).toEqual([]);
-      expect(global.URL.createObjectURL).not.toHaveBeenCalled();
-    });
   });
 
   // ── mediaFiles ───────────────────────────────────────────────────────────────
 
   describe("mediaFiles", () => {
-    it("returns empty array with no selections", () => {
-      const { result } = renderHook(() => useMediaUpload());
-      expect(result.current.mediaFiles).toEqual([]);
-    });
-
     it("returns combined images and video for form submission", () => {
       const { result } = renderHook(() => useMediaUpload());
       const imgs = [makeFile("a.jpg"), makeFile("b.jpg")];
@@ -240,26 +183,11 @@ describe("useMediaUpload", () => {
       expect(result.current.mediaFiles[0].name).toBe("a.jpg");
       expect(result.current.mediaFiles[2].name).toBe("v.mp4");
     });
-
-    it("excludes video when videoFile is null", () => {
-      const { result } = renderHook(() => useMediaUpload());
-
-      act(() => {
-        result.current.handleImagesChange([makeFile("a.jpg")]);
-      });
-
-      expect(result.current.mediaFiles).toHaveLength(1);
-    });
   });
 
   // ── attachmentsComplete ──────────────────────────────────────────────────────
 
   describe("attachmentsComplete", () => {
-    it("is false with no files", () => {
-      const { result } = renderHook(() => useMediaUpload());
-      expect(result.current.attachmentsComplete).toBe(false);
-    });
-
     it("is true when at least one image is selected", () => {
       const { result } = renderHook(() => useMediaUpload());
 

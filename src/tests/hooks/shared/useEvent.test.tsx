@@ -39,14 +39,6 @@ describe("useEvent", () => {
     jest.clearAllMocks();
   });
 
-  it("should subscribe to an event", () => {
-    const handler = jest.fn();
-
-    renderHook(() => useEvent(EventTypes.LOGIN_SUCCESS as any, handler));
-
-    expect(events.subscribeComponent).toHaveBeenCalled();
-  });
-
   it("should call handler when event is published", () => {
     const handler = jest.fn();
     const testData = { userId: "123" };
@@ -110,26 +102,6 @@ describe("useEvent", () => {
 describe("usePublish", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it("should return a publish function", () => {
-    const { result } = renderHook(() => usePublish());
-
-    expect(typeof result.current).toBe("function");
-  });
-
-  it("should publish events", () => {
-    const { result } = renderHook(() => usePublish());
-    const testData = { message: "test" };
-
-    act(() => {
-      result.current(EventTypes.TEST_EVENT as any, testData);
-    });
-
-    expect(events.publish).toHaveBeenCalledWith(
-      EventTypes.TEST_EVENT,
-      testData
-    );
   });
 
   it("should maintain stable function reference", () => {

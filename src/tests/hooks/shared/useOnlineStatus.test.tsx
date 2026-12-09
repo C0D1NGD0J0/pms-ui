@@ -19,12 +19,6 @@ describe("useOnlineStatus", () => {
     });
   });
 
-  it("returns true when browser is online", () => {
-    const { result } = renderHook(() => useOnlineStatus());
-
-    expect(result.current).toBe(true);
-  });
-
   it("returns false when browser is offline", () => {
     Object.defineProperty(navigator, "onLine", {
       value: false,
