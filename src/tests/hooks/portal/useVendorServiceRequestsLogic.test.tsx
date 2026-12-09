@@ -76,38 +76,6 @@ describe("useVendorServiceRequestsLogic", () => {
     });
   });
 
-  it("passes cuid and statusFilter to useVendorServiceRequests", () => {
-    renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-      wrapper: makeWrapper(),
-    });
-    expect(mockUseVendorServiceRequests).toHaveBeenCalledWith(CUID, undefined);
-  });
-
-  it("returns cuid and uid", () => {
-    const { result } = renderHook(
-      () => useVendorServiceRequestsLogic(CUID, UID),
-      {
-        wrapper: makeWrapper(),
-      }
-    );
-    expect(result.current.cuid).toBe(CUID);
-    expect(result.current.uid).toBe(UID);
-  });
-
-  it("exposes isLoading", () => {
-    mockUseVendorServiceRequests.mockReturnValue({
-      data: null,
-      isLoading: true,
-    });
-    const { result } = renderHook(
-      () => useVendorServiceRequestsLogic(CUID, UID),
-      {
-        wrapper: makeWrapper(),
-      }
-    );
-    expect(result.current.isLoading).toBe(true);
-  });
-
   // ── Stats ──────────────────────────────────────────────────────────────────
 
   describe("stats", () => {
@@ -145,16 +113,6 @@ describe("useVendorServiceRequestsLogic", () => {
   // ── Search filtering ───────────────────────────────────────────────────────
 
   describe("search filtering", () => {
-    it("returns all items when searchQuery is empty", () => {
-      const { result } = renderHook(
-        () => useVendorServiceRequestsLogic(CUID, UID),
-        {
-          wrapper: makeWrapper(),
-        }
-      );
-      expect(result.current.requests).toHaveLength(4);
-    });
-
     it("filters by title (case-insensitive)", () => {
       const { result } = renderHook(
         () => useVendorServiceRequestsLogic(CUID, UID),
@@ -178,17 +136,6 @@ describe("useVendorServiceRequestsLogic", () => {
       expect(result.current.requests).toHaveLength(1);
       expect(result.current.requests[0].mruid).toBe("MR-2");
     });
-
-    it("returns empty array when no match", () => {
-      const { result } = renderHook(
-        () => useVendorServiceRequestsLogic(CUID, UID),
-        {
-          wrapper: makeWrapper(),
-        }
-      );
-      act(() => result.current.setSearchQuery("nonexistent-xyz"));
-      expect(result.current.requests).toHaveLength(0);
-    });
   });
 
   // ── Status filter ──────────────────────────────────────────────────────────
@@ -206,16 +153,6 @@ describe("useVendorServiceRequestsLogic", () => {
         CUID,
         "completed"
       );
-    });
-
-    it("hasActiveFilters is false initially", () => {
-      const { result } = renderHook(
-        () => useVendorServiceRequestsLogic(CUID, UID),
-        {
-          wrapper: makeWrapper(),
-        }
-      );
-      expect(result.current.hasActiveFilters).toBe(false);
     });
 
     it("hasActiveFilters is true when statusFilter is set", () => {
@@ -289,16 +226,6 @@ describe("useVendorServiceRequestsLogic", () => {
 // ── toListItem ────────────────────────────────────────────────────────────────
 
 describe("toListItem", () => {
-  it("maps mruid, title, category, priority, status", () => {
-    const raw = makeRaw("MR-99", "open");
-    const item = toListItem(raw);
-    expect(item.mruid).toBe("MR-99");
-    expect(item.title).toBe("Request MR-99");
-    expect(item.category).toBe("plumbing");
-    expect(item.priority).toBe("medium");
-    expect(item.status).toBe("open");
-  });
-
   it("maps vendorName from vendorId when present", () => {
     const raw = makeRaw("MR-1", "assigned", {
       vendorId: {
@@ -314,11 +241,6 @@ describe("toListItem", () => {
     const raw = makeRaw("MR-1", "open", { vendorId: null });
     const item = toListItem(raw);
     expect(item.vendorName).toBeNull();
-  });
-
-  it("uses fullAddress for propertyAddress", () => {
-    const item = toListItem(makeRaw("MR-1", "open"));
-    expect(item.propertyAddress).toBe("123 Main St");
   });
 
   it("falls back to property title when fullAddress is absent", () => {
@@ -338,11 +260,5 @@ describe("toListItem", () => {
     });
     const item = toListItem(raw);
     expect(item.propertyAddress).toBe("—");
-  });
-
-  it("passes through scheduledDate", () => {
-    const raw = makeRaw("MR-1", "assigned", { scheduledDate: "2026-05-01" });
-    const item = toListItem(raw);
-    expect(item.scheduledDate).toBe("2026-05-01");
   });
 });

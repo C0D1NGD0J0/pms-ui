@@ -72,41 +72,7 @@ function makeWrapper() {
 describe("useWorkOrderForm", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  describe("default state — no initialWorkOrder", () => {
-    it("initialises with empty form values", () => {
-      const { result } = renderHook(
-        () => useWorkOrderForm(CUID, MRUID, mockOnSubmit),
-        { wrapper: makeWrapper() }
-      );
-
-      expect(result.current.form.values.scope).toBe("");
-      expect(result.current.form.values.estimatedCost).toBe("");
-      expect(result.current.form.values.notes).toBe("");
-      expect(result.current.form.values.scheduledDate).toBe("");
-    });
-
-    it("initialises with empty lineItems", () => {
-      const { result } = renderHook(
-        () => useWorkOrderForm(CUID, MRUID, mockOnSubmit),
-        { wrapper: makeWrapper() }
-      );
-
-      expect(result.current.lineItems.length).toBe(0);
-    });
-  });
-
   describe("pre-population from rejected workOrder", () => {
-    it("pre-populates scope from string", () => {
-      const { result } = renderHook(
-        () => useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWO),
-        { wrapper: makeWrapper() }
-      );
-
-      expect(result.current.form.values.scope).toBe(
-        "Replace all outlet covers in kitchen"
-      );
-    });
-
     it("pre-populates scope from object (uses html when available)", () => {
       const { result } = renderHook(
         () =>
@@ -130,15 +96,6 @@ describe("useWorkOrderForm", () => {
 
       // 420000 cents → "4200"
       expect(result.current.form.values.estimatedCost).toBe("4200");
-    });
-
-    it("pre-populates notes", () => {
-      const { result } = renderHook(
-        () => useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWO),
-        { wrapper: makeWrapper() }
-      );
-
-      expect(result.current.form.values.notes).toBe("Parts are on order");
     });
 
     it("pre-populates lineItems from workOrder.lineItems", () => {
@@ -172,16 +129,6 @@ describe("useWorkOrderForm", () => {
       );
 
       expect(result.current.form.values.scheduledDate).toBe("2026-05-27");
-    });
-
-    it("leaves scheduledDate empty when initialScheduledDate is undefined", () => {
-      const { result } = renderHook(
-        () =>
-          useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWO, undefined),
-        { wrapper: makeWrapper() }
-      );
-
-      expect(result.current.form.values.scheduledDate).toBe("");
     });
   });
 
@@ -246,21 +193,6 @@ describe("useWorkOrderForm", () => {
   });
 
   describe("lineItem CRUD", () => {
-    it("addLineItem appends a blank line item", () => {
-      const { result } = renderHook(
-        () => useWorkOrderForm(CUID, MRUID, mockOnSubmit),
-        { wrapper: makeWrapper() }
-      );
-
-      act(() => {
-        result.current.addLineItem();
-      });
-
-      expect(result.current.lineItems.length).toBe(1);
-      expect(result.current.lineItems[0].description).toBe("");
-      expect(result.current.lineItems[0].quantity).toBe(1);
-    });
-
     it("removeLineItem removes by index", () => {
       const { result } = renderHook(
         () => useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWO),

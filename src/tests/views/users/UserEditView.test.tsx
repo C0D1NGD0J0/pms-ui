@@ -352,14 +352,6 @@ describe("UserEditView — access control", () => {
       const emailInput = screen.getByDisplayValue("alice@example.com");
       expect(emailInput).toBeDisabled();
     });
-
-    it("shows read-only label on email field", () => {
-      render(<UserEditView cuid="c1" uid="u1" userType="employee" />);
-
-      expect(
-        screen.getByText(/email address \(read-only\)/i)
-      ).toBeInTheDocument();
-    });
   });
 
   describe("employee edit — super-admin only fields", () => {

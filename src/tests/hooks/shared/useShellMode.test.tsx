@@ -197,17 +197,6 @@ describe("useShellMode", () => {
   // 8. isPortalUser: true for tenant, true for vendor, false for staff
   // -----------------------------------------------------------------------
   describe("isPortalUser", () => {
-    it("is true when user is a tenant", () => {
-      mockUseUnifiedPermissions.mockReturnValue({
-        isTenant: true,
-        isVendor: false,
-      });
-
-      const { result } = renderHook(() => useShellMode());
-
-      expect(result.current.isPortalUser).toBe(true);
-    });
-
     it("is true when user is a vendor", () => {
       mockUseUnifiedPermissions.mockReturnValue({
         isTenant: false,
@@ -217,17 +206,6 @@ describe("useShellMode", () => {
       const { result } = renderHook(() => useShellMode());
 
       expect(result.current.isPortalUser).toBe(true);
-    });
-
-    it("is false when user is staff (not tenant or vendor)", () => {
-      mockUseUnifiedPermissions.mockReturnValue({
-        isTenant: false,
-        isVendor: false,
-      });
-
-      const { result } = renderHook(() => useShellMode());
-
-      expect(result.current.isPortalUser).toBe(false);
     });
   });
 

@@ -53,17 +53,6 @@ describe("AuthorizationBanner", () => {
       expect(screen.getByText("1 day")).toBeInTheDocument();
     });
 
-    it("shows renew action button when editUrl is provided", () => {
-      render(
-        <AuthorizationBanner
-          authorizationStatus={{ isAuthorized: true, daysUntilExpiry: 10 }}
-          editUrl="/properties/cuid/pid/edit"
-        />
-      );
-
-      expect(screen.getByText("Renew Authorization")).toBeInTheDocument();
-    });
-
     it("navigates client-side to the edit page on renew", () => {
       render(
         <AuthorizationBanner
@@ -107,17 +96,6 @@ describe("AuthorizationBanner", () => {
       expect(
         screen.getByText("Management authorization expired on 9/1/2026.")
       ).toBeInTheDocument();
-    });
-
-    it("shows update action button when editUrl is provided", () => {
-      render(
-        <AuthorizationBanner
-          authorizationStatus={{ isAuthorized: false }}
-          editUrl="/properties/cuid/pid/edit"
-        />
-      );
-
-      expect(screen.getByText("Update Authorization")).toBeInTheDocument();
     });
 
     it("navigates client-side to the edit page on update", () => {

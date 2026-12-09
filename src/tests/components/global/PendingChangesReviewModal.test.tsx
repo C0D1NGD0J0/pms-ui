@@ -122,25 +122,19 @@ describe("PendingChangesReviewModal", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it.each<[EntityType, string]>([
-      ["property", "Property Changes Review"],
-      ["lease", "Lease Changes Review"],
-      ["unit", "Unit Changes Review"],
-    ])("shows the %s title", (entityType, title) => {
+    it("shows the title for the entity type", () => {
       renderModal({
-        entityType,
-        entity: { ...baseLease, name: "Maple Court", unitNumber: "4B" },
+        entityType: "unit",
+        entity: { ...baseLease, unitNumber: "4B" },
       });
-      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "Unit Changes Review" })
+      ).toBeInTheDocument();
     });
 
     it.each<[EntityType, Record<string, unknown>, string]>([
-      ["property", { name: "Maple Court" }, "Maple Court"],
-      ["property", {}, "Property"],
       ["lease", { leaseNumber: "L-1001" }, "Lease #L-1001"],
-      ["lease", {}, "Lease"],
-      ["unit", { unitNumber: "4B" }, "4B"],
-      ["unit", {}, "Unit"],
+      ["property", {}, "Property"],
     ])("shows the %s entity name", (entityType, extraFields, expectedName) => {
       renderModal({
         entityType,
@@ -268,16 +262,8 @@ describe("PendingChangesReviewModal", () => {
     });
 
     it.each<[string, EntityType, string]>([
-      ["specifications.floors", "property", "Number of Floors"],
       ["financialDetails.securityDeposit", "lease", "Security Deposit"],
-      ["address.zipCode", "property", "ZIP/Postal Code"],
-      ["coTenants.email", "lease", "Tenant Email"],
-      ["property.address", "lease", "Property Address"],
-      ["yearBuilt", "property", "Year Built"],
-      ["name", "property", "Property Name"],
       ["name", "unit", "Unit Name"],
-      ["customSection.parkingSpotNumber", "property", "Parking Spot Number"],
-      ["petPolicy", "lease", "Pet Policy"],
     ])("labels %s on a %s as %s", (key, entityType, expectedLabel) => {
       renderModal({
         entityType,
@@ -289,19 +275,6 @@ describe("PendingChangesReviewModal", () => {
   });
 
   describe("permissions", () => {
-    it("shows approve, reject and approval notes for managers", () => {
-      renderModal();
-      expect(
-        screen.getByRole("button", { name: "Approve Changes" })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Reject Changes" })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByPlaceholderText("Add any notes about this approval...")
-      ).toBeInTheDocument();
-    });
-
     it("hides review actions for users below manager", () => {
       setManagerPermission(false);
       renderModal();

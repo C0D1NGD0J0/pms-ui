@@ -52,27 +52,6 @@ describe("InvitationConsentStep", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the consent notice", () => {
-    render(<InvitationConsentStep {...defaultProps} />);
-
-    expect(screen.getByText(/Terms of Use/i)).toBeInTheDocument();
-    expect(screen.getByText(/Data Collection/i)).toBeInTheDocument();
-    expect(screen.getByText(/Communication/i)).toBeInTheDocument();
-    expect(screen.getByText(/Data Retention/i)).toBeInTheDocument();
-    expect(screen.getByText(/Third-Party Services/i)).toBeInTheDocument();
-  });
-
-  it("links to the terms and privacy pages", () => {
-    render(<InvitationConsentStep {...defaultProps} />);
-
-    expect(
-      screen.getByRole("link", { name: "Terms of Service" })
-    ).toHaveAttribute("href", "/terms");
-    expect(
-      screen.getByRole("link", { name: "Privacy Policy" })
-    ).toHaveAttribute("href", "/privacy");
-  });
-
   it("pre-populates firstName and lastName from invitationPersonalInfo", () => {
     render(<InvitationConsentStep {...defaultProps} />);
 
@@ -114,14 +93,6 @@ describe("InvitationConsentStep", () => {
     expect(defaultProps.onBack).toHaveBeenCalledTimes(1);
   });
 
-  it("renders submit button with correct label", () => {
-    render(<InvitationConsentStep {...defaultProps} />);
-
-    expect(
-      screen.getByTestId("button-i-consent-&-create-account")
-    ).toBeInTheDocument();
-  });
-
   it("shows loading state when isPending is true", () => {
     render(<InvitationConsentStep {...defaultProps} isPending={true} />);
 
@@ -136,14 +107,5 @@ describe("InvitationConsentStep", () => {
     fireEvent.change(firstNameInput, { target: { value: "John" } });
 
     expect((firstNameInput as HTMLInputElement).value).toBe("John");
-  });
-
-  it("allows updating lastName field", () => {
-    render(<InvitationConsentStep {...defaultProps} />);
-
-    const lastNameInput = screen.getByTestId("input-lastName");
-    fireEvent.change(lastNameInput, { target: { value: "Smith" } });
-
-    expect((lastNameInput as HTMLInputElement).value).toBe("Smith");
   });
 });

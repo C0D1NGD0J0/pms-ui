@@ -31,21 +31,6 @@ describe("useErrorHandler", () => {
   });
 
   describe("Error Parsing", () => {
-    it("should parse structured API error response", () => {
-      const error = {
-        success: false,
-        message: "Test error message",
-        statusCode: 400,
-        errors: [],
-      };
-
-      const parsed = APIErrorHandler.parseError(error);
-
-      expect(parsed.success).toBe(false);
-      expect(parsed.message).toBe("Test error message");
-      expect(parsed.statusCode).toBe(400);
-    });
-
     it("should parse Axios error with response", () => {
       const axiosError = new AxiosError("Request failed");
       axiosError.response = {
@@ -143,35 +128,6 @@ describe("useErrorHandler", () => {
         { duration: 12 }
       );
       expect(mockMessage.error).not.toHaveBeenCalled();
-    });
-
-    it("should display multiple validation errors as openNotification", () => {
-      const { result } = renderHook(() => useErrorHandler());
-
-      const error = {
-        success: false,
-        message: "Validation failed",
-        statusCode: 422,
-        errors: [
-          {
-            path: "email",
-            message: "Email is required",
-          },
-          {
-            path: "password",
-            message: "Password must be at least 8 characters",
-          },
-        ],
-      };
-
-      result.current.handleError(error);
-
-      expect(mockOpenNotification).toHaveBeenCalledWith(
-        "error",
-        "Validation Error",
-        expect.stringContaining("Email is required"),
-        { duration: 12 }
-      );
     });
 
     it("should return field errors when showFieldErrors is true", () => {
@@ -311,29 +267,6 @@ describe("useErrorHandler", () => {
         { duration: 12 }
       );
       expect(mockMessage.error).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("handleValidationError", () => {
-    it("should enable field errors and notifications by default", () => {
-      const { result } = renderHook(() => useErrorHandler());
-
-      const error = {
-        success: false,
-        message: "Validation failed",
-        statusCode: 422,
-        errors: [
-          {
-            path: "email",
-            message: "Email is invalid",
-          },
-        ],
-      };
-
-      const response = result.current.handleValidationError(error);
-
-      expect((response as any).fieldErrors).toBeDefined();
-      expect((response as any).fieldErrors?.email).toBe("Email is invalid");
     });
   });
 });

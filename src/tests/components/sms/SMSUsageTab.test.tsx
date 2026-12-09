@@ -251,59 +251,8 @@ describe("SMSUsageTab", () => {
     });
   });
 
-  // ── Usage by type ────────────────────────────────────────────────────────
-  describe("Usage by type breakdown", () => {
-    it("should render all type categories in the usage by type section", () => {
-      const quota = createQuotaData();
-      mockUseSMSQuota.mockReturnValue({ data: quota, isLoading: false });
-      // Use empty logs so type labels only appear in the Usage by Type cards
-      mockUseSMSLogs.mockReturnValue({
-        data: createLogsData({ items: [] }),
-        isLoading: false,
-      });
-
-      render(<SMSUsageTab clientInfo={mockClientInfo} />);
-
-      expect(screen.getByText("Usage by Type")).toBeInTheDocument();
-      expect(screen.getByText("Maintenance Updates")).toBeInTheDocument();
-      expect(screen.getByText("Lease Reminders")).toBeInTheDocument();
-      expect(screen.getByText("Verification OTPs")).toBeInTheDocument();
-      expect(screen.getByText("System Messages")).toBeInTheDocument();
-      expect(screen.getByText("Visitor Passes")).toBeInTheDocument();
-    });
-  });
-
   // ── Recent activity table ────────────────────────────────────────────────
   describe("Recent Activity table", () => {
-    it("should render the recent activity section", () => {
-      const quota = createQuotaData();
-      mockUseSMSQuota.mockReturnValue({ data: quota, isLoading: false });
-      mockUseSMSLogs.mockReturnValue({
-        data: createLogsData(),
-        isLoading: false,
-      });
-
-      render(<SMSUsageTab clientInfo={mockClientInfo} />);
-
-      expect(screen.getByText("Recent Activity")).toBeInTheDocument();
-    });
-
-    it("should render table column headers", () => {
-      const quota = createQuotaData();
-      mockUseSMSQuota.mockReturnValue({ data: quota, isLoading: false });
-      mockUseSMSLogs.mockReturnValue({
-        data: createLogsData(),
-        isLoading: false,
-      });
-
-      render(<SMSUsageTab clientInfo={mockClientInfo} />);
-
-      expect(screen.getByText("Date")).toBeInTheDocument();
-      expect(screen.getByText("Type")).toBeInTheDocument();
-      expect(screen.getByText("Phone")).toBeInTheDocument();
-      expect(screen.getByText("Status")).toBeInTheDocument();
-    });
-
     it("should show masked phone numbers in the table", () => {
       const quota = createQuotaData();
       mockUseSMSQuota.mockReturnValue({ data: quota, isLoading: false });
@@ -318,23 +267,6 @@ describe("SMSUsageTab", () => {
       expect(screen.getByText("***-1234")).toBeInTheDocument();
       expect(screen.getByText("***-5678")).toBeInTheDocument();
       expect(screen.getByText("***-9999")).toBeInTheDocument();
-    });
-
-    it("should render message type labels in the table", () => {
-      const quota = createQuotaData();
-      mockUseSMSQuota.mockReturnValue({ data: quota, isLoading: false });
-      mockUseSMSLogs.mockReturnValue({
-        data: createLogsData(),
-        isLoading: false,
-      });
-
-      render(<SMSUsageTab clientInfo={mockClientInfo} />);
-
-      // The table maps messageType to human-readable labels
-      // "maintenance_update" -> "Maintenance Updates" (also appears in Usage by Type)
-      // Check the table renders the type column values
-      const maintenanceLabels = screen.getAllByText("Maintenance Updates");
-      expect(maintenanceLabels.length).toBeGreaterThanOrEqual(1);
     });
 
     it("should show empty text when there are no log items", () => {

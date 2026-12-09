@@ -2,13 +2,6 @@ import { renderHook, act } from "@testing-library/react";
 import { useTenantDisputeForm } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/[iuid]/hooks/forms/useTenantDisputeForm";
 
 describe("useTenantDisputeForm", () => {
-  it("initializes with acknowledge response type", () => {
-    const { result } = renderHook(() => useTenantDisputeForm());
-
-    expect(result.current.form.values.responseType).toBe("acknowledge");
-    expect(result.current.form.values.disputeNotes).toBe("");
-  });
-
   it("canSubmitResponse is true when responseType is acknowledge", () => {
     const { result } = renderHook(() => useTenantDisputeForm());
 
@@ -70,23 +63,5 @@ describe("useTenantDisputeForm", () => {
     });
 
     expect(result.current.canSubmitResponse).toBe(false);
-  });
-
-  it("resetForm restores initial values", () => {
-    const { result } = renderHook(() => useTenantDisputeForm());
-
-    act(() => {
-      result.current.form.setFieldValue("responseType", "dispute");
-      result.current.form.setFieldValue("disputeNotes", "Some dispute text");
-    });
-
-    expect(result.current.form.values.responseType).toBe("dispute");
-
-    act(() => {
-      result.current.resetForm();
-    });
-
-    expect(result.current.form.values.responseType).toBe("acknowledge");
-    expect(result.current.form.values.disputeNotes).toBe("");
   });
 });

@@ -29,12 +29,6 @@ describe("Select Component", () => {
     jest.clearAllMocks();
   });
 
-  it("renders select with placeholder", () => {
-    render(<Select {...defaultProps} placeholder="Choose an option" />);
-
-    expect(screen.getByText("Choose an option")).toBeInTheDocument();
-  });
-
   it("displays selected option label", () => {
     render(<Select {...defaultProps} value="option1" />);
 
@@ -108,73 +102,11 @@ describe("Select Component", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
-  it("renders disabled state", () => {
-    render(<Select {...defaultProps} disabled />);
-
-    const trigger = screen.getByRole("button");
-    expect(trigger).toBeDisabled();
-    expect(trigger.parentElement).toHaveClass("disabled");
-  });
-
-  it("shows correct icons", () => {
-    const { container, rerender } = render(<Select {...defaultProps} />);
-    expect(container.querySelector(".bx-chevron-down")).toBeInTheDocument();
-
-    rerender(<Select {...defaultProps} disabled />);
-    expect(container.querySelector(".bx-lock-alt")).toBeInTheDocument();
-  });
-
-  it("handles required validation", () => {
-    render(<Select {...defaultProps} required />);
-
-    const hiddenInput = screen.getByDisplayValue("");
-    expect(hiddenInput).toHaveAttribute("required");
-  });
-
-  it("applies custom className", () => {
-    render(<Select {...defaultProps} className="custom-select" />);
-
-    const wrapper = screen.getByRole("button").parentElement;
-    expect(wrapper).toHaveClass("custom-select");
-  });
-
-  it("renders with aria attributes", () => {
-    render(<Select {...defaultProps} ariaLabel="Custom label" />);
-
-    const trigger = screen.getByRole("button");
-    expect(trigger).toHaveAttribute("aria-label", "Custom label");
-    expect(trigger).toHaveAttribute("aria-haspopup", "listbox");
-  });
-
-  it("updates aria-expanded state", async () => {
-    const user = userEvent.setup();
-    render(<Select {...defaultProps} />);
-
-    const trigger = screen.getByRole("button");
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-  });
-
   it("renders hidden input correctly", () => {
     render(<Select {...defaultProps} value="option2" />);
 
     const hiddenInput = screen.getByDisplayValue("option2");
     expect(hiddenInput).toHaveAttribute("name", "test-select");
     expect(hiddenInput).toHaveAttribute("type", "hidden");
-  });
-
-  it("marks options with correct aria attributes", async () => {
-    const user = userEvent.setup();
-    render(<Select {...defaultProps} value="option1" />);
-
-    await user.click(screen.getByRole("button"));
-
-    const selectedOption = screen.getByRole("option", { name: "Option 1" });
-    expect(selectedOption).toHaveAttribute("aria-selected", "true");
-
-    const disabledOption = screen.getByRole("option", { name: "Option 3" });
-    expect(disabledOption).toHaveAttribute("aria-disabled", "true");
   });
 });

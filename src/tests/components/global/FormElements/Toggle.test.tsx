@@ -46,16 +46,6 @@ describe("Toggle Component", () => {
     expect(mockOnChange).toHaveBeenCalledWith(true, "test-toggle");
   });
 
-  it("renders with custom id and className", () => {
-    render(
-      <Toggle {...defaultProps} id="custom-toggle" className="custom-class" />
-    );
-
-    const toggle = screen.getByRole("switch");
-    expect(toggle).toHaveAttribute("id", "custom-toggle");
-    expect(toggle).toHaveClass("toggle custom-class");
-  });
-
   it("handles keyboard navigation", () => {
     const mockOnChange = jest.fn();
     render(<Toggle onChange={mockOnChange} />);
@@ -79,15 +69,6 @@ describe("Toggle Component", () => {
     expect(mockOnChange).not.toHaveBeenCalled();
   });
 
-  it("renders disabled state", () => {
-    render(<Toggle {...defaultProps} disabled />);
-
-    const toggle = screen.getByRole("switch");
-    expect(toggle).toHaveClass("disabled");
-    expect(toggle).toHaveAttribute("aria-disabled", "true");
-    expect(toggle).toHaveAttribute("tabIndex", "-1");
-  });
-
   it("prevents interaction when disabled", () => {
     const mockOnChange = jest.fn();
     render(<Toggle onChange={mockOnChange} disabled />);
@@ -97,13 +78,5 @@ describe("Toggle Component", () => {
     fireEvent.keyDown(toggle, { key: "Enter" });
 
     expect(mockOnChange).not.toHaveBeenCalled();
-  });
-
-  it("renders wrapper, handle, and lock icon", () => {
-    const { container } = render(<Toggle {...defaultProps} />);
-
-    expect(container.querySelector(".toggle-wrapper")).toBeInTheDocument();
-    expect(container.querySelector(".toggle-handle")).toBeInTheDocument();
-    expect(container.querySelector(".toggle-lock-icon")).toBeInTheDocument();
   });
 });

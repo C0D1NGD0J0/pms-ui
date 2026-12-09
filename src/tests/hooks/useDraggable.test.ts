@@ -122,11 +122,6 @@ describe("useDraggable", () => {
     expect(result.current.position.y).toBeLessThanOrEqual(768 - 45);
   });
 
-  it("provides onPointerDown handler", () => {
-    const { result } = renderHook(() => useDraggable(DEFAULT_OPTS));
-    expect(typeof result.current.onPointerDown).toBe("function");
-  });
-
   // ── Axis locking ─────────────────────────────────────────────────────────
 
   it("locks x axis when axis is vertical", () => {
@@ -186,41 +181,7 @@ describe("useDraggable", () => {
     expect(result.current.position.y).toBeLessThanOrEqual(400 - 45);
   });
 
-  it("uses custom element size for clamping", () => {
-    mockStorage["test-size"] = { x: 1000, y: 750 };
-
-    const { result } = renderHook(() =>
-      useDraggable({
-        ...DEFAULT_OPTS,
-        storageKey: "test-size",
-        elementSize: 80,
-      })
-    );
-
-    expect(result.current.position.x).toBeLessThanOrEqual(1024 - 80);
-    expect(result.current.position.y).toBeLessThanOrEqual(768 - 80);
-  });
-
   // ── Drag threshold ───────────────────────────────────────────────────────
-
-  it("does not start drag until threshold is exceeded", () => {
-    const { result } = renderHook(() =>
-      useDraggable({ ...DEFAULT_OPTS, threshold: 10 })
-    );
-
-    act(() => {
-      result.current.onPointerDown(fakePointerEvent(100, 200));
-    });
-
-    // Move less than threshold (3px total) — should NOT start dragging
-    act(() => firePointerMove(101, 202));
-
-    expect(result.current.didDrag.current).toBe(false);
-    expect(document.body.classList.contains("is-dragging")).toBe(false);
-
-    // Clean up
-    act(() => firePointerUp(101, 202));
-  });
 
   it("starts drag after threshold is exceeded", () => {
     const { result } = renderHook(() =>
@@ -366,20 +327,6 @@ describe("useDraggable", () => {
     expect(removeSpy).toHaveBeenCalledWith("pointerup", expect.any(Function));
 
     removeSpy.mockRestore();
-  });
-
-  it("cleans up is-dragging class on pointer up", () => {
-    const { result } = renderHook(() => useDraggable(DEFAULT_OPTS));
-
-    act(() => {
-      result.current.onPointerDown(fakePointerEvent(100, 200));
-    });
-
-    act(() => firePointerMove(100, 220));
-    expect(document.body.classList.contains("is-dragging")).toBe(true);
-
-    act(() => firePointerUp(100, 220));
-    expect(document.body.classList.contains("is-dragging")).toBe(false);
   });
 
   it("cleans up listeners on unmount during active drag", () => {

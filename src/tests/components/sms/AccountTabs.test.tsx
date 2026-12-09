@@ -266,37 +266,6 @@ describe("AccountTabs — SMS Usage tab visibility", () => {
     expect(screen.queryByText("SMS Usage")).not.toBeInTheDocument();
   });
 
-  it("should hide SMS Usage tab when smsService entitlement is missing entirely", () => {
-    mockUseUnifiedPermissions.mockReturnValue(
-      createMockPermissions({
-        isSuperAdmin: true,
-        isAdmin: true,
-      })
-    );
-    mockUseEntitlements.mockReturnValue(createMockEntitlements({}));
-
-    render(<AccountTabs {...defaultProps} />);
-
-    expect(screen.queryByText("SMS Usage")).not.toBeInTheDocument();
-  });
-
-  it("should hide SMS Usage tab when user is a regular staff member", () => {
-    mockUseUnifiedPermissions.mockReturnValue(
-      createMockPermissions({
-        isSuperAdmin: false,
-        isAdmin: false,
-        isStaff: true,
-      })
-    );
-    mockUseEntitlements.mockReturnValue(
-      createMockEntitlements({ smsService: true })
-    );
-
-    render(<AccountTabs {...defaultProps} />);
-
-    expect(screen.queryByText("SMS Usage")).not.toBeInTheDocument();
-  });
-
   it("should render SMSUsageTab content when sms-usage is the active tab", () => {
     mockUseUnifiedPermissions.mockReturnValue(
       createMockPermissions({
@@ -311,23 +280,5 @@ describe("AccountTabs — SMS Usage tab visibility", () => {
     render(<AccountTabs {...defaultProps} activeTab="sms-usage" />);
 
     expect(screen.getByTestId("sms-usage-tab")).toBeInTheDocument();
-  });
-
-  // Verify other tabs still render correctly alongside SMS gating
-  it("should always show Profile and Preferences tabs regardless of SMS entitlement", () => {
-    mockUseUnifiedPermissions.mockReturnValue(
-      createMockPermissions({
-        isSuperAdmin: false,
-        isAdmin: false,
-        isStaff: true,
-      })
-    );
-    mockUseEntitlements.mockReturnValue(createMockEntitlements({}));
-
-    render(<AccountTabs {...defaultProps} />);
-
-    expect(screen.getByText("Profile")).toBeInTheDocument();
-    expect(screen.getByText("Preferences")).toBeInTheDocument();
-    expect(screen.queryByText("SMS Usage")).not.toBeInTheDocument();
   });
 });

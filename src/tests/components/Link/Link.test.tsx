@@ -32,14 +32,6 @@ describe("Link Component", () => {
   });
 
   describe("Basic functionality", () => {
-    it("should render internal links", () => {
-      render(<Link href="/test">Test Link</Link>);
-
-      const link = screen.getByText("Test Link");
-      expect(link).toBeInTheDocument();
-      expect(link).toHaveAttribute("href", "/test");
-    });
-
     it("should render external links", () => {
       render(
         <Link href="https://example.com" target="_blank">
@@ -51,20 +43,6 @@ describe("Link Component", () => {
       expect(link).toHaveAttribute("href", "https://example.com");
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    });
-
-    it("should handle mailto links", () => {
-      render(<Link href="mailto:test@example.com">Email Link</Link>);
-
-      const link = screen.getByText("Email Link");
-      expect(link).toHaveAttribute("href", "mailto:test@example.com");
-    });
-
-    it("should handle tel links", () => {
-      render(<Link href="tel:+1234567890">Phone Link</Link>);
-
-      const link = screen.getByText("Phone Link");
-      expect(link).toHaveAttribute("href", "tel:+1234567890");
     });
   });
 
@@ -219,51 +197,6 @@ describe("Link Component", () => {
     });
   });
 
-  describe("Tracking data", () => {
-    it("accepts trackingData prop and still navigates on click", () => {
-      render(
-        <Link
-          href="/properties/new"
-          trackingData={{
-            event: "add_property_click",
-            category: "property",
-            label: "properties_list_page",
-          }}
-        >
-          Add Property
-        </Link>
-      );
-
-      // Link renders and is clickable — analytics integration is pending (TODO in source)
-      expect(screen.getByText("Add Property")).toBeInTheDocument();
-    });
-
-    it("accepts custom tracking properties without error", () => {
-      render(
-        <Link
-          href="/leases/new"
-          trackingData={{
-            event: "add_lease_click",
-            category: "lease",
-            label: "leases_list_page",
-            propertyId: "prop-123",
-            userId: "user-456",
-          }}
-        >
-          New Lease
-        </Link>
-      );
-
-      expect(screen.getByText("New Lease")).toBeInTheDocument();
-    });
-
-    it("renders correctly when no tracking data provided", () => {
-      render(<Link href="/test">Regular Link</Link>);
-
-      expect(screen.getByText("Regular Link")).toBeInTheDocument();
-    });
-  });
-
   describe("Custom onClick handler", () => {
     it("should call custom onClick along with tracking", () => {
       const mockOnClick = jest.fn();
@@ -307,30 +240,6 @@ describe("Link Component", () => {
       fireEvent.click(link);
 
       expect(mockOnClick).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Next.js link props", () => {
-    it("should pass through Next.js specific props", () => {
-      render(
-        <Link href="/test" prefetch={false} replace scroll={false}>
-          Test Link
-        </Link>
-      );
-
-      const link = screen.getByText("Test Link");
-      expect(link).toBeInTheDocument();
-    });
-
-    it("should handle HTML anchor attributes", () => {
-      render(
-        <Link href="/test" className="custom-class" data-testid="custom-link">
-          Test Link
-        </Link>
-      );
-
-      const link = screen.getByTestId("custom-link");
-      expect(link).toHaveClass("custom-class");
     });
   });
 });

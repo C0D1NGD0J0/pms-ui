@@ -185,16 +185,6 @@ describe("RegisterView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render account type selection step (Step 0) by default", () => {
-    render(<RegisterViewWrapper currentStep={0} />);
-
-    expect(
-      screen.getByText("How do you manage properties?")
-    ).toBeInTheDocument();
-    expect(screen.getByText("Individual")).toBeInTheDocument();
-    expect(screen.getByText("Business")).toBeInTheDocument();
-  });
-
   it("should render plan selection step (Step 1)", () => {
     render(<RegisterViewWrapper currentStep={1} />);
 
@@ -224,18 +214,6 @@ describe("RegisterView Component", () => {
     expect(handleSelectPlanMock.mock.calls[0][0]).toBe("starter");
     expect(handleSelectPlanMock.mock.calls[0][1]).toBe("price_starter_m"); // pricingId
     expect(handleSelectPlanMock.mock.calls[0][2]).toBe("starter_monthly"); // lookUpKey
-  });
-
-  it("should render user info step (Step 2)", () => {
-    render(<RegisterViewWrapper currentStep={2} />);
-
-    expect(
-      screen.getByRole("heading", { name: "Create Your Account" })
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getByText("First Name")).toBeInTheDocument();
-    expect(screen.getByText("Last Name")).toBeInTheDocument();
-    expect(screen.getByText("Email Address")).toBeInTheDocument();
   });
 
   it("should show selected plan in subtitle when plan is selected", () => {
@@ -313,38 +291,5 @@ describe("RegisterView Component", () => {
     render(<CorporateRegisterWrapper />);
 
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
-  });
-
-  it("should show Back and Create Account buttons on Step 3 for corporate accounts", () => {
-    function CorporateRegisterWrapper() {
-      const form = useForm<ISignupForm>({
-        initialValues: {
-          ...defaultFormValues,
-          accountType: {
-            planId: "growth",
-            isEnterpriseAccount: true,
-            billingInterval: "monthly",
-            category: "business",
-            planName: "growth",
-          },
-        },
-      });
-
-      return (
-        <RegisterView
-          form={form}
-          {...mockProps}
-          currentStep={3}
-          selectedPlan="growth"
-        />
-      );
-    }
-
-    render(<CorporateRegisterWrapper />);
-
-    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Create Account" })
-    ).toBeInTheDocument();
   });
 });

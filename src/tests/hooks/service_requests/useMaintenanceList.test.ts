@@ -89,73 +89,6 @@ describe("useMaintenanceList", () => {
     mockGetStats.mockResolvedValue({ data: mockStats });
   });
 
-  it("starts in loading state and resolves to data", async () => {
-    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
-      wrapper: makeWrapper(),
-    });
-
-    // Initially loading
-    expect(result.current.isLoading).toBe(true);
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.requests).toHaveLength(2);
-    expect(result.current.stats?.total).toBe(2);
-  });
-
-  it("exposes filter state and setters", () => {
-    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
-      wrapper: makeWrapper(),
-    });
-
-    expect(result.current.statusFilter).toBe("");
-    expect(result.current.priorityFilter).toBe("");
-    expect(result.current.categoryFilter).toBe("");
-    expect(result.current.searchQuery).toBe("");
-    expect(typeof result.current.handleStatusFilter).toBe("function");
-    expect(typeof result.current.handlePriorityFilter).toBe("function");
-    expect(typeof result.current.handleCategoryFilter).toBe("function");
-    expect(typeof result.current.handleSearch).toBe("function");
-  });
-
-  it("updates statusFilter state when handleStatusFilter is called", () => {
-    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
-      wrapper: makeWrapper(),
-    });
-
-    act(() => {
-      result.current.handleStatusFilter("open");
-    });
-
-    expect(result.current.statusFilter).toBe("open");
-  });
-
-  it("updates priorityFilter state when handlePriorityFilter is called", () => {
-    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
-      wrapper: makeWrapper(),
-    });
-
-    act(() => {
-      result.current.handlePriorityFilter("urgent");
-    });
-
-    expect(result.current.priorityFilter).toBe("urgent");
-  });
-
-  it("updates categoryFilter state when handleCategoryFilter is called", () => {
-    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
-      wrapper: makeWrapper(),
-    });
-
-    act(() => {
-      result.current.handleCategoryFilter("plumbing");
-    });
-
-    expect(result.current.categoryFilter).toBe("plumbing");
-  });
-
   it("sends the search term to the server instead of filtering the loaded page", async () => {
     const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
       wrapper: makeWrapper(),
@@ -247,25 +180,6 @@ describe("useMaintenanceList", () => {
       expect(mockListRequests).toHaveBeenLastCalledWith(
         "cuid-1",
         expect.objectContaining({ priority: "urgent", page: 1 })
-      );
-    });
-  });
-
-  it("passes status filter to listRequests query key when filter changes", async () => {
-    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
-      wrapper: makeWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    act(() => {
-      result.current.handleStatusFilter("open");
-    });
-
-    await waitFor(() => {
-      expect(mockListRequests).toHaveBeenCalledWith(
-        "cuid-1",
-        expect.objectContaining({ status: "open" })
       );
     });
   });

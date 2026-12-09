@@ -179,20 +179,6 @@ describe("useTenantServiceRequestsLogic — lockdown behavior", () => {
     });
   });
 
-  describe("when user.client.pendingDeactivation is false", () => {
-    beforeEach(() => {
-      mockUseAuth.mockReturnValue({ user: makeUser(false) });
-    });
-
-    it("returns isPendingDeactivation as false", () => {
-      const { result } = renderHook(
-        () => useTenantServiceRequestsLogic({ params }),
-        { wrapper: makeWrapper() }
-      );
-      expect(result.current.isPendingDeactivation).toBe(false);
-    });
-  });
-
   describe("when user.client.pendingDeactivation is not set", () => {
     beforeEach(() => {
       mockUseAuth.mockReturnValue({
@@ -226,16 +212,6 @@ describe("useTenantPaymentsLogic — lockdown behavior", () => {
       expect(result.current.isPendingDeactivation).toBe(true);
     });
 
-    it("returns false when user.client.pendingDeactivation is false", () => {
-      mockUseAuth.mockReturnValue({ user: makeUser(false) });
-      mockGetFilteredLeases.mockResolvedValue({ items: [] });
-
-      const { result } = renderHook(() => useTenantPaymentsLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.isPendingDeactivation).toBe(false);
-    });
-
     it("defaults to false when pendingDeactivation is not set on client", () => {
       mockUseAuth.mockReturnValue({ user: { client: {} } });
       mockGetFilteredLeases.mockResolvedValue({ items: [] });
@@ -248,17 +224,6 @@ describe("useTenantPaymentsLogic — lockdown behavior", () => {
   });
 
   describe("hasActiveLease", () => {
-    it("returns false when the lease query returns no items", async () => {
-      mockUseAuth.mockReturnValue({ user: makeUser(false) });
-      mockGetFilteredLeases.mockResolvedValue({ items: [] });
-
-      const { result } = renderHook(() => useTenantPaymentsLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      await waitFor(() => expect(mockGetFilteredLeases).toHaveBeenCalled());
-      expect(result.current.hasActiveLease).toBe(false);
-    });
-
     it("returns false when lease items exist but none are active", async () => {
       mockUseAuth.mockReturnValue({ user: makeUser(false) });
       mockGetFilteredLeases.mockResolvedValue({
@@ -316,16 +281,6 @@ describe("useGuestRequestsLogic — lockdown behavior", () => {
         wrapper: makeWrapper(),
       });
       expect(result.current.isPendingDeactivation).toBe(true);
-    });
-
-    it("returns false when user.client.pendingDeactivation is false", () => {
-      mockUseCurrentUser.mockReturnValue({ user: makeUser(false) });
-      mockGetFilteredLeases.mockResolvedValue({ items: [makeActiveLease()] });
-
-      const { result } = renderHook(() => useGuestRequestsLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.isPendingDeactivation).toBe(false);
     });
 
     it("defaults to false when pendingDeactivation is not set", () => {

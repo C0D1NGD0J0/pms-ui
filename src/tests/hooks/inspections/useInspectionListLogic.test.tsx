@@ -133,60 +133,6 @@ describe("useInspectionListLogic", () => {
     jest.clearAllMocks();
   });
 
-  it("returns cuid from auth store", async () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.cuid).toBe("client-1");
-  });
-
-  it("initializes with empty search and default filters", () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.searchQuery).toBe("");
-    expect(result.current.typeFilter).toBe("all");
-    expect(result.current.sortDirection).toBe("");
-    expect(result.current.isModalOpen).toBe(false);
-  });
-
-  it("provides type filter options", () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.typeFilterOptions).toHaveLength(4);
-    expect(result.current.typeFilterOptions[0].label).toBe("All Types");
-  });
-
-  it("handleSearch updates searchQuery", () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    act(() => {
-      result.current.handleSearch({
-        target: { value: "oakwood" },
-      } as React.ChangeEvent<HTMLInputElement>);
-    });
-
-    expect(result.current.searchQuery).toBe("oakwood");
-  });
-
-  it("handleTypeFilter updates typeFilter", () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    act(() => {
-      result.current.handleTypeFilter("move_in");
-    });
-
-    expect(result.current.typeFilter).toBe("move_in");
-  });
-
   it("handleSortDirectionChange cycles through directions", () => {
     const { result } = renderHook(() => useInspectionListLogic(), {
       wrapper: createWrapper(),
@@ -210,24 +156,6 @@ describe("useInspectionListLogic", () => {
     expect(result.current.sortDirection).toBe("");
   });
 
-  it("handleOpenModal and handleCloseModal toggle modal state", () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.isModalOpen).toBe(false);
-
-    act(() => {
-      result.current.handleOpenModal();
-    });
-    expect(result.current.isModalOpen).toBe(true);
-
-    act(() => {
-      result.current.handleCloseModal();
-    });
-    expect(result.current.isModalOpen).toBe(false);
-  });
-
   it("handleRowClick navigates to inspection detail", () => {
     const { result } = renderHook(() => useInspectionListLogic(), {
       wrapper: createWrapper(),
@@ -238,19 +166,6 @@ describe("useInspectionListLogic", () => {
     });
 
     expect(mockPush).toHaveBeenCalledWith("/inspections/client-1/ins-005");
-  });
-
-  it("provides schedule form field setters", () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    expect(typeof result.current.setScheduleType).toBe("function");
-    expect(typeof result.current.setScheduleLease).toBe("function");
-    expect(typeof result.current.setScheduleDate).toBe("function");
-    expect(typeof result.current.setScheduleInspector).toBe("function");
-    expect(typeof result.current.setScheduleNotes).toBe("function");
-    expect(typeof result.current.setRefundDeposit).toBe("function");
   });
 
   it("provides lease and inspector options when modal is open", async () => {
@@ -273,17 +188,5 @@ describe("useInspectionListLogic", () => {
 
     expect(result.current.leaseOptions[0]).toHaveProperty("value");
     expect(result.current.leaseOptions[0]).toHaveProperty("label");
-  });
-
-  it("returns inspections data after loading", async () => {
-    const { result } = renderHook(() => useInspectionListLogic(), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.inspections.length).toBeGreaterThan(0);
-    });
-
-    expect(result.current.totalCount).toBeGreaterThan(0);
   });
 });

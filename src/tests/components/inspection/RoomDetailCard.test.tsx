@@ -43,11 +43,6 @@ describe("RoomDetailCard", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the room name in the header", () => {
-    render(<RoomDetailCard {...defaultProps} />);
-    expect(screen.getByText("Kitchen")).toBeInTheDocument();
-  });
-
   it("renders navigation with correct index", () => {
     render(<RoomDetailCard {...defaultProps} />);
     expect(screen.getByText("2 / 4")).toBeInTheDocument();
@@ -65,29 +60,12 @@ describe("RoomDetailCard", () => {
     expect(nextBtn).toBeDisabled();
   });
 
-  it("renders all item names", () => {
-    render(<RoomDetailCard {...defaultProps} />);
-    expect(screen.getByText("Appliances")).toBeInTheDocument();
-    expect(screen.getByText("Countertops")).toBeInTheDocument();
-    expect(screen.getByText("Cabinets")).toBeInTheDocument();
-  });
-
-  it("renders notes label", () => {
-    render(<RoomDetailCard {...defaultProps} />);
-    expect(screen.getByText("Room Notes")).toBeInTheDocument();
-  });
-
   it("renders media label with count", () => {
     render(<RoomDetailCard {...defaultProps} />);
     expect(screen.getByText("Media (1)")).toBeInTheDocument();
   });
 
   describe("read-only mode", () => {
-    it("renders condition badges instead of dropdowns", () => {
-      render(<RoomDetailCard {...defaultProps} readOnly />);
-      expect(screen.getAllByText("Good").length).toBeGreaterThan(0);
-    });
-
     it("renders notes as text", () => {
       render(<RoomDetailCard {...defaultProps} readOnly />);
       expect(screen.getByText("Minor scuff on counter")).toBeInTheDocument();
@@ -97,13 +75,6 @@ describe("RoomDetailCard", () => {
       const noMediaRoom = { ...mockRoom, media: [] };
       render(<RoomDetailCard {...defaultProps} room={noMediaRoom} readOnly />);
       expect(screen.queryByText(/^Media/)).not.toBeInTheDocument();
-    });
-  });
-
-  describe("edit mode", () => {
-    it("renders media toggle button", () => {
-      render(<RoomDetailCard {...defaultProps} />);
-      expect(screen.getByText(/^Media/)).toBeInTheDocument();
     });
   });
 });

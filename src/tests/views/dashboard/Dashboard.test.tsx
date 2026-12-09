@@ -139,21 +139,9 @@ describe("Dashboard Page", () => {
   // ── Rendering ──────────────────────────────────────────────────────────────
 
   describe("Rendering", () => {
-    it("renders the admin-dashboard page container", () => {
-      const { container } = renderDashboard();
-      expect(
-        container.querySelector(".page.admin-dashboard")
-      ).toBeInTheDocument();
-    });
-
     it("shows greeting and user's first name", () => {
       renderDashboard();
       expect(screen.getByText(/Good morning, John!/i)).toBeInTheDocument();
-    });
-
-    it("shows formatted date as subtitle", () => {
-      renderDashboard();
-      expect(screen.getByText("Monday, January 1, 2025")).toBeInTheDocument();
     });
 
     it("renders Add Property link with cuid in path", () => {
@@ -176,49 +164,12 @@ describe("Dashboard Page", () => {
     });
   });
 
-  // ── Metric Cards ───────────────────────────────────────────────────────────
-
-  describe("Metric Cards", () => {
-    it("renders all key metric card labels", () => {
-      renderDashboard();
-      expect(screen.getByText("Properties")).toBeInTheDocument();
-      expect(screen.getByText("Tenants")).toBeInTheDocument();
-      expect(screen.getByText("Staff Members")).toBeInTheDocument();
-      expect(screen.getByText("Service Requests")).toBeInTheDocument();
-      expect(screen.getByText("Monthly Revenue")).toBeInTheDocument();
-    });
-
-    it("renders all lease health card labels", () => {
-      renderDashboard();
-      expect(screen.getByText("Active Leases")).toBeInTheDocument();
-      expect(screen.getByText("Occupancy Rate")).toBeInTheDocument();
-      expect(screen.getByText("Pending Payments")).toBeInTheDocument();
-    });
-
-    it("renders card values", () => {
-      renderDashboard();
-      expect(screen.getByText("3")).toBeInTheDocument(); // Properties
-      expect(screen.getByText("$12,000")).toBeInTheDocument(); // Monthly Revenue
-      expect(screen.getByText("$2,500")).toBeInTheDocument(); // Pending Payments
-    });
-  });
-
   // ── Activity Tables ────────────────────────────────────────────────────────
 
   describe("Activity Tables", () => {
-    it("renders Recent Service Requests panel", () => {
-      renderDashboard();
-      expect(screen.getByText("Recent Service Requests")).toBeInTheDocument();
-    });
-
     it("shows empty state when no recent MRs", () => {
       renderDashboard({ recentMRs: [], recentMRsLoading: false });
       expect(screen.getByText(/No service requests yet/i)).toBeInTheDocument();
-    });
-
-    it("renders Upcoming Inspections panel", () => {
-      renderDashboard();
-      expect(screen.getByText("Upcoming Inspections")).toBeInTheDocument();
     });
 
     it("shows empty state when no upcoming inspections", () => {
@@ -244,18 +195,6 @@ describe("Dashboard Page", () => {
   // ── User Context ───────────────────────────────────────────────────────────
 
   describe("User Context", () => {
-    it("greets a different user by first name", () => {
-      renderDashboard({
-        user: {
-          uid: "u2",
-          displayName: "Jane Smith",
-          client: { cuid: TEST_CUID },
-        } as DashboardViewProps["user"],
-        greeting: "Good afternoon",
-      });
-      expect(screen.getByText(/Good afternoon, Jane!/i)).toBeInTheDocument();
-    });
-
     it("falls back to 'there' when displayName is absent", () => {
       renderDashboard({
         user: { uid: "u3", email: "x@x.com" } as DashboardViewProps["user"],

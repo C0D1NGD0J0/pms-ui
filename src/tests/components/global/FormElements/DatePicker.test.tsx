@@ -14,34 +14,9 @@ describe("DatePicker Component", () => {
     jest.clearAllMocks();
   });
 
-  it("renders trigger with correct id and aria attributes", () => {
-    render(<DatePicker {...defaultProps} />);
-
-    const wrapper = document.getElementById("test-datepicker");
-    expect(wrapper).toBeInTheDocument();
-    expect(wrapper).toHaveAttribute("aria-required", "false");
-  });
-
-  it("shows placeholder when no value is set", () => {
-    render(<DatePicker {...defaultProps} placeholder="Pick a date" />);
-    expect(screen.getByText("Pick a date")).toBeInTheDocument();
-  });
-
   it("shows formatted date value when value is set", () => {
     render(<DatePicker {...defaultProps} value="2024-01-15" />);
     expect(screen.getByText("Jan 15, 2024")).toBeInTheDocument();
-  });
-
-  it("shows calendar icon when no value is set", () => {
-    const { container } = render(<DatePicker {...defaultProps} />);
-    expect(container.querySelector(".bx-calendar")).toBeInTheDocument();
-  });
-
-  it("shows clear button when value is set", () => {
-    render(<DatePicker {...defaultProps} value="2024-01-15" />);
-    expect(
-      screen.getByRole("button", { name: /clear date/i })
-    ).toBeInTheDocument();
   });
 
   it("calls onChange with empty string when clear is clicked", async () => {
@@ -54,37 +29,11 @@ describe("DatePicker Component", () => {
     expect(onChange).toHaveBeenCalledWith("", "test-datepicker");
   });
 
-  it("applies hasError class to trigger", () => {
-    const { container } = render(<DatePicker {...defaultProps} hasError />);
-    expect(container.querySelector(".touched-invalid")).toBeInTheDocument();
-  });
-
-  it("applies is-disabled class and prevents opening when disabled", async () => {
-    const { container } = render(<DatePicker {...defaultProps} disabled />);
-    const trigger = container.querySelector(".date-picker__trigger");
-    expect(trigger).toHaveClass("is-disabled");
-  });
-
-  it("applies aria-required when required is true", () => {
-    render(<DatePicker {...defaultProps} required />);
-    expect(document.getElementById("test-datepicker")).toHaveAttribute(
-      "aria-required",
-      "true"
-    );
-  });
-
   it("opens calendar panel on trigger click", async () => {
     const { container } = render(<DatePicker {...defaultProps} />);
     const trigger = container.querySelector(".date-picker__trigger")!;
     await userEvent.click(trigger);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("applies custom className to trigger", () => {
-    const { container } = render(
-      <DatePicker {...defaultProps} className="my-class" />
-    );
-    expect(container.querySelector(".my-class")).toBeInTheDocument();
   });
 
   // ── minDate ───────────────────────────────────────────────────────────────

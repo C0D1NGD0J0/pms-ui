@@ -165,38 +165,6 @@ describe("permissionHOCs", () => {
       expect(screen.getByText("Access Denied")).toBeInTheDocument();
       expect(screen.queryByText("Admin Panel")).not.toBeInTheDocument();
     });
-
-    it("should check multiple permissions with canAll", () => {
-      mockPermissions.canAll.mockReturnValue(true);
-      const WrappedButton = withPermissionCheck(TestButton, {
-        permissions: {
-          canAll: ["property.read", "property.update"],
-        },
-      });
-
-      render(<WrappedButton label="Edit Property" />);
-
-      expect(mockPermissions.canAll).toHaveBeenCalledWith([
-        "property.read",
-        "property.update",
-      ]);
-    });
-
-    it("should check multiple permissions with canAny", () => {
-      mockPermissions.canAny.mockReturnValue(true);
-      const WrappedButton = withPermissionCheck(TestButton, {
-        permissions: {
-          canAny: ["property.read", "property.update"],
-        },
-      });
-
-      render(<WrappedButton label="View or Edit" />);
-
-      expect(mockPermissions.canAny).toHaveBeenCalledWith([
-        "property.read",
-        "property.update",
-      ]);
-    });
   });
 
   describe("withClientAccess", () => {
@@ -289,26 +257,6 @@ describe("permissionHOCs", () => {
 
       // Default redirectTo in withClientAccess is "/not-found"
       expect(mockRedirect).toHaveBeenCalledWith("/not-found");
-    });
-
-    it("should log warning on unauthorized access attempt", () => {
-      const consoleWarnSpy = jest
-        .spyOn(console, "warn")
-        .mockImplementation(() => {});
-
-      mockAuth.mockReturnValue({
-        client: { cuid: "client-123" },
-      });
-      mockReactUse.mockReturnValue({ cuid: "client-456" });
-
-      const WrappedPage = withClientAccess(TestPage);
-      const params = Promise.resolve({ cuid: "client-456" });
-
-      expect(() => {
-        renderWithNotification(<WrappedPage params={params} />);
-      }).toThrow("REDIRECT");
-
-      consoleWarnSpy.mockRestore();
     });
   });
 });

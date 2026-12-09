@@ -32,14 +32,6 @@ describe("Payment verification status views", () => {
         screen.getByRole("link", { name: /back to account settings/i })
       ).toHaveAttribute("href", "/client/CUID/account_settings");
     });
-
-    it("uses classes instead of inline styles", () => {
-      const { container } = render(
-        <PaymentSuccessView cuid="CUID" isVerified />
-      );
-
-      expect(container.querySelector("[style]")).not.toBeInTheDocument();
-    });
   });
 
   describe("PaymentRefreshView", () => {

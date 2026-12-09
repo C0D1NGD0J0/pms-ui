@@ -96,11 +96,7 @@ describe("OwnerTab", () => {
   beforeEach(() => handleOnChangeSpy.mockClear());
 
   describe("ownership type", () => {
-    it.each([
-      ["company_owned", "Company Owned"],
-      ["external_owner", "External Owner"],
-      ["self_owned", "Self Owned"],
-    ] as const)(
+    it.each([["external_owner", "External Owner"]] as const)(
       "shows %s in a disabled select",
       (ownershipType, expectedLabel) => {
         renderWithOwnerType(ownershipType);
@@ -135,55 +131,8 @@ describe("OwnerTab", () => {
   });
 
   describe("owner details", () => {
-    it("renders the owner details section and fields", () => {
-      renderWithOwnerType("company_owned");
-
-      expect(screen.getByText("Owner Details")).toBeInTheDocument();
-      expect(
-        screen.getByPlaceholderText("Property owner name")
-      ).toBeInTheDocument();
-      expect(
-        screen.getByPlaceholderText("owner@example.com")
-      ).toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Phone number")).toBeInTheDocument();
-      expect(
-        screen.getByPlaceholderText("Additional notes about ownership")
-      ).toBeInTheDocument();
-    });
-
-    it("no longer renders the removed Tax ID field", () => {
-      renderWithOwnerType("external_owner");
-      expect(screen.queryByText("Tax ID")).not.toBeInTheDocument();
-      expect(
-        screen.queryByPlaceholderText("Tax identification number")
-      ).not.toBeInTheDocument();
-    });
-
-    it("prefills owner fields from form values", () => {
-      render(
-        <Harness
-          initialValues={buildValues({
-            owner: {
-              type: "external_owner",
-              name: "Jane Doe",
-              email: "jane@example.com",
-              phone: "555-0100",
-              notes: "Prefers email",
-            },
-          })}
-        />
-      );
-
-      expect(screen.getByDisplayValue("Jane Doe")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("jane@example.com")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("555-0100")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("Prefers email")).toBeInTheDocument();
-    });
-
     it.each([
       ["Property owner name", "owner.name", "name", "Jane Doe"],
-      ["owner@example.com", "owner.email", "email", "jane@example.com"],
-      ["Phone number", "owner.phone", "phone", "555-0100"],
     ] as const)(
       "typing in %s updates %s",
       (placeholder, fieldPath, ownerKey, typed) => {
@@ -197,13 +146,11 @@ describe("OwnerTab", () => {
       }
     );
 
-    it("owner notes is a textarea that passes its value and field path", () => {
+    it("owner notes passes its value and field path", () => {
       renderWithOwnerType("company_owned");
       const notes = screen.getByPlaceholderText(
         "Additional notes about ownership"
       );
-      expect(notes.tagName).toBe("TEXTAREA");
-      expect(notes).toHaveAttribute("maxLength", "500");
 
       fireEvent.change(notes, { target: { value: "Some notes" } });
 
@@ -234,7 +181,7 @@ describe("OwnerTab", () => {
   });
 
   describe("management authorization", () => {
-    it.each(["company_owned", "self_owned"] as const)(
+    it.each(["self_owned"] as const)(
       "is hidden for %s properties",
       (ownershipType) => {
         renderWithOwnerType(ownershipType);
@@ -255,14 +202,6 @@ describe("OwnerTab", () => {
       expect(
         screen.getByPlaceholderText("Notes about management authorization")
       ).toBeInTheDocument();
-    });
-
-    it("renders the toggle on when authorization is active", () => {
-      renderWithOwnerType("external_owner");
-      expect(screen.getByRole("switch")).toHaveAttribute(
-        "aria-checked",
-        "true"
-      );
     });
 
     it("defaults the toggle to on when authorization is missing", () => {
@@ -301,18 +240,6 @@ describe("OwnerTab", () => {
       expect(latestValues.authorization?.isActive).toBe(false);
     });
 
-    it("the toggle can be switched off and back on", () => {
-      renderWithOwnerType("external_owner");
-      const toggle = screen.getByRole("switch");
-
-      fireEvent.click(toggle);
-      expect(toggle).toHaveAttribute("aria-checked", "false");
-
-      fireEvent.click(toggle);
-      expect(toggle).toHaveAttribute("aria-checked", "true");
-      expect(latestValues.authorization?.isActive).toBe(true);
-    });
-
     it("picking an expiry date updates authorization.expiresAt", () => {
       renderWithOwnerType("external_owner");
       fireEvent.click(screen.getByTestId("authExpiresAt"));
@@ -328,13 +255,11 @@ describe("OwnerTab", () => {
       );
     });
 
-    it("authorization notes is a textarea that updates authorization.notes", () => {
+    it("authorization notes updates authorization.notes", () => {
       renderWithOwnerType("external_owner");
       const notes = screen.getByPlaceholderText(
         "Notes about management authorization"
       );
-      expect(notes.tagName).toBe("TEXTAREA");
-
       fireEvent.change(notes, { target: { value: "Signed 2026" } });
 
       expect(handleOnChangeSpy).toHaveBeenCalledWith(

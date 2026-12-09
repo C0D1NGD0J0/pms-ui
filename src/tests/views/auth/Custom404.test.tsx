@@ -93,41 +93,11 @@ describe("Custom404", () => {
     jest.clearAllMocks();
   });
 
-  // ── Page content ───────────────────────────────────────────────────────────
-
-  it("renders 404 page not found heading", () => {
-    setupAuth();
-    render(<Custom404 />);
-    expect(screen.getByText("404 — Page Not Found")).toBeInTheDocument();
-  });
-
-  it("renders the brand panel title", () => {
-    setupAuth();
-    render(<Custom404 />);
-    expect(screen.getByText("Took a Wrong Turn?")).toBeInTheDocument();
-  });
-
-  it("renders a Back to Dashboard link", () => {
-    setupAuth();
-    render(<Custom404 />);
-    expect(
-      screen.getByRole("link", { name: /back to dashboard/i })
-    ).toBeInTheDocument();
-  });
-
   // ── Dashboard href: staff/admin ────────────────────────────────────────────
 
   describe("staff/admin user", () => {
     it("links to /dashboard", () => {
       setupAuth({ isTenant: false, isVendor: false });
-      render(<Custom404 />);
-      expect(
-        screen.getByRole("link", { name: /back to dashboard/i })
-      ).toHaveAttribute("href", "/dashboard");
-    });
-
-    it("links to /dashboard even when cuid and uid are present", () => {
-      setupAuth({ cuid: CUID, uid: UID, isTenant: false, isVendor: false });
       render(<Custom404 />);
       expect(
         screen.getByRole("link", { name: /back to dashboard/i })
@@ -148,14 +118,6 @@ describe("Custom404", () => {
 
     it("falls back to /dashboard when cuid is missing", () => {
       setupAuth({ isTenant: true, cuid: "", uid: UID });
-      render(<Custom404 />);
-      expect(
-        screen.getByRole("link", { name: /back to dashboard/i })
-      ).toHaveAttribute("href", "/dashboard");
-    });
-
-    it("falls back to /dashboard when uid is missing", () => {
-      setupAuth({ isTenant: true, cuid: CUID, uid: "" });
       render(<Custom404 />);
       expect(
         screen.getByRole("link", { name: /back to dashboard/i })

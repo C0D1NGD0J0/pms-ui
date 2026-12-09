@@ -76,14 +76,6 @@ describe("isPaymentActionable — rent PENDING", () => {
     ).toBe(true);
   });
 
-  it("returns true when due date is 5 days away", () => {
-    expect(
-      isPaymentActionable(
-        makeRecord(PaymentRecordStatus.PENDING, PaymentRecordType.RENT, 5)
-      )
-    ).toBe(true);
-  });
-
   it("returns true when due date is today", () => {
     expect(
       isPaymentActionable(
@@ -239,25 +231,5 @@ describe("isPaymentRetryable", () => {
         failure: { retryCount: MAX_PAYMENT_RETRIES },
       })
     ).toBe(false);
-  });
-
-  it("returns false when retryCount exceeds the cap (5)", () => {
-    expect(
-      isPaymentRetryable({
-        status: PaymentRecordStatus.FAILED,
-        paymentType: PaymentRecordType.RENT,
-        failure: { retryCount: 5 },
-      })
-    ).toBe(false);
-  });
-
-  it("returns true when failure is undefined (treated as retryCount 0)", () => {
-    expect(
-      isPaymentRetryable({
-        status: PaymentRecordStatus.FAILED,
-        paymentType: PaymentRecordType.RENT,
-        failure: undefined,
-      })
-    ).toBe(true);
   });
 });

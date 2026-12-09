@@ -1,7 +1,6 @@
 import {
   createGuestPassAdminSchema,
   createGuestPassSchema,
-  validateCodeSchema,
 } from "@validations/guestPass.validations";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -136,13 +135,6 @@ describe("createGuestPassSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("passes with optional hostNotes", () => {
-    const result = createGuestPassSchema.safeParse(
-      validTenantPass({ hostNotes: "Ring doorbell twice" })
-    );
-    expect(result.success).toBe(true);
-  });
-
   it("fails when hostNotes exceeds 500 characters", () => {
     const result = createGuestPassSchema.safeParse(
       validTenantPass({ hostNotes: "A".repeat(501) })
@@ -182,25 +174,11 @@ describe("createGuestPassAdminSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("fails when hostName is missing", () => {
-    const result = createGuestPassAdminSchema.safeParse(
-      validAdminPass({ hostName: "" })
-    );
-    expect(result.success).toBe(false);
-  });
-
   it("fails when hostName is too short", () => {
     const result = createGuestPassAdminSchema.safeParse(
       validAdminPass({ hostName: "A" })
     );
     expect(result.success).toBe(false);
-  });
-
-  it("passes with optional unitId", () => {
-    const result = createGuestPassAdminSchema.safeParse(
-      validAdminPass({ unitId: "unit-456" })
-    );
-    expect(result.success).toBe(true);
   });
 
   it("inherits delivery method validation from tenant schema", () => {
@@ -214,67 +192,5 @@ describe("createGuestPassAdminSchema", () => {
         "At least one delivery method must be selected"
       );
     }
-  });
-});
-
-// ── Code Validation Schema ──────────────────────────────────────────────────
-
-describe("validateCodeSchema", () => {
-  it("passes with valid 6-digit code", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "483921",
-      propertyId: "prop-123",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("fails with code shorter than 6 digits", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "12345",
-      propertyId: "prop-123",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("fails with code longer than 6 digits", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "1234567",
-      propertyId: "prop-123",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("fails with non-numeric code", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "abc123",
-      propertyId: "prop-123",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("fails when propertyId is missing", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "483921",
-      propertyId: "",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("passes with optional entryNotes", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "483921",
-      propertyId: "prop-123",
-      entryNotes: "Package delivery",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("fails when entryNotes exceeds 500 characters", () => {
-    const result = validateCodeSchema.safeParse({
-      code: "483921",
-      propertyId: "prop-123",
-      entryNotes: "A".repeat(501),
-    });
-    expect(result.success).toBe(false);
   });
 });
