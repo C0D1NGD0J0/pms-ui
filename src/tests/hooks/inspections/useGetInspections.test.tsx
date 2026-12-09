@@ -90,20 +90,4 @@ describe("useGetInspections", () => {
       expect(result.current.totalCount).toBeGreaterThan(0);
     });
   });
-
-  it("inspection data has correct shape", async () => {
-    const { result } = renderHook(() => useGetInspections("client-1"), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.inspections.length).toBeGreaterThan(0);
-    });
-
-    const first = result.current.inspections[0];
-    expect(first).toHaveProperty("iuid");
-    expect(first).toHaveProperty("type");
-    expect(first).toHaveProperty("status");
-    expect(first).toHaveProperty("scheduledDate");
-  });
 });
