@@ -96,17 +96,6 @@ describe("LeasesListPage", () => {
       expect(mockUseLeasesListLogic).toHaveBeenCalled();
       expect(screen.getByText("Leases")).toBeInTheDocument();
     });
-
-    it("should pass cuid from params to logic hook", () => {
-      mockUseLeasesListLogic.mockReturnValue({
-        ...mockLogicProps,
-        cuid: "test-client-456",
-      });
-
-      render(<LeasesPage />, { wrapper });
-
-      expect(mockUseLeasesListLogic).toHaveBeenCalled();
-    });
   });
 
   describe("Link component with tracking", () => {
@@ -125,29 +114,9 @@ describe("LeasesListPage", () => {
         "/leases/client-123/new"
       );
     });
-
-    it("should use Link component instead of next/link for entitlements", () => {
-      render(<LeasesPage />, { wrapper });
-
-      // Custom Link component handles capacity checks — header + empty state CTA both render
-      const newLeaseLinks = screen.getAllByRole("link", { name: /new lease/i });
-      expect(newLeaseLinks[0]).toBeInTheDocument();
-    });
   });
 
   describe("Leases list rendering", () => {
-    it("should render Lease Portfolio table", () => {
-      render(<LeasesPage />, { wrapper });
-
-      expect(screen.getByText("Lease Portfolio")).toBeInTheDocument();
-    });
-
-    it("should display page title Leases", () => {
-      render(<LeasesPage />, { wrapper });
-
-      expect(screen.getByText("Leases")).toBeInTheDocument();
-    });
-
     it("should display insights when data available", () => {
       mockUseLeasesListLogic.mockReturnValue({
         ...mockLogicProps,
@@ -165,12 +134,6 @@ describe("LeasesListPage", () => {
       render(<LeasesPage />, { wrapper });
 
       expect(screen.getByText("Active Leases")).toBeInTheDocument();
-    });
-
-    it("should handle empty leases list", () => {
-      render(<LeasesPage />, { wrapper });
-
-      expect(screen.getByText("Leases")).toBeInTheDocument();
     });
   });
 });

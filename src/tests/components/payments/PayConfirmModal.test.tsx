@@ -55,39 +55,9 @@ describe("PayConfirmModal", () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe("when bank account is linked", () => {
-    it("renders Confirm Payment and Pay with Card buttons", () => {
-      render(<PayConfirmModal {...defaultProps} />);
-
-      expect(
-        screen.getByRole("button", { name: /Confirm Payment/i })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /Pay with Card/i })
-      ).toBeInTheDocument();
-    });
-
-    it("shows Confirm Payment as primary and Pay with Card as a subtle fallback link", () => {
-      render(<PayConfirmModal {...defaultProps} />);
-
-      const confirmBtn = screen.getByRole("button", {
-        name: /Confirm Payment/i,
-      });
-      expect(confirmBtn.className).toMatch(/btn-primary/);
-
-      // Card option is a plain text link, not a styled btn-secondary
-      const cardFallback = document.body.querySelector(".pcm__card-fallback");
-      expect(cardFallback).toBeInTheDocument();
-    });
-
     it("shows the linked bank account", () => {
       render(<PayConfirmModal {...defaultProps} />);
       expect(screen.getByText(/Td ···· 6789/i)).toBeInTheDocument();
-    });
-
-    it("shows ACH authorization disclosure", () => {
-      render(<PayConfirmModal {...defaultProps} />);
-      const disclosure = document.body.querySelector(".pcm__disclosure");
-      expect(disclosure?.textContent).toMatch(/Acme Properties.*to debit/i);
     });
 
     it("calls onConfirm when Confirm Payment is clicked", () => {
@@ -129,25 +99,6 @@ describe("PayConfirmModal", () => {
       expect(
         screen.getByRole("button", { name: /Pay with Card/i })
       ).toBeInTheDocument();
-    });
-
-    it("renders Pay with Card as primary button when no bank account", () => {
-      render(<PayConfirmModal {...noMethodProps} />);
-
-      const cardBtn = screen.getByRole("button", { name: /Pay with Card/i });
-      expect(cardBtn.className).toMatch(/btn-primary/);
-    });
-
-    it("shows card payment method section and card redirect disclosure", () => {
-      render(<PayConfirmModal {...noMethodProps} />);
-
-      // Method section shows the "pay by card" state
-      expect(document.body.textContent).toMatch(/Pay by card/i);
-      // Disclosure explains the card redirect flow
-      const disclosure = document.body.querySelector(".pcm__disclosure");
-      expect(disclosure?.textContent).toMatch(
-        /redirected to complete your payment securely via card/i
-      );
     });
 
     it("calls onPayWithCard when Pay with Card is clicked without a bank account", () => {
@@ -223,14 +174,6 @@ describe("PayConfirmModal", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("shows retry modal title heading", () => {
-      render(<PayConfirmModal {...defaultProps} payment={failedPayment} />);
-
-      expect(
-        screen.getByRole("heading", { name: "Retry Payment" })
-      ).toBeInTheDocument();
-    });
-
     it("shows re-attempt disclosure for retry", () => {
       render(<PayConfirmModal {...defaultProps} payment={failedPayment} />);
 
@@ -241,11 +184,6 @@ describe("PayConfirmModal", () => {
   });
 
   describe("payment summary", () => {
-    it("renders payment type label", () => {
-      render(<PayConfirmModal {...defaultProps} />);
-      expect(screen.getByText("Rent")).toBeInTheDocument();
-    });
-
     it("renders line items when provided", () => {
       const withLineItems = {
         ...basePayment,

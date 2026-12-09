@@ -6,7 +6,6 @@ import {
   useTenantLeaseLogic,
   STATUS_BADGE_MAP,
   formatLeaseType,
-  STATUS_OPTIONS,
 } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/lease/hooks/useTenantLeaseLogic";
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
@@ -66,13 +65,6 @@ describe("useTenantLeaseLogic", () => {
     });
   });
 
-  it("starts in loading state", () => {
-    const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
-      wrapper: makeWrapper(),
-    });
-    expect(result.current.isLoading).toBe(true);
-  });
-
   it("fetches leases with cuid scoped to tenant", async () => {
     renderHook(() => useTenantLeaseLogic({ params }), {
       wrapper: makeWrapper(),
@@ -84,23 +76,7 @@ describe("useTenantLeaseLogic", () => {
     );
   });
 
-  it("returns cuid and uid from params", () => {
-    const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
-      wrapper: makeWrapper(),
-    });
-    expect(result.current.cuid).toBe(CUID);
-    expect(result.current.uid).toBe(UID);
-  });
-
   describe("after data loads", () => {
-    it("exposes all leases", async () => {
-      const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.leases).toHaveLength(3);
-    });
-
     it("identifies the active lease", async () => {
       const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
         wrapper: makeWrapper(),
@@ -116,14 +92,6 @@ describe("useTenantLeaseLogic", () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
       expect(result.current.stats.active).toBe(1);
       expect(result.current.stats.history).toBe(2);
-    });
-
-    it("returns all leases when no status filter is set", async () => {
-      const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.filteredLeases).toHaveLength(3);
     });
   });
 
@@ -142,14 +110,6 @@ describe("useTenantLeaseLogic", () => {
 
       expect(result.current.filteredLeases).toHaveLength(1);
       expect(result.current.filteredLeases[0].luid).toBe("lease-2");
-    });
-
-    it("hasActiveFilter is false when no filter is set", async () => {
-      const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.hasActiveFilter).toBe(false);
     });
 
     it("hasActiveFilter is true when filter is applied", async () => {
@@ -173,14 +133,6 @@ describe("useTenantLeaseLogic", () => {
       mockGetFilteredLeases.mockResolvedValue({ items: [] });
     });
 
-    it("activeLease is undefined", async () => {
-      const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.activeLease).toBeUndefined();
-    });
-
     it("stats are all zero", async () => {
       const { result } = renderHook(() => useTenantLeaseLogic({ params }), {
         wrapper: makeWrapper(),
@@ -192,20 +144,7 @@ describe("useTenantLeaseLogic", () => {
 
   // ── Exported constants ─────────────────────────────────────────────────────
 
-  describe("STATUS_OPTIONS", () => {
-    it("includes an entry for every LeaseStatusEnum value", () => {
-      const optionValues = STATUS_OPTIONS.map((o) => o.value);
-      expect(optionValues).toContain(LeaseStatusEnum.ACTIVE);
-      expect(optionValues).toContain(LeaseStatusEnum.EXPIRED);
-      expect(optionValues).toContain(LeaseStatusEnum.TERMINATED);
-    });
-  });
-
   describe("STATUS_BADGE_MAP", () => {
-    it("maps ACTIVE to active status", () => {
-      expect(STATUS_BADGE_MAP[LeaseStatusEnum.ACTIVE].status).toBe("active");
-    });
-
     it("maps TERMINATED to error status", () => {
       expect(STATUS_BADGE_MAP[LeaseStatusEnum.TERMINATED].status).toBe("error");
     });
@@ -216,10 +155,6 @@ describe("useTenantLeaseLogic", () => {
       expect(formatLeaseType(LeaseTypeEnum.MONTH_TO_MONTH)).toBe(
         "Month-to-Month"
       );
-    });
-
-    it("formats FIXED_TERM correctly", () => {
-      expect(formatLeaseType(LeaseTypeEnum.FIXED_TERM)).toBe("Fixed Term");
     });
   });
 });

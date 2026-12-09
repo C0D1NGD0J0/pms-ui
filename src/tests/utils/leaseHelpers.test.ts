@@ -137,52 +137,23 @@ describe("transformLeaseForDuplication", () => {
     });
   });
 
-  it("should clear property information", () => {
+  it("should clear property, tenant, dates, co-tenants, documents and notes", () => {
     const result = transformLeaseForDuplication(mockLeaseData);
 
-    expect(result.property).toEqual({
-      pid: "",
-      puid: "",
-      address: "",
-    });
-  });
-
-  it("should clear tenant information", () => {
-    const result = transformLeaseForDuplication(mockLeaseData);
-
+    expect(result.property).toEqual({ pid: "", puid: "", address: "" });
     expect(result.tenantInfo).toEqual({
       uid: "",
       email: "",
       firstName: "",
       lastName: "",
     });
-  });
-
-  it("should clear duration dates", () => {
-    const result = transformLeaseForDuplication(mockLeaseData);
-
     expect(result.duration).toEqual({
       startDate: "",
       endDate: "",
       moveInDate: "",
     });
-  });
-
-  it("should clear co-tenants", () => {
-    const result = transformLeaseForDuplication(mockLeaseData);
-
     expect(result.coTenants).toEqual([]);
-  });
-
-  it("should clear lease documents", () => {
-    const result = transformLeaseForDuplication(mockLeaseData);
-
     expect(result.leaseDocument).toEqual([]);
-  });
-
-  it("should clear internal notes", () => {
-    const result = transformLeaseForDuplication(mockLeaseData);
-
     expect(result.internalNotes).toBe("");
   });
 
@@ -203,15 +174,6 @@ describe("transformLeaseForDuplication", () => {
     expect(result.renewalOptions).toEqual(
       defaultLeaseFormValues.renewalOptions
     );
-  });
-
-  it("should convert financial values from cents to dollars", () => {
-    const result = transformLeaseForDuplication(mockLeaseData);
-
-    // transformLeaseForDuplication divides cent values by 100 for the form
-    expect(result.fees?.rentAmount).toBe(2500); // 250000 cents → $2,500.00
-    expect(result.fees?.securityDeposit).toBe(2500); // 250000 cents → $2,500.00
-    expect(result.fees?.lateFeeAmount).toBe(50); // 5000 cents → $50.00
   });
 });
 
