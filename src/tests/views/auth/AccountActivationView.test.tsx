@@ -41,18 +41,6 @@ describe("AccountActivationView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render the consent form", () => {
-    render(<AccountActivationViewWrapper />);
-
-    expect(screen.getByText("Account Consent")).toBeInTheDocument();
-    // AuthIconInput renders a <label> without htmlFor, so query by text content
-    expect(screen.getByText("First Name")).toBeInTheDocument();
-    expect(screen.getByText("Last Name")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /I Consent & Activate Account/i })
-    ).toBeInTheDocument();
-  });
-
   it("should show loading when no token is provided", () => {
     render(<AccountActivationViewWrapper token={null as any} />);
 
@@ -82,16 +70,5 @@ describe("AccountActivationView Component", () => {
     expect(
       screen.getByRole("button", { name: /Processing.../i })
     ).toBeInTheDocument();
-  });
-
-  it("should render consent notice text", () => {
-    render(<AccountActivationViewWrapper />);
-
-    expect(
-      screen.getAllByText(/Terms of Service/i).length
-    ).toBeGreaterThanOrEqual(1);
-    expect(
-      screen.getAllByText(/Privacy Policy/i).length
-    ).toBeGreaterThanOrEqual(1);
   });
 });

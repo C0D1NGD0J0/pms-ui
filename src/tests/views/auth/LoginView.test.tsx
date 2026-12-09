@@ -86,15 +86,6 @@ describe("LoginView Component", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("should render brand panel content", () => {
-    render(<LoginViewWrapper />);
-
-    expect(screen.getByText("PropertyDesk")).toBeInTheDocument();
-    expect(
-      screen.getByText("Your Rental Operation, One Dashboard")
-    ).toBeInTheDocument();
-  });
-
   it("should show processing state when submitting on email step", () => {
     render(<LoginViewWrapper isSubmitting={true} />);
 

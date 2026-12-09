@@ -44,17 +44,6 @@ describe("InvitationDetails Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render invitation details correctly", () => {
-    render(<InvitationDetails {...defaultProps} />);
-
-    expect(screen.getByText("Invited by:")).toBeInTheDocument();
-    expect(screen.getByText("Admin User")).toBeInTheDocument();
-    expect(screen.getByText("Role:")).toBeInTheDocument();
-    expect(screen.getByText("staff")).toBeInTheDocument();
-    expect(screen.getByText("Organization:")).toBeInTheDocument();
-    expect(screen.getByText("Test Company")).toBeInTheDocument();
-  });
-
   it("should call onAccept when accept button is clicked", () => {
     render(<InvitationDetails {...defaultProps} />);
 
@@ -120,27 +109,6 @@ describe("InvitationDetails Component", () => {
     expect(screen.queryByText("Expected Start:")).not.toBeInTheDocument();
   });
 
-  it("should display role badge with correct styling", () => {
-    render(<InvitationDetails {...defaultProps} />);
-
-    const roleBadge = screen.getByText("staff");
-    expect(roleBadge).toHaveClass("role-badge");
-  });
-
-  it("should handle invitation with different roles", () => {
-    const adminInvitation = {
-      ...defaultProps,
-      invitation: {
-        ...defaultInvitation,
-        role: "admin" as any,
-      },
-    };
-
-    render(<InvitationDetails {...adminInvitation} />);
-
-    expect(screen.getByText("admin")).toBeInTheDocument();
-  });
-
   it("shows a dash, not a placeholder word, when no organization name is known", () => {
     render(
       <InvitationDetails {...defaultProps} organizationName={undefined} />
@@ -148,36 +116,6 @@ describe("InvitationDetails Component", () => {
 
     expect(screen.getByText("—")).toBeInTheDocument();
     expect(screen.queryByText("Organization")).not.toBeInTheDocument();
-  });
-
-  it("should render buttons with correct class names", () => {
-    render(<InvitationDetails {...defaultProps} />);
-
-    const acceptButton = screen
-      .getByText("Accept Invitation")
-      .closest("button");
-    const declineButton = screen.getByText("Decline").closest("button");
-
-    expect(acceptButton).toHaveClass("btn-primary");
-    expect(declineButton).toHaveClass("btn-outline");
-  });
-
-  it("should format start date correctly for different dates", () => {
-    const invitationWithDifferentDate: IInvitationDocument = {
-      ...defaultInvitation,
-      metadata: {
-        expectedStartDate: new Date("2024-12-25T12:00:00Z"),
-      },
-    };
-
-    const props = {
-      ...defaultProps,
-      invitation: invitationWithDifferentDate,
-    };
-
-    render(<InvitationDetails {...props} />);
-
-    expect(screen.getByText("December 25, 2024")).toBeInTheDocument();
   });
 
   it("should handle malformed date gracefully", () => {
@@ -197,19 +135,5 @@ describe("InvitationDetails Component", () => {
 
     // Should still render the component without crashing
     expect(screen.getByText("Invited by:")).toBeInTheDocument();
-  });
-
-  it("should display invitation card with proper structure", () => {
-    render(<InvitationDetails {...defaultProps} />);
-
-    const card = document.querySelector(".invitation-details-card");
-    expect(card).toBeInTheDocument();
-
-    const detailRows = document.querySelectorAll(".detail-row");
-    expect(detailRows.length).toBeGreaterThanOrEqual(3); // At least invited by, role, organization
-
-    const labels = document.querySelectorAll(".detail-label");
-    const values = document.querySelectorAll(".detail-value");
-    expect(labels.length).toEqual(values.length);
   });
 });

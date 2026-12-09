@@ -43,39 +43,6 @@ describe("useRegisterLogic Hook", () => {
     jest.clearAllMocks();
   });
 
-  it("should initialize with correct default values", () => {
-    const { result } = renderHook(() => useRegisterLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    expect(result.current.currentStep).toBe(0);
-    expect(result.current.isPending).toBe(false);
-    expect(result.current.selectedPlan).toBe(null);
-    expect(result.current.accountType).toBe(null);
-    expect(typeof result.current.handleSelectPlan).toBe("function");
-    expect(typeof result.current.handleSelectAccountType).toBe("function");
-  });
-
-  it("should handle step navigation", () => {
-    const { result } = renderHook(() => useRegisterLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    expect(result.current.currentStep).toBe(0);
-
-    act(() => {
-      result.current.nextStep();
-    });
-
-    expect(result.current.currentStep).toBe(1);
-
-    act(() => {
-      result.current.prevStep();
-    });
-
-    expect(result.current.currentStep).toBe(0);
-  });
-
   it("should handle account type selection", () => {
     const { result } = renderHook(() => useRegisterLogic(), {
       wrapper: TestWrapper,

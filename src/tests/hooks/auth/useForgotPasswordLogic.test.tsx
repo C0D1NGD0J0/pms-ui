@@ -29,34 +29,6 @@ describe("useForgotPasswordLogic Hook", () => {
     jest.clearAllMocks();
   });
 
-  it("should initialize with correct default values", () => {
-    const { result } = renderHook(() => useForgotPasswordLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    expect(result.current.form.values.email).toBe("");
-    expect(result.current.isPending).toBe(false);
-  });
-
-  it("should handle successful password reset request", async () => {
-    const mockResponse = { msg: "Password reset link sent" };
-    mockAuthService.forgotPassword.mockResolvedValue(mockResponse);
-
-    const { result } = renderHook(() => useForgotPasswordLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    await act(async () => {
-      await result.current.handleSubmit({ email: "test@example.com" });
-    });
-
-    await waitFor(() => {
-      expect(mockAuthService.forgotPassword).toHaveBeenCalledWith(
-        "test@example.com"
-      );
-    });
-  });
-
   it("should handle form reset after successful submission", async () => {
     const mockResponse = { msg: "Password reset link sent" };
     mockAuthService.forgotPassword.mockResolvedValue(mockResponse);

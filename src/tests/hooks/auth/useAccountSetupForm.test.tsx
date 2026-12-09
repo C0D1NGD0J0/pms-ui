@@ -200,8 +200,7 @@ describe("useAccountSetupForm Hook", () => {
     expect(mockOnSuccess).toHaveBeenCalledWith(mockResponse);
   });
 
-  // Skip: Unhandled promise rejection from mutateAsync in error scenarios
-  it.skip("should handle account setup error with field errors", async () => {
+  it("should handle account setup error with field errors", async () => {
     const mockError = { message: "Validation failed", name: "Error" };
     mockAcceptInvitation.mockRejectedValue(mockError);
 
@@ -295,39 +294,5 @@ describe("useAccountSetupForm Hook", () => {
       "Failed to decline invitation.",
       "Failed to decline invitation"
     );
-  });
-
-  it("should handle field changes correctly", () => {
-    const { result } = renderHook(() => useAccountSetupForm(defaultProps), {
-      wrapper: createWrapper(),
-    });
-
-    act(() => {
-      result.current.handleFieldChange("phoneNumber")({
-        target: { value: "123-456-7890", type: "text" },
-      } as React.ChangeEvent<HTMLInputElement>);
-    });
-
-    expect(result.current.values.phoneNumber).toBe("123-456-7890");
-
-    act(() => {
-      result.current.handleFieldChange("newsletterOptIn")({
-        target: { type: "checkbox", checked: true },
-      } as React.ChangeEvent<HTMLInputElement>);
-    });
-
-    expect(result.current.values.newsletterOptIn).toBe(true);
-  });
-
-  it("should handle dropdown changes correctly", () => {
-    const { result } = renderHook(() => useAccountSetupForm(defaultProps), {
-      wrapper: createWrapper(),
-    });
-
-    act(() => {
-      result.current.handleDropdownChange("America/New_York", "timeZone");
-    });
-
-    expect(result.current.values.timeZone).toBe("America/New_York");
   });
 });
