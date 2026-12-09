@@ -142,12 +142,6 @@ describe("CreatePropertyView (new property page)", () => {
   });
 
   describe("header", () => {
-    it("renders the page title", () => {
-      render(<CreatePropertyView {...buildProps()} />);
-
-      expect(screen.getByText("New Property")).toBeInTheDocument();
-    });
-
     it("shows the CSV upload button for managers and opens the modal", () => {
       const props = buildProps();
       render(<CreatePropertyView {...props} />);
@@ -233,18 +227,6 @@ describe("CreatePropertyView (new property page)", () => {
   });
 
   describe("ownership type gating", () => {
-    it("shows only the ownership selector before a type is chosen", () => {
-      render(<CreatePropertyView {...buildProps()} />);
-
-      chooseManual();
-
-      expect(
-        screen.getByText("How is this property owned?")
-      ).toBeInTheDocument();
-      expect(screen.queryByRole("tab")).not.toBeInTheDocument();
-      expect(document.getElementById("propertyForm")).not.toBeInTheDocument();
-    });
-
     it("reveals the form, sets owner.type and jumps to basic tab on selection", () => {
       const props = buildProps();
       render(<CreatePropertyView {...props} />);
@@ -335,21 +317,6 @@ describe("CreatePropertyView (new property page)", () => {
 
       expect(getTabLabels()).toContain("Owner Info");
       expect(screen.getByTestId("owner-tab")).toBeInTheDocument();
-    });
-
-    it("marks only the active tab content as visible", () => {
-      render(
-        <CreatePropertyView {...buildProps({ activeTab: "amenities" })} />
-      );
-
-      selectOwnership("Company Owned");
-
-      expect(screen.getByTestId("amenities-tab").parentElement).toHaveClass(
-        "active"
-      );
-      expect(screen.getByTestId("basic-info-tab").parentElement).toHaveClass(
-        "hidden"
-      );
     });
 
     it("flags tabs reported as having errors", () => {

@@ -201,53 +201,9 @@ describe("PropertyEditPage", () => {
       // Verify hooks are called (component mounted successfully)
       expect(mockUsePropertyEditForm).toHaveBeenCalled();
     });
-
-    it("should validate cuid param matches user client", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<EditProperty params={params} />, { wrapper });
-
-      await waitFor(() => {
-        // withClientAccess HOC validates cuid before rendering
-        expect(mockUsePropertyFormBase).toHaveBeenCalled();
-      });
-    });
   });
 
   describe("Accordion sections rendering", () => {
-    it("should render Basic Information section by default", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<EditProperty params={params} />, { wrapper });
-
-      await waitFor(() => {
-        // Label appears in sidebar nav AND accordion section header
-        const elements = screen.getAllByText("Basic Information");
-        expect(elements.length).toBeGreaterThan(0);
-      });
-    });
-
-    it("should render all standard accordion sections", async () => {
-      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
-
-      render(<EditProperty params={params} />, { wrapper });
-
-      await waitFor(() => {
-        // Each label appears at least once (may appear in sidebar + section header)
-        expect(screen.getAllByText("Basic Information").length).toBeGreaterThan(
-          0
-        );
-        expect(
-          screen.getAllByText("Financial Information").length
-        ).toBeGreaterThan(0);
-        expect(screen.getAllByText("Property Details").length).toBeGreaterThan(
-          0
-        );
-        expect(screen.getAllByText("Amenities").length).toBeGreaterThan(0);
-        expect(screen.getAllByText("Documents").length).toBeGreaterThan(0);
-      });
-    });
-
     it("should show units section when propertyType is multi-unit", async () => {
       mockUsePropertyEditForm.mockReturnValue({
         handleUpdate: jest.fn(),

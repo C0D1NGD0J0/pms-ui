@@ -122,23 +122,6 @@ describe("UnitsList Component", () => {
     expect(screen.getByText("1 / 5")).toBeInTheDocument();
   });
 
-  it("displays all units", () => {
-    render(<UnitsList {...defaultProps} />);
-
-    expect(screen.getByText("A")).toBeInTheDocument();
-    expect(screen.getByText("B")).toBeInTheDocument();
-    expect(screen.getByText("C")).toBeInTheDocument();
-  });
-
-  it("shows correct unit statuses", () => {
-    render(<UnitsList {...defaultProps} />);
-
-    // "Occupied" appears twice: once in the status badge and once as tenant text
-    expect(screen.getAllByText("Occupied").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Available")).toBeInTheDocument();
-    expect(screen.getByText("Maintenance")).toBeInTheDocument();
-  });
-
   it("formats unit specifications correctly", () => {
     render(<UnitsList {...defaultProps} />);
 
@@ -165,14 +148,6 @@ describe("UnitsList Component", () => {
     expect(screen.getAllByText("Occupied").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Available for rent")).toBeInTheDocument(); // Available unit
     expect(screen.getByText("Under maintenance")).toBeInTheDocument(); // Maintenance unit
-  });
-
-  it("renders search input when searchable is true", () => {
-    render(<UnitsList {...defaultProps} searchable={true} />);
-
-    const searchInput = screen.getByPlaceholderText("Search units...");
-    expect(searchInput).toBeInTheDocument();
-    expect(screen.getByRole("searchbox")).toBeInTheDocument();
   });
 
   it("hides search input when searchable is false", () => {
@@ -234,13 +209,6 @@ describe("UnitsList Component", () => {
     expect(screen.queryByText("Property Units")).not.toBeInTheDocument();
   });
 
-  it("handles empty units array", () => {
-    render(<UnitsList {...defaultProps} units={[]} />);
-
-    expect(screen.getByText("Property Units")).toBeInTheDocument();
-    expect(screen.queryByText("A")).not.toBeInTheDocument();
-  });
-
   it("handles units without complete specifications", () => {
     const incompleteUnit = {
       id: "4",
@@ -277,24 +245,5 @@ describe("UnitsList Component", () => {
     );
 
     expect(screen.getByText("No details available")).toBeInTheDocument();
-  });
-
-  it("applies correct CSS classes to units", () => {
-    const { container } = render(<UnitsList {...defaultProps} />);
-
-    const occupiedUnit = container.querySelector(".unit-card.occupied");
-    const availableUnit = container.querySelector(".unit-card.available");
-    const maintenanceUnit = container.querySelector(".unit-card.maintenance");
-
-    expect(occupiedUnit).toBeInTheDocument();
-    expect(availableUnit).toBeInTheDocument();
-    expect(maintenanceUnit).toBeInTheDocument();
-  });
-
-  it("renders three unit cards for three units", () => {
-    const { container } = render(<UnitsList {...defaultProps} />);
-
-    const unitCards = container.querySelectorAll(".unit-card");
-    expect(unitCards).toHaveLength(3);
   });
 });

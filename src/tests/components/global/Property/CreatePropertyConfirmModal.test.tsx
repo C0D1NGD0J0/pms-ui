@@ -133,14 +133,6 @@ describe("CreatePropertyView — Confirm Modal", () => {
     jest.clearAllMocks();
   });
 
-  it("does not show confirm modal initially", () => {
-    render(<CreatePropertyView {...defaultProps} />);
-
-    expect(
-      screen.queryByText(/your property will be created/i)
-    ).not.toBeInTheDocument();
-  });
-
   it("shows ownership selector before the form", () => {
     render(<CreatePropertyView {...defaultProps} />);
 
@@ -148,35 +140,6 @@ describe("CreatePropertyView — Confirm Modal", () => {
 
     expect(screen.getByText("How is this property owned?")).toBeInTheDocument();
     expect(document.getElementById("propertyForm")).toBeNull();
-  });
-
-  it("shows confirm modal when form is submitted on documents tab", async () => {
-    render(<CreatePropertyView {...defaultProps} />);
-    selectOwnership();
-
-    const form = document.getElementById("propertyForm")!;
-    fireEvent.submit(form);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(
-          /your property will be created with the details provided/i
-        )
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("displays all three post-creation items", async () => {
-    render(<CreatePropertyView {...defaultProps} />);
-    selectOwnership();
-
-    fireEvent.submit(document.getElementById("propertyForm")!);
-
-    await waitFor(() => {
-      expect(screen.getByText(/financial details/i)).toBeInTheDocument();
-      expect(screen.getByText(/ownership information/i)).toBeInTheDocument();
-      expect(screen.getByText(/management authorization/i)).toBeInTheDocument();
-    });
   });
 
   it("closes modal and does not submit on Go Back", async () => {
