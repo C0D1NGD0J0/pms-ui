@@ -18,6 +18,7 @@ import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
+import type { FacilityBalanceStatus } from "@interfaces/facility.interface";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import type {
   RenewalRequest,
@@ -75,6 +76,7 @@ interface TenantDashboardViewProps {
   renewalRequest: RenewalRequest | null;
   autoRenew: boolean;
   renewalTermMonths: number | null;
+  facilityStatus: FacilityBalanceStatus | null;
 }
 
 export function TenantDashboardView({
@@ -103,12 +105,14 @@ export function TenantDashboardView({
   renewalRequest,
   autoRenew,
   renewalTermMonths,
+  facilityStatus,
 }: TenantDashboardViewProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { openNotification } = useNotification();
   const { isPendingDeactivation } = useUnifiedPermissions();
   const t = useTranslations("tenantPortal.dashboard");
+  const tFacility = useTranslations("facility");
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
   const userUid = user?.uid ?? "";
@@ -172,6 +176,26 @@ export function TenantDashboardView({
     <div className="page tenant-portal-dashboard">
       <div className="page-content">
         <DashboardHero name={firstName} subtitle={heroSubtitle} />
+
+        {(facilityStatus === "low" || facilityStatus === "owing") && (
+          <Banner
+            type={facilityStatus === "owing" ? "error" : "warning"}
+            icon="bx-wallet"
+            title={
+              facilityStatus === "owing"
+                ? tFacility("tenant.owingTitle")
+                : tFacility("tenant.lowTitle")
+            }
+            description={tFacility("tenant.topUpHint")}
+            actions={[
+              {
+                label: tFacility("tenant.viewWallet"),
+                onClick: () => router.push(`/tenants/${cuid}/${uid}/facility`),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
 
         {vacateRequest?.status === "approved" && activeLease && (
           <Banner

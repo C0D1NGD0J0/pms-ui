@@ -9,8 +9,10 @@ import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
+import { useLeaseFacilityAccount } from "@hooks/useFacility";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
   PAYMENT_QUERY_KEYS,
@@ -62,6 +64,18 @@ export function useTenantDashboardLogic({
   const activeLease = rawActiveLease ?? undefined;
 
   const metrics = tenant?.tenantMetrics;
+
+  // Facility wallet: the dashboard only warns when it's low or owing
+  const { hasFeature } = useEntitlements();
+  const { data: facilityAccount } = useLeaseFacilityAccount(
+    cuid,
+    activeLease?.luid ?? "",
+    1,
+    hasFeature("facilityWallet")
+  );
+  const facilityStatus = facilityAccount?.enabled
+    ? facilityAccount.status
+    : null;
 
   const { data: activeLeaseDetail } = useQuery({
     enabled: !!activeLease?.luid,
@@ -175,6 +189,7 @@ export function useTenantDashboardLogic({
       : ("warning" as const);
 
   return {
+    facilityStatus,
     tenant,
     isLoading: isLoadingTenant || isLoadingLeases,
     activeLease,
