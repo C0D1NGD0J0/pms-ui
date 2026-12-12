@@ -46,4 +46,7 @@ function VendorsPage({ params }: VendorsPageProps) {
   );
 }
 
-export default withClientAccess(VendorsPage, { navKey: "users.vendors" });
+export default withClientAccess(VendorsPage, {
+  navKey: "users.vendors",
+  feature: "vendorManagement",
+});

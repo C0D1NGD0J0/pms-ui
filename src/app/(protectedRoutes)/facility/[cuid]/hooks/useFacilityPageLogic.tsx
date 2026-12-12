@@ -9,16 +9,12 @@ export type FacilityPageModal = "charge" | "readings" | null;
 
 interface FacilityPageLogicParams {
   params: Promise<{ cuid: string }>;
-  enabled: boolean;
 }
 
-export function useFacilityPageLogic({
-  params,
-  enabled,
-}: FacilityPageLogicParams) {
+export function useFacilityPageLogic({ params }: FacilityPageLogicParams) {
   const { cuid } = use(params);
   const permission = useUnifiedPermissions();
-  const { data: summary, isLoading } = useClientFacility(cuid, enabled);
+  const { data: summary, isLoading } = useClientFacility(cuid);
 
   // The charge and readings windows need one property's facilities and units
   const [selectedPid, setSelectedPid] = useState("");
