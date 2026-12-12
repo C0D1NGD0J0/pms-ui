@@ -15,4 +15,6 @@ function TenantFacilityPage({ params }: TenantFacilityPageProps) {
   return <TenantFacilityView {...logic} />;
 }
 
-export default withTenantAccess(TenantFacilityPage);
+export default withTenantAccess(TenantFacilityPage, {
+  feature: "facilityWallet",
+});
