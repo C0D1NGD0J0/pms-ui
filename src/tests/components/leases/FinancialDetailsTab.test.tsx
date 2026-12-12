@@ -4,6 +4,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { FinancialDetailsTab } from "@app/(protectedRoutes)/leases/[cuid]/components/tabs/FinancialDetailsTab";
 
 let mockAccountCurrency = "CAD";
+// The facility wallet (a plan feature) stays off in these tests
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => false }),
+}));
+jest.mock("@hooks/useFacility", () => ({
+  usePropertyFacility: () => ({ data: undefined }),
+}));
 jest.mock("@store/auth.store", () => ({
   useAuth: () => ({ user: { client: { cuid: "CUID000001" } } }),
 }));

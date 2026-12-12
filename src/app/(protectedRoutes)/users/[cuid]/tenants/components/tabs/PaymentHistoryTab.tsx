@@ -24,6 +24,7 @@ const TYPE_LABEL: Record<string, string> = {
   [PaymentRecordType.LATE_FEE]: "Late Fee",
   [PaymentRecordType.SECURITY_DEPOSIT]: "Deposit",
   [PaymentRecordType.DEPOSIT_REFUND]: "Refund",
+  [PaymentRecordType.FACILITY_TOPUP]: "Service Charge Top-up",
 };
 
 export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
