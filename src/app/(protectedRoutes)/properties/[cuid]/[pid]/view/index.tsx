@@ -17,6 +17,7 @@ import { PendingMediaItem } from "@store/pendingMedia.store";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/index";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PropertyVerificationBanner } from "@components/PropertyVerificationBanner";
 import {
@@ -56,6 +57,7 @@ import {
   InspectionsTab,
   ActiveLeaseTab,
   DocumentsTab,
+  FacilityTab,
 } from "../components";
 
 interface LastLeaseSummary {
@@ -146,6 +148,7 @@ export function PropertyDetailView({
 }: PropertyDetailViewProps) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
+  const tFacility = useTranslations("facility");
   const [isComplianceOpen, setIsComplianceOpen] = React.useState(false);
 
   const compliance = data?.compliance;
@@ -153,6 +156,13 @@ export function PropertyDetailView({
     compliance?.isSupported &&
     (!permission.isStaff ||
       permission.inDepartment(["accounting", "operations", "management"]));
+
+  const { hasFeature } = useEntitlements();
+  const hasFacilityWallet = hasFeature("facilityWallet");
+
+  const canEditProperty =
+    permission.isManagerOrAbove ||
+    (permission.isStaff && permission.inDepartment(PROPERTY_EDIT_DEPARTMENTS));
 
   const tabItems: TabItem[] = React.useMemo(() => {
     if (!data?.property) return [];
@@ -220,12 +230,16 @@ export function PropertyDetailView({
       },
       {
         id: "maintenance",
+        // Hidden when the plan doesn't include this feature
+        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Service Requests",
         icon: <Icon name="bx-wrench" />,
         content: <MaintenanceLogTab cuid={cuid} pid={pid} />,
       },
       {
         id: "inspections",
+        // Hidden when the plan doesn't include this feature
+        isHidden: !hasFeature("inspectionService"),
         label: "Inspections",
         icon: <Icon name="bx-search-alt" />,
         content: <InspectionsTab cuid={cuid} pid={pid} />,
@@ -236,16 +250,34 @@ export function PropertyDetailView({
         icon: <Icon name="bx-credit-card" />,
         content: <PaymentHistoryTab pid={pid} />,
       },
+      ...(hasFacilityWallet
+        ? [
+            {
+              id: "facility",
+              label: tFacility("title"),
+              icon: <Icon name="bx-wallet" />,
+              content: <FacilityTab cuid={cuid} pid={pid} />,
+            },
+          ]
+        : []),
       {
         id: "documents",
         label: t("documents"),
         icon: <Icon name="bx-folder" />,
         content: (
-          <DocumentsTab propertyDocuments={data.property.documents ?? []} />
+          <DocumentsTab
+            propertyDocuments={data.property.documents ?? []}
+            editHref={
+              canEditProperty
+                ? `/properties/${cuid}/${pid}/edit?activeTab=documents`
+                : undefined
+            }
+          />
         ),
       },
     ];
   }, [
+    hasFeature,
     data,
     isMultiUnit,
     savedUnits,
@@ -253,14 +285,18 @@ export function PropertyDetailView({
     cuid,
     pid,
     singleUnitLease,
+    hasFacilityWallet,
+    tFacility,
+    canEditProperty,
   ]);
 
+  const planTabs = tabItems.filter((tab) => !tab.isHidden);
   const visibleTabs = permission.isStaff
-    ? tabItems.filter((tab) => {
+    ? planTabs.filter((tab) => {
         const depts = getTabDepartments(tab.id);
         return depts === null || permission.inDepartment(depts);
       })
-    : tabItems;
+    : planTabs;
 
   const effectiveTab = visibleTabs.some((t) => t.id === activeTab)
     ? activeTab
