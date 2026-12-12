@@ -12,7 +12,7 @@ export const steps: TourStep[] = [
     },
   },
   {
-    element: ".inspection-detail-layout",
+    element: ".inspection-detail-layout__main",
     popover: {
       title: "Room by Room",
       description:
