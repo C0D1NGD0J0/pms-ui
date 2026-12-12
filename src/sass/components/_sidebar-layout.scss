@@ -1,8 +1,13 @@
 @use "../abstract/index" as *;
 
+$sidebar-width: 320px;
+$sidebar-rail-width: 4.4rem;
+$sidebar-motion: 0.3s ease;
+
 .sidebar-layout {
-  @include grid(1fr 320px, auto, $space-lg);
+  @include grid(1fr $sidebar-width, auto, $space-lg);
   align-items: start;
+  transition: grid-template-columns $sidebar-motion;
 
   @include breakpoint($bp-sm, max) {
     grid-template-columns: 1fr;
@@ -17,22 +22,199 @@
     display: flex;
     flex-direction: column;
     gap: $space-lg;
-  }
 
-  &__main {
     @include breakpoint($bp-sm, max) {
       order: 0;
     }
   }
 
+  // The rail and the panel share one grid cell so they can fade into each other
   &__sidebar {
     position: sticky;
     top: $space-lg;
     align-self: start;
+    display: grid;
 
     @include breakpoint($bp-sm, max) {
       position: static;
       order: 1;
+    }
+  }
+
+  &__content,
+  &__rail {
+    grid-area: 1 / 1;
+  }
+
+  // Clips the panel while its column narrows; the inner width stays fixed so
+  // the gallery and units don't squash mid-animation
+  &__content {
+    min-width: 0;
+    overflow: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s linear 0s;
+  }
+
+  &__content-inner {
+    @include breakpoint($bp-sm) {
+      width: $sidebar-width;
+    }
+  }
+
+  // Round button on the panel's edge, facing the content it gives space to
+  &__toggle {
+    position: absolute;
+    top: $space-lg;
+    left: -1.4rem;
+    z-index: 2;
+    width: 2.8rem;
+    height: 2.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: themeColor("white");
+    background: themeColor("primary");
+    border: 2px solid themeColor("card-bg");
+    border-radius: 50%;
+    box-shadow: 0 2px 8px themeColor("primary", 0.35);
+    transition:
+      background $transition-normal,
+      transform $transition-normal,
+      opacity 0.2s ease;
+
+    &:hover {
+      background: themeColor("secondary");
+      transform: scale(1.08);
+    }
+
+    @include breakpoint($bp-sm, max) {
+      display: none;
+    }
+  }
+
+  // Collapsed panel: same card look as the other panels, labelled so users can find it
+  &__rail {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-md;
+    align-self: start;
+    width: $sidebar-rail-width;
+    min-height: 24rem;
+    padding: $space-md 0;
+    cursor: pointer;
+    color: themeColor("primary");
+    background: themeColor("card-bg");
+    border: none;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 2px 12px themeColor("black", 0.06);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s linear 0.2s,
+      background $transition-normal;
+
+    &:hover {
+      background: themeColor("primary", 0.06);
+
+      .sidebar-layout__rail-icon {
+        background: themeColor("secondary");
+      }
+    }
+
+    @include breakpoint($bp-sm) {
+      display: flex;
+    }
+  }
+
+  &__rail-icon {
+    width: 2.8rem;
+    height: 2.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: themeColor("white");
+    background: themeColor("primary");
+    border-radius: 50%;
+    box-shadow: 0 2px 8px themeColor("primary", 0.35);
+    transition: background $transition-normal;
+  }
+
+  &__rail-label {
+    writing-mode: vertical-rl;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  // Desktop only: phones stack the sidebar under the content and always show it
+  &--collapsed {
+    @include breakpoint($bp-sm) {
+      grid-template-columns: 1fr $sidebar-rail-width;
+
+      .sidebar-layout__content {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        // Hide only after the fade so focus can't land on invisible controls
+        transition:
+          opacity 0.15s ease,
+          visibility 0s linear 0.15s;
+      }
+
+      .sidebar-layout__toggle {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-layout__rail {
+        opacity: 1;
+        visibility: visible;
+        // Appear once the column has mostly narrowed
+        transition:
+          opacity 0.2s ease 0.15s,
+          visibility 0s linear 0s,
+          background $transition-normal;
+      }
+    }
+  }
+
+  // Pages with wide forms (inspections, tenant requests) stack on tablets too
+  &--stack-md {
+    @include breakpoint($bp-md, max) {
+      grid-template-columns: 1fr;
+
+      .sidebar-layout__toggle,
+      .sidebar-layout__rail {
+        display: none;
+      }
+
+      .sidebar-layout__content {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .sidebar-layout__content-inner {
+        width: auto;
+      }
+
+      .sidebar-layout__sidebar {
+        position: static;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &__content,
+    &__rail,
+    &__toggle {
+      transition: none;
     }
   }
 }

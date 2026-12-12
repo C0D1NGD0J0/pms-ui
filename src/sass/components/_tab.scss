@@ -30,14 +30,15 @@
 
     &:hover:not(.active) {
       color: themeColor("primary");
-      background: themeColor("grey", 0.08);
+      background: themeColor("primary", 0.08);
     }
 
+    // Brand pill for the open tab, so it stands out from the bar
     &.active {
       font-weight: $fw-extra-bold;
-      color: themeColor("primary");
-      background: themeColor("card-bg");
-      box-shadow: 0 1px 4px themeColor("black", 0.12);
+      color: themeColor("white");
+      background: themeColor("primary", 0.8);
+      box-shadow: none;
     }
 
     &.has-error {
@@ -91,10 +92,13 @@
     justify-content: center;
     gap: 0.5rem;
 
+    // A touch of the brand gold on every tab icon
     .tab-icon {
       font-size: $fs-sm;
       display: flex;
       align-items: center;
+      color: themeColor("secondary");
+      transition: color $transition-normal;
     }
 
     .tab-label {
@@ -103,17 +107,18 @@
 
     &:hover:not(.active) {
       color: themeColor("primary");
-      background: themeColor("grey", 0.08);
+      background: themeColor("primary", 0.08);
     }
 
+    // Brand pill for the open tab, so it stands out from the bar
     &.active {
-      background: themeColor("card-bg");
-      color: themeColor("primary");
+      background: themeColor("primary", 0.8);
+      color: themeColor("white");
       font-weight: $fw-bold;
-      box-shadow: 0 1px 4px themeColor("black", 0.12);
+      box-shadow: none;
 
       .tab-icon {
-        color: themeColor("primary");
+        color: themeColor("secondary");
       }
     }
 
