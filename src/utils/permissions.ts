@@ -49,6 +49,7 @@ export const NAVIGATION_PERMISSIONS = {
   service_requests: UserRole.VENDOR, // Vendors and above
   payments: UserRole.STAFF,
   inspections: UserRole.STAFF, // Staff and above
+  facility: UserRole.STAFF, // Accounting, operations, management departments + managers
   visitor_requests: UserRole.STAFF, // Security department staff + above
   messages: UserRole.STAFF, // Messaging — security, operations, management departments
 } as const;
@@ -379,6 +380,18 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
  */
 export const PROPERTY_EDIT_DEPARTMENTS = ["management", "operations"];
 
+/**
+ * Matches the API facility grants. Charging units and entering meter readings is open to
+ * operations; changing a property's facility list is accounting and management only.
+ * Adjusting a wallet or settling at move-out stays with managers and above.
+ */
+export const FACILITY_CHARGE_DEPARTMENTS = [
+  "accounting",
+  "operations",
+  "management",
+];
+export const FACILITY_SETTINGS_DEPARTMENTS = ["accounting", "management"];
+
 export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
   security: ["dashboard", "properties", "visitor_requests", "messages"],
   maintenance: ["dashboard", "service_requests", "properties"],
@@ -388,6 +401,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "payments",
     "leases",
     "reports",
+    "facility",
     "users.tenants",
   ],
   operations: [
@@ -398,6 +412,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "leases",
     "payments",
     "reports",
+    "facility",
     "users.tenants",
     "users.vendors",
     "messages",
@@ -415,6 +430,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "users.employees",
     "users.add",
     "messages",
+    "facility",
   ],
   other: ["dashboard", "properties"],
 };
@@ -446,6 +462,7 @@ export const TAB_DEPARTMENT_ACCESS: Record<string, string[]> = {
   inspections: ["maintenance", "operations", "management"],
   payments: ["accounting", "operations", "management"],
   documents: ["operations", "management"],
+  facility: ["accounting", "operations", "management"],
 };
 
 /** Tabs visible to all staff regardless of department */

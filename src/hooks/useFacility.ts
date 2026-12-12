@@ -1,0 +1,248 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEvent } from "@hooks/event/useEvent";
+import { getApiErrorMessage } from "@utils/helpers";
+import { facilityService } from "@services/facility";
+import { formatCurrency } from "@utils/currencyMapper";
+import { FACILITY_QUERY_KEYS } from "@utils/constants";
+import { useNotification } from "@hooks/useNotification";
+import { EventTypes } from "@services/events/eventSystem";
+import {
+  useQueryClient,
+  QueryClient,
+  useMutation,
+  useQuery,
+} from "@tanstack/react-query";
+import type {
+  PropertyFacilitySettingsPayload,
+  FacilityMeterReadingsPayload,
+  FacilityUnitChargesPayload,
+  FacilitySettleResult,
+} from "@interfaces/facility.interface";
+
+const invalidateFacilityQueries = (queryClient: QueryClient, cuid: string) =>
+  queryClient.invalidateQueries({
+    predicate: (query) =>
+      String(query.queryKey[0]).startsWith(`/facility/${cuid}/`),
+  });
+
+/** Every balance change on the server sends a `facility` SSE refresh. */
+const useFacilityLiveRefresh = (cuid: string) => {
+  const queryClient = useQueryClient();
+  useEvent(EventTypes.FACILITY_UPDATED, () => {
+    invalidateFacilityQueries(queryClient, cuid);
+  });
+};
+
+// ── Queries ─────────────────────────────────────────────────────────────────
+
+export function useClientFacility(cuid: string, enabled = true) {
+  useFacilityLiveRefresh(cuid);
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getClientSummary(cuid),
+    queryFn: async () => (await facilityService.getClientSummary(cuid)).data,
+    enabled: !!cuid && enabled,
+  });
+}
+
+export function usePropertyFacility(cuid: string, pid: string, enabled = true) {
+  useFacilityLiveRefresh(cuid);
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getPropertySummary(cuid, pid),
+    queryFn: async () =>
+      (await facilityService.getPropertySummary(cuid, pid)).data,
+    enabled: !!cuid && !!pid && enabled,
+  });
+}
+
+export function useLeaseFacilityAccount(
+  cuid: string,
+  luid: string,
+  page = 1,
+  enabled = true
+) {
+  useFacilityLiveRefresh(cuid);
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getLeaseAccount(cuid, luid, page),
+    queryFn: async () =>
+      (await facilityService.getLeaseAccount(cuid, luid, page)).data,
+    enabled: !!cuid && !!luid && enabled,
+  });
+}
+
+export function useLeaseFacilitySummary(
+  cuid: string,
+  luid: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getLeaseSummary(cuid, luid),
+    queryFn: async () =>
+      (await facilityService.getLeaseSummary(cuid, luid)).data,
+    enabled: !!cuid && !!luid && enabled,
+  });
+}
+
+export function useFacilityMeterSheet(
+  cuid: string,
+  pid: string,
+  itemKey: string
+) {
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getMeterSheet(cuid, pid, itemKey),
+    queryFn: async () =>
+      (await facilityService.getMeterSheet(cuid, pid, itemKey)).data,
+    enabled: !!cuid && !!pid && !!itemKey,
+    // Readings change only when someone saves a round, which refetches this
+    staleTime: 60 * 1000,
+  });
+}
+
+// ── Mutations ───────────────────────────────────────────────────────────────
+
+const useFacilityMutation = <TInput, TResult>(
+  cuid: string,
+  mutationFn: (input: TInput) => Promise<TResult>,
+  messages: {
+    success: string | ((result: TResult) => string);
+    failure: string;
+  },
+  onSuccess?: (result: TResult) => void
+) => {
+  const t = useTranslations("facility");
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+
+  return useMutation({
+    mutationFn,
+    onSuccess: (result) => {
+      invalidateFacilityQueries(queryClient, cuid);
+      openNotification(
+        "success",
+        t("notifications.savedTitle"),
+        typeof messages.success === "function"
+          ? messages.success(result)
+          : messages.success
+      );
+      onSuccess?.(result);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        t("notifications.failedTitle"),
+        getApiErrorMessage(error, messages.failure)
+      );
+    },
+  });
+};
+
+export function useUpdateFacilitySettings(
+  cuid: string,
+  pid: string,
+  onSuccess?: () => void
+) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    (data: PropertyFacilitySettingsPayload) =>
+      facilityService.updatePropertySettings(cuid, pid, data),
+    {
+      success: t("notifications.settingsSaved"),
+      failure: t("notifications.settingsFailed"),
+    },
+    onSuccess
+  );
+}
+
+export function useChargeFacilityUnits(
+  cuid: string,
+  pid: string,
+  onSuccess?: () => void
+) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    (data: FacilityUnitChargesPayload) =>
+      facilityService.chargeUnits(cuid, pid, data),
+    {
+      success: t("notifications.chargesSaved"),
+      failure: t("notifications.chargesFailed"),
+    },
+    onSuccess
+  );
+}
+
+export function useRecordFacilityMeterReadings(
+  cuid: string,
+  pid: string,
+  onSuccess?: () => void
+) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    (data: FacilityMeterReadingsPayload) =>
+      facilityService.recordMeterReadings(cuid, pid, data),
+    {
+      success: t("notifications.readingsSaved"),
+      failure: t("notifications.readingsFailed"),
+    },
+    onSuccess
+  );
+}
+
+export function useAdjustFacilityBalance(
+  cuid: string,
+  luid: string,
+  onSuccess?: () => void
+) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    (data: { amountInCents: number; reason: string }) =>
+      facilityService.adjustBalance(cuid, luid, data),
+    {
+      success: t("notifications.adjustmentSaved"),
+      failure: t("notifications.adjustmentFailed"),
+    },
+    onSuccess
+  );
+}
+
+export function useSettleFacilityWallet(
+  cuid: string,
+  luid: string,
+  currency: string,
+  onSuccess?: () => void
+) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    async () => (await facilityService.settleOnMoveOut(cuid, luid)).data,
+    {
+      success: (result: FacilitySettleResult) =>
+        t(`notifications.settle.${result.action}`, {
+          amount: formatCurrency(result.amountInCents, currency),
+        }),
+      failure: t("notifications.settleFailed"),
+    },
+    onSuccess
+  );
+}
+
+/** AI reads one meter photo; nothing is charged until the round is saved. */
+export function useScanFacilityMeter(cuid: string, pid: string) {
+  const t = useTranslations("facility");
+  const { openNotification } = useNotification();
+  return useMutation({
+    mutationFn: async (input: { luid: string; itemKey: string; photo: File }) =>
+      (await facilityService.scanMeter(cuid, pid, input)).data,
+    onError: (error: any) => {
+      openNotification(
+        "warning",
+        t("readings.scanFailedTitle"),
+        getApiErrorMessage(error, t("readings.scanFailedMessage"))
+      );
+    },
+  });
+}

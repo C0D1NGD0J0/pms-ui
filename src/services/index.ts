@@ -12,3 +12,4 @@ export * from "./payment";
 export * from "./maintenance";
 export * from "./inspection";
 export * from "./report";
+export * from "./facility";
