@@ -314,7 +314,9 @@ export function useTenantPaymentDetailLogic({
 
   const handlePayWithCardForThis = () => handlePayWithCard(pytuid);
 
-  const totalAmount = payment?.baseAmount ?? 0;
+  const totalAmount = payment
+    ? payment.baseAmount + (payment.tenantFee ?? 0)
+    : 0;
 
   const isOpenCharge =
     !!payment &&

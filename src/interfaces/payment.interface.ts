@@ -275,6 +275,7 @@ export interface PaymentRecord {
   baseAmount: number;
   processingFee: number; // gateway fee estimate
   applicationFee?: number; // the platform's share
+  tenantFee?: number; // bank-transfer fee the tenant pays on top of baseAmount
   lineItems?: PaymentLineItem[];
   currency: string;
   period?: PaymentPeriod;
@@ -386,6 +387,7 @@ export interface PaymentListItem {
   baseAmount: number;
   processingFee: number;
   applicationFee?: number; // Platform's application fee in cents
+  tenantFee?: number; // Bank-transfer fee the tenant pays on top of baseAmount, in cents
   status: PaymentRecordStatus;
   paymentType: PaymentRecordType;
   paymentMethod: PaymentMethod;

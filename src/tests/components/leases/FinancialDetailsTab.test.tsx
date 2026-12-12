@@ -11,9 +11,9 @@ jest.mock("@hooks/contexts/EntitlementsContext", () => ({
 jest.mock("@hooks/useFacility", () => ({
   usePropertyFacility: () => ({ data: undefined }),
 }));
-jest.mock("@store/auth.store", () => ({
-  useAuth: () => ({ user: { client: { cuid: "CUID000001" } } }),
-}));
+// The lease form reads the payment account status from the signed-in user
+const mockAuth = { user: { client: { cuid: "CUID000001" } } as any };
+jest.mock("@store/auth.store", () => ({ useAuth: () => mockAuth }));
 jest.mock(
   "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/useGetClientDetails",
   () => ({
@@ -236,5 +236,125 @@ describe("FinancialDetailsTab — USD on a naira account", () => {
     );
 
     expect(currencyField()).toBeDisabled();
+  });
+});
+
+describe("FinancialDetailsTab — bank-transfer fee payer", () => {
+  const formWithMethod = (acceptedPaymentMethod: string) => {
+    const form = formWith("PID001", "USD");
+    form.values.fees = { ...form.values.fees, acceptedPaymentMethod };
+    return form;
+  };
+  const feePayerField = () => document.getElementById("processingFeePayer");
+
+  it("shows the same bank fee when the tenant pays it", () => {
+    const form = formWithMethod("auto-debit");
+    form.values.fees = { ...form.values.fees, processingFeePayer: "tenant" };
+    render(<FinancialDetailsTab leaseForm={form} handleOnChange={jest.fn()} />);
+
+    expect(
+      screen.getByText("Bank-transfer fee (1.5%, max $12.00)")
+    ).toBeInTheDocument();
+  });
+
+  it("shows the fee payer control only for auto-debit leases", () => {
+    const { rerender } = render(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("auto-debit")}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(feePayerField()).toBeInTheDocument();
+    // Rate and cap come from BANK_TRANSFER_FEE, not the translation
+    expect(
+      screen.getByText("Bank-transfer fee (1.5%, max $12.00)")
+    ).toBeInTheDocument();
+    // Defaults to the landlord when the lease has no value yet
+    expect(feePayerField()).toHaveTextContent("Landlord pays");
+    expect(
+      screen.getByText("Card fees are always deducted from your payout.")
+    ).toBeInTheDocument();
+
+    rerender(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("credit_card")}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(feePayerField()).not.toBeInTheDocument();
+
+    rerender(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("cash")}
+        handleOnChange={jest.fn()}
+      />
+    );
+    expect(feePayerField()).not.toBeInTheDocument();
+  });
+
+  it("sets fees.processingFeePayer when the tenant is chosen", () => {
+    const handleOnChange = jest.fn();
+    render(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("auto-debit")}
+        handleOnChange={handleOnChange}
+      />
+    );
+
+    fireEvent.click(feePayerField()!);
+    fireEvent.click(screen.getByRole("option", { name: "Tenant pays" }));
+
+    expect(handleOnChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target: expect.objectContaining({ value: "tenant" }),
+      }),
+      "fees.processingFeePayer"
+    );
+  });
+});
+
+describe("FinancialDetailsTab — auto-debit needs payment setup", () => {
+  const autoDebitForm = () => {
+    const form = formWith("PID001", "USD");
+    form.values.fees = {
+      ...form.values.fees,
+      acceptedPaymentMethod: "auto-debit",
+    };
+    return form;
+  };
+  const warning = () => screen.queryByText(/Finish payment setup/);
+
+  afterEach(() => {
+    mockAuth.user = { client: { cuid: "CUID000001" } };
+  });
+
+  it("warns when the payment account can't charge and pay out yet", () => {
+    mockAuth.user = {
+      client: { cuid: "CUID000001" },
+      paymentProcessor: { chargesEnabled: true, payoutsEnabled: false },
+    };
+    render(
+      <FinancialDetailsTab
+        leaseForm={autoDebitForm()}
+        handleOnChange={jest.fn()}
+      />
+    );
+
+    expect(warning()).toBeInTheDocument();
+  });
+
+  it("shows no warning once payment setup is finished", () => {
+    mockAuth.user = {
+      client: { cuid: "CUID000001" },
+      paymentProcessor: { chargesEnabled: true, payoutsEnabled: true },
+    };
+    render(
+      <FinancialDetailsTab
+        leaseForm={autoDebitForm()}
+        handleOnChange={jest.fn()}
+      />
+    );
+
+    expect(warning()).not.toBeInTheDocument();
   });
 });

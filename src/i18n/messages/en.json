@@ -874,7 +874,9 @@
       "percentage": "Percentage",
       "bankTransfer": "Bank Transfer / Wire",
       "monthly": "Monthly",
-      "yearly": "Yearly"
+      "yearly": "Yearly",
+      "landlordPays": "Landlord pays",
+      "tenantPays": "Tenant pays"
     },
     "lease": {
       "selectType": "Select lease type",
@@ -1200,6 +1202,9 @@
       "annualDueHint": "Rent is due once a year, on the anniversary of the lease start date.",
       "frequencyLockedHint": "This can't change once the lease is active.",
       "annualLateFeeHint": "Leases paid yearly use a fixed late fee.",
+      "processingFeePayer": "Bank-transfer fee ({rate}%, max {cap})",
+      "processingFeePayerHint": "Card fees are always deducted from your payout.",
+      "autoDebitNeedsOnboarding": "Finish payment setup (Settings → Payment) before using auto-debit. Cash, cheque and e-transfer leases work now.",
       "paymentInstructions": "Payment instructions",
       "paymentInstructionsHint": "Shown to the tenant on rent requests, e.g. your bank name and account number.",
       "annualTermHint": "Leases paid yearly are fixed-term and run at least 12 months.",
@@ -1915,6 +1920,9 @@
       "paymentStatus": "Payment Status",
       "leaseOverview": "Lease Overview",
       "financialTerms": "Financial Terms",
+      "bankTransferFee": "Bank-Transfer Fee",
+      "feePaidByLandlord": "Paid by landlord",
+      "feePaidByTenant": "Paid by tenant",
       "propertyAndUnit": "Property & Unit",
       "includedUtilities": "Included Utilities",
       "renewalRequestModal": {

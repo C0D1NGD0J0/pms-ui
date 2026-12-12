@@ -291,7 +291,9 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     }
   };
 
-  const totalAmount = payment ? payment.baseAmount : 0;
+  const totalAmount = payment
+    ? payment.baseAmount + (payment.tenantFee ?? 0)
+    : 0;
 
   return {
     cuid,

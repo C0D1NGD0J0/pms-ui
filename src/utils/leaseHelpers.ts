@@ -74,6 +74,7 @@ export function transformLeaseForDuplication(
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
       acceptedPaymentMethod: rawLeaseData.fees.acceptedPaymentMethod,
+      processingFeePayer: rawLeaseData.fees.processingFeePayer ?? "landlord",
       paymentFrequency: rawLeaseData.fees.paymentFrequency ?? "monthly",
       // Only yearly leases have an annual rent; monthly ones must not send one
       annualRentAmount:
@@ -146,6 +147,7 @@ export function transformLeaseForEdit(
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
       acceptedPaymentMethod: rawLeaseData.fees.acceptedPaymentMethod,
+      processingFeePayer: rawLeaseData.fees.processingFeePayer ?? "landlord",
       paymentFrequency: rawLeaseData.fees.paymentFrequency ?? "monthly",
       // Only yearly leases have an annual rent; monthly ones must not send one
       annualRentAmount:

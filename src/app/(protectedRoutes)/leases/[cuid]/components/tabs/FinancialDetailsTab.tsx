@@ -1,18 +1,14 @@
 import React from "react";
 import { Icon } from "@components/Icon";
-import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { UseFormReturnType } from "@mantine/form";
+import { useTranslations, useLocale } from "next-intl";
+import { formatCurrency } from "@utils/currencyMapper";
 import { monthlyFromAnnual } from "@utils/leaseHelpers";
 import { usePropertyFacility } from "@hooks/useFacility";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
-import {
-  PAYMENT_METHOD_OPTIONS,
-  LATE_FEE_TYPE_OPTIONS,
-  CURRENCY_OPTIONS,
-} from "@utils/constants";
 import {
   FormField,
   FormInput,
@@ -28,6 +24,13 @@ import {
   parseCurrencyInput,
   useFormattedInput,
 } from "@hooks/useFormattedInput";
+import {
+  PROCESSING_FEE_PAYER_OPTIONS,
+  PAYMENT_METHOD_OPTIONS,
+  LATE_FEE_TYPE_OPTIONS,
+  BANK_TRANSFER_FEE,
+  CURRENCY_OPTIONS,
+} from "@utils/constants";
 
 const currencyLabel = (code?: string) =>
   CURRENCY_OPTIONS.find((option) => option.value === code)?.label ?? code ?? "";
@@ -72,6 +75,12 @@ export const FinancialDetailsTab = ({
   const { user } = useAuth();
   const { hasFeature } = useEntitlements();
   const { data: client } = useGetClientDetails(user?.client?.cuid ?? "");
+  const locale = useLocale();
+  // Auto-debit leases bill through the payment account; the API rejects them until it's ready
+  const onlinePaymentsReady = !!(
+    user?.paymentProcessor?.chargesEnabled &&
+    user?.paymentProcessor?.payoutsEnabled
+  );
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
   const isPercentage = lateFeeType === "percentage";
@@ -378,8 +387,49 @@ export const FinancialDetailsTab = ({
             placeholder="Select payment method"
             value={leaseForm.values.fees.acceptedPaymentMethod || ""}
           />
+          {paymentMethod === "auto-debit" && !onlinePaymentsReady && (
+            <span className="field-hint">
+              {t("form.autoDebitNeedsOnboarding")}
+            </span>
+          )}
         </FormField>
       </div>
+
+      {/* Bank (auto-debit) only: card fees always come out of the payout */}
+      {paymentMethod === "auto-debit" && (
+        <div className="form-fields">
+          <FormField
+            error={{
+              msg:
+                (leaseForm.errors["fees.processingFeePayer"] as string) || "",
+              touched: leaseForm.isTouched("fees.processingFeePayer"),
+            }}
+          >
+            <FormLabel
+              htmlFor="processingFeePayer"
+              label={t("form.processingFeePayer", {
+                rate: BANK_TRANSFER_FEE.percentRate.toLocaleString(locale),
+                cap: formatCurrency(
+                  BANK_TRANSFER_FEE.capCents,
+                  leaseForm.values.fees.currency
+                ),
+              })}
+            />
+            <Select
+              id="processingFeePayer"
+              name="fees.processingFeePayer"
+              onChange={(
+                value: string | React.ChangeEvent<HTMLSelectElement>
+              ) => handleOnChange(value, "fees.processingFeePayer")}
+              options={PROCESSING_FEE_PAYER_OPTIONS}
+              value={leaseForm.values.fees.processingFeePayer || "landlord"}
+            />
+            <span className="field-hint">
+              {t("form.processingFeePayerHint")}
+            </span>
+          </FormField>
+        </div>
+      )}
 
       {/* Paid outside the app (cash, cheque, transfer): tell the tenant how to pay */}
       {isOfflinePayment && (
