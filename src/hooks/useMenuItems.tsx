@@ -319,12 +319,12 @@ export const useMenuItems = () => {
   };
 
   const getVisibleMenuItems = (section: MenuSection): MenuItem[] => {
-    // Features the plan doesn't include stay visible but locked for the super admin,
-    // who can upgrade; everyone else doesn't see them
+    // Features the plan doesn't include stay visible but locked for admins, who can
+    // upgrade; everyone else doesn't see them
     return section.items.filter(
       (item) =>
         isItemVisible(item.visible) &&
-        (!item.locked || permissions.isSuperAdmin)
+        (!item.locked || (permissions.isAdmin && !isPortalUser))
     );
   };
 

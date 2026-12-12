@@ -200,15 +200,18 @@ export const Sidebar = () => {
               return (
                 <li
                   key={typeof item.path === "string" ? item.path : item.label}
-                  className="sidebar__navbar-item sidebar__navbar-item--locked"
+                  className={`sidebar__navbar-item sidebar__navbar-item--locked ${
+                    isActive(item.path) ? "active" : ""
+                  }`}
                 >
                   <span>
                     <i className={`${item.icon} icon`}></i>
                   </span>
-                  <span className="sidebar__locked-label">
+                  {/* Opens the page, which shows what upgrading unlocks */}
+                  <Link href={resolvedPath} className="sidebar__locked-label">
                     {t(item.label)}
                     <i className="bx bx-lock-alt sidebar__lock-icon"></i>
-                  </span>
+                  </Link>
                 </li>
               );
             }

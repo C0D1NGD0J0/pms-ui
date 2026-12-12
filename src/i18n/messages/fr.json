@@ -234,6 +234,21 @@
       "heading": "Erreurs ({count}) :",
       "row": "Ligne {row} :",
       "unknown": "Erreur inconnue"
+    },
+    "upgrade": {
+      "title": "{feature} nécessite une mise à niveau",
+      "message": "{feature} n'est pas inclus dans votre forfait actuel. Passez à un forfait supérieur pour y accéder.",
+      "notAvailableTitle": "Non disponible avec votre forfait",
+      "notAvailableMessage": "{feature} n'est pas inclus dans le forfait de votre compte. Demandez à l'administrateur du compte si vous en avez besoin.",
+      "features": {
+        "maintenanceRequestService": "Demandes de service",
+        "inspectionService": "Inspections",
+        "reportingAnalytics": "Rapports",
+        "vendorManagement": "Gestion des fournisseurs",
+        "guestPassService": "Laissez-passer",
+        "facilityWallet": "Charges communes",
+        "expenseTracking": "Suivi des dépenses"
+      }
     }
   },
   "auth": {
@@ -3086,8 +3101,6 @@
     "page": {
       "title": "Charges communes",
       "subtitle": "Soldes prépayés des charges dans vos propriétés",
-      "upgradeTitle": "Les charges communes nécessitent Portfolio",
-      "upgradeMessage": "Facturez aux locataires le diesel, la sécurité, l'eau et les autres frais de l'immeuble depuis un portefeuille prépayé, avec relevés de compteur et alertes de solde bas. Disponible avec les forfaits Portfolio et Enterprise.",
       "emptyTitle": "Aucune propriété n'utilise encore le portefeuille de charges",
       "emptyDescription": "Ouvrez une propriété et utilisez son onglet Charges communes pour ajouter les services facturés.",
       "goToProperties": "Voir les propriétés",

@@ -234,6 +234,21 @@
       "heading": "Errors ({count}):",
       "row": "Row {row}:",
       "unknown": "Unknown error"
+    },
+    "upgrade": {
+      "title": "{feature} requires an upgrade",
+      "message": "{feature} is not available on your current plan. Upgrade to unlock it.",
+      "notAvailableTitle": "Not available on your plan",
+      "notAvailableMessage": "{feature} isn't included in your account's plan. Ask your account admin if you need it.",
+      "features": {
+        "maintenanceRequestService": "Service requests",
+        "inspectionService": "Inspections",
+        "reportingAnalytics": "Reports",
+        "vendorManagement": "Vendor management",
+        "guestPassService": "Guest passes",
+        "facilityWallet": "Service charges",
+        "expenseTracking": "Expense tracking"
+      }
     }
   },
   "auth": {
@@ -3322,8 +3337,6 @@
     "page": {
       "title": "Service charges",
       "subtitle": "Prepaid service charge balances across your properties",
-      "upgradeTitle": "Service charges require Portfolio",
-      "upgradeMessage": "Bill tenants' service charge (diesel, security, water and other building costs) from a prepaid wallet, with meter readings and low-balance alerts. Available on Portfolio and Enterprise plans.",
       "emptyTitle": "No properties use service charges yet",
       "emptyDescription": "Open a property and use its Service charges tab to add the services it charges for.",
       "goToProperties": "Go to properties",

@@ -10,6 +10,7 @@ import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
+import { FeatureGate } from "@src/hocs/withFeature";
 import { ForbiddenPage } from "@components/ForbiddenPage";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
@@ -396,6 +397,12 @@ export interface ClientAccessOptions {
   allowedRoles?: string[];
 
   /**
+   * Plan feature the page needs (e.g. "inspectionService"). Without it, admins see the
+   * upgrade page and everyone else a "not available on your plan" message.
+   */
+  feature?: string;
+
+  /**
    * When set, staff users are checked against DEPARTMENT_NAV_ACCESS.
    * If their department does not include this key, ForbiddenPage is shown.
    * Manager-level and above bypass this check entirely.
@@ -570,7 +577,8 @@ export const PM_ROLES = [
 export const withTenantAccess = <
   P extends { params: Promise<{ cuid: string; uid: string }> },
 >(
-  Component: ComponentType<P>
+  Component: ComponentType<P>,
+  options?: { feature?: string }
 ) => {
   const WrappedComponent = (props: P) => {
     const { cuid: urlCuid, uid: urlUid } = use(props.params);
@@ -590,6 +598,13 @@ export const withTenantAccess = <
       redirect("/not-found");
     }
 
+    if (options?.feature) {
+      return (
+        <FeatureGate feature={options.feature}>
+          <Component {...props} />
+        </FeatureGate>
+      );
+    }
     return <Component {...props} />;
   };
 
@@ -690,6 +705,13 @@ export const withClientAccess = <
       }
     }
 
+    if (options?.feature) {
+      return (
+        <FeatureGate feature={options.feature}>
+          <Component {...props} />
+        </FeatureGate>
+      );
+    }
     return <Component {...props} />;
   };
 
