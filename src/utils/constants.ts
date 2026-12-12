@@ -732,6 +732,24 @@ export const PAYMENT_QUERY_KEYS = {
   ],
 };
 
+export const FACILITY_QUERY_KEYS = {
+  getClientSummary: (cuid: string) => [`/facility/${cuid}/summary`],
+  getPropertySummary: (cuid: string, pid: string) => [
+    `/facility/${cuid}/properties/${pid}/summary`,
+  ],
+  getMeterSheet: (cuid: string, pid: string, itemKey: string) => [
+    `/facility/${cuid}/properties/${pid}/meters`,
+    itemKey,
+  ],
+  getLeaseAccount: (cuid: string, luid: string, page?: number) =>
+    page !== undefined
+      ? [`/facility/${cuid}/leases/${luid}/account`, page]
+      : [`/facility/${cuid}/leases/${luid}/account`],
+  getLeaseSummary: (cuid: string, luid: string) => [
+    `/facility/${cuid}/leases/${luid}/summary`,
+  ],
+};
+
 export const SEARCH_QUERY_KEYS = {
   global: (cuid: string, q: string) => ["/search", cuid, q],
 };

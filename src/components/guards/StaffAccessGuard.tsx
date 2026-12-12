@@ -18,6 +18,7 @@ const PATH_TO_NAV_KEY: Array<{ pattern: RegExp; key: NavigationKey }> = [
   { pattern: /^\/visitor_requests\//, key: "visitor_requests" },
   { pattern: /^\/payments\//, key: "payments" },
   { pattern: /^\/reports\//, key: "reports" },
+  { pattern: /^\/facility\//, key: "facility" },
   { pattern: /^\/users\/[^/]+\/tenants/, key: "users.tenants" },
   { pattern: /^\/users\/[^/]+\/vendors/, key: "users.vendors" },
   { pattern: /^\/users\/[^/]+\/staff/, key: "users.employees" },

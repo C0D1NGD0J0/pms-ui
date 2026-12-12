@@ -35,4 +35,6 @@ function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
   );
 }
 
-export default withTenantAccess(TenantServiceRequestsPage);
+export default withTenantAccess(TenantServiceRequestsPage, {
+  feature: "maintenanceRequestService",
+});

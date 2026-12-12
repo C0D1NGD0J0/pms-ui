@@ -16,4 +16,7 @@ function ReportsPage({ params }: ReportsPageProps) {
   return <ReportsView {...logic} />;
 }
 
-export default withClientAccess(ReportsPage, { navKey: "reports" });
+export default withClientAccess(ReportsPage, {
+  navKey: "reports",
+  feature: "reportingAnalytics",
+});

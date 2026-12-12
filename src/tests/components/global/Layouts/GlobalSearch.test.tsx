@@ -6,6 +6,10 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 
 const mockPush = jest.fn();
+// Plan includes every feature, so nothing is gated here
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   usePathname: () => "/",

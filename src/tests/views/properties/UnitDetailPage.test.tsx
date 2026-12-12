@@ -4,6 +4,10 @@ import UnitDetailPage from "@app/(protectedRoutes)/properties/[cuid]/[pid]/units
 import { useGetUnit } from "@app/(protectedRoutes)/properties/[cuid]/[pid]/units/[puid]/hooks/useGetUnit";
 
 // Resolve the Promise params synchronously
+// Plan includes every feature, so no tab is hidden here
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 jest.mock("react", () => {
   const actual = jest.requireActual("react");
   return {

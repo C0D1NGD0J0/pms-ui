@@ -6,6 +6,7 @@ import { Banner } from "@components/Banner";
 import { formatDate } from "@utils/dateFormatter";
 import { PageHeader } from "@components/PageElements";
 import { centsToDollars } from "@utils/currencyMapper";
+import { SidebarLayout } from "@components/SidebarLayout";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { CollapsibleSection } from "@components/CollapsibleSection";
 import {
@@ -296,7 +297,17 @@ export function InspectionDetailView({
           photosCount={photosCount}
         />
 
-        <div className="inspection-detail-layout">
+        <SidebarLayout
+          stackBelow="md"
+          sidebar={
+            <div className="inspection-detail-layout__sidebar">
+              <InspectionInfoSidebar
+                inspection={inspection}
+                timelineItems={timelineItems}
+              />
+            </div>
+          }
+        >
           <div className="inspection-detail-layout__main">
             {isTenantDraft ? (
               <div className="inspection-draft-summary">
@@ -409,14 +420,7 @@ export function InspectionDetailView({
               </>
             )}
           </div>
-
-          <div className="inspection-detail-layout__sidebar">
-            <InspectionInfoSidebar
-              inspection={inspection}
-              timelineItems={timelineItems}
-            />
-          </div>
-        </div>
+        </SidebarLayout>
 
         <Modal
           isOpen={showApproveModal}

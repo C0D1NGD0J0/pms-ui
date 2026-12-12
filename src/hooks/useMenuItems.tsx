@@ -108,6 +108,17 @@ export const useMenuItems = () => {
           visible: () => permissions.isTenant && !!uid && !!cuid,
           locked: !hasFeature("guestPassService"),
         },
+        {
+          path: `/tenants/${cuid}/${uid}/facility`,
+          icon: "bx bx-droplet",
+          label: "serviceCharge",
+          // Tenants never see an upsell: hidden unless the account's plan has it
+          visible: () =>
+            permissions.isTenant &&
+            !!uid &&
+            !!cuid &&
+            hasFeature("facilityWallet"),
+        },
       ],
     },
     {
@@ -217,6 +228,13 @@ export const useMenuItems = () => {
           locked: !hasFeature("reportingAnalytics"),
           visible: () => !isPortalUser && permissions.canAccess("reports"),
         },
+        {
+          path: `/facility/${currentUser?.client.cuid}`,
+          icon: "bx bx-droplet",
+          label: "facility",
+          locked: !hasFeature("facilityWallet"),
+          visible: () => !isPortalUser && permissions.canAccess("facility"),
+        },
       ],
     },
     {
@@ -236,6 +254,7 @@ export const useMenuItems = () => {
           icon: "bx bx-building",
           label: "Vendors",
           visible: () => permissions.canAccess("users.vendors"),
+          locked: !hasFeature("vendorManagement"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/staff`,
@@ -300,7 +319,13 @@ export const useMenuItems = () => {
   };
 
   const getVisibleMenuItems = (section: MenuSection): MenuItem[] => {
-    return section.items.filter((item) => isItemVisible(item.visible));
+    // Features the plan doesn't include stay visible but locked for admins, who can
+    // upgrade; everyone else doesn't see them
+    return section.items.filter(
+      (item) =>
+        isItemVisible(item.visible) &&
+        (!item.locked || (permissions.isAdmin && !isPortalUser))
+    );
   };
 
   const getVisibleMenuSections = (): MenuSection[] => {

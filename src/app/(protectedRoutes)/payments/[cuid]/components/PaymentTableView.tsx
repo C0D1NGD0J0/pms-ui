@@ -196,6 +196,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
             [PaymentRecordType.LATE_FEE]: "Late Fee",
             [PaymentRecordType.SECURITY_DEPOSIT]: "Deposit",
             [PaymentRecordType.DEPOSIT_REFUND]: "Refund",
+            [PaymentRecordType.FACILITY_TOPUP]: "Service Charge Top-up",
           };
           return (
             <div

@@ -55,4 +55,6 @@ function TenantSRDetailPage({ params }: TenantSRDetailPageProps) {
   );
 }
 
-export default withTenantAccess(TenantSRDetailPage);
+export default withTenantAccess(TenantSRDetailPage, {
+  feature: "maintenanceRequestService",
+});

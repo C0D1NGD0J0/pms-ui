@@ -6,6 +6,10 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 import { RecordManualPaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/RecordManualPaymentTab";
 
+// The facility wallet (a plan feature) stays off in these tests
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => false }),
+}));
 jest.mock("@services/payment");
 jest.mock("@services/lease");
 jest.mock("@store/auth.store", () => ({

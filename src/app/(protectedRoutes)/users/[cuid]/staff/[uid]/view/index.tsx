@@ -4,10 +4,12 @@ import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
+import { filterTabsByPlan } from "@utils/permissions";
 import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { EmployeeDetailResponse } from "@interfaces/user.interface";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import {
   MaintenanceTab,
   PropertiesTab,
@@ -49,6 +51,7 @@ export function StaffDetailView({
   onSendMessage,
   onTabChange,
 }: StaffDetailViewProps) {
+  const { hasFeature } = useEntitlements();
   const tabItems: TabItem[] = useMemo(() => {
     if (!employee) return [];
     return [
@@ -140,7 +143,14 @@ export function StaffDetailView({
         isHidden: !isResourceOwner,
       },
     ];
-  }, [employee, isResourceOwner, maintenanceItems, maintenanceLoading, cuid]);
+  }, [
+    hasFeature,
+    employee,
+    isResourceOwner,
+    maintenanceItems,
+    maintenanceLoading,
+    cuid,
+  ]);
 
   if (isLoading) {
     return <Loading description="Loading employee details..." size="regular" />;
@@ -238,7 +248,7 @@ export function StaffDetailView({
         <div className="employee-tabs">
           <TabContainer
             variant="profile"
-            tabItems={tabItems}
+            tabItems={filterTabsByPlan(tabItems, hasFeature)}
             defaultTab={activeTab}
             onChange={onTabChange}
             scrollOnChange={false}

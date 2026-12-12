@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Modal } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import React, { ChangeEvent, useEffect, useState, useRef } from "react";
 import {
   GlobalSearchResultType,
@@ -50,6 +51,9 @@ export const GlobalSearch: React.FC = () => {
   const modalBodyRef = useRef<HTMLDivElement>(null);
 
   const { results, isSearching, isSearchable } = useGlobalSearch(cuid, query);
+  // Service requests may still exist after a downgrade; without the feature they can't be opened
+  const { hasFeature } = useEntitlements();
+  const hasServiceRequests = hasFeature("maintenanceRequestService");
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -82,6 +86,7 @@ export const GlobalSearch: React.FC = () => {
   };
 
   const rows: SearchRow[] = results
+    .filter((result) => hasServiceRequests || result.type !== "serviceRequest")
     .filter((result) => typeFilter === ALL_TYPES || result.type === typeFilter)
     .map((result) => ({ ...result, rowId: `${result.type}:${result.id}` }));
 
@@ -104,9 +109,9 @@ export const GlobalSearch: React.FC = () => {
 
   const typeFilterOptions = [
     { label: t("filterAll"), value: ALL_TYPES },
-    ...(Object.keys(RESULT_TYPE_ICONS) as GlobalSearchResultType[]).map(
-      (type) => ({ label: t(`types.${type}`), value: type })
-    ),
+    ...(Object.keys(RESULT_TYPE_ICONS) as GlobalSearchResultType[])
+      .filter((type) => hasServiceRequests || type !== "serviceRequest")
+      .map((type) => ({ label: t(`types.${type}`), value: type })),
   ];
 
   return (

@@ -1,6 +1,7 @@
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
+import type { FacilityBalanceStatus } from "@interfaces/facility.interface";
 import type {
   MRAvailabilityWindow,
   MRWorkOrderStatus,
@@ -117,6 +118,16 @@ export const PAYMENT_STATUS_BADGE_MAP: Record<
   cancelled: { status: "inactive", label: "Cancelled" },
   pending_refund: { status: "in-progress", label: "Pending Refund" },
   processing: { status: "warning", label: "Processing" },
+};
+
+// Labels come from the `facility.status` translations
+export const FACILITY_BALANCE_BADGE_MAP: Record<
+  FacilityBalanceStatus,
+  StatusBadgeProps["status"]
+> = {
+  healthy: "success",
+  low: "warning",
+  owing: "error",
 };
 
 export const PAYOUT_STATUS_LABEL: Record<string, string> = {

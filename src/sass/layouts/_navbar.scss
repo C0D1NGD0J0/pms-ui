@@ -440,7 +440,9 @@
   height: 100dvh;
   overflow-y: auto;
   scrollbar-width: none; // Firefox
-  &::-webkit-scrollbar { display: none; } // Chrome/Safari
+  &::-webkit-scrollbar {
+    display: none;
+  } // Chrome/Safari
   grid-area: sidebar;
   padding: $space-md $space-md;
   flex-direction: column;
@@ -718,8 +720,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      cursor: not-allowed;
-      user-select: none;
+      cursor: pointer;
       font-size: $fs-base !important;
       white-space: nowrap;
       overflow: hidden;

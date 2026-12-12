@@ -3,6 +3,7 @@ import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Banner } from "@components/Banner";
 import { formatDate } from "@utils/dateFormatter";
+import { SidebarLayout } from "@components/SidebarLayout";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   InspectionStatus,
@@ -90,7 +91,17 @@ export function ReadOnlyView({
         photosCount={totalPhotos}
       />
 
-      <div className="inspection-detail-layout">
+      <SidebarLayout
+        stackBelow="md"
+        sidebar={
+          <div className="inspection-detail-layout__sidebar">
+            <InspectionInfoSidebar
+              inspection={inspection}
+              timelineItems={timelineItems}
+            />
+          </div>
+        }
+      >
         <div className="inspection-detail-layout__main">
           <div className="inspection-room-layout">
             <RoomListSidebar
@@ -147,14 +158,7 @@ export function ReadOnlyView({
             </Panel>
           )}
         </div>
-
-        <div className="inspection-detail-layout__sidebar">
-          <InspectionInfoSidebar
-            inspection={inspection}
-            timelineItems={timelineItems}
-          />
-        </div>
-      </div>
+      </SidebarLayout>
     </InspectionPageShell>
   );
 }

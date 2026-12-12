@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import {
   ManualPaymentMethod,
   PaymentRecordType,
@@ -39,6 +40,11 @@ const PAYMENT_TYPE_OPTIONS = [
   { label: "Deposit Refund", value: PaymentRecordType.DEPOSIT_REFUND },
 ];
 
+const FACILITY_TOPUP_OPTION = {
+  label: "Service Charge Top-up",
+  value: PaymentRecordType.FACILITY_TOPUP,
+};
+
 // Online payments only come from the payment gateway — never from a manual entry
 const PAYMENT_METHOD_OPTIONS: { label: string; value: ManualPaymentMethod }[] =
   [
@@ -60,6 +66,10 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
   const locale = useLocale();
+  const { hasFeature } = useEntitlements();
+  const paymentTypeOptions = hasFeature("facilityWallet")
+    ? [...PAYMENT_TYPE_OPTIONS, FACILITY_TOPUP_OPTION]
+    : PAYMENT_TYPE_OPTIONS;
   const {
     form,
     entryMode,
@@ -260,7 +270,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 handlePaymentTypeChange(e.target.value as PaymentRecordType)
               }
-              options={PAYMENT_TYPE_OPTIONS}
+              options={paymentTypeOptions}
               disabled={isRecording}
             />
           </FormField>

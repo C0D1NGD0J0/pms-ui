@@ -15,4 +15,6 @@ function TenantInspectionsPage({ params }: TenantInspectionsPageProps) {
   return <TenantInspectionListView {...logic} />;
 }
 
-export default withTenantAccess(TenantInspectionsPage);
+export default withTenantAccess(TenantInspectionsPage, {
+  feature: "inspectionService",
+});

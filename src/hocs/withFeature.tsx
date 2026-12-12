@@ -1,7 +1,49 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
+import { Skeleton } from "@components/Skeleton";
+import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { UpgradeRequired } from "@components/UpgradeRequired/UpgradeRequired";
+
+/**
+ * Blocks a page whose plan feature the account doesn't have. Admins can upgrade, so they
+ * get the upgrade page; staff, tenants and vendors get a plain message with no upsell.
+ */
+export const FeatureGate = ({
+  feature,
+  children,
+}: {
+  feature: string;
+  children?: React.ReactNode;
+}) => {
+  const t = useTranslations("common.upgrade");
+  const { hasFeature, isLoading } = useEntitlements();
+  const { isAdmin } = useUnifiedPermissions();
+
+  if (isLoading) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  if (hasFeature(feature)) return <>{children}</>;
+
+  const featureName = t(`features.${feature}`);
+  if (isAdmin) {
+    return (
+      <UpgradeRequired
+        feature={featureName}
+        title={t("title", { feature: featureName })}
+        message={t("message", { feature: featureName })}
+      />
+    );
+  }
+  return (
+    <EmptyState
+      icon={{ name: "bx-lock-alt", variant: "boxicon" }}
+      title={t("notAvailableTitle")}
+      description={t("notAvailableMessage", { feature: featureName })}
+    />
+  );
+};
 
 interface WithFeatureOptions {
   feature: string;
@@ -50,13 +92,8 @@ export function withFeature<P extends object>(
         return <>{options.fallback}</>;
       }
 
-      // Default fallback
-      return (
-        <div style={{ padding: "2rem", textAlign: "center" }}>
-          <h2>Access Denied</h2>
-          <p>This feature is not available on your current plan.</p>
-        </div>
-      );
+      // Default: upgrade page for admins, a plain message for everyone else
+      return <FeatureGate feature={options.feature} />;
     }
 
     // User has access, render the component

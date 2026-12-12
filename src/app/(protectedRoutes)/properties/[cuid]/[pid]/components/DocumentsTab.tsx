@@ -1,12 +1,17 @@
 import React from "react";
+import { useRouter } from "next/navigation";
 import { DocumentsList, Document } from "@components/Property";
 import { IPropertyDocument } from "@interfaces/property.interface";
 
 export function DocumentsTab({
   propertyDocuments,
+  editHref,
 }: {
   propertyDocuments: IPropertyDocument["documents"];
+  // Edit page's Documents section; only passed to users who can edit the property
+  editHref?: string;
 }) {
+  const router = useRouter();
   const documents: Document[] = (propertyDocuments ?? []).map((d: any) => ({
     id:
       d._id ??
@@ -29,6 +34,7 @@ export function DocumentsTab({
       viewType="landlord"
       onDownload={handleDownload}
       documents={documents}
+      onUpload={editHref ? () => router.push(editHref) : undefined}
     />
   );
 }

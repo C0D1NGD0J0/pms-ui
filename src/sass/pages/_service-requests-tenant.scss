@@ -57,17 +57,6 @@
     color: themeColor("primary");
     font-weight: $fw-bold;
   }
-  .tsr-body {
-    display: grid;
-    grid-template-columns: 1fr 30rem;
-    gap: $space-xl;
-    align-items: start;
-
-    @include breakpoint($bp-md, max) {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .tsr-main,
   .tsr-sidebar {
     display: flex;

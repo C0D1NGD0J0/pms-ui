@@ -17,4 +17,5 @@ function GuestPassDetailPage({ params }: GuestPassDetailPageProps) {
 
 export default withClientAccess(GuestPassDetailPage, {
   navKey: "visitor_requests",
+  feature: "guestPassService",
 });

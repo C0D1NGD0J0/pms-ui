@@ -234,6 +234,21 @@
       "heading": "Erreurs ({count}) :",
       "row": "Ligne {row} :",
       "unknown": "Erreur inconnue"
+    },
+    "upgrade": {
+      "title": "{feature} nécessite une mise à niveau",
+      "message": "{feature} n'est pas inclus dans votre forfait actuel. Passez à un forfait supérieur pour y accéder.",
+      "notAvailableTitle": "Non disponible avec votre forfait",
+      "notAvailableMessage": "{feature} n'est pas inclus dans le forfait de votre compte. Demandez à l'administrateur du compte si vous en avez besoin.",
+      "features": {
+        "maintenanceRequestService": "Demandes de service",
+        "inspectionService": "Inspections",
+        "reportingAnalytics": "Rapports",
+        "vendorManagement": "Gestion des fournisseurs",
+        "guestPassService": "Laissez-passer",
+        "facilityWallet": "Charges communes",
+        "expenseTracking": "Suivi des dépenses"
+      }
     }
   },
   "auth": {
@@ -439,7 +454,8 @@
     },
     "sidebar": {
       "expand": "Développer le panneau",
-      "collapse": "Réduire le panneau"
+      "collapse": "Réduire le panneau",
+      "details": "Détails"
     },
     "linkedAccount": {
       "menuItem": "Ajouter un compte",
@@ -454,7 +470,9 @@
       "createdMessage": "Vous êtes maintenant dans {name}. Configurez son compte de versement dans les paramètres du compte.",
       "locationHint": "Indiquez le pays. Il détermine la devise du nouveau compte et la façon dont les loyers sont encaissés.",
       "accountCountry": "Le nouveau compte sera configuré pour {country}, en {currency}."
-    }
+    },
+    "facility": "Charges communes",
+    "serviceCharge": "Charges communes"
   },
   "breadcrumb": {
     "home": "Accueil",
@@ -2863,6 +2881,236 @@
       "verifyDescription": "Vérifiez votre identité pour débloquer toutes les fonctionnalités de la plateforme.",
       "document": "Document :",
       "starting": "Démarrage..."
+    }
+  },
+  "facility": {
+    "title": "Charges communes",
+    "categories": {
+      "maintenance": "Entretien",
+      "cleaning": "Nettoyage",
+      "security": "Sécurité",
+      "diesel": "Diesel",
+      "power": "Électricité",
+      "water": "Eau",
+      "waste": "Déchets",
+      "other": "Autre",
+      "gas": "Gaz"
+    },
+    "kinds": {
+      "fixed": "Fixe",
+      "variable": "Variable",
+      "metered": "Au compteur"
+    },
+    "frequency": {
+      "quarterly": "Trimestriel",
+      "annual": "Annuel"
+    },
+    "status": {
+      "healthy": "Suffisant",
+      "low": "Bas",
+      "owing": "Dû"
+    },
+    "entryTypes": {
+      "topup": "Recharge",
+      "charge": "Débit",
+      "adjustment": "Ajustement",
+      "refund": "Remboursement"
+    },
+    "actions": {
+      "settings": "Paramètres des charges",
+      "chargeUnits": "Débiter les logements",
+      "enterReadings": "Saisir les relevés",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement..."
+    },
+    "property": {
+      "notSetUpTitle": "Portefeuille de charges non configuré",
+      "notSetUpDescription": "Ajoutez les services facturés par cet immeuble, comme le diesel, la sécurité et l'eau. Activez ensuite le portefeuille pour chaque bail.",
+      "notSetUpReadOnly": "Un gestionnaire n'a pas encore configuré les charges de cette propriété.",
+      "setUp": "Configurer les charges",
+      "collected": "Encaissé",
+      "collectedSub": "Recharges payées par les locataires",
+      "spent": "Dépensé",
+      "spentSub": "Débité des portefeuilles",
+      "net": "Détenu",
+      "netSub": "Argent des locataires non dépensé",
+      "unitsOwing": "Logements débiteurs",
+      "unitsOwingSub": "sur {total} logements avec portefeuille",
+      "spendingByCategory": "Dépenses par service",
+      "noSpending": "Aucun débit pour l'instant.",
+      "unitBalances": "Soldes par logement",
+      "noUnits": "Aucun bail n'a encore activé le portefeuille de charges.",
+      "unit": "Logement",
+      "tenant": "Locataire",
+      "balance": "Solde",
+      "status": "Statut",
+      "viewLease": "Voir le bail"
+    },
+    "settings": {
+      "title": "Paramètres des charges",
+      "billingFrequency": "Fréquence de recharge",
+      "lowBalance": "Alerte de solde bas",
+      "lowBalanceHelp": "Le locataire et les gestionnaires sont avertis quand un portefeuille passe sous ce montant.",
+      "items": "Services",
+      "addItem": "Ajouter un service",
+      "name": "Nom",
+      "namePlaceholder": "ex. Diesel du groupe électrogène",
+      "category": "Catégorie",
+      "kind": "Type",
+      "amount": "Montant par période",
+      "expectedAmount": "Prévu par période",
+      "unitLabel": "Unité du compteur",
+      "unitLabelPlaceholder": "ex. m³ ou kWh",
+      "rate": "Tarif par unité",
+      "kindHelp": "Fixe est débité automatiquement à chaque période. Variable et au compteur fixent le coût prévu, qui détermine la recharge.",
+      "appliesNextPeriod": "Les changements s'appliquent à partir de la prochaine période. Les factures déjà envoyées ne changent pas.",
+      "remove": "Retirer",
+      "errors": {
+        "nameRequired": "Saisissez un nom",
+        "amountInvalid": "Saisissez un montant de 0 ou plus",
+        "unitLabelRequired": "Saisissez l'unité du compteur",
+        "rateInvalid": "Saisissez un tarif supérieur à 0",
+        "atLeastOne": "Ajoutez au moins un service"
+      }
+    },
+    "charge": {
+      "title": "Débiter les logements",
+      "item": "Service",
+      "itemPlaceholder": "Choisir un service",
+      "description": "Description",
+      "descriptionPlaceholder": "ex. Diesel, 200 litres",
+      "total": "Total à répartir",
+      "splitTotal": "Répartir également",
+      "sameAmount": "Même montant pour tous",
+      "applyToAll": "Appliquer à tous",
+      "amount": "Montant",
+      "summary": "{count} logements débités · {total} au total",
+      "help": "Laissez un logement vide pour l'ignorer. Chaque portefeuille est débité du montant saisi.",
+      "submit": "Enregistrer les débits",
+      "noUnits": "Aucun bail de cette propriété n'a activé le portefeuille de charges.",
+      "errors": {
+        "itemRequired": "Choisissez un service",
+        "descriptionRequired": "Saisissez une description",
+        "noAmounts": "Saisissez un montant pour au moins un logement"
+      }
+    },
+    "readings": {
+      "title": "Saisir les relevés de compteur",
+      "subtitle": "{rate} par {unit}",
+      "item": "Compteur",
+      "last": "Dernier relevé",
+      "newReading": "Nouveau relevé",
+      "usage": "Consommation",
+      "cost": "Coût",
+      "photo": "Photo du compteur",
+      "scan": "Scanner le compteur",
+      "rescan": "Rescanner",
+      "scanning": "Lecture...",
+      "viewPhoto": "Voir la photo",
+      "meterReset": "Compteur remis à zéro",
+      "noReading": "Aucun relevé",
+      "summary": "{ready} sur {total} prêts · {amount} à débiter",
+      "help": "L'IA ne fait que suggérer. Rien n'est débité avant l'enregistrement. Les photos sont conservées comme preuve.",
+      "submit": "Enregistrer et débiter",
+      "noMetered": "Cette propriété n'a aucun service au compteur. Ajoutez-en un dans les paramètres des charges.",
+      "aiSuggested": "Suggéré par l'IA · {confidence} %",
+      "typed": "Saisi à la main",
+      "lowerThanLast": "Inférieur au dernier relevé. Cochez « Compteur remis à zéro » si le compteur a été remplacé.",
+      "noneEntered": "Saisissez au moins un relevé",
+      "warnings": {
+        "unusually_high": "Anormalement élevé, veuillez vérifier",
+        "lower_than_last": "Inférieur au dernier relevé",
+        "low_confidence": "Peu lisible, lisez la photo",
+        "unreadable": "Compteur illisible"
+      },
+      "scanFailedTitle": "Scan indisponible",
+      "scanFailedMessage": "Saisissez plutôt le relevé du compteur."
+    },
+    "notifications": {
+      "savedTitle": "Enregistré",
+      "failedTitle": "Une erreur est survenue",
+      "settingsSaved": "Paramètres des charges enregistrés.",
+      "settingsFailed": "Impossible d'enregistrer les paramètres. Veuillez réessayer.",
+      "chargesSaved": "Les débits ont été ajoutés à chaque portefeuille.",
+      "chargesFailed": "Impossible d'enregistrer les débits. Veuillez réessayer.",
+      "readingsSaved": "Relevés enregistrés et portefeuilles débités.",
+      "readingsFailed": "Impossible d'enregistrer les relevés. Veuillez réessayer.",
+      "adjustmentSaved": "Le solde du portefeuille a été ajusté.",
+      "adjustmentFailed": "Impossible d'ajuster le solde. Veuillez réessayer.",
+      "settleFailed": "Impossible de solder le portefeuille. Veuillez réessayer.",
+      "settle": {
+        "refunded": "Soldé. Remboursez {amount} au locataire.",
+        "billed": "Soldé. Une facture finale de {amount} a été envoyée au locataire.",
+        "none": "Soldé. Le solde était nul.",
+        "already_settled": "Ce portefeuille était déjà soldé."
+      }
+    },
+    "lease": {
+      "offTitle": "Portefeuille de charges désactivé",
+      "offDescription": "Activez le portefeuille de charges dans les détails financiers de ce bail pour facturer les services de l'immeuble.",
+      "balance": "Solde du portefeuille",
+      "topUpPerPeriod": "Recharge par période",
+      "alertBelow": "Alerte sous",
+      "alertBelowSub": "Alerte de solde bas",
+      "settledOn": "Soldé le {date}",
+      "items": "Services de ce bail",
+      "activity": "Activité du portefeuille",
+      "noActivity": "Aucune activité pour l'instant.",
+      "date": "Date",
+      "type": "Type",
+      "description": "Description",
+      "amount": "Montant",
+      "settle": "Solder au départ",
+      "settleTitle": "Solder le portefeuille de charges ?",
+      "settleMessage": "Le solde est de {balance}. Un reste est enregistré comme dû au locataire ; une dette devient une facture finale payable sous 5 jours. Cette action n'est possible qu'une fois.",
+      "adjust": {
+        "title": "Ajuster le solde",
+        "type": "Type",
+        "credit": "Ajouter au portefeuille",
+        "debit": "Retirer du portefeuille",
+        "amount": "Montant",
+        "reason": "Motif",
+        "reasonPlaceholder": "ex. Correction d'un débit de diesel en mars",
+        "help": "Le locataire voit ce motif dans l'activité de son portefeuille.",
+        "submit": "Enregistrer l'ajustement",
+        "amountInvalid": "Saisissez un montant supérieur à 0",
+        "reasonRequired": "Saisissez un motif",
+        "amountTooLarge": "Ce montant est trop élevé",
+        "reasonLength": "Utilisez entre {min} et {max} caractères"
+      }
+    },
+    "leaseForm": {
+      "title": "Portefeuille de charges",
+      "description": "Facturer à ce locataire les services de l'immeuble (diesel, sécurité, eau) depuis un portefeuille prépayé, séparé du loyer.",
+      "noItems": "Configurez d'abord les charges de cette propriété, dans son onglet Charges communes.",
+      "overrideHint": "Laissez vide pour utiliser le montant de la propriété."
+    },
+    "tenant": {
+      "title": "Portefeuille de charges",
+      "subtitle": "Votre solde prépayé pour les services de l'immeuble",
+      "offTitle": "Aucun portefeuille de charges",
+      "offDescription": "Votre bail n'utilise pas de portefeuille de charges. Les éventuels frais sont inclus dans votre loyer.",
+      "lowTitle": "Votre portefeuille de charges est bas",
+      "owingTitle": "Votre portefeuille de charges est à découvert",
+      "topUpHint": "Réglez votre prochaine recharge depuis Paiements pour que le diesel, la sécurité et l'eau continuent.",
+      "viewWallet": "Voir le portefeuille",
+      "payTopUp": "Payer la recharge",
+      "billedSeparately": "{frequency}, facturé séparément du loyer",
+      "spentSub": "Dépensé depuis votre portefeuille",
+      "whereItWent": "Où est allé votre argent"
+    },
+    "page": {
+      "title": "Charges communes",
+      "subtitle": "Soldes prépayés des charges dans vos propriétés",
+      "emptyTitle": "Aucune propriété n'utilise encore le portefeuille de charges",
+      "emptyDescription": "Ouvrez une propriété et utilisez son onglet Charges communes pour ajouter les services facturés.",
+      "goToProperties": "Voir les propriétés",
+      "needsAttention": "À traiter",
+      "allHealthy": "Tous les portefeuilles sont suffisants.",
+      "properties": "Propriétés",
+      "property": "Propriété",
+      "unitsOnWallet": "Logements avec portefeuille"
     }
   }
 }

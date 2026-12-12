@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
 import { useTour } from "@hooks/useTour";
+import { useTranslations } from "next-intl";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
@@ -15,11 +16,13 @@ import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ActivityTab } from "@leases/components/ActivityTab";
 import { FinancialTab } from "@leases/components/FinancialTab";
+import { FACILITY_CHARGE_DEPARTMENTS } from "@utils/permissions";
 import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useGetLeasePreview } from "@leases/hooks/useLeasePreview";
 import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
 import type { OffboardingStatus } from "@interfaces/offboarding.interface";
 import { useLeaseDocumentRows, useGetLeaseByLuid } from "@leases/hooks/index";
@@ -34,6 +37,7 @@ import type {
 } from "@interfaces/lease.interface";
 
 import { PaymentsTab } from "../../components/PaymentsTab";
+import { FacilityTab } from "../../components/FacilityTab";
 import {
   useManualActivationMutation,
   useRenewalDecisionMutation,
@@ -49,6 +53,8 @@ interface UseLeaseDetailLogicProps {
 export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
   const permissions = useUnifiedPermissions();
+  const { hasFeature } = useEntitlements();
+  const tFacility = useTranslations("facility");
   useCurrentUser();
   const { luid, cuid } = use(params);
   const queryClient = useQueryClient();
@@ -369,6 +375,13 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
 
   const documentRows = useLeaseDocumentRows(responseData?.documents);
 
+  // Links from the property Facility tab and notifications open a tab with ?tab=
+  const requestedTab = searchParams.get("tab") ?? undefined;
+  const canViewFacility =
+    hasFeature("facilityWallet") &&
+    (permissions.isManagerOrAbove ||
+      permissions.inDepartment(FACILITY_CHARGE_DEPARTMENTS));
+
   const tabItems: TabItem[] = lease
     ? [
         {
@@ -408,6 +421,23 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
           icon: <Icon name="bx-wallet" />,
           content: <PaymentsTab cuid={cuid} leasePayments={leasePayments} />,
         },
+        ...(canViewFacility
+          ? [
+              {
+                id: "facility",
+                label: tFacility("title"),
+                icon: <Icon name="bx-droplet" />,
+                content: (
+                  <FacilityTab
+                    cuid={cuid}
+                    luid={luid}
+                    canManage={permissions.isManagerOrAbove}
+                    hasEnded={isTerminatedStatus || isExpiredStatus}
+                  />
+                ),
+              },
+            ]
+          : []),
         {
           id: "documents",
           label: "Documents",
@@ -457,6 +487,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     setShowRenewalConfirmationModal,
     canRenewLease,
     tabItems,
+    requestedTab,
     handleBack,
     handleViewChanges,
     closeChangesModal,

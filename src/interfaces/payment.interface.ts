@@ -61,6 +61,7 @@ export interface DashboardLinkResponse {
 export enum PaymentRecordType {
   SECURITY_DEPOSIT = "security_deposit",
   DEPOSIT_REFUND = "deposit_refund",
+  FACILITY_TOPUP = "facility_topup",
   MAINTENANCE = "maintenance",
   LATE_FEE = "late_fee",
   RENT = "rent",

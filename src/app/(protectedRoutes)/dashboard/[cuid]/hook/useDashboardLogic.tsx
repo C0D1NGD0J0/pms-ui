@@ -145,14 +145,13 @@ export function useDashboardLogic(cuid: string) {
           })
         : undefined,
       href: `/service_requests/${cuid}`,
-      color: !hasFeature("MaintenanceRequestService")
-        ? ("danger" as const)
-        : (stats?.maintenance.pending ?? 0) +
-              (stats?.maintenance.open ?? 0) +
-              (stats?.maintenance.assigned ?? 0) +
-              (stats?.maintenance.inProgress ?? 0) +
-              (stats?.maintenance.awaitingInvoice ?? 0) ===
-            0
+      color:
+        (stats?.maintenance.pending ?? 0) +
+          (stats?.maintenance.open ?? 0) +
+          (stats?.maintenance.assigned ?? 0) +
+          (stats?.maintenance.inProgress ?? 0) +
+          (stats?.maintenance.awaitingInvoice ?? 0) ===
+        0
           ? ("success" as const)
           : ("warning" as const),
     },
@@ -395,11 +394,18 @@ export function useDashboardLogic(cuid: string) {
     subscription,
     paymentFlow,
     paymentProcessor,
-    keyMetricCards,
+    // Cards for features the plan doesn't include are left out
+    keyMetricCards: keyMetricCards.filter(
+      (card) =>
+        (card.id !== "service-requests" ||
+          hasFeature("maintenanceRequestService")) &&
+        (card.id !== "inspections" || hasFeature("inspectionService"))
+    ),
     leaseHealthCards,
     recentMRs,
     recentMRsLoading,
     hasGuestPassFeature: hasFeature("guestPassService"),
+    hasMaintenanceFeature: hasFeature("maintenanceRequestService"),
     gpStats,
     expiringLeases,
     expiringLeasesLoading,

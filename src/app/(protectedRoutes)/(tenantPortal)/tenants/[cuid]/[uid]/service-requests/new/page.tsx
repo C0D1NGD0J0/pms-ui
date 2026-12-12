@@ -45,4 +45,6 @@ function TenantNewServiceRequestPage({
   );
 }
 
-export default withTenantAccess(TenantNewServiceRequestPage);
+export default withTenantAccess(TenantNewServiceRequestPage, {
+  feature: "maintenanceRequestService",
+});

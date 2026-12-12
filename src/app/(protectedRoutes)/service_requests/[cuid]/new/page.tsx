@@ -21,4 +21,5 @@ function NewServiceRequestPage({ params }: NewServiceRequestPageProps) {
 
 export default withClientAccess(withActiveSubscription(NewServiceRequestPage), {
   navKey: "service_requests",
+  feature: "maintenanceRequestService",
 });

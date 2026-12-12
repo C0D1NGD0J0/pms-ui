@@ -6,6 +6,10 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { waitFor, screen, within, act } from "@testing-library/react";
 import UnitDetailPage from "@app/(protectedRoutes)/properties/[cuid]/[pid]/units/[puid]/page";
 
+// Plan includes every feature, so no tab is hidden here
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 jest.mock("react-dom", () => ({
   ...jest.requireActual("react-dom"),
   createPortal: (node: React.ReactNode) => node,

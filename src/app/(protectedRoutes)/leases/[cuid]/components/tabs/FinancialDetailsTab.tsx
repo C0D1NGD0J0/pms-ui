@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { UseFormReturnType } from "@mantine/form";
 import { monthlyFromAnnual } from "@utils/leaseHelpers";
+import { usePropertyFacility } from "@hooks/useFacility";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
 import {
   PAYMENT_METHOD_OPTIONS,
   LATE_FEE_TYPE_OPTIONS,
@@ -65,7 +68,9 @@ export const FinancialDetailsTab = ({
   canChooseCurrency = false,
 }: Props) => {
   const t = useTranslations("leases");
+  const tFacility = useTranslations("facility");
   const { user } = useAuth();
+  const { hasFeature } = useEntitlements();
   const { data: client } = useGetClientDetails(user?.client?.cuid ?? "");
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
@@ -80,6 +85,39 @@ export const FinancialDetailsTab = ({
   // Online payments are naira only, so USD needs an offline method (the API enforces it too)
   const showCurrencyChoice =
     canChooseCurrency && isNairaAccount && isOfflinePayment;
+
+  // Facility wallet: offered once a property is picked; amounts default to the property's
+  const facilityPid = leaseForm.values.property?.pid ?? "";
+  const canUseFacility = hasFeature("facilityWallet") && !!facilityPid;
+  const { data: propertyFacility } = usePropertyFacility(
+    user?.client?.cuid ?? "",
+    facilityPid,
+    canUseFacility
+  );
+  const facilityItems = propertyFacility?.settings?.items ?? [];
+  const facility = leaseForm.values.fees.facility;
+  const overrideFor = (itemKey: string) =>
+    facility?.overrides?.find((override) => override.itemKey === itemKey);
+
+  const handleFacilityToggle = (enabled: boolean) =>
+    leaseForm.setFieldValue("fees.facility", {
+      enabled,
+      overrides: facility?.overrides ?? [],
+    });
+
+  // An empty box removes the override, so the property's amount applies
+  const handleOverrideChange = (itemKey: string, dollars: string) => {
+    const others = (facility?.overrides ?? []).filter(
+      (override) => override.itemKey !== itemKey
+    );
+    leaseForm.setFieldValue("fees.facility", {
+      enabled: facility?.enabled ?? true,
+      overrides:
+        dollars === ""
+          ? others
+          : [...others, { itemKey, amountInCents: dollarsToCents(dollars) }],
+    });
+  };
 
   const handlePaymentMethodChange = (
     value: string | React.ChangeEvent<HTMLSelectElement>
@@ -503,6 +541,62 @@ export const FinancialDetailsTab = ({
             }
           />
         </div>
+      )}
+
+      {canUseFacility && (
+        <>
+          <div className="toggle-container mt-4">
+            <div className="toggle-label">
+              <h4>{tFacility("leaseForm.title")}</h4>
+              <p>{tFacility("leaseForm.description")}</p>
+            </div>
+            <Toggle
+              id="facilityWallet"
+              name="fees.facility.enabled"
+              initialState={facility?.enabled ?? false}
+              onChange={handleFacilityToggle}
+              disabled={facilityItems.length === 0}
+            />
+          </div>
+          {facilityItems.length === 0 && (
+            <span className="field-hint">{tFacility("leaseForm.noItems")}</span>
+          )}
+
+          {facility?.enabled &&
+            facilityItems.map((item) => (
+              <div className="form-fields" key={item.key}>
+                <FormField error={{ msg: "", touched: false }}>
+                  <FormLabel
+                    htmlFor={`facility-${item.key}`}
+                    label={`${item.name} · ${tFacility(`kinds.${item.kind}`)}`}
+                  />
+                  <FormInput
+                    id={`facility-${item.key}`}
+                    name={`facility-${item.key}`}
+                    type="number"
+                    value={
+                      overrideFor(item.key)
+                        ? centsToDollarAmount(
+                            overrideFor(item.key)!.amountInCents
+                          )
+                        : ""
+                    }
+                    placeholder={String(
+                      centsToDollarAmount(item.amountInCents)
+                    )}
+                    onChange={(e) =>
+                      handleOverrideChange(item.key, e.target.value)
+                    }
+                    min="0"
+                    step="0.01"
+                  />
+                  <span className="field-hint">
+                    {tFacility("leaseForm.overrideHint")}
+                  </span>
+                </FormField>
+              </div>
+            ))}
+        </>
       )}
     </>
   );

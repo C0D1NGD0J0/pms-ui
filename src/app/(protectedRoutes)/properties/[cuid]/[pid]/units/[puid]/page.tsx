@@ -8,12 +8,13 @@ import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
-import { getTabDepartments } from "@utils/permissions";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { PendingChangesBanner } from "@components/PendingChangesBanner";
+import { getTabDepartments, filterTabsByPlan } from "@utils/permissions";
 import { PendingChangesReviewModal } from "@components/PendingChangesReviewModal";
 
 import { useGetUnit } from "./hooks/useGetUnit";
@@ -46,6 +47,8 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
 
   const hideFinancials =
     permission.isStaff && permission.inDepartment(["security", "maintenance"]);
+
+  const { hasFeature } = useEntitlements();
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!unit) return [];
@@ -83,12 +86,13 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
     ];
   }, [unit, cuid]);
 
+  const planTabs = filterTabsByPlan(tabItems, hasFeature);
   const visibleTabs = permission.isStaff
-    ? tabItems.filter((tab) => {
+    ? planTabs.filter((tab) => {
         const depts = getTabDepartments(tab.id);
         return depts === null || permission.inDepartment(depts);
       })
-    : tabItems;
+    : planTabs;
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },

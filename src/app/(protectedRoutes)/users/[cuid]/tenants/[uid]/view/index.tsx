@@ -5,11 +5,13 @@ import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
+import { filterTabsByPlan } from "@utils/permissions";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { DeactivateTenantModal } from "@users/tenants/components/DeactivateTenantModal";
 
 import {
@@ -69,6 +71,8 @@ export function TenantDetailView({
   const activeLease = activeLeases[0];
   const isFormerTenant = (tenant as any)?.isFormerTenant === true;
   const isActive = tenant?.status?.toLowerCase() === "active";
+
+  const { hasFeature } = useEntitlements();
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!tenant) return [];
@@ -273,7 +277,7 @@ export function TenantDetailView({
         <div className="employee-tabs">
           <TabContainer
             variant="profile"
-            tabItems={tabItems}
+            tabItems={filterTabsByPlan(tabItems, hasFeature)}
             defaultTab={activeTab}
             onChange={onTabChange}
             scrollOnChange={false}
