@@ -8,6 +8,7 @@ import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { DocumentsTab, ContactTab } from "@components/UserDetail";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 
 import { useGetVendorReviews, useGetVendor } from "../../hooks";
 import {
@@ -66,6 +67,8 @@ export function VendorDetailView({
     );
   };
 
+  const { hasFeature } = useEntitlements();
+
   const tabItems: TabItem[] = useMemo(() => {
     if (!vendor) return [];
     return [
@@ -85,6 +88,8 @@ export function VendorDetailView({
       },
       {
         id: "projects",
+        // Hidden when the plan doesn't include this feature
+        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Projects",
         icon: <Icon name="bx-briefcase" />,
         content: (
@@ -156,7 +161,7 @@ export function VendorDetailView({
         ),
       },
     ];
-  }, [vendor, canEditVendor, cuid, vuid]);
+  }, [hasFeature, vendor, canEditVendor, cuid, vuid]);
 
   if (isLoading) {
     return <Loading description="Loading vendor details..." size="regular" />;

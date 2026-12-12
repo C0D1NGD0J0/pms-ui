@@ -8,6 +8,7 @@ import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { EmployeeDetailResponse } from "@interfaces/user.interface";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import {
   MaintenanceTab,
   PropertiesTab,
@@ -49,6 +50,7 @@ export function StaffDetailView({
   onSendMessage,
   onTabChange,
 }: StaffDetailViewProps) {
+  const { hasFeature } = useEntitlements();
   const tabItems: TabItem[] = useMemo(() => {
     if (!employee) return [];
     return [
@@ -117,6 +119,8 @@ export function StaffDetailView({
       },
       {
         id: "maintenance",
+        // Hidden when the plan doesn't include this feature
+        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Maintenance",
         icon: <Icon name="bx-wrench" />,
         content: (
@@ -140,7 +144,14 @@ export function StaffDetailView({
         isHidden: !isResourceOwner,
       },
     ];
-  }, [employee, isResourceOwner, maintenanceItems, maintenanceLoading, cuid]);
+  }, [
+    hasFeature,
+    employee,
+    isResourceOwner,
+    maintenanceItems,
+    maintenanceLoading,
+    cuid,
+  ]);
 
   if (isLoading) {
     return <Loading description="Loading employee details..." size="regular" />;

@@ -13,6 +13,7 @@ import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { PendingChangesBanner } from "@components/PendingChangesBanner";
 import { PendingChangesReviewModal } from "@components/PendingChangesReviewModal";
 
@@ -47,6 +48,8 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const hideFinancials =
     permission.isStaff && permission.inDepartment(["security", "maintenance"]);
 
+  const { hasFeature } = useEntitlements();
+
   const tabItems: TabItem[] = useMemo(() => {
     if (!unit) return [];
     return [
@@ -76,19 +79,22 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
       },
       {
         id: "inspections",
+        // Hidden when the plan doesn't include this feature
+        isHidden: !hasFeature("inspectionService"),
         label: "Inspections & Media",
         icon: <Icon name="bx-camera" />,
         content: <UnitInspectionsTab unit={unit} />,
       },
     ];
-  }, [unit, cuid]);
+  }, [hasFeature, unit, cuid]);
 
+  const planTabs = tabItems.filter((tab) => !tab.isHidden);
   const visibleTabs = permission.isStaff
-    ? tabItems.filter((tab) => {
+    ? planTabs.filter((tab) => {
         const depts = getTabDepartments(tab.id);
         return depts === null || permission.inDepartment(depts);
       })
-    : tabItems;
+    : planTabs;
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },

@@ -10,6 +10,7 @@ import { formatCurrency } from "@utils/currencyMapper";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { DeactivateTenantModal } from "@users/tenants/components/DeactivateTenantModal";
 
 import {
@@ -70,6 +71,8 @@ export function TenantDetailView({
   const isFormerTenant = (tenant as any)?.isFormerTenant === true;
   const isActive = tenant?.status?.toLowerCase() === "active";
 
+  const { hasFeature } = useEntitlements();
+
   const tabItems: TabItem[] = useMemo(() => {
     if (!tenant) return [];
 
@@ -95,6 +98,8 @@ export function TenantDetailView({
       },
       {
         id: "maintenance",
+        // Hidden when the plan doesn't include this feature
+        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Maintenance",
         icon: <Icon name="bx-wrench" />,
         content: <MaintenanceTab cuid={cuid} uid={uid} />,
@@ -113,7 +118,7 @@ export function TenantDetailView({
         isHidden: !permission.canViewTenantDocuments(),
       },
     ];
-  }, [tenant, permission]);
+  }, [hasFeature, tenant, permission]);
 
   if (isLoading && !tenant) {
     return <Loading description="Loading tenant details..." size="regular" />;
