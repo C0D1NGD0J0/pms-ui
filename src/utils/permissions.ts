@@ -465,6 +465,27 @@ export const TAB_DEPARTMENT_ACCESS: Record<string, string[]> = {
   facility: ["accounting", "operations", "management"],
 };
 
+/**
+ * Tab → plan feature it needs. Tabs for a feature the account's plan doesn't include are
+ * left out (same tab ids as TAB_DEPARTMENT_ACCESS). Add a line here for a new gated tab.
+ */
+export const TAB_PLAN_FEATURES: Record<string, string> = {
+  maintenance: "maintenanceRequestService",
+  projects: "maintenanceRequestService",
+  inspections: "inspectionService",
+  facility: "facilityWallet",
+};
+
+/** Removes the tabs whose plan feature the account doesn't have. */
+export const filterTabsByPlan = <T extends { id: string }>(
+  tabs: T[],
+  hasFeature: (feature: string) => boolean
+): T[] =>
+  tabs.filter((tab) => {
+    const feature = TAB_PLAN_FEATURES[tab.id];
+    return !feature || hasFeature(feature);
+  });
+
 /** Tabs visible to all staff regardless of department */
 const UNRESTRICTED_TABS = ["overview", "details", "tenant"];
 

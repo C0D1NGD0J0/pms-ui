@@ -11,6 +11,7 @@ import { formatCurrency, formatDate } from "@utils/index";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
 import { AccessRestricted } from "@components/AccessRestricted";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { SRPayVendorModal } from "@components/ServiceRequest/SRPayVendorModal";
 import {
@@ -166,6 +167,10 @@ export function PaymentDetailView({
   resetRefundForm,
 }: PaymentDetailViewProps) {
   const t = useTranslations("payments");
+  // The service request link only works when the plan includes service requests
+  const hasServiceRequests = useEntitlements().hasFeature(
+    "maintenanceRequestService"
+  );
   const tc = useTranslations("common.actions");
   const timelineItems = payment ? buildPaymentTimeline(payment) : [];
   const isMutating =
@@ -1121,7 +1126,7 @@ export function PaymentDetailView({
                         </span>
                       </div>
                     )}
-                    {payment.maintenanceRequestUid && (
+                    {payment.maintenanceRequestUid && hasServiceRequests && (
                       <div className="detail-row">
                         <span className="detail-label">
                           {t("detail.serviceRequest")}

@@ -4,6 +4,7 @@ import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
+import { filterTabsByPlan } from "@utils/permissions";
 import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
@@ -88,8 +89,6 @@ export function VendorDetailView({
       },
       {
         id: "projects",
-        // Hidden when the plan doesn't include this feature
-        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Projects",
         icon: <Icon name="bx-briefcase" />,
         content: (
@@ -161,7 +160,7 @@ export function VendorDetailView({
         ),
       },
     ];
-  }, [hasFeature, vendor, canEditVendor, cuid, vuid]);
+  }, [vendor, canEditVendor, cuid, vuid]);
 
   if (isLoading) {
     return <Loading description="Loading vendor details..." size="regular" />;
@@ -314,7 +313,7 @@ export function VendorDetailView({
         <div className="employee-tabs">
           <TabContainer
             variant="profile"
-            tabItems={tabItems}
+            tabItems={filterTabsByPlan(tabItems, hasFeature)}
             defaultTab={activeTab}
             onChange={onTabChange}
             scrollOnChange={false}

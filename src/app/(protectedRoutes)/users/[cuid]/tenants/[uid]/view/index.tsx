@@ -5,6 +5,7 @@ import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
+import { filterTabsByPlan } from "@utils/permissions";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TabContainer } from "@components/Tab/components";
@@ -98,8 +99,6 @@ export function TenantDetailView({
       },
       {
         id: "maintenance",
-        // Hidden when the plan doesn't include this feature
-        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Maintenance",
         icon: <Icon name="bx-wrench" />,
         content: <MaintenanceTab cuid={cuid} uid={uid} />,
@@ -118,7 +117,7 @@ export function TenantDetailView({
         isHidden: !permission.canViewTenantDocuments(),
       },
     ];
-  }, [hasFeature, tenant, permission]);
+  }, [tenant, permission]);
 
   if (isLoading && !tenant) {
     return <Loading description="Loading tenant details..." size="regular" />;
@@ -278,7 +277,7 @@ export function TenantDetailView({
         <div className="employee-tabs">
           <TabContainer
             variant="profile"
-            tabItems={tabItems}
+            tabItems={filterTabsByPlan(tabItems, hasFeature)}
             defaultTab={activeTab}
             onChange={onTabChange}
             scrollOnChange={false}

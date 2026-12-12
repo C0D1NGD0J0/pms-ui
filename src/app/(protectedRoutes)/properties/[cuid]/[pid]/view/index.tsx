@@ -21,10 +21,6 @@ import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PropertyVerificationBanner } from "@components/PropertyVerificationBanner";
 import {
-  PROPERTY_EDIT_DEPARTMENTS,
-  getTabDepartments,
-} from "@utils/permissions";
-import {
   ComplianceDrawerTrigger,
   ComplianceDrawer,
 } from "@components/Compliance";
@@ -35,6 +31,11 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import {
+  PROPERTY_EDIT_DEPARTMENTS,
+  getTabDepartments,
+  filterTabsByPlan,
+} from "@utils/permissions";
 import {
   PropertyChangesModal,
   UnitDetailsModal,
@@ -230,16 +231,12 @@ export function PropertyDetailView({
       },
       {
         id: "maintenance",
-        // Hidden when the plan doesn't include this feature
-        isHidden: !hasFeature("maintenanceRequestService"),
         label: "Service Requests",
         icon: <Icon name="bx-wrench" />,
         content: <MaintenanceLogTab cuid={cuid} pid={pid} />,
       },
       {
         id: "inspections",
-        // Hidden when the plan doesn't include this feature
-        isHidden: !hasFeature("inspectionService"),
         label: "Inspections",
         icon: <Icon name="bx-search-alt" />,
         content: <InspectionsTab cuid={cuid} pid={pid} />,
@@ -290,7 +287,7 @@ export function PropertyDetailView({
     canEditProperty,
   ]);
 
-  const planTabs = tabItems.filter((tab) => !tab.isHidden);
+  const planTabs = filterTabsByPlan(tabItems, hasFeature);
   const visibleTabs = permission.isStaff
     ? planTabs.filter((tab) => {
         const depts = getTabDepartments(tab.id);

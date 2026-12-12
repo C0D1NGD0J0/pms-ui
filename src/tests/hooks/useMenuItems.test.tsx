@@ -195,6 +195,65 @@ describe("useMenuItems", () => {
 
   // ── Utilities ──────────────────────────────────────────────────────────────
 
+  // ── Plan-gated items ───────────────────────────────────────────────────────
+
+  describe("features missing from the plan", () => {
+    const { useEntitlements } = jest.requireMock("@src/hooks/contexts");
+    const labelsOf = (
+      sections: { items: { label: string; locked?: boolean }[] }[]
+    ) => sections.flatMap((s) => s.items);
+
+    beforeEach(() => {
+      useEntitlements.mockReturnValue({ hasFeature: () => false });
+      mockUseCurrentUser.mockReturnValue({ user: makeUser() });
+    });
+
+    afterEach(() => {
+      useEntitlements.mockReturnValue({ hasFeature: () => true });
+    });
+
+    it("shows admins the gated links locked, so they can upgrade", () => {
+      mockUseUnifiedPermissions.mockReturnValue(makePermissions());
+      const { result } = renderHook(() => useMenuItems());
+      const items = labelsOf(result.current.menuSections);
+
+      const inspections = items.find((i) => i.label === "inspections");
+      expect(inspections?.locked).toBe(true);
+      expect(items.find((i) => i.label === "facility")?.locked).toBe(true);
+      expect(items.find((i) => i.label === "Vendors")?.locked).toBe(true);
+    });
+
+    it("hides the gated links from managers and staff", () => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({ isAdmin: false, isManager: true })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const items = labelsOf(result.current.menuSections);
+
+      expect(items.some((i) => i.locked)).toBe(false);
+      expect(items.find((i) => i.label === "inspections")).toBeUndefined();
+      expect(items.find((i) => i.label === "facility")).toBeUndefined();
+      // Links that need no plan feature stay
+      expect(items.find((i) => i.label === "properties")).toBeDefined();
+    });
+
+    it("never shows tenants a locked link", () => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isTenant: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const items = labelsOf(result.current.menuSections);
+
+      expect(items.some((i) => i.locked)).toBe(false);
+      expect(items.find((i) => i.label === "guestPasses")).toBeUndefined();
+      expect(items.find((i) => i.label === "serviceCharge")).toBeUndefined();
+    });
+  });
+
   describe("isItemVisible", () => {
     it("evaluates function visibility with current user", () => {
       const user = makeUser();

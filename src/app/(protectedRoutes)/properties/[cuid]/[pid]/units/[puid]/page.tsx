@@ -8,13 +8,13 @@ import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
-import { getTabDepartments } from "@utils/permissions";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { PendingChangesBanner } from "@components/PendingChangesBanner";
+import { getTabDepartments, filterTabsByPlan } from "@utils/permissions";
 import { PendingChangesReviewModal } from "@components/PendingChangesReviewModal";
 
 import { useGetUnit } from "./hooks/useGetUnit";
@@ -79,16 +79,14 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
       },
       {
         id: "inspections",
-        // Hidden when the plan doesn't include this feature
-        isHidden: !hasFeature("inspectionService"),
         label: "Inspections & Media",
         icon: <Icon name="bx-camera" />,
         content: <UnitInspectionsTab unit={unit} />,
       },
     ];
-  }, [hasFeature, unit, cuid]);
+  }, [unit, cuid]);
 
-  const planTabs = tabItems.filter((tab) => !tab.isHidden);
+  const planTabs = filterTabsByPlan(tabItems, hasFeature);
   const visibleTabs = permission.isStaff
     ? planTabs.filter((tab) => {
         const depts = getTabDepartments(tab.id);
