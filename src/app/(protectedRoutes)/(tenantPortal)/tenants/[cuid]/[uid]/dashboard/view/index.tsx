@@ -77,6 +77,8 @@ interface TenantDashboardViewProps {
   autoRenew: boolean;
   renewalTermMonths: number | null;
   facilityStatus: FacilityBalanceStatus | null;
+  hasServiceRequests: boolean;
+  hasInspections: boolean;
 }
 
 export function TenantDashboardView({
@@ -106,6 +108,8 @@ export function TenantDashboardView({
   autoRenew,
   renewalTermMonths,
   facilityStatus,
+  hasServiceRequests,
+  hasInspections,
 }: TenantDashboardViewProps) {
   const router = useRouter();
   const { user } = useAuth();
@@ -322,22 +326,27 @@ export function TenantDashboardView({
         <div
           className={`btn-group gap-sm${!activeLease ? " btn-group--compact" : ""}`}
         >
-          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
+          {hasServiceRequests &&
+            !isPendingDeactivation &&
+            !isInGracePeriod &&
+            activeLease && (
+              <Button
+                label={t("newServiceRequest")}
+                icon={<Icon name="bx-wrench" />}
+                className="btn-success"
+                onClick={() =>
+                  router.push(`/tenants/${cuid}/${uid}/service-requests/new`)
+                }
+              />
+            )}
+          {hasInspections && (
             <Button
-              label={t("newServiceRequest")}
-              icon={<Icon name="bx-wrench" />}
-              className="btn-success"
-              onClick={() =>
-                router.push(`/tenants/${cuid}/${uid}/service-requests/new`)
-              }
+              label="View Inspections"
+              icon={<Icon name="bx-search-alt" />}
+              className="btn-warning"
+              onClick={() => router.push(`/tenants/${cuid}/${uid}/inspections`)}
             />
           )}
-          <Button
-            label="View Inspections"
-            icon={<Icon name="bx-search-alt" />}
-            className="btn-warning"
-            onClick={() => router.push(`/tenants/${cuid}/${uid}/inspections`)}
-          />
           {!isPendingDeactivation &&
             !autoRenew &&
             !vacateRequest &&

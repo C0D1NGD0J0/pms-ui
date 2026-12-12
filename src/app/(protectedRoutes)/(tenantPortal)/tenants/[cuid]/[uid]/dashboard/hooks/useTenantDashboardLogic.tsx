@@ -190,6 +190,8 @@ export function useTenantDashboardLogic({
 
   return {
     facilityStatus,
+    hasServiceRequests: hasFeature("maintenanceRequestService"),
+    hasInspections: hasFeature("inspectionService"),
     tenant,
     isLoading: isLoadingTenant || isLoadingLeases,
     activeLease,

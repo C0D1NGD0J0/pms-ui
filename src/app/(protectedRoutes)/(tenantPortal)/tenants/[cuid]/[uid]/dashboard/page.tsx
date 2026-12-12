@@ -40,6 +40,8 @@ function TenantDashboardPage({ params }: TenantDashboardPageProps) {
       autoRenew={logic.autoRenew}
       renewalTermMonths={logic.renewalTermMonths}
       facilityStatus={logic.facilityStatus}
+      hasServiceRequests={logic.hasServiceRequests}
+      hasInspections={logic.hasInspections}
     />
   );
 }
