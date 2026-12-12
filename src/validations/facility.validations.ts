@@ -7,6 +7,10 @@ import type {
 
 // Messages are `facility` translation keys; the modal translates them when shown
 
+// Mirror pms-api FacilityValidation.adjustment
+export const FACILITY_MAX_ADJUSTMENT_IN_CENTS = 10_000_000_000;
+export const FACILITY_ADJUSTMENT_REASON_LENGTH = { min: 3, max: 500 };
+
 const facilityItemSchema = z
   .object({
     key: z.string().optional(),

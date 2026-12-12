@@ -3075,7 +3075,9 @@
         "help": "Le locataire voit ce motif dans l'activité de son portefeuille.",
         "submit": "Enregistrer l'ajustement",
         "amountInvalid": "Saisissez un montant supérieur à 0",
-        "reasonRequired": "Saisissez un motif"
+        "reasonRequired": "Saisissez un motif",
+        "amountTooLarge": "Ce montant est trop élevé",
+        "reasonLength": "Utilisez entre {min} et {max} caractères"
       }
     },
     "leaseForm": {

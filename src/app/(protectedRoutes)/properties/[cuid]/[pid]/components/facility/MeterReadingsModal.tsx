@@ -82,13 +82,15 @@ export function MeterReadingsModal({
     onClose
   );
 
+  // Reset on open; the default item is the first metered one as of now, not when first mounted
+  const firstMeteredKey = meteredItems[0]?.key ?? "";
   useEffect(() => {
     if (isOpen) {
-      setItemKey(meteredItems[0]?.key ?? "");
+      setItemKey(firstMeteredKey);
       setEntries({});
       setFormError("");
     }
-  }, [isOpen]);
+  }, [isOpen, firstMeteredKey]);
 
   const unitLabel =
     sheet?.item.unitLabel ?? selectedItem?.meter?.unitLabel ?? "";
@@ -372,6 +374,7 @@ export function MeterReadingsModal({
                   onChange={(e: ChangeEvent<HTMLSelectElement>) => {
                     setItemKey(e.target.value);
                     setEntries({});
+                    setFormError("");
                   }}
                   disabled={isPending}
                 />

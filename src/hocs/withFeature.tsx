@@ -17,7 +17,7 @@ export const FeatureGate = ({
   children,
 }: {
   feature: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) => {
   const t = useTranslations("common.upgrade");
   const { hasFeature, isLoading } = useEntitlements();
@@ -93,11 +93,7 @@ export function withFeature<P extends object>(
       }
 
       // Default: upgrade page for admins, a plain message for everyone else
-      return (
-        <FeatureGate feature={options.feature}>
-          <Component {...props} />
-        </FeatureGate>
-      );
+      return <FeatureGate feature={options.feature} />;
     }
 
     // User has access, render the component

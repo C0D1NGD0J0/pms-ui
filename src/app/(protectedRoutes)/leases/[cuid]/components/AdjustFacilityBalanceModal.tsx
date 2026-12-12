@@ -14,6 +14,10 @@ import {
   Select,
   Modal,
 } from "@components/FormElements";
+import {
+  FACILITY_ADJUSTMENT_REASON_LENGTH,
+  FACILITY_MAX_ADJUSTMENT_IN_CENTS,
+} from "@validations/facility.validations";
 
 interface AdjustFacilityBalanceModalProps {
   onClose: () => void;
@@ -44,10 +48,21 @@ export function AdjustFacilityBalanceModal({
   const form = useForm<AdjustFormValues>({
     initialValues,
     validate: {
-      amount: (value) =>
-        dollarsToCents(value) > 0 ? null : t("lease.adjust.amountInvalid"),
-      reason: (value) =>
-        value.trim() ? null : t("lease.adjust.reasonRequired"),
+      amount: (value) => {
+        const cents = dollarsToCents(value);
+        if (!(cents > 0)) return t("lease.adjust.amountInvalid");
+        return cents > FACILITY_MAX_ADJUSTMENT_IN_CENTS
+          ? t("lease.adjust.amountTooLarge")
+          : null;
+      },
+      reason: (value) => {
+        const length = value.trim().length;
+        if (!length) return t("lease.adjust.reasonRequired");
+        return length < FACILITY_ADJUSTMENT_REASON_LENGTH.min ||
+          length > FACILITY_ADJUSTMENT_REASON_LENGTH.max
+          ? t("lease.adjust.reasonLength", FACILITY_ADJUSTMENT_REASON_LENGTH)
+          : null;
+      },
     },
   });
   const { mutate: adjustBalance, isPending } = useAdjustFacilityBalance(

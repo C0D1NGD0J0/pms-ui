@@ -1,7 +1,6 @@
 /**
- * Simplified HOC System - 2 HOCs only
- * 1. withPermissionCheck - Unified permission checking
- * 2. withClientAccess - Client isolation for multi-tenant security
+ * Page guards: client isolation and plan features (withClientAccess), permission checks,
+ * onboarding and subscription checks, and the tenant and vendor portal guards.
  */
 
 import { Icon } from "@components/Icon";

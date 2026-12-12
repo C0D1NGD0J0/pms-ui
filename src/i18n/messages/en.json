@@ -3311,7 +3311,9 @@
         "help": "The tenant sees this reason in their wallet activity.",
         "submit": "Save adjustment",
         "amountInvalid": "Enter an amount above 0",
-        "reasonRequired": "Enter a reason"
+        "reasonRequired": "Enter a reason",
+        "amountTooLarge": "That amount is too large",
+        "reasonLength": "Use {min} to {max} characters"
       }
     },
     "leaseForm": {

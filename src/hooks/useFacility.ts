@@ -27,11 +27,19 @@ const invalidateFacilityQueries = (queryClient: QueryClient, cuid: string) =>
       String(query.queryKey[0]).startsWith(`/facility/${cuid}/`),
   });
 
+// Each mounted facility query subscribes, so one event would otherwise refetch once per query
+const pendingRefreshes = new Set<string>();
+
 /** Every balance change on the server sends a `facility` SSE refresh. */
 const useFacilityLiveRefresh = (cuid: string) => {
   const queryClient = useQueryClient();
   useEvent(EventTypes.FACILITY_UPDATED, () => {
-    invalidateFacilityQueries(queryClient, cuid);
+    if (pendingRefreshes.has(cuid)) return;
+    pendingRefreshes.add(cuid);
+    queueMicrotask(() => {
+      pendingRefreshes.delete(cuid);
+      invalidateFacilityQueries(queryClient, cuid);
+    });
   });
 };
 
@@ -209,20 +217,23 @@ export function useAdjustFacilityBalance(
   );
 }
 
+/** Pass the wallet's currency when settling, so the message never formats in a placeholder. */
 export function useSettleFacilityWallet(
   cuid: string,
   luid: string,
-  currency: string,
   onSuccess?: () => void
 ) {
   const t = useTranslations("facility");
   return useFacilityMutation(
     cuid,
-    async () => (await facilityService.settleOnMoveOut(cuid, luid)).data,
+    async (currency: string) => ({
+      ...(await facilityService.settleOnMoveOut(cuid, luid)).data,
+      currency,
+    }),
     {
-      success: (result: FacilitySettleResult) =>
+      success: (result: FacilitySettleResult & { currency: string }) =>
         t(`notifications.settle.${result.action}`, {
-          amount: formatCurrency(result.amountInCents, currency),
+          amount: formatCurrency(result.amountInCents, result.currency),
         }),
       failure: t("notifications.settleFailed"),
     },

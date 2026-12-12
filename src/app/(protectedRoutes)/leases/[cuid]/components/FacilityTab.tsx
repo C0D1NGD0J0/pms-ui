@@ -55,8 +55,7 @@ export function FacilityTab({
   );
   const { mutate: settle, isPending: isSettling } = useSettleFacilityWallet(
     cuid,
-    luid,
-    account?.currency ?? "USD"
+    luid
   );
 
   if (isLoading) {
@@ -84,7 +83,7 @@ export function FacilityTab({
       }),
       confirmText: t("lease.settle"),
       type: "warning",
-      onConfirm: () => settle(undefined),
+      onConfirm: () => settle(currency),
     });
 
   const columns: TableColumn<FacilityLedgerEntry>[] = [
