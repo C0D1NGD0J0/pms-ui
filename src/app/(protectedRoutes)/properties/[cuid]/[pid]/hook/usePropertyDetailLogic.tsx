@@ -1,13 +1,13 @@
 "use client";
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
-import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
 import { propertyService } from "@services/property";
 import React, { useEffect, useState, use } from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { useNotification } from "@hooks/useNotification";
 import { usePendingMedia } from "@hooks/useOptimisticMedia";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PROPERTY_QUERY_KEYS, propertyTypeRules } from "@utils/constants";
@@ -30,7 +30,11 @@ export function usePropertyDetailLogic({
   const { cuid, pid } = use(params);
   const router = useRouter();
   const permission = useUnifiedPermissions();
-  const [activeTab, setActiveTab] = useState("tenant");
+  // Links such as the Facility page's open a tab directly with ?tab=
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") ?? "tenant"
+  );
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<IUnit | null>(null);
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);

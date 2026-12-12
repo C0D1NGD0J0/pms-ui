@@ -73,6 +73,7 @@ interface LeaseDetailViewProps {
   setShowRenewalConfirmationModal: (show: boolean) => void;
   canRenewLease: boolean;
   tabItems: TabItem[];
+  requestedTab?: string;
   handleBack: () => void;
   handleViewChanges: () => void;
   closeChangesModal: () => void;
@@ -139,6 +140,7 @@ export function LeaseDetailView({
   setShowRenewalConfirmationModal,
   canRenewLease,
   tabItems,
+  requestedTab,
   handleBack,
   handleViewChanges,
   closeChangesModal,
@@ -511,6 +513,7 @@ export function LeaseDetailView({
                 variant="profile"
                 tabItems={tabItems}
                 defaultTab="property"
+                requestedTab={requestedTab}
                 scrollOnChange={false}
               />
             </PanelContent>

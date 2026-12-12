@@ -9,6 +9,10 @@ import {
 } from "@app/(protectedRoutes)/properties/[cuid]/hooks";
 
 // Mock React's `use` to resolve Promise params synchronously (named import pattern)
+// The facility wallet (a plan feature) stays off in these tests
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => false }),
+}));
 jest.mock("react", () => {
   const actual = jest.requireActual("react");
   return {
