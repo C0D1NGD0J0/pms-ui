@@ -23,6 +23,7 @@ export interface IClientEntitlements {
   vendorManagement: boolean;
   aiTriage: boolean;
   aiInvoiceScanning: boolean;
+  facilityWallet?: boolean;
   prioritySupport?: boolean;
   whiteLabelling?: boolean;
 }

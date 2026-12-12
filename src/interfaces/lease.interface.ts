@@ -73,6 +73,14 @@ export interface LeaseFees {
   annualRentAmount?: number;
   // Shown to the tenant for offline payments (e.g. bank details for a wire)
   paymentInstructions?: string;
+  // Facility wallet: the property owns the facility list; the lease opts in and may override amounts
+  facility?: LeaseFacilitySettings;
+}
+
+export interface LeaseFacilitySettings {
+  overrides?: { itemKey: string; amountInCents: number }[];
+  settledAt?: string | null;
+  enabled: boolean;
 }
 
 export type RentPaymentFrequency = "monthly" | "annual";

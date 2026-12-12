@@ -441,7 +441,8 @@
     },
     "sidebar": {
       "expand": "Expand Sidebar",
-      "collapse": "Collapse Sidebar"
+      "collapse": "Collapse Sidebar",
+      "details": "Details"
     },
     "linkedAccount": {
       "menuItem": "Add account",
@@ -456,7 +457,9 @@
       "createdMessage": "You're now in {name}. Set up its payout account under Account settings.",
       "locationHint": "Include the country. It sets the new account's currency and how rent is collected.",
       "accountCountry": "The new account will be set up for {country}, in {currency}."
-    }
+    },
+    "facility": "Service charges",
+    "serviceCharge": "Service charge"
   },
   "breadcrumb": {
     "home": "Home",
@@ -3099,6 +3102,236 @@
       "verifyDescription": "Verify your identity to unlock all platform features.",
       "document": "Document:",
       "starting": "Starting..."
+    }
+  },
+  "facility": {
+    "title": "Service charges",
+    "categories": {
+      "maintenance": "Maintenance",
+      "cleaning": "Cleaning",
+      "security": "Security",
+      "diesel": "Diesel",
+      "power": "Power",
+      "water": "Water",
+      "waste": "Waste",
+      "other": "Other",
+      "gas": "Gas"
+    },
+    "kinds": {
+      "fixed": "Fixed",
+      "variable": "Variable",
+      "metered": "Metered"
+    },
+    "frequency": {
+      "quarterly": "Quarterly",
+      "annual": "Annual"
+    },
+    "status": {
+      "healthy": "Healthy",
+      "low": "Low",
+      "owing": "Owing"
+    },
+    "entryTypes": {
+      "topup": "Top-up",
+      "charge": "Charge",
+      "adjustment": "Adjustment",
+      "refund": "Refund"
+    },
+    "actions": {
+      "settings": "Service charge settings",
+      "chargeUnits": "Charge units",
+      "enterReadings": "Enter readings",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "property": {
+      "notSetUpTitle": "Service charges not set up",
+      "notSetUpDescription": "Add the services this building charges for, like diesel, security and water. Then switch the service charge wallet on for each lease.",
+      "notSetUpReadOnly": "A manager hasn't set up service charges for this property yet.",
+      "setUp": "Set up service charges",
+      "collected": "Collected",
+      "collectedSub": "Top-ups paid by tenants",
+      "spent": "Spent",
+      "spentSub": "Charged to wallets",
+      "net": "Held",
+      "netSub": "Tenants' money not yet spent",
+      "unitsOwing": "Units owing",
+      "unitsOwingSub": "of {total} units on the wallet",
+      "spendingByCategory": "Spending by service",
+      "noSpending": "No charges yet.",
+      "unitBalances": "Unit balances",
+      "noUnits": "No leases have the service charge wallet switched on yet.",
+      "unit": "Unit",
+      "tenant": "Tenant",
+      "balance": "Balance",
+      "status": "Status",
+      "viewLease": "View lease"
+    },
+    "settings": {
+      "title": "Service charge settings",
+      "billingFrequency": "Top-up frequency",
+      "lowBalance": "Low-balance alert",
+      "lowBalanceHelp": "The tenant and managers are alerted when a wallet drops below this.",
+      "items": "Services",
+      "addItem": "Add service",
+      "name": "Name",
+      "namePlaceholder": "e.g. Generator diesel",
+      "category": "Category",
+      "kind": "Type",
+      "amount": "Amount per period",
+      "expectedAmount": "Expected per period",
+      "unitLabel": "Meter unit",
+      "unitLabelPlaceholder": "e.g. m³ or kWh",
+      "rate": "Rate per unit",
+      "kindHelp": "Fixed is charged automatically each period. Variable and metered set the expected cost, which sizes the top-up.",
+      "appliesNextPeriod": "Changes apply from the next billing period. Bills already sent don't change.",
+      "remove": "Remove",
+      "errors": {
+        "nameRequired": "Enter a name",
+        "amountInvalid": "Enter an amount of 0 or more",
+        "unitLabelRequired": "Enter the meter unit",
+        "rateInvalid": "Enter a rate above 0",
+        "atLeastOne": "Add at least one service"
+      }
+    },
+    "charge": {
+      "title": "Charge units",
+      "item": "Service",
+      "itemPlaceholder": "Select service",
+      "description": "Description",
+      "descriptionPlaceholder": "e.g. Diesel, 200 litres",
+      "total": "Total to split",
+      "splitTotal": "Split equally",
+      "sameAmount": "Same amount for all",
+      "applyToAll": "Apply to all",
+      "amount": "Amount",
+      "summary": "{count} units charged · {total} total",
+      "help": "Leave a unit empty to skip it. Each wallet is charged the amount you enter.",
+      "submit": "Save charges",
+      "noUnits": "No leases on this property have the service charge wallet switched on.",
+      "errors": {
+        "itemRequired": "Select a service",
+        "descriptionRequired": "Enter a description",
+        "noAmounts": "Enter an amount for at least one unit"
+      }
+    },
+    "readings": {
+      "title": "Enter meter readings",
+      "subtitle": "{rate} per {unit}",
+      "item": "Meter",
+      "last": "Last reading",
+      "newReading": "New reading",
+      "usage": "Usage",
+      "cost": "Cost",
+      "photo": "Meter photo",
+      "scan": "Scan meter",
+      "rescan": "Rescan",
+      "scanning": "Reading...",
+      "viewPhoto": "View photo",
+      "meterReset": "Meter reset",
+      "noReading": "No reading yet",
+      "summary": "{ready} of {total} ready · {amount} to charge",
+      "help": "AI only suggests. Nothing is charged until you save. Photos are kept as proof.",
+      "submit": "Save & charge",
+      "noMetered": "This property has no metered services. Add one in Service charge settings.",
+      "aiSuggested": "AI suggested · {confidence}%",
+      "typed": "Typed by hand",
+      "lowerThanLast": "Lower than the last reading. Tick \"Meter reset\" if the meter was replaced.",
+      "noneEntered": "Enter at least one reading",
+      "warnings": {
+        "unusually_high": "Unusually high, please check",
+        "lower_than_last": "Lower than last reading",
+        "low_confidence": "Unclear, read the photo",
+        "unreadable": "Couldn't read the meter"
+      },
+      "scanFailedTitle": "Scan unavailable",
+      "scanFailedMessage": "Type the reading from the meter instead."
+    },
+    "notifications": {
+      "savedTitle": "Saved",
+      "failedTitle": "Something went wrong",
+      "settingsSaved": "Service charge settings saved.",
+      "settingsFailed": "Couldn't save the service charge settings. Please try again.",
+      "chargesSaved": "The charges were added to each wallet.",
+      "chargesFailed": "Couldn't save the charges. Please try again.",
+      "readingsSaved": "Readings saved and wallets charged.",
+      "readingsFailed": "Couldn't save the readings. Please try again.",
+      "adjustmentSaved": "The wallet balance was adjusted.",
+      "adjustmentFailed": "Couldn't adjust the balance. Please try again.",
+      "settleFailed": "Couldn't settle the wallet. Please try again.",
+      "settle": {
+        "refunded": "Settled. Pay {amount} back to the tenant.",
+        "billed": "Settled. A final bill of {amount} was sent to the tenant.",
+        "none": "Settled. The balance was zero.",
+        "already_settled": "This wallet was already settled."
+      }
+    },
+    "lease": {
+      "offTitle": "Service charge wallet is off",
+      "offDescription": "Switch on the service charge wallet in this lease's financial details to bill the building's services.",
+      "balance": "Wallet balance",
+      "topUpPerPeriod": "Top-up per period",
+      "alertBelow": "Alert below",
+      "alertBelowSub": "Low-balance alert",
+      "settledOn": "Settled on {date}",
+      "items": "Services on this lease",
+      "activity": "Wallet activity",
+      "noActivity": "No wallet activity yet.",
+      "date": "Date",
+      "type": "Type",
+      "description": "Description",
+      "amount": "Amount",
+      "settle": "Settle at move-out",
+      "settleTitle": "Settle the service charge wallet?",
+      "settleMessage": "The balance is {balance}. Money left over is recorded as owed back to the tenant; money owed becomes a final bill due in 5 days. This can only be done once.",
+      "adjust": {
+        "title": "Adjust balance",
+        "type": "Type",
+        "credit": "Add to wallet",
+        "debit": "Take from wallet",
+        "amount": "Amount",
+        "reason": "Reason",
+        "reasonPlaceholder": "e.g. Diesel overcharge in March corrected",
+        "help": "The tenant sees this reason in their wallet activity.",
+        "submit": "Save adjustment",
+        "amountInvalid": "Enter an amount above 0",
+        "reasonRequired": "Enter a reason"
+      }
+    },
+    "leaseForm": {
+      "title": "Service charge wallet",
+      "description": "Bill this tenant's service charge (diesel, security, water) from a prepaid wallet, separate from rent.",
+      "noItems": "Set up service charges on this property first, in its Service charges tab.",
+      "overrideHint": "Leave empty to use the property's amount."
+    },
+    "tenant": {
+      "title": "Service charge",
+      "subtitle": "Your prepaid balance for the building's services",
+      "offTitle": "No service charge wallet",
+      "offDescription": "Your lease doesn't use a service charge wallet. Any service costs are covered in your rent.",
+      "lowTitle": "Your service charge wallet is running low",
+      "owingTitle": "Your service charge wallet is overdrawn",
+      "topUpHint": "Pay your next service charge top-up from Payments to keep diesel, security and water running.",
+      "viewWallet": "View wallet",
+      "payTopUp": "Pay top-up",
+      "billedSeparately": "{frequency}, billed separately from rent",
+      "spentSub": "Spent from your wallet",
+      "whereItWent": "Where your money went"
+    },
+    "page": {
+      "title": "Service charges",
+      "subtitle": "Prepaid service charge balances across your properties",
+      "upgradeTitle": "Service charges require Portfolio",
+      "upgradeMessage": "Bill tenants' service charge (diesel, security, water and other building costs) from a prepaid wallet, with meter readings and low-balance alerts. Available on Portfolio and Enterprise plans.",
+      "emptyTitle": "No properties use service charges yet",
+      "emptyDescription": "Open a property and use its Service charges tab to add the services it charges for.",
+      "goToProperties": "Go to properties",
+      "needsAttention": "Needs attention",
+      "allHealthy": "Every wallet is healthy.",
+      "properties": "Properties",
+      "property": "Property",
+      "unitsOnWallet": "Units on wallet"
     }
   }
 }

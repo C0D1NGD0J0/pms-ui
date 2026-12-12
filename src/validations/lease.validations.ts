@@ -96,6 +96,19 @@ const leaseFeesSchema = z.object({
     .string()
     .max(1000, "Payment instructions cannot exceed 1000 characters")
     .optional(),
+  facility: z
+    .object({
+      enabled: z.boolean(),
+      overrides: z
+        .array(
+          z.object({
+            itemKey: z.string().min(1),
+            amountInCents: z.number().int().min(0, "Amount cannot be negative"),
+          })
+        )
+        .optional(),
+    })
+    .optional(),
 });
 
 const leaseDurationSchema = z.object({

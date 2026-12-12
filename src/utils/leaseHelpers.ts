@@ -82,6 +82,14 @@ export function transformLeaseForDuplication(
           ? centsToDollarAmount(rawLeaseData.fees.annualRentAmount)
           : undefined,
       paymentInstructions: rawLeaseData.fees.paymentInstructions ?? "",
+      ...(rawLeaseData.fees.facility
+        ? {
+            facility: {
+              enabled: rawLeaseData.fees.facility.enabled,
+              overrides: rawLeaseData.fees.facility.overrides ?? [],
+            },
+          }
+        : {}),
     },
     type: rawLeaseData.type,
     templateType: (rawLeaseData as any).templateType || "",
@@ -146,6 +154,14 @@ export function transformLeaseForEdit(
           ? centsToDollarAmount(rawLeaseData.fees.annualRentAmount)
           : undefined,
       paymentInstructions: rawLeaseData.fees.paymentInstructions ?? "",
+      ...(rawLeaseData.fees.facility
+        ? {
+            facility: {
+              enabled: rawLeaseData.fees.facility.enabled,
+              overrides: rawLeaseData.fees.facility.overrides ?? [],
+            },
+          }
+        : {}),
     },
     type: rawLeaseData.type,
     templateType: (rawLeaseData as any).templateType || "",

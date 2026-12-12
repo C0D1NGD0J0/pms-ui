@@ -21,6 +21,7 @@ export const SSE_RESOURCES = [
   "report",
   "guestPass",
   "invitation",
+  "facility",
 ] as const;
 export type SSEResource = (typeof SSE_RESOURCES)[number];
 
@@ -48,6 +49,7 @@ export const RESOURCE_EVENT_MAP: Record<
   guestPass: () => [EventTypes.GUEST_PASS_UPDATED],
   // Email delivered or failed, invitee accepted or declined: all happen after the inviter's request
   invitation: () => [EventTypes.INVITATION_UPDATED],
+  facility: () => [EventTypes.FACILITY_UPDATED],
   // Identity status lives on currentuser.client.isVerified (global banner)
   identity: (event) =>
     event.action === "verified"
