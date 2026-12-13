@@ -226,6 +226,7 @@ export const invitationSchema = z
         "manager",
         "vendor",
         "tenant",
+        "owner",
         "staff",
         "admin",
         "landlord",
