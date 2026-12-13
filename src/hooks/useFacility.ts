@@ -107,18 +107,28 @@ export function useMyOwnedUnits(cuid: string, enabled = true) {
  * Which of the owner's units the page is showing. Most owners have one unit; with several,
  * pages show a unit picker built from `unitOptions`.
  */
-export function useOwnedUnitPicker(cuid: string, enabled = true) {
+export function useOwnedUnitPicker(
+  cuid: string,
+  enabled = true,
+  // Paged callers reset their page here, so switching units never shows a stale page
+  onUnitChange?: () => void
+) {
   const { data: units = [], isLoading } = useMyOwnedUnits(cuid, enabled);
-  const [chosenPuid, setSelectedPuid] = useState("");
+  const [chosenPuid, setChosenPuid] = useState("");
   const selectedUnit =
     units.find((unit) => unit.puid === chosenPuid) ?? units[0];
+
+  const selectUnit = (puid: string) => {
+    setChosenPuid(puid);
+    onUnitChange?.();
+  };
 
   return {
     units,
     isLoading,
     selectedUnit,
     selectedPuid: selectedUnit?.puid ?? "",
-    setSelectedPuid,
+    selectUnit,
     unitOptions: units.map((unit) => ({
       value: unit.puid,
       label: [unit.property.name, unit.unitNumber].filter(Boolean).join(" · "),

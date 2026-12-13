@@ -16,7 +16,7 @@ export function useMyUnitLogic({ params }: MyUnitLogicParams) {
     unit: picker.selectedUnit,
     unitOptions: picker.unitOptions,
     selectedPuid: picker.selectedPuid,
-    changeUnit: picker.setSelectedPuid,
+    changeUnit: picker.selectUnit,
     isLoading: picker.isLoading,
   };
 }

@@ -162,7 +162,6 @@ export interface PaymentPropertySummary {
   address: string;
 }
 
-/** The lease a charge belongs to, with the property and manager details shown beside it. */
 /** Unit and payment instructions on a bill sent to an external unit owner (no lease). */
 export interface PaymentOwnerUnitInfo {
   acceptedPaymentMethod: string | null;
@@ -173,6 +172,7 @@ export interface PaymentOwnerUnitInfo {
   puid: string;
 }
 
+/** The lease a charge belongs to, with the property and manager details shown beside it. */
 export interface PaymentLeaseInfo {
   leaseUid: string;
   leaseNumber: string;

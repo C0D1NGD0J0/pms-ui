@@ -38,7 +38,7 @@ export function useTenantFacilityLogic({ params }: TenantFacilityLogicParams) {
   );
   const luid = activeLease?.luid ?? "";
 
-  const unitPicker = useOwnedUnitPicker(cuid, isUnitOwner);
+  const unitPicker = useOwnedUnitPicker(cuid, isUnitOwner, () => setPage(1));
   const puid = unitPicker.selectedPuid;
   const ownerHasWallet = !!unitPicker.selectedUnit?.facility.enabled;
 
@@ -62,11 +62,6 @@ export function useTenantFacilityLogic({ params }: TenantFacilityLogicParams) {
     isUnitOwner && !!account?.enabled
   );
 
-  const changeUnit = (nextPuid: string) => {
-    unitPicker.setSelectedPuid(nextPuid);
-    setPage(1);
-  };
-
   return {
     cuid,
     uid,
@@ -77,7 +72,7 @@ export function useTenantFacilityLogic({ params }: TenantFacilityLogicParams) {
     hasWallet: isUnitOwner ? ownerHasWallet : !!activeLease,
     unitOptions: isUnitOwner ? unitPicker.unitOptions : [],
     selectedPuid: puid,
-    changeUnit,
+    changeUnit: unitPicker.selectUnit,
     isUnitOwner,
     isLoading: isUnitOwner
       ? unitPicker.isLoading || (ownerHasWallet && ownerAccount.isLoading)

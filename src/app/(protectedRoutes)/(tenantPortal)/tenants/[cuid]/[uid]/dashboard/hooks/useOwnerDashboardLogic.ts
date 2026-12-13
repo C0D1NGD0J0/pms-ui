@@ -45,10 +45,8 @@ export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
             payment.paymentType === PaymentRecordType.FACILITY_TOPUP &&
             OPEN_BILL_STATUSES.includes(payment.status)
         )
-        .sort(
-          (a, b) =>
-            new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
-        )[0],
+        // Bills without a due date go last instead of breaking the sort
+        .sort((a, b) => dueTime(a.dueDate) - dueTime(b.dueDate))[0],
     [payments]
   );
 
@@ -61,8 +59,11 @@ export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
     nextBill,
     unitOptions: picker.unitOptions,
     selectedPuid: picker.selectedPuid,
-    changeUnit: picker.setSelectedPuid,
+    changeUnit: picker.selectUnit,
     isLoading:
       picker.isLoading || isLoadingPayments || (walletOn && isAccountLoading),
   };
 }
+
+const dueTime = (dueDate?: string | null): number =>
+  dueDate ? new Date(dueDate).getTime() : Infinity;

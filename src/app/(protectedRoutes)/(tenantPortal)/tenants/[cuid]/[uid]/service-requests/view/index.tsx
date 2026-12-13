@@ -27,7 +27,7 @@ interface TenantServiceRequestsViewProps {
   stats: MaintenanceStats | null;
   isLoading: boolean;
   isLeaseCheckLoading: boolean;
-  hasActiveLease: boolean;
+  canFileRequest: boolean;
   statusFilter: string;
   searchQuery: string;
   hasActiveFilters: boolean;
@@ -47,7 +47,7 @@ export function TenantServiceRequestsView({
   stats,
   isLoading,
   isLeaseCheckLoading,
-  hasActiveLease,
+  canFileRequest,
   statusFilter,
   searchQuery,
   hasActiveFilters,
@@ -180,7 +180,7 @@ export function TenantServiceRequestsView({
                 ? t("leaseEnded")
                 : !maintenanceEnabled
                   ? t("maintenanceDisabled")
-                  : !isLeaseCheckLoading && !hasActiveLease
+                  : !isLeaseCheckLoading && !canFileRequest
                     ? t("activeLeaseRequired")
                     : ""
             }
@@ -188,7 +188,7 @@ export function TenantServiceRequestsView({
               !isFormerTenant &&
               maintenanceEnabled &&
               !isLeaseCheckLoading &&
-              hasActiveLease
+              canFileRequest
             }
           >
             <span>
@@ -202,7 +202,7 @@ export function TenantServiceRequestsView({
                   isPendingDeactivation ||
                   !maintenanceEnabled ||
                   isLeaseCheckLoading ||
-                  !hasActiveLease
+                  !canFileRequest
                 }
               />
             </span>
@@ -264,7 +264,7 @@ export function TenantServiceRequestsView({
                       title={t("noRequestsYet")}
                       description="Submit a request when something needs fixing."
                       action={
-                        hasActiveLease &&
+                        canFileRequest &&
                         maintenanceEnabled &&
                         !isFormerTenant &&
                         !isPendingDeactivation ? (

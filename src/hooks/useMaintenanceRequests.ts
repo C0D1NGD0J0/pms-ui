@@ -242,8 +242,9 @@ export function useMaintenanceRequests(
     );
   }, [isTenantMode, statsQuery.data, statsQuery.isLoading]);
 
-  // Owners need no lease to report an issue; the form checks they have a unit
-  const hasActiveLease = useMemo(() => {
+  // Tenants need an active lease to report an issue; owners need none (the form checks they
+  // have a unit)
+  const canFileRequest = useMemo(() => {
     if (!isTenantMode) return false;
     if (isUnitOwner) return true;
     const raw = leaseQuery.data as { items?: { status: string }[] } | undefined;
@@ -261,7 +262,7 @@ export function useMaintenanceRequests(
       (listQuery.isFetching && requests.length === 0),
     // Tenant-mode extras (undefined / false in staff mode)
     isLeaseCheckLoading: isTenantMode ? leaseQuery.isLoading : false,
-    hasActiveLease,
+    canFileRequest,
     // Pagination
     pagination: { page, limit: MAINTENANCE_LIST_PAGE_SIZE },
     totalCount,

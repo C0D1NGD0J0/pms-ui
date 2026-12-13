@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { SUBSCRIPTION_STATUS } from "@utils/constants";
+import { SUBSCRIPTION_STATUS, ROLES } from "@utils/constants";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import {
   getAccessibleNavigation as getAccessibleNavigationItems,
@@ -509,11 +509,14 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   // External unit owner billed for facility services. Kept off the numeric role ladder on
   // purpose: owners get no level-based (staff) permissions, only their portal pages.
   const isUnitOwner = useMemo(
-    () => currentUser?.client?.role?.toLowerCase() === "owner",
+    () => currentUser?.client?.role?.toLowerCase() === ROLES.OWNER,
     [currentUser?.client?.role]
   );
   // Tenants and unit owners share the tenant portal (/tenants/...)
-  const isTenantPortalUser = isTenant || isUnitOwner;
+  const isTenantPortalUser = useMemo(
+    () => isTenant || isUnitOwner,
+    [isTenant, isUnitOwner]
+  );
 
   const isStaffOrAbove = useMemo(() => hasRole(UserRole.STAFF), [hasRole]);
   const isManagerOrAbove = useMemo(() => hasRole(UserRole.MANAGER), [hasRole]);
