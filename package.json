@@ -44,7 +44,7 @@
     "driver.js": "1.8.0",
     "lodash": "4.18.1",
     "mantine-form-zod-resolver": "1.3.0",
-    "next": "15.5.28",
+    "next": "15.5.29",
     "next-intl": "4.13.0",
     "papaparse": "5.7.0",
     "postcss": "8.5.28",

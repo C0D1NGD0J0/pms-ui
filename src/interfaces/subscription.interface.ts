@@ -25,6 +25,8 @@ export interface ISubscriptionPlan {
     };
   };
   transactionFeePercent: number;
+  achPercentRate?: number; // bank-transfer (auto-debit) fee; the same on every plan
+  achFeeCapCents?: number | null; // null = uncapped
   disabledFeatures?: string[];
   isCustomPricing: boolean;
   featuredBadge?: string;

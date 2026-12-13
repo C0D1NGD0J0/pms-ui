@@ -96,6 +96,7 @@ describe("transformLeaseForDuplication", () => {
       lateFeeType: "fixed",
       lateFeePercentage: 0,
       acceptedPaymentMethod: ["bank_transfer", "credit_card"],
+      processingFeePayer: "landlord",
       paymentFrequency: "monthly",
       annualRentAmount: undefined,
       paymentInstructions: "",
@@ -220,6 +221,30 @@ describe("transformLeaseForEdit pet policy", () => {
 
     expect(result.petPolicy?.deposit).toBe(300);
     expect(result.petPolicy?.monthlyFee).toBe(20);
+  });
+});
+
+describe("transformLeaseForEdit bank-transfer fee payer", () => {
+  const editLease = (fees: Record<string, unknown>) =>
+    transformLeaseForEdit({
+      property: { id: "p1", unitId: "", address: { fullAddress: "1 Main" } },
+      fees: {
+        rentAmount: 100000,
+        securityDeposit: 0,
+        currency: "USD",
+        ...fees,
+      },
+      duration: {},
+    } as any);
+
+  it("defaults to the landlord for leases saved before the option existed", () => {
+    expect(editLease({}).fees?.processingFeePayer).toBe("landlord");
+  });
+
+  it("keeps the tenant when the lease passes the fee on", () => {
+    expect(
+      editLease({ processingFeePayer: "tenant" }).fees?.processingFeePayer
+    ).toBe("tenant");
   });
 });
 
