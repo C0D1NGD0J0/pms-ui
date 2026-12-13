@@ -88,6 +88,45 @@ export interface FacilityLeaseAccount {
   luid: string;
 }
 
+/** An external unit owner's wallet (same shape as a lease wallet, keyed by their unit). */
+export interface FacilityOwnerAccount extends Omit<
+  FacilityLeaseAccount,
+  "luid"
+> {
+  acceptedPaymentMethod: string | null;
+  accountType: "owner";
+  accountId: string;
+  puid: string;
+}
+
+/** One of the logged-in owner's units, with property details and wallet balance. */
+export interface OwnedUnit {
+  property: {
+    manager: {
+      fullName: string;
+      email: string | null;
+      phoneNumber: string | null;
+    } | null;
+    address: string | null;
+    name: string | null;
+    pid: string | null;
+  };
+  facility: {
+    billingFrequency: FacilityBillingFrequency | null;
+    currency: string | null;
+    balanceInCents: number;
+    items: FacilityItem[];
+    enabled: boolean;
+  };
+  totalArea: number | null;
+  bathrooms: number | null;
+  bedrooms: number | null;
+  floor: number | null;
+  unitNumber: string;
+  unitType: string;
+  puid: string;
+}
+
 export interface FacilitySpendSummary {
   spentByCategory: Partial<Record<FacilityCategory, number>>;
   toppedUpInCents: number;

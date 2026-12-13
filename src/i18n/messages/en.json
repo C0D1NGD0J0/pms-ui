@@ -474,7 +474,8 @@
       "accountCountry": "The new account will be set up for {country}, in {currency}."
     },
     "facility": "Service charges",
-    "serviceCharge": "Service charge"
+    "serviceCharge": "Service charge",
+    "myUnit": "My unit"
   },
   "breadcrumb": {
     "home": "Home",
@@ -3344,7 +3345,8 @@
       "payTopUp": "Pay top-up",
       "billedSeparately": "{frequency}, billed separately from rent",
       "spentSub": "Spent from your wallet",
-      "whereItWent": "Where your money went"
+      "whereItWent": "Where your money went",
+      "ownerOffDescription": "Your unit isn't on the building's service charge wallet yet. Your property manager will let you know when it is."
     },
     "page": {
       "title": "Service charges",
@@ -3357,6 +3359,48 @@
       "properties": "Properties",
       "property": "Property",
       "unitsOnWallet": "Units on wallet"
+    }
+  },
+  "ownerPortal": {
+    "myUnit": {
+      "title": "My unit",
+      "subtitle": "Details of the unit you own, as recorded by your property manager",
+      "details": "Unit details",
+      "property": "Property",
+      "address": "Address",
+      "unitNumber": "Unit number",
+      "unitType": "Unit type",
+      "floor": "Floor",
+      "size": "Size",
+      "bedrooms": "Bedrooms",
+      "bathrooms": "Bathrooms",
+      "manager": "Property manager",
+      "managerName": "Name",
+      "managerEmail": "Email",
+      "managerPhone": "Phone",
+      "billedItems": "Services billed to this unit",
+      "noBilledItems": "No services are billed to this unit yet.",
+      "perPeriod": "{amount} · {frequency}",
+      "varies": "Varies with use",
+      "notProvided": "Not provided",
+      "emptyTitle": "No unit linked yet",
+      "emptyDescription": "Your property manager hasn’t linked a unit to your account yet."
+    },
+    "dashboard": {
+      "title": "Welcome back",
+      "subtitle": "{unit}",
+      "wallet": "Service charge balance",
+      "nextBill": "Next bill",
+      "noBill": "Nothing to pay",
+      "dueOn": "Due {date}",
+      "viewBill": "View and pay",
+      "recentActivity": "Recent activity",
+      "noActivity": "No service charge activity yet.",
+      "viewWallet": "View wallet",
+      "manager": "Property manager",
+      "reportIssue": "Report an issue",
+      "noUnitTitle": "No unit linked yet",
+      "noUnitDescription": "Your property manager hasn’t linked a unit to your account yet."
     }
   }
 }

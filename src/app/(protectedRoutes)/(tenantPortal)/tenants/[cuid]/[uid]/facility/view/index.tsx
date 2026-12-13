@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { formatDate } from "@utils/dateFormatter";
+import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
@@ -18,6 +19,7 @@ import {
   Panel,
 } from "@components/Panel";
 import type {
+  FacilityOwnerAccount,
   FacilityLeaseAccount,
   FacilityLeaseSummary,
   FacilityLedgerEntry,
@@ -26,10 +28,15 @@ import type {
 const PAGE_SIZE = 20;
 
 interface TenantFacilityViewProps {
-  account: FacilityLeaseAccount | undefined;
+  account: FacilityLeaseAccount | FacilityOwnerAccount | undefined;
+  unitOptions: { value: string; label: string }[];
   summary: FacilityLeaseSummary | undefined;
+  changeUnit: (puid: string) => void;
   setPage: (page: number) => void;
-  hasActiveLease: boolean;
+  // A tenant with an active lease, or an owner whose unit is on the wallet
+  hasWallet: boolean;
+  selectedPuid: string;
+  isUnitOwner: boolean;
   isLoading: boolean;
   page: number;
   cuid: string;
@@ -37,7 +44,11 @@ interface TenantFacilityViewProps {
 }
 
 export function TenantFacilityView({
-  hasActiveLease,
+  isUnitOwner,
+  selectedPuid,
+  unitOptions,
+  changeUnit,
+  hasWallet,
   isLoading,
   account,
   summary,
@@ -104,12 +115,29 @@ export function TenantFacilityView({
     },
   ];
 
+  // Owners with more than one unit pick which unit's wallet to show
+  const unitPicker =
+    unitOptions.length > 1 ? (
+      <Select
+        id="owned-unit"
+        name="ownedUnit"
+        options={unitOptions}
+        value={selectedPuid}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+          changeUnit(e.target.value)
+        }
+      />
+    ) : null;
+
   const header = (
-    <PageHeader
-      title={t("tenant.title")}
-      subtitle={t("tenant.subtitle")}
-      withBreadcrumb={false}
-    />
+    <>
+      <PageHeader
+        title={t("tenant.title")}
+        subtitle={t("tenant.subtitle")}
+        withBreadcrumb={false}
+      />
+      {unitPicker}
+    </>
   );
 
   if (isLoading) {
@@ -121,7 +149,7 @@ export function TenantFacilityView({
     );
   }
 
-  if (!hasActiveLease || !account?.enabled) {
+  if (!hasWallet || !account?.enabled) {
     return (
       <div className="page">
         {header}
@@ -129,7 +157,11 @@ export function TenantFacilityView({
           <EmptyState
             icon={{ name: "bx-wallet", variant: "boxicon" }}
             title={t("tenant.offTitle")}
-            description={t("tenant.offDescription")}
+            description={t(
+              isUnitOwner
+                ? "tenant.ownerOffDescription"
+                : "tenant.offDescription"
+            )}
           />
         </div>
       </div>
