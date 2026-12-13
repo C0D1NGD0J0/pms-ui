@@ -33,11 +33,15 @@ export function useNotificationsLogic() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const { currentRole } = useUnifiedPermissions();
+  const { currentRole, isTenantPortalUser } = useUnifiedPermissions();
   // Without the role, tenants would be sent to staff-only lease/payment pages
   const userContext = useMemo(
-    () => ({ uid: user?.uid, roles: currentRole ? [currentRole] : [] }),
-    [user?.uid, currentRole]
+    () => ({
+      uid: user?.uid,
+      roles: currentRole ? [currentRole] : [],
+      isTenantPortalUser,
+    }),
+    [user?.uid, currentRole, isTenantPortalUser]
   );
 
   const cutoff = useMemo(() => subDays(new Date(), WINDOW_DAYS), []);

@@ -83,7 +83,11 @@ function setupAuth(
       vendorInfo: vuid ? { vuid } : null,
     },
   });
-  mockUseUnifiedPermissions.mockReturnValue({ isTenant, isVendor });
+  mockUseUnifiedPermissions.mockReturnValue({
+    isTenant,
+    isTenantPortalUser: isTenant,
+    isVendor,
+  });
 }
 
 // ── Tests ────────────────────────────────────────────────────────────────────

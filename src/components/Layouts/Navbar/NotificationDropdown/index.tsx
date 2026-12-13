@@ -75,7 +75,7 @@ const NotificationDropdown = ({
 }: INotificationDropdownProps) => {
   const router = useRouter();
   const { user } = useAuth();
-  const { currentRole } = useUnifiedPermissions();
+  const { currentRole, isTenantPortalUser } = useUnifiedPermissions();
 
   // Lease notifications carry the luid in metadata rather than an actionUrl;
   // the role decides between the tenant portal and the staff lease page.
@@ -86,10 +86,11 @@ const NotificationDropdown = ({
       const builtUrl = buildNotificationActionUrl(notification, {
         uid: user?.uid,
         roles: currentRole ? [currentRole] : [],
+        isTenantPortalUser,
       });
       return isSafeActionUrl(builtUrl ?? undefined) ? builtUrl : null;
     },
-    [user?.uid, currentRole]
+    [user?.uid, currentRole, isTenantPortalUser]
   );
 
   const allNotifications = useMemo(
