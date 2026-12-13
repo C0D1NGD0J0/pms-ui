@@ -25,4 +25,4 @@ function TenantProfileEditPage({ params }: TenantProfileEditPageProps) {
   );
 }
 
-export default withTenantAccess(TenantProfileEditPage);
+export default withTenantAccess(TenantProfileEditPage, { allowOwner: true });

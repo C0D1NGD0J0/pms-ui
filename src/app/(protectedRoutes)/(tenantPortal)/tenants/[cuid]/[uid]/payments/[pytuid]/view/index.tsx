@@ -169,7 +169,14 @@ export function TenantPaymentDetailView({
               : null,
             payment.leaseInfo?.unitNumber
               ? `Unit ${payment.leaseInfo.unitNumber}`
-              : null,
+              : payment.ownerUnitInfo
+                ? [
+                    payment.ownerUnitInfo.propertyName,
+                    `Unit ${payment.ownerUnitInfo.unitNumber}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : null,
           ]
             .filter(Boolean)
             .join(" · ") || undefined
