@@ -1309,13 +1309,6 @@ export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
   },
 ];
 
-// Mirrors pms-api platform.config.json (achPercentRate, achFeeCapCents); update both together.
-// The same fee applies whoever pays it.
-export const BANK_TRANSFER_FEE = {
-  percentRate: 1.5,
-  capCents: 1200,
-};
-
 // Who pays the bank-transfer fee on auto-debit leases
 export const PROCESSING_FEE_PAYER_OPTIONS: FilterOption[] = [
   {

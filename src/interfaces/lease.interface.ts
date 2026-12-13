@@ -89,6 +89,9 @@ export type RentPaymentFrequency = "monthly" | "annual";
 
 export type ProcessingFeePayer = "landlord" | "tenant";
 
+/** Leases saved before the option existed, and new leases, have the landlord pay. */
+export const DEFAULT_PROCESSING_FEE_PAYER: ProcessingFeePayer = "landlord";
+
 export interface LeaseDuration {
   startDate: Date | string;
   endDate: Date | string;
@@ -189,7 +192,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
     lateFeeType: undefined,
     lateFeePercentage: 0,
     acceptedPaymentMethod: undefined,
-    processingFeePayer: "landlord",
+    processingFeePayer: DEFAULT_PROCESSING_FEE_PAYER,
     paymentFrequency: "monthly",
     annualRentAmount: undefined,
     paymentInstructions: "",

@@ -6,9 +6,12 @@ import { useTranslations, useLocale } from "next-intl";
 import { formatCurrency } from "@utils/currencyMapper";
 import { monthlyFromAnnual } from "@utils/leaseHelpers";
 import { usePropertyFacility } from "@hooks/useFacility";
-import { LeaseFormValues } from "@interfaces/lease.interface";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
+import {
+  DEFAULT_PROCESSING_FEE_PAYER,
+  LeaseFormValues,
+} from "@interfaces/lease.interface";
 import {
   FormField,
   FormInput,
@@ -28,9 +31,10 @@ import {
   PROCESSING_FEE_PAYER_OPTIONS,
   PAYMENT_METHOD_OPTIONS,
   LATE_FEE_TYPE_OPTIONS,
-  BANK_TRANSFER_FEE,
   CURRENCY_OPTIONS,
 } from "@utils/constants";
+
+import { useBankTransferFee } from "../../hooks/useBankTransferFee";
 
 const currencyLabel = (code?: string) =>
   CURRENCY_OPTIONS.find((option) => option.value === code)?.label ?? code ?? "";
@@ -86,6 +90,21 @@ export const FinancialDetailsTab = ({
   const isPercentage = lateFeeType === "percentage";
   const isAnnual = leaseForm.values.fees.paymentFrequency === "annual";
   const paymentMethod = leaseForm.values.fees.acceptedPaymentMethod;
+  const bankTransferFee = useBankTransferFee(paymentMethod === "auto-debit");
+  const feePayerLabel = (() => {
+    if (!bankTransferFee) return t("form.processingFeePayerPlain");
+    const rate = bankTransferFee.percentRate.toLocaleString(locale);
+    if (bankTransferFee.capCents === null) {
+      return t("form.processingFeePayerUncapped", { rate });
+    }
+    return t("form.processingFeePayer", {
+      rate,
+      cap: formatCurrency(
+        bankTransferFee.capCents,
+        leaseForm.values.fees.currency
+      ),
+    });
+  })();
   // Methods the tenant pays outside the app — only these get payment instructions
   const isOfflinePayment = OFFLINE_PAYMENT_METHODS.includes(
     paymentMethod as string
@@ -405,16 +424,7 @@ export const FinancialDetailsTab = ({
               touched: leaseForm.isTouched("fees.processingFeePayer"),
             }}
           >
-            <FormLabel
-              htmlFor="processingFeePayer"
-              label={t("form.processingFeePayer", {
-                rate: BANK_TRANSFER_FEE.percentRate.toLocaleString(locale),
-                cap: formatCurrency(
-                  BANK_TRANSFER_FEE.capCents,
-                  leaseForm.values.fees.currency
-                ),
-              })}
-            />
+            <FormLabel htmlFor="processingFeePayer" label={feePayerLabel} />
             <Select
               id="processingFeePayer"
               name="fees.processingFeePayer"
@@ -422,7 +432,10 @@ export const FinancialDetailsTab = ({
                 value: string | React.ChangeEvent<HTMLSelectElement>
               ) => handleOnChange(value, "fees.processingFeePayer")}
               options={PROCESSING_FEE_PAYER_OPTIONS}
-              value={leaseForm.values.fees.processingFeePayer || "landlord"}
+              value={
+                leaseForm.values.fees.processingFeePayer ||
+                DEFAULT_PROCESSING_FEE_PAYER
+              }
             />
             <span className="field-hint">
               {t("form.processingFeePayerHint")}
