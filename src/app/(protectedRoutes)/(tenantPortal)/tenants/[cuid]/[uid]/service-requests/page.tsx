@@ -37,4 +37,5 @@ function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
 
 export default withTenantAccess(TenantServiceRequestsPage, {
   feature: "maintenanceRequestService",
+  allowOwner: true,
 });

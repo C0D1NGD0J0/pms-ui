@@ -32,7 +32,10 @@ export function useTenantServiceRequestsLogic({
     searchQuery,
     handleStatusFilter,
     handleSearch,
-  } = useMaintenanceRequests(cuid, { tenantId: uid });
+  } = useMaintenanceRequests(cuid, {
+    tenantId: uid,
+    isUnitOwner: user?.client?.role === "owner",
+  });
 
   const hasActiveFilters = !!statusFilter || !!searchQuery;
 
