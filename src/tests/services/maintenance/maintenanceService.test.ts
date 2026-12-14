@@ -172,6 +172,18 @@ describe("rawToListItem", () => {
     expect(item.propertyAddress).toBe("Riverside Apartments");
   });
 
+  it("keeps the AI triage state so the list can show its badge", () => {
+    const aiAnalysis = {
+      confidence: 0.92,
+      processedAt: "2026-03-20T09:01:00Z",
+      accepted: true,
+    };
+    expect(rawToListItem({ ...base, aiAnalysis }).aiAnalysis).toEqual(
+      aiAnalysis
+    );
+    expect(rawToListItem(base).aiAnalysis).toBeUndefined();
+  });
+
   it("sets propertyAddress to empty string when propertyId is absent", () => {
     const item = rawToListItem(base);
     expect(item.propertyAddress).toBe("");
