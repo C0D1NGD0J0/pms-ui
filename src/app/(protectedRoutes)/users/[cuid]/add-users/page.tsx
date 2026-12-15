@@ -66,6 +66,7 @@ const InviteUsers: React.FC = () => {
           adminSupervisorOptions={logic.adminSupervisorOptions}
           managerSupervisorOptions={logic.managerSupervisorOptions}
           staffSupervisorOptions={logic.staffSupervisorOptions}
+          ownerUnitOptions={logic.ownerUnitOptions}
         />
       )}
 

@@ -72,6 +72,11 @@ const defaultInvitationValues: InvitationFormValues = {
     },
     rentalReferences: [],
   },
+  ownerInfo: {
+    propertyId: "",
+    unitId: "",
+    enableFacilityBilling: true,
+  },
   status: "pending",
 };
 
@@ -185,11 +190,20 @@ export function useInvitationFormBase({
       "tenantInfo.rentalReferences",
     ];
 
+    const ownerFields = [
+      ...baseFields,
+      "ownerInfo.propertyId",
+      "ownerInfo.unitId",
+      "ownerInfo.enableFacilityBilling",
+    ];
+
     let detailsFields = baseFields;
     if (selectedRole === "vendor") {
       detailsFields = vendorFields;
     } else if (selectedRole === "tenant") {
       detailsFields = tenantFields;
+    } else if (selectedRole === "owner") {
+      detailsFields = ownerFields;
     } else if (
       selectedRole === "manager" ||
       selectedRole === "staff" ||
@@ -282,6 +296,19 @@ export function useInvitationFormBase({
           "employeeInfo",
           defaultInvitationValues.employeeInfo
         );
+      } else if (role === "owner") {
+        invitationForm.setFieldValue(
+          "vendorInfo",
+          defaultInvitationValues.vendorInfo
+        );
+        invitationForm.setFieldValue(
+          "employeeInfo",
+          defaultInvitationValues.employeeInfo
+        );
+        invitationForm.setFieldValue(
+          "tenantInfo",
+          defaultInvitationValues.tenantInfo
+        );
       } else {
         // Staff roles (manager, staff)
         invitationForm.setFieldValue(
@@ -373,6 +400,8 @@ export function useInvitationFormBase({
             return "Vendor Details";
           } else if (selectedRole === "tenant") {
             return "Tenant Details";
+          } else if (selectedRole === "owner") {
+            return "Owner Details";
           } else if (selectedRole) {
             return "Staff Details";
           }
