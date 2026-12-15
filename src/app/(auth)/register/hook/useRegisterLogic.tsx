@@ -1,5 +1,6 @@
 import { useForm } from "@mantine/form";
 import { authService } from "@services/auth";
+import { useCaptcha } from "@hooks/useCaptcha";
 import { ISignupForm } from "@interfaces/index";
 import { useMutation } from "@tanstack/react-query";
 import { zod4Resolver } from "mantine-form-zod-resolver";
@@ -24,8 +25,10 @@ export interface RegisterConfig {
 
 export function useRegisterLogic(config?: RegisterConfig) {
   const { handleMutationError } = useErrorHandler();
+  const { captchaToken, captchaWidget, isCaptchaReady, resetCaptcha } =
+    useCaptcha();
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: authService.signup,
+    mutationFn: (data: ISignupForm) => authService.signup(data, captchaToken),
     onError: (error) => {
       handleMutationError(error, "Registration failed");
     },
@@ -53,6 +56,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
       email: "",
       password: "",
       cpassword: "",
+      website: "",
       location: "",
       accountType: {
         planId: "",
@@ -211,6 +215,8 @@ export function useRegisterLogic(config?: RegisterConfig) {
       setRegistrationSuccess(true);
     } catch {
       // error handling is now centralized via global error handler
+    } finally {
+      resetCaptcha();
     }
   };
 
@@ -233,5 +239,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
     isPlansError,
     registrationSuccess,
     preselectedInterval: config?.preselectedInterval,
+    captchaWidget,
+    isCaptchaReady,
   };
 }
