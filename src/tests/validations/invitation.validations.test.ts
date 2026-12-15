@@ -159,3 +159,54 @@ describe("invitationSchema — department", () => {
     }
   );
 });
+
+const ownerInvite = (ownerInfo?: Record<string, unknown>) => ({
+  personalInfo: { firstName: "Ada", lastName: "Okafor", phoneNumber: "" },
+  inviteeEmail: "ada@example.com",
+  role: "owner",
+  status: "pending",
+  ...(ownerInfo ? { ownerInfo } : {}),
+});
+
+describe("invitationSchema — unit owners", () => {
+  it("keeps the unit the owner owns and the billing choice", () => {
+    const sanitized = sanitizeInvitationFormData(
+      ownerInvite({
+        propertyId: "PROPERTY0001",
+        unitId: "UNIT00000005",
+        enableFacilityBilling: true,
+      })
+    );
+    const result = invitationSchema.safeParse(sanitized);
+
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.ownerInfo).toEqual({
+      propertyId: "PROPERTY0001",
+      unitId: "UNIT00000005",
+      enableFacilityBilling: true,
+    });
+  });
+
+  it("requires an owner invite to name the property and unit", () => {
+    const result = invitationSchema.safeParse(
+      ownerInvite({ propertyId: "", unitId: "" })
+    );
+
+    expect(result.success).toBe(false);
+    const paths = result.success
+      ? []
+      : result.error.issues.map((issue) => issue.path.join("."));
+    expect(paths).toEqual(
+      expect.arrayContaining(["ownerInfo.propertyId", "ownerInfo.unitId"])
+    );
+  });
+
+  it("drops ownerInfo from invites for other roles", () => {
+    const sanitized = sanitizeInvitationFormData({
+      ...vendorInvite({}),
+      ownerInfo: { propertyId: "PROPERTY0001", unitId: "UNIT00000005" },
+    });
+
+    expect(sanitized.ownerInfo).toBeUndefined();
+  });
+});

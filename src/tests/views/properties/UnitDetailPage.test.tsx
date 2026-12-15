@@ -25,6 +25,8 @@ jest.mock("@hooks/permissionHOCs", () => ({
 }));
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({ push: jest.fn(), back: jest.fn() })),
+  // The page opens a tab from ?tab=
+  useSearchParams: jest.fn(() => new URLSearchParams()),
 }));
 jest.mock("@hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: () => ({
