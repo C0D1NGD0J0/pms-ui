@@ -157,6 +157,8 @@ const createMockPermissions = (
   isStaff: false,
   isTenant: false,
   isVendor: false,
+  isUnitOwner: false,
+  isTenantPortalUser: false,
   isStaffOrAbove: false,
   isManagerOrAbove: false,
   isRootAdmin: false,

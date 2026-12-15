@@ -17,4 +17,5 @@ function TenantFacilityPage({ params }: TenantFacilityPageProps) {
 
 export default withTenantAccess(TenantFacilityPage, {
   feature: "facilityWallet",
+  allowOwner: true,
 });

@@ -65,6 +65,7 @@ describe("AppShellTopBar Component", () => {
 
     (permissionsHook.useUnifiedPermissions as jest.Mock).mockReturnValue({
       isTenant: true,
+      isTenantPortalUser: true,
       isVendor: false,
       isAdmin: false,
     });
@@ -161,6 +162,7 @@ describe("AppShellTopBar Component", () => {
   it("builds correct vendor profile href", () => {
     (permissionsHook.useUnifiedPermissions as jest.Mock).mockReturnValue({
       isTenant: false,
+      isTenantPortalUser: false,
       isVendor: true,
       isAdmin: false,
     });

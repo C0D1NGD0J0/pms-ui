@@ -748,6 +748,14 @@ export const FACILITY_QUERY_KEYS = {
   getLeaseSummary: (cuid: string, luid: string) => [
     `/facility/${cuid}/leases/${luid}/summary`,
   ],
+  getMyOwnedUnits: (cuid: string) => [`/facility/${cuid}/owners/mine`],
+  getOwnerAccount: (cuid: string, puid: string, page?: number) =>
+    page !== undefined
+      ? [`/facility/${cuid}/owners/${puid}/account`, page]
+      : [`/facility/${cuid}/owners/${puid}/account`],
+  getOwnerSummary: (cuid: string, puid: string) => [
+    `/facility/${cuid}/owners/${puid}/summary`,
+  ],
 };
 
 export const SEARCH_QUERY_KEYS = {
@@ -1049,6 +1057,8 @@ export const ROLES = {
   MANAGER: "manager",
   STAFF: "staff",
   TENANT: "tenant",
+  // External unit owner billed for facility services (uses the tenant portal)
+  OWNER: "owner",
   VENDOR: "vendor",
 } as const;
 

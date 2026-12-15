@@ -46,4 +46,4 @@ function TenantPaymentsPage({ params }: TenantPaymentsPageProps) {
   );
 }
 
-export default withTenantAccess(TenantPaymentsPage);
+export default withTenantAccess(TenantPaymentsPage, { allowOwner: true });

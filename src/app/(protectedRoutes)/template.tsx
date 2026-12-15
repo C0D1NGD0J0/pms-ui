@@ -28,7 +28,8 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     user,
     isLoading: isAuthLoading,
   } = useCurrentUser();
-  const { isSuperAdmin, isTenant, isVendor } = useUnifiedPermissions();
+  const { isSuperAdmin, isTenantPortalUser, isVendor } =
+    useUnifiedPermissions();
   const { paymentFlow, entitlementsLoading } = useEntitlements();
 
   useEffect(() => {
@@ -109,13 +110,14 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   const needsPortalRedirect =
     !!user &&
     !isSharedRoute &&
-    ((isTenant && !isOnTenantPortal) || (isVendor && !isOnVendorPortal));
+    ((isTenantPortalUser && !isOnTenantPortal) ||
+      (isVendor && !isOnVendorPortal));
 
   // Redirect tenants and vendors to their own portal on login
   useEffect(() => {
     if (!user || isSharedRoute) return;
 
-    if (isTenant && !isOnTenantPortal) {
+    if (isTenantPortalUser && !isOnTenantPortal) {
       const tenantCuid = user.client?.cuid;
       if (tenantCuid)
         router.replace(`/tenants/${tenantCuid}/${user.uid}/dashboard`);
@@ -130,7 +132,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     }
   }, [
     user,
-    isTenant,
+    isTenantPortalUser,
     isVendor,
     isOnTenantPortal,
     isOnVendorPortal,

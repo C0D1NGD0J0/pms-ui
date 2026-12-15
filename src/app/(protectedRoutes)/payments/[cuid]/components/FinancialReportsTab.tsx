@@ -23,6 +23,7 @@ import {
 
 interface FinancialReportsTabProps {
   cuid: string;
+  currency?: string;
   canViewPlatformFees?: boolean;
 }
 
@@ -42,6 +43,7 @@ const INCOME_TYPES = new Set([
 
 export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   cuid,
+  currency = "USD",
   canViewPlatformFees = false,
 }) => {
   const t = useTranslations("reports");
@@ -109,9 +111,10 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       .sort()
       .map((key) => ({
         name: format(new Date(key + "-01"), "MMM"),
-        income: monthMap[key].income,
-        expenses: monthMap[key].expenses,
-        value: monthMap[key].income,
+        // The chart shows plain numbers: plot whole currency units, not cents
+        income: Math.round(monthMap[key].income / 100),
+        expenses: Math.round(monthMap[key].expenses / 100),
+        value: Math.round(monthMap[key].income / 100),
       }));
   }, [payments, expenses]);
 
@@ -298,7 +301,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                   <div key={stat.label} className="detail-row">
                     <span className="detail-label">{stat.label}</span>
                     <span className="detail-value">
-                      {stat.display ?? formatCurrency(stat.value!, "USD")}
+                      {stat.display ?? formatCurrency(stat.value!, currency)}
                     </span>
                   </div>
                 ))}
@@ -353,7 +356,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                   legend={incomeBreakdown.map((item, i) => ({
                     name: item.name,
                     color: REPORT_COLORS[i % REPORT_COLORS.length],
-                    value: formatCurrency(item.value, "USD"),
+                    value: formatCurrency(item.value, currency),
                   }))}
                   chartProps={{
                     donutchart: {
@@ -391,7 +394,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                   legend={expenseBreakdown.map((item, i) => ({
                     name: item.name,
                     color: REPORT_COLORS[i % REPORT_COLORS.length],
-                    value: formatCurrency(item.value, "USD"),
+                    value: formatCurrency(item.value, currency),
                   }))}
                   chartProps={{
                     donutchart: {
@@ -468,7 +471,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                       {t("financialReportsData.totalCollected")}
                     </span>
                     <span className="detail-value detail-value--deduction">
-                      -{formatCurrency(feeStats.totalApplicationFees, "USD")}
+                      -{formatCurrency(feeStats.totalApplicationFees, currency)}
                     </span>
                   </div>
                   <div className="detail-row detail-row--total">
@@ -476,7 +479,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                       {t("financialReportsData.pmNetPayout")}
                     </span>
                     <span className="detail-value detail-value--total">
-                      {formatCurrency(feeStats.pmNetPayout, "USD")}
+                      {formatCurrency(feeStats.pmNetPayout, currency)}
                     </span>
                   </div>
                 </div>

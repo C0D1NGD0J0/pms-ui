@@ -14,4 +14,4 @@ function TenantPaymentDetailPage({ params }: PageProps) {
   return <TenantPaymentDetailView {...props} />;
 }
 
-export default withTenantAccess(TenantPaymentDetailPage);
+export default withTenantAccess(TenantPaymentDetailPage, { allowOwner: true });

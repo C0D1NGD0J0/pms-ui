@@ -108,6 +108,60 @@ describe("useMenuItems", () => {
     });
   });
 
+  // ── Unit owners (tenant portal, no lease) ──────────────────────────────────
+
+  describe("unit owner items", () => {
+    const visibleLabels = () => {
+      const { result } = renderHook(() => useMenuItems());
+      return result.current.menuSections
+        .flatMap((s) => s.items)
+        .filter((i) => i.path.toString().startsWith("/tenants/"))
+        .map((i) => i.label);
+    };
+
+    beforeEach(() => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({ client: { cuid: CUID, role: "owner" } }),
+      });
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isUnitOwner: true,
+          isTenantPortalUser: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+    });
+
+    it("shows owners their unit, bills, service charge and requests", () => {
+      expect(visibleLabels()).toEqual(
+        expect.arrayContaining([
+          "dashboard",
+          "myUnit",
+          "serviceRequests",
+          "payments",
+          "serviceCharge",
+        ])
+      );
+    });
+
+    it("hides the tenant-only pages from owners", () => {
+      const labels = visibleLabels();
+      expect(labels).not.toContain("leases");
+      expect(labels).not.toContain("inspections");
+      expect(labels).not.toContain("guestPasses");
+    });
+
+    it("hides the service charge when the PM switched the wallet off", () => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({
+          client: { cuid: CUID, role: "owner", facilityWalletEnabled: false },
+        }),
+      });
+      expect(visibleLabels()).not.toContain("serviceCharge");
+    });
+  });
+
   // ── Vendor portal ──────────────────────────────────────────────────────────
 
   describe("vendor portal items", () => {

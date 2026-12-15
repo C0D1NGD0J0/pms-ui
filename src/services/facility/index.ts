@@ -7,10 +7,12 @@ import {
   FacilityPropertySummary,
   FacilityMeterScanResult,
   FacilityClientSummary,
+  FacilityOwnerAccount,
   FacilityLeaseAccount,
   FacilityLeaseSummary,
   FacilitySettleResult,
   FacilityMeterSheet,
+  OwnedUnit,
 } from "@src/interfaces";
 
 type ApiResponse<T> = Promise<{ success: boolean; data: T; message?: string }>;
@@ -147,6 +149,33 @@ class FacilityService {
     luid: string
   ): ApiResponse<FacilitySettleResult> {
     return axios.post(`${this.baseUrl}/${cuid}/leases/${luid}/settle`, {});
+  }
+
+  // ── Unit owners ─────────────────────────────────────────────────────────
+
+  async getMyOwnedUnits(cuid: string): ApiResponse<OwnedUnit[]> {
+    return axios.get(`${this.baseUrl}/${cuid}/owners/mine`);
+  }
+
+  async getOwnerAccount(
+    cuid: string,
+    puid: string,
+    page = 1,
+    limit = 20
+  ): ApiResponse<FacilityOwnerAccount> {
+    return axios.get(
+      `${this.baseUrl}/${cuid}/owners/${puid}/account?page=${page}&limit=${limit}`
+    );
+  }
+
+  async getOwnerSummary(
+    cuid: string,
+    puid: string,
+    range?: { from?: string; to?: string }
+  ): ApiResponse<FacilityLeaseSummary> {
+    return axios.get(
+      `${this.baseUrl}/${cuid}/owners/${puid}/summary${this.toRangeQuery(range)}`
+    );
   }
 
   private toRangeQuery(range?: { from?: string; to?: string }): string {

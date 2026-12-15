@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
@@ -89,6 +90,77 @@ export function useLeaseFacilitySummary(
     queryFn: async () =>
       (await facilityService.getLeaseSummary(cuid, luid)).data,
     enabled: !!cuid && !!luid && enabled,
+  });
+}
+
+/** The logged-in unit owner's units (property details + wallet balance). */
+export function useMyOwnedUnits(cuid: string, enabled = true) {
+  useFacilityLiveRefresh(cuid);
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getMyOwnedUnits(cuid),
+    queryFn: async () => (await facilityService.getMyOwnedUnits(cuid)).data,
+    enabled: !!cuid && enabled,
+  });
+}
+
+/**
+ * Which of the owner's units the page is showing. Most owners have one unit; with several,
+ * pages show a unit picker built from `unitOptions`.
+ */
+export function useOwnedUnitPicker(
+  cuid: string,
+  enabled = true,
+  // Paged callers reset their page here, so switching units never shows a stale page
+  onUnitChange?: () => void
+) {
+  const { data: units = [], isLoading } = useMyOwnedUnits(cuid, enabled);
+  const [chosenPuid, setChosenPuid] = useState("");
+  const selectedUnit =
+    units.find((unit) => unit.puid === chosenPuid) ?? units[0];
+
+  const selectUnit = (puid: string) => {
+    setChosenPuid(puid);
+    onUnitChange?.();
+  };
+
+  return {
+    units,
+    isLoading,
+    selectedUnit,
+    selectedPuid: selectedUnit?.puid ?? "",
+    selectUnit,
+    unitOptions: units.map((unit) => ({
+      value: unit.puid,
+      label: [unit.property.name, unit.unitNumber].filter(Boolean).join(" · "),
+    })),
+  };
+}
+
+export function useOwnerFacilityAccount(
+  cuid: string,
+  puid: string,
+  page = 1,
+  enabled = true
+) {
+  useFacilityLiveRefresh(cuid);
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getOwnerAccount(cuid, puid, page),
+    queryFn: async () =>
+      (await facilityService.getOwnerAccount(cuid, puid, page)).data,
+    enabled: !!cuid && !!puid && enabled,
+  });
+}
+
+export function useOwnerFacilitySummary(
+  cuid: string,
+  puid: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getOwnerSummary(cuid, puid),
+    queryFn: async () =>
+      (await facilityService.getOwnerSummary(cuid, puid)).data,
+    enabled: !!cuid && !!puid && enabled,
   });
 }
 

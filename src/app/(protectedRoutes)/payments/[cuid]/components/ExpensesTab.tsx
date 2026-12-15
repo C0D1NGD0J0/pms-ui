@@ -24,6 +24,7 @@ import { LogExpenseModal } from "./LogExpenseModal";
 
 interface ExpensesTabProps {
   cuid: string;
+  currency?: string;
 }
 
 const EXPENSE_COLORS = [
@@ -40,13 +41,17 @@ const formatCategory = (cat: string) =>
 const getPropertyName = (property: ExpenseItem["property"]): string =>
   property?.name || "N/A";
 
-export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
+export const ExpensesTab: React.FC<ExpensesTabProps> = ({
+  cuid,
+  currency: accountCurrency,
+}) => {
   const t = useTranslations("payments");
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
 
   const { expenses, isLoading } = useExpenses(cuid);
-  const currency = expenses[0]?.currency?.toUpperCase() || "USD";
+  const currency =
+    accountCurrency || expenses[0]?.currency?.toUpperCase() || "USD";
 
   const categoryData = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -139,6 +144,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
     <>
       <LogExpenseModal
         cuid={cuid}
+        currency={currency}
         isOpen={showModal}
         onClose={() => setShowModal(false)}
       />

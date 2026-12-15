@@ -429,7 +429,7 @@
     "signOut": "Se déconnecter",
     "emailTemplates": "Modèles d'email",
     "search": {
-      "placeholder": "Rechercher propriétés, locataires, baux… (⌘K)",
+      "placeholder": "Rechercher propriétés, locataires, personnel, fournisseurs, baux… (⌘K)",
       "title": "Recherche",
       "inputPlaceholder": "Rechercher par nom, adresse, courriel ou ID…",
       "filterAll": "Tous",
@@ -445,7 +445,9 @@
         "property": "Propriété",
         "tenant": "Locataire",
         "lease": "Bail",
-        "serviceRequest": "Demande de service"
+        "serviceRequest": "Demande de service",
+        "staff": "Personnel",
+        "vendor": "Fournisseur"
       }
     },
     "sections": {
@@ -472,7 +474,8 @@
       "accountCountry": "Le nouveau compte sera configuré pour {country}, en {currency}."
     },
     "facility": "Charges communes",
-    "serviceCharge": "Charges communes"
+    "serviceCharge": "Charges communes",
+    "myUnit": "Mon logement"
   },
   "breadcrumb": {
     "home": "Accueil",
@@ -3108,7 +3111,8 @@
       "payTopUp": "Payer la recharge",
       "billedSeparately": "{frequency}, facturé séparément du loyer",
       "spentSub": "Dépensé depuis votre portefeuille",
-      "whereItWent": "Où est allé votre argent"
+      "whereItWent": "Où est allé votre argent",
+      "ownerOffDescription": "Votre logement n'est pas encore rattaché au portefeuille de charges de l'immeuble. Votre gestionnaire vous préviendra."
     },
     "page": {
       "title": "Charges communes",
@@ -3121,6 +3125,48 @@
       "properties": "Propriétés",
       "property": "Propriété",
       "unitsOnWallet": "Logements avec portefeuille"
+    }
+  },
+  "ownerPortal": {
+    "myUnit": {
+      "title": "Mon logement",
+      "subtitle": "Détails du logement dont vous êtes propriétaire, tels qu’enregistrés par votre gestionnaire",
+      "details": "Détails du logement",
+      "property": "Propriété",
+      "address": "Adresse",
+      "unitNumber": "Numéro du logement",
+      "unitType": "Type de logement",
+      "floor": "Étage",
+      "size": "Superficie",
+      "bedrooms": "Chambres",
+      "bathrooms": "Salles de bain",
+      "manager": "Gestionnaire",
+      "managerName": "Nom",
+      "managerEmail": "Courriel",
+      "managerPhone": "Téléphone",
+      "billedItems": "Services facturés à ce logement",
+      "noBilledItems": "Aucun service n’est encore facturé à ce logement.",
+      "perPeriod": "{amount} · {frequency}",
+      "varies": "Selon la consommation",
+      "notProvided": "Non renseigné",
+      "emptyTitle": "Aucun logement lié",
+      "emptyDescription": "Votre gestionnaire n’a pas encore lié de logement à votre compte."
+    },
+    "dashboard": {
+      "title": "Bon retour",
+      "subtitle": "{unit}",
+      "wallet": "Solde des charges",
+      "nextBill": "Prochaine facture",
+      "noBill": "Rien à payer",
+      "dueOn": "Échéance le {date}",
+      "viewBill": "Voir et payer",
+      "recentActivity": "Activité récente",
+      "noActivity": "Aucune activité pour le moment.",
+      "viewWallet": "Voir le portefeuille",
+      "manager": "Gestionnaire",
+      "reportIssue": "Signaler un problème",
+      "noUnitTitle": "Aucun logement lié",
+      "noUnitDescription": "Votre gestionnaire n’a pas encore lié de logement à votre compte."
     }
   }
 }

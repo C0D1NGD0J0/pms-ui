@@ -57,4 +57,5 @@ function TenantSRDetailPage({ params }: TenantSRDetailPageProps) {
 
 export default withTenantAccess(TenantSRDetailPage, {
   feature: "maintenanceRequestService",
+  allowOwner: true,
 });

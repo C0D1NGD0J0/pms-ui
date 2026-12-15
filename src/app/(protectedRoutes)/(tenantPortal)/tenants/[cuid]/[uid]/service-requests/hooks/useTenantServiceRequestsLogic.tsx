@@ -27,12 +27,15 @@ export function useTenantServiceRequestsLogic({
     stats,
     isLoading,
     isLeaseCheckLoading,
-    hasActiveLease,
+    canFileRequest,
     statusFilter,
     searchQuery,
     handleStatusFilter,
     handleSearch,
-  } = useMaintenanceRequests(cuid, { tenantId: uid });
+  } = useMaintenanceRequests(cuid, {
+    tenantId: uid,
+    isUnitOwner: user?.client?.role === "owner",
+  });
 
   const hasActiveFilters = !!statusFilter || !!searchQuery;
 
@@ -55,7 +58,7 @@ export function useTenantServiceRequestsLogic({
     stats,
     isLoading,
     isLeaseCheckLoading,
-    hasActiveLease,
+    canFileRequest,
     statusFilter,
     searchQuery,
     hasActiveFilters,

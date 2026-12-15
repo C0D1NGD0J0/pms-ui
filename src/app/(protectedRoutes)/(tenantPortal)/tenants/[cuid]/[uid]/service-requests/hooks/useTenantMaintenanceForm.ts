@@ -2,6 +2,7 @@ import { useForm } from "@mantine/form";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { leaseService } from "@services/lease";
+import { useOwnedUnitPicker } from "@hooks/useFacility";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
@@ -9,6 +10,7 @@ import { maintenanceService } from "@services/maintenance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { getRequestMediaKey } from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
 import {
@@ -49,16 +51,34 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     ],
   });
 
-  const { data: leaseData, isLoading: isLeaseLoading } = useQuery({
+  // Unit owners report issues with the unit they own; tenants with their leased unit
+  const { isUnitOwner } = useUnifiedPermissions();
+  const ownedUnits = useOwnedUnitPicker(cuid, isUnitOwner);
+
+  const { data: leaseData, isLoading: isLeaseQueryLoading } = useQuery({
     queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
 
     queryFn: () =>
       leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-    enabled: !!cuid && !!uid,
+    enabled: !!cuid && !!uid && !isUnitOwner,
     throwOnError: false,
   });
+  const isLeaseLoading = isUnitOwner
+    ? ownedUnits.isLoading
+    : isLeaseQueryLoading;
 
   const activeLease = useMemo<ActiveLeaseInfo | null>(() => {
+    if (isUnitOwner) {
+      const unit = ownedUnits.selectedUnit;
+      if (!unit?.property.pid) return null;
+      return {
+        propertyId: unit.property.pid,
+        propertyAddress: unit.property.address ?? unit.property.name ?? "",
+        unitNumber: unit.unitNumber,
+        unitPuid: unit.puid,
+        petsAllowed: false,
+      };
+    }
     const rawData = leaseData as { items?: LeaseListItemWithPid[] } | undefined;
     const items = rawData?.items ?? [];
     const found = items.find((l) => l.status === LeaseStatusEnum.ACTIVE);
@@ -70,7 +90,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
       unitPuid: found.unitPuid,
       petsAllowed: found.petsAllowed ?? false,
     };
-  }, [leaseData]);
+  }, [leaseData, isUnitOwner, ownedUnits.selectedUnit]);
 
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,

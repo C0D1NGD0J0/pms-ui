@@ -162,6 +162,16 @@ export interface PaymentPropertySummary {
   address: string;
 }
 
+/** Unit and payment instructions on a bill sent to an external unit owner (no lease). */
+export interface PaymentOwnerUnitInfo {
+  acceptedPaymentMethod: string | null;
+  paymentInstructions: string | null;
+  propertyName: string | null;
+  address: string | null;
+  unitNumber: string;
+  puid: string;
+}
+
 /** The lease a charge belongs to, with the property and manager details shown beside it. */
 export interface PaymentLeaseInfo {
   leaseUid: string;
@@ -269,6 +279,8 @@ export interface PaymentRecord {
   tenant: PaymentTenantSummary;
   property: PaymentPropertySummary;
   leaseInfo?: PaymentLeaseInfo;
+  // Bills sent to an external unit owner (no lease): their unit and how to pay
+  ownerUnitInfo?: PaymentOwnerUnitInfo | null;
 
   // Money (all amounts in cents)
   paymentType: PaymentRecordType;

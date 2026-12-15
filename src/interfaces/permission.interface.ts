@@ -359,6 +359,8 @@ export interface IUnifiedPermissions {
    * True if user is a Tenant
    */
   isTenant: boolean;
+  isUnitOwner: boolean;
+  isTenantPortalUser: boolean;
 
   /**
    * True if user is a Vendor

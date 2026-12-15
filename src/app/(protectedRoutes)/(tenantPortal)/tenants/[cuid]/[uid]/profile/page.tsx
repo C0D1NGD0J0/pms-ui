@@ -24,4 +24,4 @@ function TenantProfilePage({ params }: TenantProfilePageProps) {
   );
 }
 
-export default withTenantAccess(TenantProfilePage);
+export default withTenantAccess(TenantProfilePage, { allowOwner: true });

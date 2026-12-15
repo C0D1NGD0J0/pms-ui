@@ -333,9 +333,11 @@ export function useTenantPaymentDetailLogic({
     isOpenCharge && !payment?.managerReviewRequired && payment?.tenantProof
       ? payment?.managerReview?.notes
       : undefined;
+  // How this bill is paid: from the lease, or for a unit owner's bill from their unit
+  const billPaymentInfo = payment?.leaseInfo ?? payment?.ownerUnitInfo;
   const isOfflineLease =
-    !!payment?.leaseInfo?.acceptedPaymentMethod &&
-    payment.leaseInfo.acceptedPaymentMethod !== "auto-debit";
+    !!billPaymentInfo?.acceptedPaymentMethod &&
+    billPaymentInfo.acceptedPaymentMethod !== "auto-debit";
   const canSendProof =
     isOpenCharge && isOfflineLease && !isAwaitingConfirmation;
 
@@ -389,7 +391,7 @@ export function useTenantPaymentDetailLogic({
     isAwaitingConfirmation,
     proofRejectionReason,
     paymentInstructions: isOfflineLease
-      ? payment?.leaseInfo?.paymentInstructions
+      ? (billPaymentInfo?.paymentInstructions ?? undefined)
       : undefined,
     showProofForm,
     setShowProofForm,
