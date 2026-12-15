@@ -176,5 +176,10 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     requestMedia,
     activeLease,
     isLeaseLoading,
+    // Owners with more than one unit pick which unit the request is for
+    unitOptions: isUnitOwner ? ownedUnits.unitOptions : [],
+    selectedPuid: ownedUnits.selectedPuid,
+    changeUnit: ownedUnits.selectUnit,
+    isUnitOwner,
   };
 }

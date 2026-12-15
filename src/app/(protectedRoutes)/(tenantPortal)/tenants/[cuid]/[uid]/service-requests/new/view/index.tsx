@@ -32,6 +32,7 @@ import {
   FormInput,
   FormLabel,
   Button,
+  Select,
 } from "@components/FormElements";
 
 const PRIORITY_HINTS: Record<string, string> = {
@@ -68,6 +69,11 @@ interface TenantServiceRequestNewViewProps {
   isLimitedEdit?: boolean;
   existingMedia?: MediaItem[];
   removeMediaItem?: (key: string) => void;
+  // Owners with more than one unit pick which unit the request is for
+  unitOptions?: { value: string; label: string }[];
+  changeUnit?: (puid: string) => void;
+  selectedPuid?: string;
+  isUnitOwner?: boolean;
 }
 
 export function TenantServiceRequestNewView({
@@ -91,6 +97,10 @@ export function TenantServiceRequestNewView({
   isLimitedEdit = false,
   existingMedia = [],
   removeMediaItem,
+  unitOptions = [],
+  selectedPuid = "",
+  changeUnit,
+  isUnitOwner = false,
 }: TenantServiceRequestNewViewProps) {
   const t = useTranslations();
   const isEdit = mode === "edit";
@@ -99,6 +109,20 @@ export function TenantServiceRequestNewView({
 
   const locationSection = (
     <div className="accordion-content-inner">
+      {unitOptions.length > 1 && changeUnit && (
+        <FormField>
+          <FormLabel htmlFor="owned-unit" label="Unit" required />
+          <Select
+            id="owned-unit"
+            name="ownedUnit"
+            options={unitOptions}
+            value={selectedPuid}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+              changeUnit(e.target.value)
+            }
+          />
+        </FormField>
+      )}
       {isLeaseLoading ? (
         <Loading description="Loading lease info…" />
       ) : activeLease ? (
@@ -119,12 +143,16 @@ export function TenantServiceRequestNewView({
             </div>
           )}
           <p className="sr-lease-readonly__note">
-            Property and unit are pre-filled from your active lease.
+            {isUnitOwner
+              ? "Property and unit are pre-filled from the unit you own."
+              : "Property and unit are pre-filled from your active lease."}
           </p>
         </div>
       ) : (
         <p className="sr-lease-readonly__note">
-          No active lease found. Please contact your property manager.
+          {isUnitOwner
+            ? "No unit found for your account. Please contact your property manager."
+            : "No active lease found. Please contact your property manager."}
         </p>
       )}
       <FormField>
@@ -446,6 +474,8 @@ export function TenantServiceRequestNewView({
       existingMedia,
       isEdit,
       isLimitedEdit,
+      unitOptions,
+      selectedPuid,
     ]
   );
 

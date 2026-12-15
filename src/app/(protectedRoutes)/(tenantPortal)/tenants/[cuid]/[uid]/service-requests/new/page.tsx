@@ -29,6 +29,10 @@ function TenantNewServiceRequestPage({
       isSubmitting={logic.isSubmitting}
       activeLease={logic.activeLease}
       isLeaseLoading={logic.isLeaseLoading}
+      unitOptions={logic.unitOptions}
+      selectedPuid={logic.selectedPuid}
+      changeUnit={logic.changeUnit}
+      isUnitOwner={logic.isUnitOwner}
       previewItems={logic.previewItems}
       imageError={logic.imageError}
       videoError={logic.videoError}
