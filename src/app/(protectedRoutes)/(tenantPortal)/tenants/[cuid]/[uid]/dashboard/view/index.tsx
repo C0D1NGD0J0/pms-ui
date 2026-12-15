@@ -273,7 +273,10 @@ export function TenantDashboardView({
         <CardGrid cols={4}>
           <Card
             label={t("totalRentPaid")}
-            value={formatCurrency(metrics?.totalRentPaid || 0)}
+            value={formatCurrency(
+              metrics?.totalRentPaid || 0,
+              activeLease?.currency
+            )}
             color={(metrics?.totalRentPaid ?? 0) > 0 ? "success" : "primary"}
             icon={<Icon name="bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
