@@ -993,7 +993,13 @@
         "description": "Add many units to this property at once, ready to lease. Every row needs a unit number, type (residential, commercial, storage or other), floor, status, total area, rent and security deposit. Residential units also need bedrooms (0 for a studio) and bathrooms. Units are priced in your account's currency.",
         "templateName": "Download CSV Template",
         "sourceLabel": "Spreadsheet"
-      }
+      },
+      "sectionOwner": "Ownership",
+      "ownedExternally": "Owned by someone else",
+      "ownedExternallyHint": "For a unit in a building you manage but don’t own. Rent is optional; you can invite the owner and bill them for the building’s services.",
+      "ownerName": "Owner name",
+      "ownerEmail": "Owner email",
+      "ownerPhone": "Owner phone"
     },
     "managers": "Property Managers",
     "search": "Search properties...",
@@ -3194,7 +3200,10 @@
       "tenant": "Tenant",
       "balance": "Balance",
       "status": "Status",
-      "viewLease": "View lease"
+      "viewLease": "View lease",
+      "billedTo": "Billed to",
+      "owner": "Owner",
+      "viewUnit": "View unit"
     },
     "settings": {
       "title": "Service charge settings",
@@ -3360,7 +3369,48 @@
       "allHealthy": "Every wallet is healthy.",
       "properties": "Properties",
       "property": "Property",
-      "unitsOnWallet": "Units on wallet"
+      "unitsOnWallet": "Units on wallet",
+      "switchedOffTitle": "Facility wallet is switched off",
+      "switchedOffDescription": "Turn it back on in account settings to bill tenants and owners for building services.",
+      "goToSettings": "Account settings"
+    },
+    "owner": {
+      "noOwnerTitle": "No outside owner",
+      "noOwnerDescription": "This unit has no outside owner. Invite one to bill them for the building’s services.",
+      "inviteOwner": "Invite owner",
+      "ownerTitle": "Owner",
+      "unnamed": "Unnamed owner",
+      "portalAccess": "Portal access",
+      "linked": "Accepted invite",
+      "notLinked": "Invite not accepted",
+      "billingTitle": "Facility billing",
+      "billingNeedsLink": "Billing can start once the owner accepts their invitation.",
+      "billingEnabled": "Bill this owner",
+      "billingEnabledHint": "Send service charge top-up bills and charge facility items to this owner’s wallet.",
+      "paymentMethod": "How the owner pays",
+      "paymentInstructions": "Payment instructions",
+      "paymentInstructionsHint": "e.g. bank name, account number and account name for transfers",
+      "overridesHint": "Leave an amount blank to use the property’s amount.",
+      "saveBilling": "Save billing",
+      "walletTitle": "Wallet",
+      "billingSaved": "Owner billing saved",
+      "billingFailed": "Couldn’t save owner billing",
+      "paymentMethods": {
+        "bank-transfer": "Bank transfer",
+        "auto-debit": "Online (card)",
+        "cash": "Cash",
+        "e-transfer": "E-transfer",
+        "check": "Cheque"
+      },
+      "errors": {
+        "instructionsTooLong": "Payment instructions must be 1000 characters or fewer"
+      },
+      "name": "Name",
+      "contact": "Contact"
+    },
+    "clientSetting": {
+      "saved": "Facility wallet setting saved",
+      "failed": "Couldn’t change the facility wallet setting"
     }
   },
   "ownerPortal": {

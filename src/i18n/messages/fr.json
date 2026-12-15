@@ -863,7 +863,13 @@
         "description": "Ajoutez plusieurs unités à cette propriété à la fois, prêtes à louer. Chaque ligne doit contenir un numéro d'unité, un type (résidentiel, commercial, entreposage ou autre), l'étage, le statut, la superficie totale, le loyer et le dépôt de garantie. Les unités résidentielles doivent aussi indiquer les chambres (0 pour un studio) et les salles de bain. Les unités sont facturées dans la devise de votre compte.",
         "templateName": "Télécharger le modèle CSV",
         "sourceLabel": "Tableur"
-      }
+      },
+      "sectionOwner": "Propriété",
+      "ownedExternally": "Appartient à une autre personne",
+      "ownedExternallyHint": "Pour un logement d’un immeuble que vous gérez sans en être propriétaire. Le loyer est facultatif ; vous pouvez inviter le propriétaire et lui facturer les services de l’immeuble.",
+      "ownerName": "Nom du propriétaire",
+      "ownerEmail": "Courriel du propriétaire",
+      "ownerPhone": "Téléphone du propriétaire"
     },
     "banners": {
       "verification": {
@@ -2958,7 +2964,10 @@
       "tenant": "Locataire",
       "balance": "Solde",
       "status": "Statut",
-      "viewLease": "Voir le bail"
+      "viewLease": "Voir le bail",
+      "billedTo": "Facturé à",
+      "owner": "Propriétaire",
+      "viewUnit": "Voir le logement"
     },
     "settings": {
       "title": "Paramètres des charges",
@@ -3124,7 +3133,48 @@
       "allHealthy": "Tous les portefeuilles sont suffisants.",
       "properties": "Propriétés",
       "property": "Propriété",
-      "unitsOnWallet": "Logements avec portefeuille"
+      "unitsOnWallet": "Logements avec portefeuille",
+      "switchedOffTitle": "Le portefeuille de services est désactivé",
+      "switchedOffDescription": "Réactivez-le dans les paramètres du compte pour facturer les services de l’immeuble.",
+      "goToSettings": "Paramètres du compte"
+    },
+    "owner": {
+      "noOwnerTitle": "Aucun propriétaire externe",
+      "noOwnerDescription": "Ce logement n’a pas de propriétaire externe. Invitez-en un pour lui facturer les services de l’immeuble.",
+      "inviteOwner": "Inviter le propriétaire",
+      "ownerTitle": "Propriétaire",
+      "unnamed": "Propriétaire sans nom",
+      "portalAccess": "Accès au portail",
+      "linked": "Invitation acceptée",
+      "notLinked": "Invitation non acceptée",
+      "billingTitle": "Facturation des services",
+      "billingNeedsLink": "La facturation pourra commencer une fois l’invitation acceptée.",
+      "billingEnabled": "Facturer ce propriétaire",
+      "billingEnabledHint": "Envoyer les factures de recharge et débiter les services du portefeuille de ce propriétaire.",
+      "paymentMethod": "Mode de paiement",
+      "paymentInstructions": "Instructions de paiement",
+      "paymentInstructionsHint": "ex. banque, numéro et nom du compte pour les virements",
+      "overridesHint": "Laissez un montant vide pour utiliser celui de la propriété.",
+      "saveBilling": "Enregistrer la facturation",
+      "walletTitle": "Portefeuille",
+      "billingSaved": "Facturation du propriétaire enregistrée",
+      "billingFailed": "Impossible d’enregistrer la facturation",
+      "paymentMethods": {
+        "bank-transfer": "Virement bancaire",
+        "auto-debit": "En ligne (carte)",
+        "cash": "Espèces",
+        "e-transfer": "Virement électronique",
+        "check": "Chèque"
+      },
+      "errors": {
+        "instructionsTooLong": "Les instructions doivent compter 1000 caractères au maximum"
+      },
+      "name": "Nom",
+      "contact": "Contact"
+    },
+    "clientSetting": {
+      "saved": "Paramètre du portefeuille enregistré",
+      "failed": "Impossible de modifier le paramètre du portefeuille"
     }
   },
   "ownerPortal": {

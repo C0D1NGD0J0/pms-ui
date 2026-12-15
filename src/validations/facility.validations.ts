@@ -61,3 +61,34 @@ export const emptyFacilityItem: FacilityItemFormValues = {
   unitLabel: "",
   rate: 0,
 };
+
+// Mirror pms-api FacilityValidation.ownerBilling
+export const OWNER_PAYMENT_METHODS = [
+  "bank-transfer",
+  "auto-debit",
+  "cash",
+  "e-transfer",
+  "check",
+] as const;
+
+export const ownerBillingSchema = z.object({
+  enabled: z.boolean(),
+  acceptedPaymentMethod: z.enum(OWNER_PAYMENT_METHODS),
+  paymentInstructions: z
+    .string()
+    .trim()
+    .max(1000, "owner.errors.instructionsTooLong"),
+  // One row per property facility item; null keeps the property's amount
+  overrides: z.array(
+    z.object({
+      itemKey: z.string(),
+      name: z.string(),
+      amount: z
+        .number({ error: "settings.errors.amountInvalid" })
+        .min(0, "settings.errors.amountInvalid")
+        .nullable(),
+    })
+  ),
+});
+
+export type OwnerBillingFormValues = z.infer<typeof ownerBillingSchema>;

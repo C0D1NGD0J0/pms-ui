@@ -749,6 +749,9 @@ export const FACILITY_QUERY_KEYS = {
     `/facility/${cuid}/leases/${luid}/summary`,
   ],
   getMyOwnedUnits: (cuid: string) => [`/facility/${cuid}/owners/mine`],
+  getUnitOwner: (cuid: string, puid: string) => [
+    `/facility/${cuid}/units/${puid}/owner`,
+  ],
   getOwnerAccount: (cuid: string, puid: string, page?: number) =>
     page !== undefined
       ? [`/facility/${cuid}/owners/${puid}/account`, page]

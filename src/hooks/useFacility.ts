@@ -6,9 +6,9 @@ import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
 import { facilityService } from "@services/facility";
 import { formatCurrency } from "@utils/currencyMapper";
-import { FACILITY_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { EventTypes } from "@services/events/eventSystem";
+import { CURRENT_USER_QUERY_KEY, FACILITY_QUERY_KEYS } from "@utils/constants";
 import {
   useQueryClient,
   QueryClient,
@@ -18,7 +18,9 @@ import {
 import type {
   PropertyFacilitySettingsPayload,
   FacilityMeterReadingsPayload,
+  FacilityOwnerBillingPayload,
   FacilityUnitChargesPayload,
+  FacilityWalletTarget,
   FacilitySettleResult,
 } from "@interfaces/facility.interface";
 
@@ -273,14 +275,14 @@ export function useRecordFacilityMeterReadings(
 
 export function useAdjustFacilityBalance(
   cuid: string,
-  luid: string,
+  wallet: FacilityWalletTarget,
   onSuccess?: () => void
 ) {
   const t = useTranslations("facility");
   return useFacilityMutation(
     cuid,
     (data: { amountInCents: number; reason: string }) =>
-      facilityService.adjustBalance(cuid, luid, data),
+      facilityService.adjustBalance(cuid, wallet, data),
     {
       success: t("notifications.adjustmentSaved"),
       failure: t("notifications.adjustmentFailed"),
@@ -292,14 +294,14 @@ export function useAdjustFacilityBalance(
 /** Pass the wallet's currency when settling, so the message never formats in a placeholder. */
 export function useSettleFacilityWallet(
   cuid: string,
-  luid: string,
+  wallet: FacilityWalletTarget,
   onSuccess?: () => void
 ) {
   const t = useTranslations("facility");
   return useFacilityMutation(
     cuid,
     async (currency: string) => ({
-      ...(await facilityService.settleOnMoveOut(cuid, luid)).data,
+      ...(await facilityService.settleWallet(cuid, wallet)).data,
       currency,
     }),
     {
@@ -318,8 +320,11 @@ export function useScanFacilityMeter(cuid: string, pid: string) {
   const t = useTranslations("facility");
   const { openNotification } = useNotification();
   return useMutation({
-    mutationFn: async (input: { luid: string; itemKey: string; photo: File }) =>
-      (await facilityService.scanMeter(cuid, pid, input)).data,
+    mutationFn: async (input: {
+      accountId: string;
+      itemKey: string;
+      photo: File;
+    }) => (await facilityService.scanMeter(cuid, pid, input)).data,
     onError: (error: any) => {
       openNotification(
         "warning",
@@ -328,4 +333,52 @@ export function useScanFacilityMeter(cuid: string, pid: string) {
       );
     },
   });
+}
+
+// ── Outside unit owners (staff unit page) ────────────────────────────────────
+
+/** The unit's owner and billing settings; works before billing is switched on. */
+export function useUnitOwner(cuid: string, puid: string, enabled = true) {
+  useFacilityLiveRefresh(cuid);
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getUnitOwner(cuid, puid),
+    queryFn: async () => (await facilityService.getUnitOwner(cuid, puid)).data,
+    enabled: !!cuid && !!puid && enabled,
+  });
+}
+
+export function useUpdateOwnerBilling(
+  cuid: string,
+  puid: string,
+  onSuccess?: () => void
+) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    (data: FacilityOwnerBillingPayload) =>
+      facilityService.updateOwnerBilling(cuid, puid, data),
+    {
+      success: t("owner.billingSaved"),
+      failure: t("owner.billingFailed"),
+    },
+    onSuccess
+  );
+}
+
+/**
+ * The PM's facility on/off. Also refreshes the current user, whose
+ * `client.facilityWalletEnabled` decides which facility menus and tabs show.
+ */
+export function useUpdateFacilityClientSetting(cuid: string) {
+  const t = useTranslations("facility");
+  const queryClient = useQueryClient();
+  return useFacilityMutation(
+    cuid,
+    (enabled: boolean) => facilityService.updateClientSetting(cuid, enabled),
+    {
+      success: t("clientSetting.saved"),
+      failure: t("clientSetting.failed"),
+    },
+    () => queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY })
+  );
 }

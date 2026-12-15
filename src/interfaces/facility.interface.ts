@@ -137,12 +137,57 @@ export interface FacilityLeaseSummary extends FacilitySpendSummary {
   currency: string;
 }
 
-export interface FacilityUnitBalance {
+/** Picks one wallet: a tenant's by lease (luid), or an outside owner's by their unit (puid). */
+export type FacilityWalletTarget = { luid: string } | { puid: string };
+
+/** A unit's outside owner and their facility billing settings (staff unit page). */
+export interface FacilityUnitOwner {
+  owner: {
+    // Accepted their invitation and can log in; otherwise contact details only
+    linked: boolean;
+    phone: string | null;
+    email: string | null;
+    name: string | null;
+  } | null;
+  facility: {
+    overrides: { itemKey: string; amountInCents: number }[];
+    acceptedPaymentMethod: string | null;
+    paymentInstructions: string | null;
+    accountId: string | null;
+    enrolledAt: string | null;
+    settledAt: string | null;
+    enabled: boolean;
+  };
+  puid: string;
+}
+
+export interface FacilityOwnerBillingPayload {
+  overrides?: { itemKey: string; amountInCents: number }[];
+  acceptedPaymentMethod?: string;
+  paymentInstructions?: string;
+  enabled: boolean;
+}
+
+/** Who a wallet belongs to: a tenant through their lease, or an outside unit owner. */
+export type FacilityAccountType = "lease" | "owner";
+
+/**
+ * Identifies one wallet in staff lists. `accountId` is what charges and readings send;
+ * lease rows link to the lease (luid), owner rows to the unit page (puid).
+ */
+export interface FacilityWalletKeys {
+  accountType: FacilityAccountType;
+  puid: string | null;
+  luid: string | null;
+  accountId: string;
+}
+
+export interface FacilityUnitBalance extends FacilityWalletKeys {
   status: FacilityBalanceStatus;
+  // The tenant on the lease, or the unit's owner
+  billedName: string | null;
   unitNumber: string | null;
-  tenantName: string | null;
   balanceInCents: number;
-  luid: string;
 }
 
 export interface FacilityPropertySummary extends FacilitySpendSummary {
@@ -177,18 +222,17 @@ export interface FacilityClientSummary extends FacilitySpendSummary {
 }
 
 export interface FacilityMeterSheet {
-  rows: {
+  rows: (FacilityWalletKeys & {
     lastReadingDate: string | null;
     ratePerUnitInCents: number;
     lastReading: number | null;
     unitNumber: string | null;
-    luid: string;
-  }[];
+  })[];
   item: { key: string; name: string; unitLabel: string };
 }
 
 export interface FacilityUnitChargesPayload {
-  charges: { luid: string; amountInCents: number }[];
+  charges: { accountId: string; amountInCents: number }[];
   description: string;
   expenseId?: string;
   itemKey: string;
@@ -200,7 +244,7 @@ export interface FacilityMeterReadingsPayload {
     currentReading: number;
     meterReset?: boolean;
     photoKey?: string;
-    luid: string;
+    accountId: string;
   }[];
   itemKey: string;
 }
