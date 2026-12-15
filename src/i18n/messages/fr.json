@@ -429,7 +429,7 @@
     "signOut": "Se déconnecter",
     "emailTemplates": "Modèles d'email",
     "search": {
-      "placeholder": "Rechercher propriétés, locataires, baux… (⌘K)",
+      "placeholder": "Rechercher propriétés, locataires, personnel, fournisseurs, baux… (⌘K)",
       "title": "Recherche",
       "inputPlaceholder": "Rechercher par nom, adresse, courriel ou ID…",
       "filterAll": "Tous",
@@ -445,7 +445,9 @@
         "property": "Propriété",
         "tenant": "Locataire",
         "lease": "Bail",
-        "serviceRequest": "Demande de service"
+        "serviceRequest": "Demande de service",
+        "staff": "Personnel",
+        "vendor": "Fournisseur"
       }
     },
     "sections": {

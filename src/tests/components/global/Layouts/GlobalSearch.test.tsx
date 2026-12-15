@@ -6,18 +6,22 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 
 const mockPush = jest.fn();
-// Plan includes every feature, so nothing is gated here
+// Plan includes every feature unless a test turns one off
+let mockMissingFeatures: string[] = [];
 jest.mock("@hooks/contexts/EntitlementsContext", () => ({
-  useEntitlements: () => ({ hasFeature: () => true }),
+  useEntitlements: () => ({
+    hasFeature: (feature: string) => !mockMissingFeatures.includes(feature),
+  }),
 }));
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
   usePathname: () => "/",
 }));
 
+let mockUser: Record<string, unknown> = { client: { cuid: "cuid-1" } };
 jest.mock("@store/auth.store", () => ({
   ...jest.requireActual("@store/auth.store"),
-  useAuth: () => ({ isLoggedIn: true, user: { client: { cuid: "cuid-1" } } }),
+  useAuth: () => ({ isLoggedIn: true, user: mockUser }),
 }));
 
 jest.mock("@services/search", () => ({
@@ -43,6 +47,8 @@ const renderSearch = () =>
 describe("GlobalSearch", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMissingFeatures = [];
+    mockUser = { client: { cuid: "cuid-1" } };
     mockGlobalSearch.mockResolvedValue({
       results: [
         {
@@ -139,5 +145,69 @@ describe("GlobalSearch", () => {
         screen.queryByPlaceholderText(/search by name, address/i)
       ).not.toBeInTheDocument()
     );
+  });
+
+  describe("staff and vendor results", () => {
+    const peopleResults = {
+      results: [
+        {
+          type: "staff" as const,
+          id: "uid-9",
+          title: "Sam Staff",
+          subtitle: "Leasing agent",
+        },
+        {
+          type: "vendor" as const,
+          id: "vuid-1",
+          title: "Ace Plumbing",
+          subtitle: "Bo Ace",
+        },
+      ],
+    };
+
+    beforeEach(() => mockGlobalSearch.mockResolvedValue(peopleResults));
+
+    it("opens a staff member's page", async () => {
+      renderSearch();
+      openModal();
+      typeQuery("sam");
+
+      fireEvent.click(await screen.findByText("Sam Staff"));
+
+      expect(mockPush).toHaveBeenCalledWith("/users/cuid-1/staff/uid-9");
+    });
+
+    it("opens a vendor's page by its vendor id", async () => {
+      renderSearch();
+      openModal();
+      typeQuery("ace");
+
+      fireEvent.click(await screen.findByText("Ace Plumbing"));
+
+      expect(mockPush).toHaveBeenCalledWith("/users/cuid-1/vendors/vuid-1");
+    });
+
+    it("hides vendors when the plan has no vendor management", async () => {
+      mockMissingFeatures = ["vendorManagement"];
+      renderSearch();
+      openModal();
+      typeQuery("ace");
+
+      expect(await screen.findByText("Sam Staff")).toBeInTheDocument();
+      expect(screen.queryByText("Ace Plumbing")).not.toBeInTheDocument();
+    });
+
+    it("hides staff results from staff whose department can't open the staff pages", async () => {
+      mockUser = {
+        client: { cuid: "cuid-1", role: "staff" },
+        employeeInfo: { department: "maintenance" },
+      };
+      renderSearch();
+      openModal();
+      typeQuery("sam");
+
+      await waitFor(() => expect(mockGlobalSearch).toHaveBeenCalled());
+      expect(screen.queryByText("Sam Staff")).not.toBeInTheDocument();
+    });
   });
 });

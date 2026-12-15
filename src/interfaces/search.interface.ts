@@ -1,6 +1,8 @@
 export type GlobalSearchResultType =
   | "property"
   | "tenant"
+  | "staff"
+  | "vendor"
   | "lease"
   | "serviceRequest";
 

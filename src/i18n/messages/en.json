@@ -431,7 +431,7 @@
     "signOut": "Sign Out",
     "emailTemplates": "Email Templates",
     "search": {
-      "placeholder": "Search properties, tenants, leases… (⌘K)",
+      "placeholder": "Search properties, tenants, staff, vendors, leases… (⌘K)",
       "title": "Search",
       "inputPlaceholder": "Search by name, address, email or ID…",
       "filterAll": "All",
@@ -447,7 +447,9 @@
         "property": "Property",
         "tenant": "Tenant",
         "lease": "Lease",
-        "serviceRequest": "Service request"
+        "serviceRequest": "Service request",
+        "staff": "Staff",
+        "vendor": "Vendor"
       }
     },
     "sections": {
