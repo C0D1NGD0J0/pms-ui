@@ -301,7 +301,7 @@ export function UnitOwnerTab({
         </PanelContent>
       </Panel>
 
-      {data?.facility.accountId && (
+      {data.facility.accountId && (
         <Panel>
           <PanelHeader header={{ title: t("owner.walletTitle") }} />
           <PanelContent>

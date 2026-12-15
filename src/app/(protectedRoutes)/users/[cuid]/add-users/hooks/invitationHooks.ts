@@ -37,6 +37,10 @@ const transformFormDataToAPIFormat = (
     transformed.tenantInfo = formData.tenantInfo;
   }
 
+  if (formData.ownerInfo) {
+    transformed.ownerInfo = formData.ownerInfo;
+  }
+
   return transformed;
 };
 
