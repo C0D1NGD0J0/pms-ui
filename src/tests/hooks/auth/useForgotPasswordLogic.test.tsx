@@ -52,7 +52,8 @@ describe("useForgotPasswordLogic Hook", () => {
 
     await waitFor(() => {
       expect(mockAuthService.forgotPassword).toHaveBeenCalledWith(
-        "test@example.com"
+        "test@example.com",
+        undefined // No captcha token without a Turnstile site key
       );
     });
   });
