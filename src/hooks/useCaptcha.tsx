@@ -34,11 +34,14 @@ const loadTurnstileScript = () => {
       const script = document.createElement("script");
       script.src = TURNSTILE_SCRIPT_URL;
       script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
+      const fail = () => {
+        // Cleared so the next form that mounts tries again
         scriptLoading = null;
+        script.remove();
         reject(new Error("Captcha script failed to load"));
       };
+      script.onload = () => (window.turnstile ? resolve() : fail());
+      script.onerror = fail;
       document.head.appendChild(script);
     });
   }

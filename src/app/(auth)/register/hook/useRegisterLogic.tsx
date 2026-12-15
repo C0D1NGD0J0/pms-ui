@@ -28,7 +28,8 @@ export function useRegisterLogic(config?: RegisterConfig) {
   const { captchaToken, captchaWidget, isCaptchaReady, resetCaptcha } =
     useCaptcha();
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (data: ISignupForm) => authService.signup(data, captchaToken),
+    mutationFn: ({ data, token }: { data: ISignupForm; token?: string }) =>
+      authService.signup(data, token),
     onError: (error) => {
       handleMutationError(error, "Registration failed");
     },
@@ -210,7 +211,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
       if (!values.accountType.isEnterpriseAccount) {
         formData.companyProfile = undefined;
       }
-      await mutateAsync(formData);
+      await mutateAsync({ data: formData, token: captchaToken });
       form.reset();
       setRegistrationSuccess(true);
     } catch {

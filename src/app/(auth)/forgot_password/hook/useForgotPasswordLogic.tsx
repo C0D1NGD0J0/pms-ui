@@ -16,8 +16,8 @@ export function useForgotPasswordLogic() {
   const { captchaToken, captchaWidget, isCaptchaReady, resetCaptcha } =
     useCaptcha();
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (email: string) =>
-      authService.forgotPassword(email, captchaToken),
+    mutationFn: ({ email, token }: { email: string; token?: string }) =>
+      authService.forgotPassword(email, token),
   });
 
   const form = useForm<ForgotPasswordForm>({
@@ -30,7 +30,10 @@ export function useForgotPasswordLogic() {
 
   const handleSubmit = async (values: ForgotPasswordForm) => {
     try {
-      const response = await mutateAsync(values.email);
+      const response = await mutateAsync({
+        email: values.email,
+        token: captchaToken,
+      });
       openNotification(
         "success",
         "Forgot password",

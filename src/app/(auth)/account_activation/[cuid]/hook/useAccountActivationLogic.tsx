@@ -33,10 +33,17 @@ export function useAccountActivationLogic({
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (
-      values: IAccountActivationForm & { type: string; email: string }
+      values: IAccountActivationForm & {
+        type: string;
+        email: string;
+        captchaToken?: string;
+      }
     ) => {
       if (values.type === "resendCode") {
-        return authService.resendActivationLink(values.email, captchaToken);
+        return authService.resendActivationLink(
+          values.email,
+          values.captchaToken
+        );
       } else if (values.type === "verifyCode") {
         return authService.accountActivation(cuid, values);
       }
@@ -86,6 +93,7 @@ export function useAccountActivationLogic({
         firstName: "",
         lastName: "",
         consentDate: "",
+        captchaToken,
       });
       openNotification(
         "success",
@@ -95,7 +103,7 @@ export function useAccountActivationLogic({
       setIsPopoverOpen(false);
       setShowResendActivation(false);
       router.refresh();
-    } catch (error: any) {
+    } catch (error: unknown) {
       openNotification("error", "Request Failed", errorFormatter(error));
     } finally {
       resetCaptcha();
