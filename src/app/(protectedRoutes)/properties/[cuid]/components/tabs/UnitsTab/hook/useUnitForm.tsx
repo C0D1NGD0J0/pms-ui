@@ -11,6 +11,21 @@ import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
 
 import { useBaseUnitForm } from "./useBaseUnitForm";
 
+/** The API rejects empty owner contact fields (e.g. "" isn't a valid email), so drop them. */
+const withoutBlankOwnerFields = (unit: UnitFormValues): UnitFormValues => {
+  if (!unit.unitOwner) return unit;
+  const { email, phone, notes } = unit.unitOwner;
+  return {
+    ...unit,
+    unitOwner: {
+      name: unit.unitOwner.name.trim(),
+      ...(email?.trim() ? { email: email.trim() } : {}),
+      ...(phone?.trim() ? { phone: phone.trim() } : {}),
+      ...(notes?.trim() ? { notes: notes.trim() } : {}),
+    },
+  };
+};
+
 export function useUnitForm({ property }: { property: PropertyFormValues }) {
   const { client } = useAuth();
   const queryClient = useQueryClient();
@@ -364,7 +379,7 @@ export function useUnitForm({ property }: { property: PropertyFormValues }) {
       }
 
       createMutation.mutate({
-        units: newUnits,
+        units: newUnits.map(withoutBlankOwnerFields),
         cuid: values.cuid,
         pid: values.pid,
       });

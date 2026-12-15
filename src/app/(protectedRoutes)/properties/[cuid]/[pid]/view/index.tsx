@@ -159,7 +159,10 @@ export function PropertyDetailView({
       permission.inDepartment(["accounting", "operations", "management"]));
 
   const { hasFeature } = useEntitlements();
-  const hasFacilityWallet = hasFeature("facilityWallet");
+  // Plan includes the wallet and the PM hasn't switched it off in account settings
+  const hasFacilityWallet =
+    hasFeature("facilityWallet") &&
+    (permission.currentUser?.client?.facilityWalletEnabled ?? true);
 
   const canEditProperty =
     permission.isManagerOrAbove ||

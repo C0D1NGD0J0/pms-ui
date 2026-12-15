@@ -163,7 +163,9 @@ export function useBaseUnitForm({
       return { isValid: false, errors };
     }
 
-    const zodValidation = createUnitSchema(unit.unitType).safeParse(unit);
+    const zodValidation = createUnitSchema(unit.unitType, {
+      ownedExternally: !!unit.unitOwner?.name?.trim(),
+    }).safeParse(unit);
     if (!zodValidation.success) {
       zodValidation.error.issues.forEach((err) => {
         errors.push(`${err.path.join(".")}: ${err.message}`);

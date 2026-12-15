@@ -33,10 +33,30 @@ const createNumericField = (
     .or(numberSchema);
 };
 
-export function createUnitSchema(unitType: UnitType) {
+// Contact details of an outside owner (a flat in a building the PM manages but doesn't own).
+// The owner is linked as a platform user later, through an owner invitation.
+export const unitOwnerContactSchema = z.object({
+  name: z.string().trim().min(1, "Owner name is required").max(120),
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email")
+    .optional()
+    .or(z.literal("")),
+  phone: z.string().trim().max(30).optional(),
+  notes: z.string().trim().max(500).optional(),
+});
+
+export function createUnitSchema(
+  unitType: UnitType,
+  // A unit owned by someone else is never rented out by the PM, so rent isn't required
+  options: { ownedExternally?: boolean } = {}
+) {
   const rules =
     unitTypeRules[unitType] || unitTypeRules[UnitTypeEnum.RESIDENTIAL];
-  const requiredFields = rules.requiredFields || [];
+  const requiredFields = (rules.requiredFields || []).filter(
+    (field) => !(options.ownedExternally && field === "rentAmount")
+  );
 
   const isRequired = (fieldPath: string) =>
     requiredFields.includes(fieldPath) ||
@@ -159,6 +179,7 @@ export function createUnitSchema(unitType: UnitType) {
     amenities: amenitiesSchema,
     utilities: utilitiesSchema,
     fees: feesSchema,
+    unitOwner: unitOwnerContactSchema.optional(),
     description: z
       .string()
       .max(1000, "Description cannot exceed 1000 characters")
@@ -241,6 +262,7 @@ export const unitSchema = z.object({
       .min(0, "Security deposit cannot be negative")
       .optional(),
   }),
+  unitOwner: unitOwnerContactSchema.optional(),
   description: z
     .string()
     .max(1000, "Description cannot exceed 1000 characters")

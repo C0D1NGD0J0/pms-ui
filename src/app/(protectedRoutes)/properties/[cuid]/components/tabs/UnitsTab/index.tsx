@@ -17,6 +17,7 @@ import { getUnitCsvUploadConfig } from "./utils/unitCsvUploadConfig";
 import {
   isUnitPendingApproval,
   UnitFinancialInfo,
+  UnitOwnerDetails,
   getUnitStatus,
   UnitBasicInfo,
   UnitUtilities,
@@ -63,6 +64,7 @@ export function UnitsTab({
     validateUnit,
     handleSubmit,
     handleOnChange,
+    handleUnitChange,
     handleCopyUnit,
     unitNumberingScheme,
     setUnitNumberingScheme,
@@ -363,6 +365,29 @@ export function UnitsTab({
                 currencyOptions={formConfig?.currencies || []}
               />
             </section>
+
+            {/* New units only: an existing unit's owner is managed on its Owner & Billing tab */}
+            {!currentUnit.puid && (
+              <section className="units-editor__section">
+                <h5 className="units-editor__section-title">
+                  {t("units.sectionOwner")}
+                </h5>
+                <UnitOwnerDetails
+                  unit={currentUnit}
+                  errors={unitForm.errors}
+                  isTouched={unitForm.isTouched}
+                  onFieldChange={handleOnChange}
+                  onOwnedExternallyChange={(ownedExternally) =>
+                    handleUnitChange({
+                      ...currentUnit,
+                      unitOwner: ownedExternally
+                        ? { name: "", email: "", phone: "" }
+                        : undefined,
+                    })
+                  }
+                />
+              </section>
+            )}
 
             <section className="units-editor__section">
               <UnitUtilities
