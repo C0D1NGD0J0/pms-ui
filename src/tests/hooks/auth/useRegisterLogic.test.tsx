@@ -191,10 +191,13 @@ describe("useRegisterLogic Hook", () => {
     });
 
     await waitFor(() => {
-      expect(mockAuthService.signup).toHaveBeenCalledWith({
-        ...formData,
-        companyProfile: undefined, // Should be undefined for individual account
-      });
+      expect(mockAuthService.signup).toHaveBeenCalledWith(
+        {
+          ...formData,
+          companyProfile: undefined, // Should be undefined for individual account
+        },
+        undefined // No captcha token without a Turnstile site key
+      );
     });
   });
 });

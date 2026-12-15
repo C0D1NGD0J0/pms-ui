@@ -47,6 +47,9 @@ interface RegisterViewProps {
   isPlansError: boolean;
   registrationSuccess: boolean;
   preselectedInterval?: BillingInterval;
+  // Cloudflare Turnstile; absent when no site key is configured
+  captchaWidget?: React.ReactNode;
+  isCaptchaReady?: boolean;
 }
 
 export function RegisterView({
@@ -67,6 +70,8 @@ export function RegisterView({
   isPlansError,
   registrationSuccess,
   preselectedInterval,
+  captchaWidget,
+  isCaptchaReady = true,
 }: RegisterViewProps) {
   const t = useTranslations("auth");
   const { openNotification } = useNotification();
@@ -336,6 +341,17 @@ export function RegisterView({
             ) : (
               <CompanyInfo formContext={form} onChange={handleOnChange} />
             )}
+            {/* Honeypot: hidden from people and screen readers; bots fill every field */}
+            <div className="sr-only" aria-hidden="true">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form.values.website ?? ""}
+                onChange={(e) => form.setFieldValue("website", e.target.value)}
+              />
+            </div>
             {renderButtons()}
           </Form>
         </AuthFormPanel>
@@ -348,6 +364,8 @@ export function RegisterView({
         onChange={handleOnChange}
         onSubmit={handleSubmit}
         formContext={form}
+        captchaWidget={captchaWidget}
+        isCaptchaReady={isCaptchaReady}
       />
     </>
   );

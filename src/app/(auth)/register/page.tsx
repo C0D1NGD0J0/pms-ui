@@ -55,6 +55,8 @@ export default function Register() {
     isPlansError,
     registrationSuccess,
     preselectedInterval,
+    captchaWidget,
+    isCaptchaReady,
   } = useRegisterLogic(config);
 
   return (
@@ -77,6 +79,8 @@ export default function Register() {
       isPlansError={isPlansError}
       registrationSuccess={registrationSuccess}
       preselectedInterval={preselectedInterval}
+      captchaWidget={captchaWidget}
+      isCaptchaReady={isCaptchaReady}
     />
   );
 }

@@ -22,6 +22,9 @@ interface SetPasswordModalProps {
     ISignupForm,
     (values: ISignupForm) => ISignupForm
   >;
+  // Cloudflare Turnstile; absent when no site key is configured
+  captchaWidget?: React.ReactNode;
+  isCaptchaReady?: boolean;
 }
 
 export default function SetPasswordModal({
@@ -31,6 +34,8 @@ export default function SetPasswordModal({
   onChange,
   onSubmit,
   formContext,
+  captchaWidget,
+  isCaptchaReady = true,
 }: SetPasswordModalProps) {
   const password = formContext.values.password;
   const cpassword = formContext.values.cpassword;
@@ -83,6 +88,7 @@ export default function SetPasswordModal({
           error={formContext.errors.cpassword as string}
           autoComplete="new-password"
         />
+        {captchaWidget}
       </Modal.Content>
       <Modal.Footer>
         <Button
@@ -95,7 +101,7 @@ export default function SetPasswordModal({
         <Button
           label="Create Account"
           onClick={handleSubmit}
-          disabled={!isPasswordValid || isPending}
+          disabled={!isPasswordValid || isPending || !isCaptchaReady}
           loading={isPending}
           loadingText="Creating account..."
           className="btn-primary btn-full"
