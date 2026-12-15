@@ -65,6 +65,8 @@ export interface IClientSettings {
   vendorPayoutMode?: "express" | "platform_hold";
   defaultCurrency?: string;
   tenantFeatures?: ITenantFeatureSettings;
+  // PM's own on/off for the facility wallet; missing means on
+  facilityWallet?: { enabled: boolean };
   requireDepositRefundApproval?: boolean;
 }
 

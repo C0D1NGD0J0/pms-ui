@@ -228,6 +228,29 @@ describe("useMenuItems", () => {
       mockUseUnifiedPermissions.mockReturnValue(makePermissions());
     });
 
+    it("shows staff the facility link while the wallet is on", () => {
+      const { result } = renderHook(() => useMenuItems());
+      const labels = result.current.menuSections
+        .flatMap((s) => s.items)
+        .map((i) => i.label);
+
+      expect(labels).toContain("facility");
+    });
+
+    it("hides the facility link when the PM switched the wallet off", () => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({
+          client: { cuid: CUID, role: "admin", facilityWalletEnabled: false },
+        }),
+      });
+      const { result } = renderHook(() => useMenuItems());
+      const labels = result.current.menuSections
+        .flatMap((s) => s.items)
+        .map((i) => i.label);
+
+      expect(labels).not.toContain("facility");
+    });
+
     it("does not show tenant portal items for admin", () => {
       const { result } = renderHook(() => useMenuItems());
       const paths = result.current.menuSections
