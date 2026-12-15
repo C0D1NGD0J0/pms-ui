@@ -51,12 +51,14 @@ const PAYMENT_METHOD_OPTIONS = [
 
 interface LogExpenseModalProps {
   cuid: string;
+  currency?: string;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
   cuid,
+  currency = "USD",
   isOpen,
   onClose,
 }) => {
@@ -199,7 +201,11 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
                 touched: form.isTouched("amount"),
               }}
             >
-              <FormLabel htmlFor="amount" label="Amount (USD)" required />
+              <FormLabel
+                htmlFor="amount"
+                label={`Amount (${currency})`}
+                required
+              />
               <FormInput
                 type="text"
                 id="amount"

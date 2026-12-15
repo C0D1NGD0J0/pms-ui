@@ -125,13 +125,14 @@ export function PaymentsView({
       case "record-payment":
         return <RecordManualPaymentTab cuid={cuid} onNavigate={setActiveTab} />;
       case "expenses":
-        return <ExpensesTab cuid={cuid} />;
+        return <ExpensesTab cuid={cuid} currency={currency} />;
       case "payouts":
         return <PayoutsTab cuid={cuid} />;
       case "financial-reports":
         return (
           <FinancialReportsTab
             cuid={cuid}
+            currency={currency}
             canViewPlatformFees={
               permission.isSuperAdmin ||
               permission.inDepartment(["accounting", "finance"])
