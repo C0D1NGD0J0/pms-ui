@@ -15,7 +15,7 @@ const renderModal = () =>
   render(
     <AdjustFacilityBalanceModal
       cuid="CUID1"
-      luid="LUID1"
+      wallet={{ luid: "LUID1" }}
       isOpen={true}
       onClose={jest.fn()}
     />

@@ -8,6 +8,7 @@ import { StatusBadge } from "@components/Badge";
 import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { facilityWalletHref } from "@utils/helpers";
 import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
@@ -76,10 +77,17 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
       render: (unitNumber: string | null) => unitNumber ?? "—",
     },
     {
-      title: t("property.tenant"),
-      dataIndex: "tenantName",
-      key: "tenantName",
-      render: (tenantName: string | null) => tenantName ?? "—",
+      title: t("property.billedTo"),
+      dataIndex: "billedName",
+      key: "billedName",
+      render: (billedName: string | null, row) => (
+        <div>
+          <div>{billedName ?? "—"}</div>
+          {row.accountType === "owner" && (
+            <div className="table-secondary-text">{t("property.owner")}</div>
+          )}
+        </div>
+      ),
     },
     {
       title: t("property.balance"),
@@ -103,17 +111,24 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
     },
     {
       title: "",
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "actions",
-      render: (luid: string) => (
-        <Link
-          href={`/leases/${cuid}/${luid}?tab=facility`}
-          className="table-action-btn"
-          title={t("property.viewLease")}
-        >
-          <Icon name="bx-chevron-right" />
-        </Link>
-      ),
+      render: (_accountId: string, row) => {
+        const href = facilityWalletHref(cuid, pid, row);
+        return href ? (
+          <Link
+            href={href}
+            className="table-action-btn"
+            title={
+              row.accountType === "owner"
+                ? t("property.viewUnit")
+                : t("property.viewLease")
+            }
+          >
+            <Icon name="bx-chevron-right" />
+          </Link>
+        ) : null;
+      },
     },
   ];
 
@@ -285,7 +300,7 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
             <Table
               columns={columns}
               dataSource={units}
-              rowKey="luid"
+              rowKey="accountId"
               withHeader={true}
               headerTitle={t("property.unitBalances")}
               tableVariant="alt-2"

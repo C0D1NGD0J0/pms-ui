@@ -34,9 +34,12 @@ const items: FacilityItem[] = [
 ];
 
 const units: FacilityUnitBalance[] = ["A1", "A2", "A3"].map((unit) => ({
+  accountId: `LUID-${unit}`,
+  accountType: "lease",
   luid: `LUID-${unit}`,
+  puid: null,
   unitNumber: unit,
-  tenantName: `Tenant ${unit}`,
+  billedName: `Tenant ${unit}`,
   balanceInCents: 10000,
   status: "healthy",
 }));
@@ -101,8 +104,8 @@ describe("ChargeUnitsModal", () => {
       itemKey: "DIESEL1",
       description: "Diesel, 200 litres",
       charges: [
-        { luid: "LUID-A1", amountInCents: 12050 },
-        { luid: "LUID-A3", amountInCents: 8000 },
+        { accountId: "LUID-A1", amountInCents: 12050 },
+        { accountId: "LUID-A3", amountInCents: 8000 },
       ],
     });
   });

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import React, { ChangeEvent, useEffect } from "react";
 import { dollarsToCents } from "@utils/currencyMapper";
 import { useAdjustFacilityBalance } from "@hooks/useFacility";
+import type { FacilityWalletTarget } from "@interfaces/facility.interface";
 import {
   FormField,
   FormInput,
@@ -20,10 +21,11 @@ import {
 } from "@validations/facility.validations";
 
 interface AdjustFacilityBalanceModalProps {
+  // A lease wallet ({ luid }) or an outside owner's wallet ({ puid })
+  wallet: FacilityWalletTarget;
   onClose: () => void;
   isOpen: boolean;
   cuid: string;
-  luid: string;
 }
 
 interface AdjustFormValues {
@@ -42,7 +44,7 @@ export function AdjustFacilityBalanceModal({
   onClose,
   isOpen,
   cuid,
-  luid,
+  wallet,
 }: AdjustFacilityBalanceModalProps) {
   const t = useTranslations("facility");
   const form = useForm<AdjustFormValues>({
@@ -67,7 +69,7 @@ export function AdjustFacilityBalanceModal({
   });
   const { mutate: adjustBalance, isPending } = useAdjustFacilityBalance(
     cuid,
-    luid,
+    wallet,
     onClose
   );
 

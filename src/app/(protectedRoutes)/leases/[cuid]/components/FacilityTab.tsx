@@ -13,27 +13,32 @@ import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { useNotification } from "@hooks/useNotification";
 import { FACILITY_BALANCE_BADGE_MAP } from "@utils/statusMaps";
-import type { FacilityLedgerEntry } from "@interfaces/facility.interface";
-import {
-  useLeaseFacilityAccount,
-  useSettleFacilityWallet,
-} from "@hooks/useFacility";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import type {
+  FacilityWalletTarget,
+  FacilityLedgerEntry,
+} from "@interfaces/facility.interface";
+import {
+  useOwnerFacilityAccount,
+  useLeaseFacilityAccount,
+  useSettleFacilityWallet,
+} from "@hooks/useFacility";
 
 import { AdjustFacilityBalanceModal } from "./AdjustFacilityBalanceModal";
 
 interface FacilityTabProps {
   // Managers and above adjust balances and settle at move-out
   canManage: boolean;
-  // The lease has ended, so the wallet can be settled
+  // The lease has ended (or the owner's billing is off), so the wallet can be settled
   hasEnded: boolean;
+  // A lease wallet ({ luid }) or an outside owner's wallet ({ puid })
+  wallet: FacilityWalletTarget;
   cuid: string;
-  luid: string;
 }
 
 const PAGE_SIZE = 20;
@@ -42,20 +47,31 @@ export function FacilityTab({
   canManage,
   hasEnded,
   cuid,
-  luid,
+  wallet,
 }: FacilityTabProps) {
   const t = useTranslations("facility");
   const { confirm } = useNotification();
   const [page, setPage] = useState(1);
   const [isAdjustOpen, setIsAdjustOpen] = useState(false);
-  const { data: account, isLoading } = useLeaseFacilityAccount(
+  const isOwnerWallet = "puid" in wallet;
+  const leaseAccount = useLeaseFacilityAccount(
     cuid,
-    luid,
-    page
+    "luid" in wallet ? wallet.luid : "",
+    page,
+    !isOwnerWallet
   );
+  const ownerAccount = useOwnerFacilityAccount(
+    cuid,
+    "puid" in wallet ? wallet.puid : "",
+    page,
+    isOwnerWallet
+  );
+  const { data: account, isLoading } = isOwnerWallet
+    ? ownerAccount
+    : leaseAccount;
   const { mutate: settle, isPending: isSettling } = useSettleFacilityWallet(
     cuid,
-    luid
+    wallet
   );
 
   if (isLoading) {
@@ -139,7 +155,7 @@ export function FacilityTab({
     <>
       <AdjustFacilityBalanceModal
         cuid={cuid}
-        luid={luid}
+        wallet={wallet}
         isOpen={isAdjustOpen}
         onClose={() => setIsAdjustOpen(false)}
       />
