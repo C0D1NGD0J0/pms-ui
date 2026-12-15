@@ -8,7 +8,9 @@ import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { IClient } from "@interfaces/client.interface";
 import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useUpdateFacilityClientSetting } from "@hooks/useFacility";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 
 interface TenantFeaturesTabProps {
@@ -87,15 +89,27 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     buildDefaults(clientInfo)
   );
 
-  const isDirty = (Object.keys(pendingFeatures) as FeatureKey[]).some(
+  // The PM's own facility wallet switch (only shown when the plan includes the wallet)
+  const { hasFeature } = useEntitlements();
+  const showFacilityWallet = hasFeature("facilityWallet");
+  const [savedWalletOn, setSavedWalletOn] = useState(
+    clientInfo.settings.facilityWallet?.enabled ?? true
+  );
+  const [pendingWalletOn, setPendingWalletOn] = useState(savedWalletOn);
+  const walletDirty = pendingWalletOn !== savedWalletOn;
+  const { mutateAsync: saveWalletSetting, isPending: isSavingWallet } =
+    useUpdateFacilityClientSetting(clientInfo.cuid);
+
+  const featuresDirty = (Object.keys(pendingFeatures) as FeatureKey[]).some(
     (k) => pendingFeatures[k] !== savedFeatures[k]
   );
+  const isDirty = featuresDirty || walletDirty;
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const { mutateAsync, isPending } = useMutation({
+  const { mutateAsync, isPending: isSavingFeatures } = useMutation({
     mutationFn: (features: FeaturesState) =>
       clientService.updateTenantFeatures(clientInfo.cuid, features),
     onSuccess: (_data, variables) => {
@@ -118,16 +132,32 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     },
   });
 
+  const isPending = isSavingFeatures || isSavingWallet;
+
   useEffect(() => {
     onPendingChange?.(isPending);
   }, [isPending, onPendingChange]);
 
   const handleSave = useCallback(async () => {
-    await mutateAsync(pendingFeatures);
-  }, [mutateAsync, pendingFeatures]);
+    if (featuresDirty) await mutateAsync(pendingFeatures);
+    if (walletDirty) {
+      // Refused while any wallet still has a balance; the server's message is shown
+      await saveWalletSetting(pendingWalletOn)
+        .then(() => setSavedWalletOn(pendingWalletOn))
+        .catch(() => undefined);
+    }
+  }, [
+    featuresDirty,
+    mutateAsync,
+    pendingFeatures,
+    walletDirty,
+    saveWalletSetting,
+    pendingWalletOn,
+  ]);
 
   const handleCancel = () => {
     setPendingFeatures(savedFeatures);
+    setPendingWalletOn(savedWalletOn);
   };
 
   const handleToggle = (key: FeatureKey, newValue: boolean) => {
@@ -177,6 +207,30 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
           </div>
         ))}
       </FormSection>
+
+      {showFacilityWallet && (
+        <FormSection
+          title="Facility Wallet"
+          description="Service charge wallets for diesel, security, water and other building services."
+        >
+          <div className="toggle-container">
+            <div className="toggle-label">
+              <h4>Facility Wallet</h4>
+              <p>
+                When off, facility billing stops and its pages are hidden. It
+                can only be switched off once every wallet is settled or
+                adjusted to zero.
+              </p>
+            </div>
+            <Toggle
+              name="facilityWallet.enabled"
+              initialState={pendingWalletOn}
+              onChange={setPendingWalletOn}
+              disabled={isPending}
+            />
+          </div>
+        </FormSection>
+      )}
 
       <div className="btn-group">
         <Button

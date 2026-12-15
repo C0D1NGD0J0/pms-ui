@@ -379,6 +379,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const requestedTab = searchParams.get("tab") ?? undefined;
   const canViewFacility =
     hasFeature("facilityWallet") &&
+    (permissions.currentUser?.client?.facilityWalletEnabled ?? true) &&
     (permissions.isManagerOrAbove ||
       permissions.inDepartment(FACILITY_CHARGE_DEPARTMENTS));
 
@@ -431,7 +432,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
                 content: (
                   <FacilityTab
                     cuid={cuid}
-                    luid={luid}
+                    wallet={{ luid }}
                     canManage={permissions.isManagerOrAbove}
                     hasEnded={isTerminatedStatus || isExpiredStatus}
                   />

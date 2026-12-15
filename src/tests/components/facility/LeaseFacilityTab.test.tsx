@@ -8,6 +8,7 @@ const mockSettle = jest.fn();
 let mockAccount: Partial<FacilityLeaseAccount> | null = null;
 jest.mock("@hooks/useFacility", () => ({
   useLeaseFacilityAccount: () => ({ data: mockAccount, isLoading: false }),
+  useOwnerFacilityAccount: () => ({ data: undefined, isLoading: false }),
   useSettleFacilityWallet: () => ({ mutate: mockSettle, isPending: false }),
   useAdjustFacilityBalance: () => ({ mutate: jest.fn(), isPending: false }),
 }));
@@ -38,7 +39,7 @@ const walletAccount = (
 });
 
 const renderTab = (props: { canManage: boolean; hasEnded: boolean }) =>
-  render(<FacilityTab cuid="CUID1" luid="LUID1" {...props} />);
+  render(<FacilityTab cuid="CUID1" wallet={{ luid: "LUID1" }} {...props} />);
 
 const settleButton = () => screen.queryByText("Settle at move-out");
 

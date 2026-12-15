@@ -2,16 +2,19 @@ import axios from "@configs/axios";
 import {
   PropertyFacilitySettingsPayload,
   FacilityMeterReadingsPayload,
+  FacilityOwnerBillingPayload,
   FacilityUnitChargesPayload,
   PropertyFacilitySettings,
   FacilityPropertySummary,
   FacilityMeterScanResult,
   FacilityClientSummary,
+  FacilityWalletTarget,
   FacilityOwnerAccount,
   FacilityLeaseAccount,
   FacilityLeaseSummary,
   FacilitySettleResult,
   FacilityMeterSheet,
+  FacilityUnitOwner,
   OwnedUnit,
 } from "@src/interfaces";
 
@@ -80,17 +83,17 @@ class FacilityService {
   async scanMeter(
     cuid: string,
     pid: string,
-    data: { luid: string; itemKey: string; photo: File }
+    data: { accountId: string; itemKey: string; photo: File }
   ): ApiResponse<FacilityMeterScanResult> {
     const formData = new FormData();
-    formData.append("luid", data.luid);
+    formData.append("accountId", data.accountId);
     formData.append("itemKey", data.itemKey);
     formData.append("photo", data.photo);
     return axios.post(
       `${this.baseUrl}/${cuid}/properties/${pid}/meter-readings/scan`,
       formData,
       {
-        formId: `facility-scan-${data.luid}`,
+        formId: `facility-scan-${data.accountId}`,
       } as any
     );
   }
@@ -130,25 +133,29 @@ class FacilityService {
     );
   }
 
+  /** Manager correction on a lease wallet ({ luid }) or an owner's wallet ({ puid }). */
   async adjustBalance(
     cuid: string,
-    luid: string,
+    wallet: FacilityWalletTarget,
     data: { amountInCents: number; reason: string }
   ): ApiResponse<{ balanceInCents: number }> {
-    return axios.post(
-      `${this.baseUrl}/${cuid}/leases/${luid}/adjustments`,
-      data,
-      {
-        formId: "facility-adjustment",
-      } as any
-    );
+    return axios.post(`${this.walletPath(cuid, wallet)}/adjustments`, data, {
+      formId: "facility-adjustment",
+    } as any);
   }
 
-  async settleOnMoveOut(
+  /** Lease move-out, or an owner whose billing has been switched off. */
+  async settleWallet(
     cuid: string,
-    luid: string
+    wallet: FacilityWalletTarget
   ): ApiResponse<FacilitySettleResult> {
-    return axios.post(`${this.baseUrl}/${cuid}/leases/${luid}/settle`, {});
+    return axios.post(`${this.walletPath(cuid, wallet)}/settle`, {});
+  }
+
+  private walletPath(cuid: string, wallet: FacilityWalletTarget): string {
+    return "luid" in wallet
+      ? `${this.baseUrl}/${cuid}/leases/${wallet.luid}`
+      : `${this.baseUrl}/${cuid}/owners/${wallet.puid}`;
   }
 
   // ── Unit owners ─────────────────────────────────────────────────────────
@@ -176,6 +183,36 @@ class FacilityService {
     return axios.get(
       `${this.baseUrl}/${cuid}/owners/${puid}/summary${this.toRangeQuery(range)}`
     );
+  }
+
+  /** A unit's outside owner and billing settings, for staff (works before billing is on). */
+  async getUnitOwner(
+    cuid: string,
+    puid: string
+  ): ApiResponse<FacilityUnitOwner> {
+    return axios.get(`${this.baseUrl}/${cuid}/units/${puid}/owner`);
+  }
+
+  async updateOwnerBilling(
+    cuid: string,
+    puid: string,
+    data: FacilityOwnerBillingPayload
+  ): ApiResponse<FacilityUnitOwner["facility"]> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/units/${puid}/owner-billing`,
+      data,
+      {
+        formId: "facility-owner-billing",
+      } as any
+    );
+  }
+
+  /** The PM's own on/off for the facility wallet (account settings). */
+  async updateClientSetting(
+    cuid: string,
+    enabled: boolean
+  ): ApiResponse<{ enabled: boolean }> {
+    return axios.patch(`${this.baseUrl}/${cuid}/client-setting`, { enabled });
   }
 
   private toRangeQuery(range?: { from?: string; to?: string }): string {

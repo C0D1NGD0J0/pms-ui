@@ -65,7 +65,9 @@ export function MeterReadingsModal({
   const [itemKey, setItemKey] = useState("");
   const [entries, setEntries] = useState<Record<string, RowEntry>>({});
   const [formError, setFormError] = useState("");
-  const [scanningLuid, setScanningLuid] = useState<string | null>(null);
+  const [scanningAccountId, setScanningAccountId] = useState<string | null>(
+    null
+  );
   const photoInputRef = useRef<HTMLInputElement>(null);
   const scanTargetRef = useRef<string | null>(null);
 
@@ -94,16 +96,16 @@ export function MeterReadingsModal({
 
   const unitLabel =
     sheet?.item.unitLabel ?? selectedItem?.meter?.unitLabel ?? "";
-  const entryFor = (luid: string) => entries[luid] ?? emptyEntry;
-  const updateEntry = (luid: string, changes: Partial<RowEntry>) =>
+  const entryFor = (accountId: string) => entries[accountId] ?? emptyEntry;
+  const updateEntry = (accountId: string, changes: Partial<RowEntry>) =>
     setEntries((current) => ({
       ...current,
-      [luid]: { ...(current[luid] ?? emptyEntry), ...changes },
+      [accountId]: { ...(current[accountId] ?? emptyEntry), ...changes },
     }));
 
   /** Usage and cost for a row, or why the reading can't be saved yet. */
   const calculate = (row: SheetRow) => {
-    const entry = entryFor(row.luid);
+    const entry = entryFor(row.accountId);
     if (entry.reading === "") return null;
     const reading = Number(entry.reading);
     if (Number.isNaN(reading) || reading < 0) return null;
@@ -124,22 +126,22 @@ export function MeterReadingsModal({
     return sum + (result && !result.isLower ? result.costInCents : 0);
   }, 0);
 
-  const openCamera = (luid: string) => {
-    scanTargetRef.current = luid;
+  const openCamera = (accountId: string) => {
+    scanTargetRef.current = accountId;
     photoInputRef.current?.click();
   };
 
   const handlePhotoPicked = async (e: ChangeEvent<HTMLInputElement>) => {
     const photo = e.target.files?.[0];
-    const luid = scanTargetRef.current;
+    const accountId = scanTargetRef.current;
     e.target.value = "";
-    if (!photo || !luid || !itemKey) return;
+    if (!photo || !accountId || !itemKey) return;
 
-    setScanningLuid(luid);
+    setScanningAccountId(accountId);
     try {
-      const result = await scanMeter({ luid, itemKey, photo });
+      const result = await scanMeter({ accountId, itemKey, photo });
       const { suggestion } = result;
-      updateEntry(luid, {
+      updateEntry(accountId, {
         photo: result.photo ?? undefined,
         aiSuggestedReading: suggestion.reading,
         confidence: suggestion.confidence,
@@ -151,7 +153,7 @@ export function MeterReadingsModal({
     } catch {
       // The hook already told the user; they can type the reading instead
     } finally {
-      setScanningLuid(null);
+      setScanningAccountId(null);
     }
   };
 
@@ -170,9 +172,9 @@ export function MeterReadingsModal({
     saveReadings({
       itemKey,
       readings: readyRows.map((row) => {
-        const entry = entryFor(row.luid);
+        const entry = entryFor(row.accountId);
         return {
-          luid: row.luid,
+          accountId: row.accountId,
           currentReading: Number(entry.reading),
           ...(entry.meterReset ? { meterReset: true } : {}),
           ...(entry.photo ? { photoKey: entry.photo.key } : {}),
@@ -185,7 +187,7 @@ export function MeterReadingsModal({
   };
 
   const readingNote = (row: SheetRow) => {
-    const entry = entryFor(row.luid);
+    const entry = entryFor(row.accountId);
     const result = calculate(row);
     if (result?.isLower) {
       return (
@@ -244,17 +246,17 @@ export function MeterReadingsModal({
     },
     {
       title: t("readings.newReading"),
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "reading",
-      render: (luid: string, row) => (
+      render: (accountId: string, row) => (
         <div className="flex-col gap-xs">
           <FormInput
             type="number"
-            id={`reading-${luid}`}
-            name={`reading-${luid}`}
-            value={entryFor(luid).reading}
+            id={`reading-${accountId}`}
+            name={`reading-${accountId}`}
+            value={entryFor(accountId).reading}
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              updateEntry(luid, { reading: e.target.value })
+              updateEntry(accountId, { reading: e.target.value })
             }
             hasError={!!calculate(row)?.isLower}
             disabled={isPending}
@@ -265,7 +267,7 @@ export function MeterReadingsModal({
     },
     {
       title: t("readings.usage"),
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "usage",
       render: (_: string, row) => {
         const result = calculate(row);
@@ -276,7 +278,7 @@ export function MeterReadingsModal({
     },
     {
       title: t("readings.cost"),
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "cost",
       render: (_: string, row) => {
         const result = calculate(row);
@@ -291,11 +293,11 @@ export function MeterReadingsModal({
     },
     {
       title: t("readings.photo"),
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "photo",
-      render: (luid: string, row) => {
-        const entry = entryFor(luid);
-        const isScanning = scanningLuid === luid;
+      render: (accountId: string, row) => {
+        const entry = entryFor(accountId);
+        const isScanning = scanningAccountId === accountId;
         return (
           <div className="flex-col gap-xs">
             <div className="flex-row gap-xs align-center">
@@ -309,9 +311,9 @@ export function MeterReadingsModal({
                 }
                 className="btn btn-outline btn-sm"
                 type="button"
-                onClick={() => openCamera(luid)}
+                onClick={() => openCamera(accountId)}
                 loading={isScanning}
-                disabled={isPending || !!scanningLuid}
+                disabled={isPending || !!scanningAccountId}
                 icon={<Icon name="bx-camera" />}
               />
               {entry.photo?.url && (
@@ -322,11 +324,11 @@ export function MeterReadingsModal({
             </div>
             {row.lastReading !== null && (
               <Checkbox
-                id={`reset-${luid}`}
-                name={`reset-${luid}`}
+                id={`reset-${accountId}`}
+                name={`reset-${accountId}`}
                 checked={entry.meterReset}
                 onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                  updateEntry(luid, { meterReset: e.target.checked })
+                  updateEntry(accountId, { meterReset: e.target.checked })
                 }
                 label={t("readings.meterReset")}
                 disabled={isPending}
@@ -394,7 +396,7 @@ export function MeterReadingsModal({
               <Table
                 columns={columns}
                 dataSource={rows}
-                rowKey="luid"
+                rowKey="accountId"
                 loading={isSheetLoading}
                 pagination={false}
                 emptyText={t("charge.noUnits")}
@@ -426,7 +428,7 @@ export function MeterReadingsModal({
           type="submit"
           formId="facility-readings-form"
           loading={isPending}
-          disabled={isPending || !!scanningLuid || readyRows.length === 0}
+          disabled={isPending || !!scanningAccountId || readyRows.length === 0}
         />
       </Modal.Footer>
     </Modal>

@@ -79,6 +79,12 @@ export const RoleSelectionTab = ({
       icon: "bx bx-home",
     },
     {
+      value: "owner",
+      title: "Owner",
+      subtitle: "UNIT OWNER",
+      icon: "bx bx-key",
+    },
+    {
       value: "vendor",
       title: "Vendor",
       subtitle: "SERVICE PROVIDER",

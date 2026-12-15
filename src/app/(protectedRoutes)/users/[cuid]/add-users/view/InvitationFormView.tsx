@@ -25,12 +25,13 @@ import {
   Form,
 } from "@components/FormElements";
 
-import { useInvitationFormBase } from "../hooks";
+import { useInvitationFormBase, useOwnerUnitOptions } from "../hooks";
 import {
   VendorInvitationTab,
   EmployeeDetailsTab,
   TenantDetailsTab,
   RoleSelectionTab,
+  OwnerDetailsTab,
   ReviewTab,
 } from "../components";
 
@@ -47,6 +48,8 @@ interface InvitationFormViewProps {
   adminSupervisorOptions?: { value: string; label: string }[];
   managerSupervisorOptions?: { value: string; label: string }[];
   staffSupervisorOptions?: { value: string; label: string }[];
+  // Property → unit choices for an owner invitation
+  ownerUnitOptions?: ReturnType<typeof useOwnerUnitOptions>;
 }
 
 export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
@@ -61,6 +64,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
   adminSupervisorOptions = [],
   managerSupervisorOptions = [],
   staffSupervisorOptions = [],
+  ownerUnitOptions,
 }) => {
   const supervisorOptionsByRole: Record<string, typeof staffSupervisorOptions> =
     {
@@ -293,9 +297,26 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
               }
             />
           )}
+          {selectedRole === "owner" && (
+            <OwnerDetailsTab
+              cuid={ownerUnitOptions?.cuid ?? ""}
+              formData={invitationForm}
+              propertyOptions={ownerUnitOptions?.propertyOptions ?? []}
+              unitOptions={ownerUnitOptions?.unitOptions ?? []}
+              isLoadingProperties={!!ownerUnitOptions?.isLoadingProperties}
+              isLoadingUnits={!!ownerUnitOptions?.isLoadingUnits}
+              onFieldChange={(field, value) =>
+                invitationForm.setFieldValue(
+                  field as keyof InvitationFormValues,
+                  value as InvitationFormValues[keyof InvitationFormValues]
+                )
+              }
+            />
+          )}
           {selectedRole &&
             selectedRole !== "vendor" &&
-            selectedRole !== "tenant" && (
+            selectedRole !== "tenant" &&
+            selectedRole !== "owner" && (
               <EmployeeDetailsTab
                 form={invitationForm}
                 collapsableSections={false}

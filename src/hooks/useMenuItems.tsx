@@ -241,7 +241,11 @@ export const useMenuItems = () => {
           icon: "bx bx-droplet",
           label: "facility",
           locked: !hasFeature("facilityWallet"),
-          visible: () => !isPortalUser && permissions.canAccess("facility"),
+          // Hidden when the PM switched the wallet off (the plan still includes it)
+          visible: () =>
+            !isPortalUser &&
+            permissions.canAccess("facility") &&
+            (currentUser?.client?.facilityWalletEnabled ?? true),
         },
       ],
     },

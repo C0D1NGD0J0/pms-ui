@@ -30,7 +30,7 @@ interface ChargeUnitsModalProps {
 }
 
 interface ChargeFormValues {
-  // Dollar amounts as typed, keyed by luid; an empty box skips the unit
+  // Dollar amounts as typed, keyed by wallet (accountId); an empty box skips the unit
   amounts: Record<string, string>;
   description: string;
   itemKey: string;
@@ -87,8 +87,8 @@ export function ChargeUnitsModal({
 
   const charges = units
     .map((unit) => ({
-      luid: unit.luid,
-      amountInCents: dollarsToCents(form.values.amounts[unit.luid] ?? ""),
+      accountId: unit.accountId,
+      amountInCents: dollarsToCents(form.values.amounts[unit.accountId] ?? ""),
     }))
     .filter((charge) => charge.amountInCents > 0);
   const totalInCents = charges.reduce(
@@ -99,7 +99,7 @@ export function ChargeUnitsModal({
   const setAllAmounts = (dollarsPerUnit: string) => {
     form.setFieldValue(
       "amounts",
-      Object.fromEntries(units.map((unit) => [unit.luid, dollarsPerUnit]))
+      Object.fromEntries(units.map((unit) => [unit.accountId, dollarsPerUnit]))
     );
   };
 
@@ -113,7 +113,7 @@ export function ChargeUnitsModal({
       "amounts",
       Object.fromEntries(
         units.map((unit, index) => [
-          unit.luid,
+          unit.accountId,
           ((base + (index < remainder ? 1 : 0)) / 100).toFixed(2),
         ])
       )
@@ -138,7 +138,7 @@ export function ChargeUnitsModal({
       render: (unitNumber: string | null, unit) => (
         <div>
           <div>{unitNumber ?? "—"}</div>
-          <div className="table-secondary-text">{unit.tenantName ?? ""}</div>
+          <div className="table-secondary-text">{unit.billedName ?? ""}</div>
         </div>
       ),
     },
@@ -150,17 +150,17 @@ export function ChargeUnitsModal({
     },
     {
       title: t("charge.amount"),
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "amount",
-      render: (luid: string) => (
+      render: (accountId: string) => (
         <FormInput
           type="number"
-          id={`charge-${luid}`}
-          name={`charge-${luid}`}
-          value={form.values.amounts[luid] ?? ""}
+          id={`charge-${accountId}`}
+          name={`charge-${accountId}`}
+          value={form.values.amounts[accountId] ?? ""}
           placeholder="0.00"
           onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            form.setFieldValue(`amounts.${luid}`, e.target.value)
+            form.setFieldValue(`amounts.${accountId}`, e.target.value)
           }
           disabled={isPending}
         />
@@ -257,7 +257,7 @@ export function ChargeUnitsModal({
           <Table
             columns={columns}
             dataSource={units}
-            rowKey="luid"
+            rowKey="accountId"
             pagination={false}
             emptyText={t("charge.noUnits")}
           />

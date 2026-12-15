@@ -6,6 +6,7 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { facilityWalletHref } from "@utils/helpers";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -38,6 +39,8 @@ interface FacilityViewProps {
   openModal: FacilityPageModal;
   closeModal: () => void;
   selectedPid: string;
+  // The PM switched the facility wallet off in account settings
+  isSwitchedOff: boolean;
   canCharge: boolean;
   isLoading: boolean;
   cuid: string;
@@ -50,6 +53,7 @@ export function FacilityView({
   closeModal,
   openModal,
   isLoading,
+  isSwitchedOff,
   canCharge,
   summary,
   cuid,
@@ -82,7 +86,10 @@ export function FacilityView({
       render: (unitNumber: string | null, unit) => (
         <div>
           <div>{unitNumber ?? "—"}</div>
-          <div className="table-secondary-text">{unit.tenantName ?? ""}</div>
+          <div className="table-secondary-text">
+            {unit.billedName ?? ""}
+            {unit.accountType === "owner" ? ` · ${t("property.owner")}` : ""}
+          </div>
         </div>
       ),
     },
@@ -108,17 +115,24 @@ export function FacilityView({
     },
     {
       title: "",
-      dataIndex: "luid",
+      dataIndex: "accountId",
       key: "actions",
-      render: (luid: string) => (
-        <Link
-          href={`/leases/${cuid}/${luid}?tab=facility`}
-          className="table-action-btn"
-          title={t("property.viewLease")}
-        >
-          <Icon name="bx-chevron-right" />
-        </Link>
-      ),
+      render: (_accountId: string, unit) => {
+        const href = facilityWalletHref(cuid, unit.pid, unit);
+        return href ? (
+          <Link
+            href={href}
+            className="table-action-btn"
+            title={
+              unit.accountType === "owner"
+                ? t("property.viewUnit")
+                : t("property.viewLease")
+            }
+          >
+            <Icon name="bx-chevron-right" />
+          </Link>
+        ) : null;
+      },
     },
   ];
 
@@ -195,6 +209,29 @@ export function FacilityView({
       <div className="page">
         {header}
         <Loading size="regular" />
+      </div>
+    );
+  }
+
+  if (isSwitchedOff) {
+    return (
+      <div className="page">
+        {header}
+        <div className="page-content">
+          <EmptyState
+            icon={{ name: "bx-power-off", variant: "boxicon" }}
+            title={t("page.switchedOffTitle")}
+            description={t("page.switchedOffDescription")}
+            action={
+              <Link
+                href={`/client/${cuid}/account_settings`}
+                className="btn btn-primary"
+              >
+                {t("page.goToSettings")}
+              </Link>
+            }
+          />
+        </div>
       </div>
     );
   }
@@ -290,7 +327,7 @@ export function FacilityView({
               <Table
                 columns={attentionColumns}
                 dataSource={summary.attention}
-                rowKey="luid"
+                rowKey="accountId"
                 withHeader={true}
                 headerTitle={t("page.needsAttention")}
                 tableVariant="alt-2"

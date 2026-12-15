@@ -21,6 +21,7 @@ import { getUserCsvUploadConfig } from "../utils/csvUploadConfig";
 import {
   useInvitationFormBase,
   useInvitationPreview,
+  useOwnerUnitOptions,
   useInvitationForm,
   useInvitationEdit,
   useGetInvitations,
@@ -108,6 +109,13 @@ export function useAddUsersLogic() {
   const formBase = useInvitationFormBase({
     hasSuperAdmin: adminSupervisorOptions.length > 0,
   });
+
+  // An owner is invited for one unit: property → unit choices for the owner tab
+  const ownerUnitOptions = useOwnerUnitOptions(
+    cuid,
+    formBase.invitationForm.values.ownerInfo?.propertyId ?? "",
+    formBase.selectedRole === "owner"
+  );
 
   useTour(TourId.USER_MANAGEMENT, { waitForSelector: ".page-header" });
 
@@ -355,6 +363,7 @@ export function useAddUsersLogic() {
     adminSupervisorOptions,
     managerSupervisorOptions,
     staffSupervisorOptions,
+    ownerUnitOptions,
     showPreview,
     isTemplateLoading,
     templateError,

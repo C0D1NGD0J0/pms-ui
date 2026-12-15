@@ -14,7 +14,10 @@ interface FacilityPageLogicParams {
 export function useFacilityPageLogic({ params }: FacilityPageLogicParams) {
   const { cuid } = use(params);
   const permission = useUnifiedPermissions();
-  const { data: summary, isLoading } = useClientFacility(cuid);
+  // The PM can switch the wallet off in account settings; nothing loads while it's off
+  const isSwitchedOff =
+    permission.currentUser?.client?.facilityWalletEnabled === false;
+  const { data: summary, isLoading } = useClientFacility(cuid, !isSwitchedOff);
 
   // The charge and readings windows need one property's facilities and units
   const [selectedPid, setSelectedPid] = useState("");
@@ -33,7 +36,8 @@ export function useFacilityPageLogic({ params }: FacilityPageLogicParams) {
   return {
     cuid,
     summary,
-    isLoading,
+    isSwitchedOff,
+    isLoading: !isSwitchedOff && isLoading,
     selectedPid,
     selectedProperty,
     // Stays closed until the picked property's facilities have loaded

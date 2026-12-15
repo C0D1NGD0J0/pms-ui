@@ -28,6 +28,10 @@ export function useTenantServiceRequestNewLogic({
     requestMedia,
     activeLease,
     isLeaseLoading,
+    unitOptions,
+    selectedPuid,
+    changeUnit,
+    isUnitOwner,
   } = useTenantMaintenanceForm(cuid, uid);
 
   const {
@@ -84,6 +88,10 @@ export function useTenantServiceRequestNewLogic({
     isSubmitting,
     activeLease,
     isLeaseLoading,
+    unitOptions,
+    selectedPuid,
+    changeUnit,
+    isUnitOwner,
     imageFiles,
     videoFile,
     imageError,

@@ -63,6 +63,12 @@ export interface IInvitationFormData {
       department?: string;
     };
   };
+  // Owner invites: the unit they own and whether to start facility billing
+  ownerInfo?: {
+    enableFacilityBilling?: boolean;
+    propertyId: string;
+    unitId: string;
+  };
   tenantInfo?: {
     employerInfo?: {
       companyName?: string;

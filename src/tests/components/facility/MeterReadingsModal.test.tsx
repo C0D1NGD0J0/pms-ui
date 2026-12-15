@@ -13,14 +13,20 @@ jest.mock("@hooks/useFacility", () => ({
       item: { key: "WATER1", name: "Borehole water", unitLabel: "m³" },
       rows: [
         {
+          accountId: "LUID-A1",
+          accountType: "lease",
           luid: "LUID-A1",
+          puid: null,
           unitNumber: "A1",
           lastReading: 100,
           lastReadingDate: "2026-11-10T00:00:00.000Z",
           ratePerUnitInCents: 33500,
         },
         {
+          accountId: "LUID-A2",
+          accountType: "lease",
           luid: "LUID-A2",
+          puid: null,
           unitNumber: "A2",
           lastReading: null,
           lastReadingDate: null,
@@ -59,8 +65,8 @@ const renderModal = () =>
     />
   );
 
-const readingInput = (luid: string) =>
-  document.getElementById(`reading-${luid}`) as HTMLInputElement;
+const readingInput = (accountId: string) =>
+  document.getElementById(`reading-${accountId}`) as HTMLInputElement;
 const submit = () =>
   fireEvent.submit(document.getElementById("facility-readings-form")!);
 
@@ -81,7 +87,7 @@ describe("MeterReadingsModal", () => {
     submit();
     expect(mockSaveReadings).toHaveBeenCalledWith({
       itemKey: "WATER1",
-      readings: [{ luid: "LUID-A1", currentReading: 138 }],
+      readings: [{ accountId: "LUID-A1", currentReading: 138 }],
     });
   });
 
@@ -97,7 +103,9 @@ describe("MeterReadingsModal", () => {
     submit();
     expect(mockSaveReadings).toHaveBeenCalledWith({
       itemKey: "WATER1",
-      readings: [{ luid: "LUID-A1", currentReading: 90, meterReset: true }],
+      readings: [
+        { accountId: "LUID-A1", currentReading: 90, meterReset: true },
+      ],
     });
   });
 
@@ -130,7 +138,7 @@ describe("MeterReadingsModal", () => {
       itemKey: "WATER1",
       readings: [
         {
-          luid: "LUID-A1",
+          accountId: "LUID-A1",
           currentReading: 150,
           photoKey: "facility/meter|||LUID-A1|||_1.jpg",
           aiSuggestedReading: 150,
