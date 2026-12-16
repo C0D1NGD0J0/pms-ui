@@ -68,6 +68,8 @@ export interface LeaseFees {
   lateFeeType?: "fixed" | "percentage";
   lateFeePercentage?: number;
   acceptedPaymentMethod?: PaymentMethodEnum;
+  // Who pays the bank-transfer (auto-debit) fee; card fees always come out of the payout
+  processingFeePayer?: ProcessingFeePayer;
   // "annual": billed once a year on the start-date anniversary; rentAmount is then annual / 12
   paymentFrequency?: RentPaymentFrequency;
   annualRentAmount?: number;
@@ -76,6 +78,8 @@ export interface LeaseFees {
 }
 
 export type RentPaymentFrequency = "monthly" | "annual";
+
+export type ProcessingFeePayer = "landlord" | "tenant";
 
 export interface LeaseDuration {
   startDate: Date | string;
@@ -177,6 +181,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
     lateFeeType: undefined,
     lateFeePercentage: 0,
     acceptedPaymentMethod: undefined,
+    processingFeePayer: "landlord",
     paymentFrequency: "monthly",
     annualRentAmount: undefined,
     paymentInstructions: "",

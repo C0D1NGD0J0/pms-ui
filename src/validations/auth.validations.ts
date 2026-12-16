@@ -44,6 +44,8 @@ export const SignupSchema = z
         message: "Must contain at least one uppercase letter and one number",
       }),
     cpassword: z.string(),
+    // Honeypot: hidden from people, so a value here means a bot filled the form
+    website: z.string().optional(),
     location: z
       .string()
       .min(3, { message: "Location is required" })
