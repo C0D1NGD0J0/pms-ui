@@ -19,10 +19,15 @@ class AuthService {
     return res.data;
   };
 
-  signup = async (data: ISignupForm) => {
+  // Public forms send their Cloudflare Turnstile token in a header the API checks
+  private captchaHeaders = (captchaToken?: string) =>
+    captchaToken ? { headers: { "x-captcha-token": captchaToken } } : {};
+
+  signup = async (data: ISignupForm, captchaToken?: string) => {
     try {
       const res = await axios.post(`${this.baseUrl}/signup`, data, {
         ...this.axiosConfig,
+        ...this.captchaHeaders(captchaToken),
         formId: "signup",
       });
       return res;
@@ -137,12 +142,16 @@ class AuthService {
     return res.data;
   };
 
-  resendActivationLink = async (email: string) => {
+  resendActivationLink = async (email: string, captchaToken?: string) => {
     try {
       const res = await axios.patch(
         `${this.baseUrl}/resend_activation_link`,
         { email },
-        { ...this.axiosConfig, formId: "resend-activation-link" }
+        {
+          ...this.axiosConfig,
+          ...this.captchaHeaders(captchaToken),
+          formId: "resend-activation-link",
+        }
       );
       return res;
     } catch (error) {
@@ -150,12 +159,16 @@ class AuthService {
     }
   };
 
-  forgotPassword = async (email: string) => {
+  forgotPassword = async (email: string, captchaToken?: string) => {
     try {
       const res = await axios.patch(
         `${this.baseUrl}/forgot_password`,
         { email },
-        { ...this.axiosConfig, formId: "forgot-password" }
+        {
+          ...this.axiosConfig,
+          ...this.captchaHeaders(captchaToken),
+          formId: "forgot-password",
+        }
       );
       return res;
     } catch (error) {

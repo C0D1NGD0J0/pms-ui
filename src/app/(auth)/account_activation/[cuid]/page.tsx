@@ -23,6 +23,8 @@ export default function AccountActivation({ params }: AccountActivationProps) {
     showResendActivation,
     handleResendActivation,
     setEmailError,
+    captchaWidget,
+    isCaptchaReady,
   } = useAccountActivationLogic({ params });
 
   return (
@@ -40,6 +42,8 @@ export default function AccountActivation({ params }: AccountActivationProps) {
       showResendActivation={showResendActivation}
       handleResendActivation={handleResendActivation}
       setEmailError={setEmailError}
+      captchaWidget={captchaWidget}
+      isCaptchaReady={isCaptchaReady}
     />
   );
 }

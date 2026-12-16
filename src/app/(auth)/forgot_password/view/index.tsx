@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
@@ -15,12 +16,17 @@ interface ForgotPasswordViewProps {
   form: UseFormReturnType<ForgotPasswordForm>;
   isPending: boolean;
   handleSubmit: (values: ForgotPasswordForm) => void;
+  // Cloudflare Turnstile; absent when no site key is configured
+  captchaWidget?: ReactNode;
+  isCaptchaReady?: boolean;
 }
 
 export function ForgotPasswordView({
   form,
   isPending,
   handleSubmit,
+  captchaWidget,
+  isCaptchaReady = true,
 }: ForgotPasswordViewProps) {
   const t = useTranslations("auth.forgotPassword");
 
@@ -75,9 +81,11 @@ export function ForgotPasswordView({
               autoComplete="email"
             />
 
+            {captchaWidget}
+
             <button
               type="submit"
-              disabled={!form.isValid() || isPending}
+              disabled={!form.isValid() || isPending || !isCaptchaReady}
               className="auth-button"
             >
               {isPending ? t("sendingBtn") : t("submitBtn")}

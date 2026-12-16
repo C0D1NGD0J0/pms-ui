@@ -342,6 +342,19 @@ describe("FinancialDetailsTab — bank-transfer fee payer", () => {
     expect(feePayerField()).not.toBeInTheDocument();
   });
 
+  it("never offers the bank fee on a naira account, which auto-debits by card", () => {
+    mockAccountCurrency = "NGN";
+    render(
+      <FinancialDetailsTab
+        leaseForm={formWithMethod("auto-debit")}
+        handleOnChange={jest.fn()}
+      />
+    );
+
+    expect(feePayerField()).not.toBeInTheDocument();
+    mockAccountCurrency = "CAD";
+  });
+
   it("sets fees.processingFeePayer when the tenant is chosen", () => {
     const handleOnChange = jest.fn();
     render(
