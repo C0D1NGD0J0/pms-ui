@@ -89,6 +89,7 @@ export interface DashboardViewProps {
   recentMRs: MaintenanceListItem[];
   recentMRsLoading: boolean;
   hasGuestPassFeature: boolean;
+  hasMaintenanceFeature: boolean;
   gpStats: {
     active: number;
     pending: number;
@@ -135,6 +136,7 @@ export function DashboardView({
   recentMRs,
   recentMRsLoading,
   hasGuestPassFeature,
+  hasMaintenanceFeature,
   gpStats,
   expiringLeases,
   expiringLeasesLoading,
@@ -504,7 +506,8 @@ export function DashboardView({
       user?.employeeInfo?.jobTitle || user?.employeeInfo?.department || "Staff";
 
     const deptAccess = DEPARTMENT_NAV_ACCESS[department] || [];
-    const showMaintenance = deptAccess.includes("service_requests");
+    const showMaintenance =
+      deptAccess.includes("service_requests") && hasMaintenanceFeature;
     const showVisitorPasses =
       deptAccess.includes("visitor_requests") && hasGuestPassFeature;
     const showPayments = deptAccess.includes("payments");

@@ -18,4 +18,5 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
 
 export default withClientAccess(ServiceRequestsPage, {
   navKey: "service_requests",
+  feature: "maintenanceRequestService",
 });

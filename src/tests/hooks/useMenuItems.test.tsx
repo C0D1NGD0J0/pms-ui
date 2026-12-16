@@ -108,6 +108,60 @@ describe("useMenuItems", () => {
     });
   });
 
+  // ── Unit owners (tenant portal, no lease) ──────────────────────────────────
+
+  describe("unit owner items", () => {
+    const visibleLabels = () => {
+      const { result } = renderHook(() => useMenuItems());
+      return result.current.menuSections
+        .flatMap((s) => s.items)
+        .filter((i) => i.path.toString().startsWith("/tenants/"))
+        .map((i) => i.label);
+    };
+
+    beforeEach(() => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({ client: { cuid: CUID, role: "owner" } }),
+      });
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isUnitOwner: true,
+          isTenantPortalUser: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+    });
+
+    it("shows owners their unit, bills, service charge and requests", () => {
+      expect(visibleLabels()).toEqual(
+        expect.arrayContaining([
+          "dashboard",
+          "myUnit",
+          "serviceRequests",
+          "payments",
+          "serviceCharge",
+        ])
+      );
+    });
+
+    it("hides the tenant-only pages from owners", () => {
+      const labels = visibleLabels();
+      expect(labels).not.toContain("leases");
+      expect(labels).not.toContain("inspections");
+      expect(labels).not.toContain("guestPasses");
+    });
+
+    it("hides the service charge when the PM switched the wallet off", () => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({
+          client: { cuid: CUID, role: "owner", facilityWalletEnabled: false },
+        }),
+      });
+      expect(visibleLabels()).not.toContain("serviceCharge");
+    });
+  });
+
   // ── Vendor portal ──────────────────────────────────────────────────────────
 
   describe("vendor portal items", () => {
@@ -174,6 +228,29 @@ describe("useMenuItems", () => {
       mockUseUnifiedPermissions.mockReturnValue(makePermissions());
     });
 
+    it("shows staff the facility link while the wallet is on", () => {
+      const { result } = renderHook(() => useMenuItems());
+      const labels = result.current.menuSections
+        .flatMap((s) => s.items)
+        .map((i) => i.label);
+
+      expect(labels).toContain("facility");
+    });
+
+    it("hides the facility link when the PM switched the wallet off", () => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({
+          client: { cuid: CUID, role: "admin", facilityWalletEnabled: false },
+        }),
+      });
+      const { result } = renderHook(() => useMenuItems());
+      const labels = result.current.menuSections
+        .flatMap((s) => s.items)
+        .map((i) => i.label);
+
+      expect(labels).not.toContain("facility");
+    });
+
     it("does not show tenant portal items for admin", () => {
       const { result } = renderHook(() => useMenuItems());
       const paths = result.current.menuSections
@@ -194,6 +271,65 @@ describe("useMenuItems", () => {
   });
 
   // ── Utilities ──────────────────────────────────────────────────────────────
+
+  // ── Plan-gated items ───────────────────────────────────────────────────────
+
+  describe("features missing from the plan", () => {
+    const { useEntitlements } = jest.requireMock("@src/hooks/contexts");
+    const labelsOf = (
+      sections: { items: { label: string; locked?: boolean }[] }[]
+    ) => sections.flatMap((s) => s.items);
+
+    beforeEach(() => {
+      useEntitlements.mockReturnValue({ hasFeature: () => false });
+      mockUseCurrentUser.mockReturnValue({ user: makeUser() });
+    });
+
+    afterEach(() => {
+      useEntitlements.mockReturnValue({ hasFeature: () => true });
+    });
+
+    it("shows admins the gated links locked, so they can upgrade", () => {
+      mockUseUnifiedPermissions.mockReturnValue(makePermissions());
+      const { result } = renderHook(() => useMenuItems());
+      const items = labelsOf(result.current.menuSections);
+
+      const inspections = items.find((i) => i.label === "inspections");
+      expect(inspections?.locked).toBe(true);
+      expect(items.find((i) => i.label === "facility")?.locked).toBe(true);
+      expect(items.find((i) => i.label === "Vendors")?.locked).toBe(true);
+    });
+
+    it("hides the gated links from managers and staff", () => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({ isAdmin: false, isManager: true })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const items = labelsOf(result.current.menuSections);
+
+      expect(items.some((i) => i.locked)).toBe(false);
+      expect(items.find((i) => i.label === "inspections")).toBeUndefined();
+      expect(items.find((i) => i.label === "facility")).toBeUndefined();
+      // Links that need no plan feature stay
+      expect(items.find((i) => i.label === "properties")).toBeDefined();
+    });
+
+    it("never shows tenants a locked link", () => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isTenant: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const items = labelsOf(result.current.menuSections);
+
+      expect(items.some((i) => i.locked)).toBe(false);
+      expect(items.find((i) => i.label === "guestPasses")).toBeUndefined();
+      expect(items.find((i) => i.label === "serviceCharge")).toBeUndefined();
+    });
+  });
 
   describe("isItemVisible", () => {
     it("evaluates function visibility with current user", () => {

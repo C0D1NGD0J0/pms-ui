@@ -48,4 +48,6 @@ function TenantInspectionDetailPage({
   );
 }
 
-export default withTenantAccess(TenantInspectionDetailPage);
+export default withTenantAccess(TenantInspectionDetailPage, {
+  feature: "inspectionService",
+});

@@ -11,6 +11,7 @@ import {
   parse,
 } from "date-fns";
 import {
+  DEFAULT_PROCESSING_FEE_PAYER,
   LeaseRenewalFormValues,
   defaultLeaseFormValues,
   LeaseDocumentItem,
@@ -74,7 +75,8 @@ export function transformLeaseForDuplication(
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
       acceptedPaymentMethod: rawLeaseData.fees.acceptedPaymentMethod,
-      processingFeePayer: rawLeaseData.fees.processingFeePayer ?? "landlord",
+      processingFeePayer:
+        rawLeaseData.fees.processingFeePayer ?? DEFAULT_PROCESSING_FEE_PAYER,
       paymentFrequency: rawLeaseData.fees.paymentFrequency ?? "monthly",
       // Only yearly leases have an annual rent; monthly ones must not send one
       annualRentAmount:
@@ -83,6 +85,14 @@ export function transformLeaseForDuplication(
           ? centsToDollarAmount(rawLeaseData.fees.annualRentAmount)
           : undefined,
       paymentInstructions: rawLeaseData.fees.paymentInstructions ?? "",
+      ...(rawLeaseData.fees.facility
+        ? {
+            facility: {
+              enabled: rawLeaseData.fees.facility.enabled,
+              overrides: rawLeaseData.fees.facility.overrides ?? [],
+            },
+          }
+        : {}),
     },
     type: rawLeaseData.type,
     templateType: (rawLeaseData as any).templateType || "",
@@ -139,7 +149,8 @@ export function transformLeaseForEdit(
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
       acceptedPaymentMethod: rawLeaseData.fees.acceptedPaymentMethod,
-      processingFeePayer: rawLeaseData.fees.processingFeePayer ?? "landlord",
+      processingFeePayer:
+        rawLeaseData.fees.processingFeePayer ?? DEFAULT_PROCESSING_FEE_PAYER,
       paymentFrequency: rawLeaseData.fees.paymentFrequency ?? "monthly",
       // Only yearly leases have an annual rent; monthly ones must not send one
       annualRentAmount:
@@ -148,6 +159,14 @@ export function transformLeaseForEdit(
           ? centsToDollarAmount(rawLeaseData.fees.annualRentAmount)
           : undefined,
       paymentInstructions: rawLeaseData.fees.paymentInstructions ?? "",
+      ...(rawLeaseData.fees.facility
+        ? {
+            facility: {
+              enabled: rawLeaseData.fees.facility.enabled,
+              overrides: rawLeaseData.fees.facility.overrides ?? [],
+            },
+          }
+        : {}),
     },
     type: rawLeaseData.type,
     templateType: (rawLeaseData as any).templateType || "",

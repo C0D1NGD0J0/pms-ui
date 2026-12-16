@@ -1,7 +1,6 @@
 /**
- * Simplified HOC System - 2 HOCs only
- * 1. withPermissionCheck - Unified permission checking
- * 2. withClientAccess - Client isolation for multi-tenant security
+ * Page guards: client isolation and plan features (withClientAccess), permission checks,
+ * onboarding and subscription checks, and the tenant and vendor portal guards.
  */
 
 import { Icon } from "@components/Icon";
@@ -10,6 +9,7 @@ import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
+import { FeatureGate } from "@src/hocs/withFeature";
 import { ForbiddenPage } from "@components/ForbiddenPage";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
@@ -341,7 +341,7 @@ export function PortalUserRedirect({
   const router = useRouter();
   const pathname = usePathname();
   const { user, isFetchingUser } = useCurrentUser();
-  const { isVendor, isTenant } = useUnifiedPermissions();
+  const { isVendor, isTenantPortalUser } = useUnifiedPermissions();
 
   const isPortalPath =
     pathname.startsWith("/vendors/") ||
@@ -356,14 +356,22 @@ export function PortalUserRedirect({
       const cuid = user.client?.cuid ?? "";
       const vendorUid = user.vendorInfo?.vuid ?? user.uid;
       router.replace(`/vendors/${cuid}/${vendorUid}/dashboard`);
-    } else if (isTenant && user) {
+    } else if (isTenantPortalUser && user) {
       const cuid = user.client?.cuid ?? "";
       router.replace(`/tenants/${cuid}/${user.uid}/dashboard`);
     }
-  }, [isFetchingUser, isPortalPath, isVendor, isTenant, user, router]);
+  }, [
+    isFetchingUser,
+    isPortalPath,
+    isVendor,
+    isTenantPortalUser,
+    user,
+    router,
+  ]);
 
   // Suppress PM shell while redirect is in flight
-  if (!isFetchingUser && !isPortalPath && (isVendor || isTenant)) return null;
+  if (!isFetchingUser && !isPortalPath && (isVendor || isTenantPortalUser))
+    return null;
 
   return <>{children}</>;
 }
@@ -396,6 +404,12 @@ export interface ClientAccessOptions {
   allowedRoles?: string[];
 
   /**
+   * Plan feature the page needs (e.g. "inspectionService"). Without it, admins see the
+   * upgrade page and everyone else a "not available on your plan" message.
+   */
+  feature?: string;
+
+  /**
    * When set, staff users are checked against DEPARTMENT_NAV_ACCESS.
    * If their department does not include this key, ForbiddenPage is shown.
    * Manager-level and above bypass this check entirely.
@@ -421,9 +435,10 @@ export interface ClientAccessOptions {
 // ============================================================================
 
 /**
- * Layout-level guard for tenant portal routes (/tenants/[uid]/…).
- * Redirects to /not-found if the current user is not a tenant or if the
- * uid in the URL does not match the logged-in user's own uid.
+ * Layout-level guard for tenant portal routes (/tenants/[uid]/…), shared by tenants and
+ * unit owners. Redirects to /not-found for anyone else, or if the uid in the URL does not
+ * match the logged-in user's own uid. Pages owners may not open are blocked by
+ * withTenantAccess.
  */
 export function TenantPortalGuard({
   cuid,
@@ -436,12 +451,12 @@ export function TenantPortalGuard({
 }) {
   const { user, isFetchingUser } = useCurrentUser();
   const { client } = useAuth();
-  const { isTenant, isPendingDeactivation } = useUnifiedPermissions();
-  const { isMismatch } = useCuidSync(isTenant ? cuid : "");
+  const { isTenantPortalUser, isPendingDeactivation } = useUnifiedPermissions();
+  const { isMismatch } = useCuidSync(isTenantPortalUser ? cuid : "");
 
   if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
-  if (!isTenant || user?.uid !== uid) {
+  if (!isTenantPortalUser || user?.uid !== uid) {
     redirect("/not-found");
   }
 
@@ -563,24 +578,33 @@ export const PM_ROLES = [
  * each page independently enforces: role === tenant, uid match, cuid match,
  * and portal active. Redirects to /not-found on any mismatch.
  *
+ * Tenant-only by default; pages a unit owner may also open pass `allowOwner: true`
+ * (dashboard, service charge, payments, service requests, profile, my unit).
+ *
  * @example
  * function TenantDashboardPage({ params }: Props) { ... }
- * export default withTenantAccess(TenantDashboardPage);
+ * export default withTenantAccess(TenantDashboardPage, { allowOwner: true });
  */
 export const withTenantAccess = <
   P extends { params: Promise<{ cuid: string; uid: string }> },
 >(
-  Component: ComponentType<P>
+  Component: ComponentType<P>,
+  options?: { feature?: string; allowOwner?: boolean }
 ) => {
   const WrappedComponent = (props: P) => {
     const { cuid: urlCuid, uid: urlUid } = use(props.params);
     const { user } = useAuth();
-    const { isTenant } = useUnifiedPermissions();
+    const { isTenant, isUnitOwner } = useUnifiedPermissions();
     const { isFetchingUser } = useCurrentUser();
 
     if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
-    if (!isTenant || user?.uid !== urlUid || user?.client?.cuid !== urlCuid) {
+    const roleAllowed = isTenant || (isUnitOwner && !!options?.allowOwner);
+    if (
+      !roleAllowed ||
+      user?.uid !== urlUid ||
+      user?.client?.cuid !== urlCuid
+    ) {
       redirect("/not-found");
     }
 
@@ -590,6 +614,13 @@ export const withTenantAccess = <
       redirect("/not-found");
     }
 
+    if (options?.feature) {
+      return (
+        <FeatureGate feature={options.feature}>
+          <Component {...props} />
+        </FeatureGate>
+      );
+    }
     return <Component {...props} />;
   };
 
@@ -690,6 +721,13 @@ export const withClientAccess = <
       }
     }
 
+    if (options?.feature) {
+      return (
+        <FeatureGate feature={options.feature}>
+          <Component {...props} />
+        </FeatureGate>
+      );
+    }
     return <Component {...props} />;
   };
 

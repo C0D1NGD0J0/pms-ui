@@ -306,7 +306,7 @@ export function useTenantInspectionDetailLogic({
   };
 
   useTour(TourId.TENANT_INSPECTION, {
-    waitForSelector: ".inspection-detail-layout",
+    waitForSelector: ".inspection-detail-layout__main",
   });
 
   return {

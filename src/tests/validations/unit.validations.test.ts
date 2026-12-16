@@ -72,3 +72,35 @@ describe("createUnitSchema — residential rooms", () => {
     ).toContain("specifications.bathrooms");
   });
 });
+
+describe("createUnitSchema — units owned by someone else", () => {
+  const noRent = { ...unit({ currency: "NGN", rentAmount: 0 }) };
+  const rentIssue = (
+    result: ReturnType<ReturnType<typeof createUnitSchema>["safeParse"]>
+  ) =>
+    result.success
+      ? undefined
+      : result.error.issues.find((i) => i.path.join(".") === "fees.rentAmount");
+
+  it("still requires rent on a unit the PM rents out", () => {
+    const result = createUnitSchema(UnitTypeEnum.RESIDENTIAL).safeParse(noRent);
+
+    expect(rentIssue(result)).toBeDefined();
+  });
+
+  it("makes rent optional once an outside owner is named", () => {
+    const result = createUnitSchema(UnitTypeEnum.RESIDENTIAL, {
+      ownedExternally: true,
+    }).safeParse({ ...noRent, unitOwner: { name: "Ada Okafor" } });
+
+    expect(rentIssue(result)).toBeUndefined();
+  });
+
+  it("requires the owner's name when the owner section is used", () => {
+    const result = createUnitSchema(UnitTypeEnum.RESIDENTIAL, {
+      ownedExternally: true,
+    }).safeParse({ ...noRent, unitOwner: { name: "" } });
+
+    expect(result.success).toBe(false);
+  });
+});

@@ -48,4 +48,7 @@ function MREditPage({ params }: MREditPageProps) {
   );
 }
 
-export default withClientAccess(MREditPage, { navKey: "service_requests" });
+export default withClientAccess(MREditPage, {
+  navKey: "service_requests",
+  feature: "maintenanceRequestService",
+});

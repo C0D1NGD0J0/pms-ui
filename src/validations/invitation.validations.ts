@@ -170,6 +170,11 @@ export const sanitizeInvitationFormData = (data: any) => {
     }
   }
 
+  // ownerInfo only travels with owner invites
+  if (sanitized.role !== "owner") {
+    sanitized.ownerInfo = undefined;
+  }
+
   if (sanitized.personalInfo) {
     sanitized.personalInfo.phoneNumber = emptyStringToUndefined(
       sanitized.personalInfo.phoneNumber
@@ -226,6 +231,7 @@ export const invitationSchema = z
         "manager",
         "vendor",
         "tenant",
+        "owner",
         "staff",
         "admin",
         "landlord",
@@ -356,8 +362,33 @@ export const invitationSchema = z
         unitId: z.string().min(8).optional(),
       })
       .optional(),
+    // Owner invites: the unit they own (pid + puid) and whether to start facility billing
+    ownerInfo: z
+      .object({
+        propertyId: z.string(),
+        unitId: z.string(),
+        enableFacilityBilling: z.boolean().optional(),
+      })
+      .optional(),
   })
   .superRefine((data, ctx) => {
+    // An owner is invited for one unit they own in a building this account manages
+    if (data.role === "owner") {
+      if (!data.ownerInfo?.propertyId) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Choose the property the owner's unit is in",
+          path: ["ownerInfo", "propertyId"],
+        });
+      }
+      if (!data.ownerInfo?.unitId) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Choose the unit this owner owns",
+          path: ["ownerInfo", "unitId"],
+        });
+      }
+    }
     // For staff roles (manager, staff, admin), validate employeeInfo
     if (
       ["manager", "staff", "admin"].includes(data.role) &&

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Button } from "@components/FormElements";
+import { SidebarLayout } from "@components/SidebarLayout";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   ConditionRating,
@@ -229,7 +230,18 @@ export function FillModeView({
             photosCount={totalPhotos}
           />
 
-          <div className="inspection-detail-layout">
+          <SidebarLayout
+            stackBelow="md"
+            sidebar={
+              <div className="inspection-detail-layout__sidebar">
+                <InspectionInfoSidebar
+                  inspection={inspection}
+                  timelineItems={timelineItems}
+                  showTenantInfo={false}
+                />
+              </div>
+            }
+          >
             <div className="inspection-detail-layout__main">
               <div className="inspection-room-layout">
                 <RoomListSidebar
@@ -278,15 +290,7 @@ export function FillModeView({
                 />
               </div>
             </div>
-
-            <div className="inspection-detail-layout__sidebar">
-              <InspectionInfoSidebar
-                inspection={inspection}
-                timelineItems={timelineItems}
-                showTenantInfo={false}
-              />
-            </div>
-          </div>
+          </SidebarLayout>
         </>
       )}
     </InspectionPageShell>

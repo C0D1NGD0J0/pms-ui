@@ -41,4 +41,5 @@ function InspectionDetailPage({ params }: InspectionDetailPageProps) {
 
 export default withClientAccess(InspectionDetailPage, {
   navKey: "inspections",
+  feature: "inspectionService",
 });

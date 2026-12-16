@@ -436,3 +436,25 @@ export const getStatedCountry = (
   );
   return country ? { code: country.isoCode, name: country.name } : null;
 };
+
+/**
+ * Staff page for one facility wallet: a lease wallet opens the lease's facility tab, an
+ * outside owner's wallet opens the owned unit's page.
+ */
+export const facilityWalletHref = (
+  cuid: string,
+  pid: string,
+  wallet: {
+    accountType: "lease" | "owner";
+    luid: string | null;
+    puid: string | null;
+  }
+): string | null => {
+  if (wallet.accountType === "lease" && wallet.luid) {
+    return `/leases/${cuid}/${wallet.luid}?tab=facility`;
+  }
+  if (wallet.accountType === "owner" && wallet.puid) {
+    return `/properties/${cuid}/${pid}/units/${wallet.puid}?tab=facility`;
+  }
+  return null;
+};

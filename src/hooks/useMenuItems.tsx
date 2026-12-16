@@ -60,7 +60,13 @@ export const useMenuItems = () => {
   const uid = currentUser?.uid;
   const cuid = currentUser?.client?.cuid;
   const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
-  const isPortalUser = permissions.isTenant || permissions.isVendor;
+  const isPortalUser = permissions.isTenantPortalUser || permissions.isVendor;
+  // Unit owners use the tenant portal but only for their unit, bills and service requests
+  const isPortalMember = permissions.isTenantPortalUser && !!uid && !!cuid;
+  const isPortalTenant = permissions.isTenant && !!uid && !!cuid;
+  const facilityWalletOn =
+    hasFeature("facilityWallet") &&
+    (currentUser?.client?.facilityWalletEnabled ?? true);
   const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
   const menuSections: MenuSection[] = [
     {
@@ -70,43 +76,56 @@ export const useMenuItems = () => {
           path: `/tenants/${cuid}/${uid}/dashboard`,
           icon: "bx bxs-dashboard",
           label: "dashboard",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
+          visible: () => isPortalMember,
+        },
+        {
+          path: `/tenants/${cuid}/${uid}/my-unit`,
+          icon: "bx bx-building-house",
+          label: "myUnit",
+          visible: () => permissions.isUnitOwner && isPortalMember,
         },
         {
           path: `/tenants/${cuid}/${uid}/lease`,
           icon: "bx bx-book-open",
           label: "leases",
           tourId: "nav-lease",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
+          visible: () => isPortalTenant,
         },
         {
           path: `/tenants/${cuid}/${uid}/service-requests`,
           icon: "bx bx-wrench",
           label: "serviceRequests",
           tourId: "nav-service-requests",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
+          visible: () => isPortalMember,
         },
         {
           path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
           label: "payments",
           tourId: "nav-payments",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
+          visible: () => isPortalMember,
         },
         {
           path: `/tenants/${cuid}/${uid}/inspections`,
           icon: "bx bx-search-alt",
           label: "inspections",
           tourId: "nav-inspections",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
+          visible: () => isPortalTenant,
           locked: !(currentUser?.client?.tenantFeatures?.inspections ?? true),
         },
         {
           path: `/tenants/${cuid}/${uid}/guest-requests`,
           icon: "bx bx-user-check",
           label: "guestPasses",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
+          visible: () => isPortalTenant,
           locked: !hasFeature("guestPassService"),
+        },
+        {
+          path: `/tenants/${cuid}/${uid}/facility`,
+          icon: "bx bx-droplet",
+          label: "serviceCharge",
+          // Never an upsell: hidden unless the plan has it and the PM hasn't switched it off
+          visible: () => isPortalMember && facilityWalletOn,
         },
       ],
     },
@@ -217,6 +236,17 @@ export const useMenuItems = () => {
           locked: !hasFeature("reportingAnalytics"),
           visible: () => !isPortalUser && permissions.canAccess("reports"),
         },
+        {
+          path: `/facility/${currentUser?.client.cuid}`,
+          icon: "bx bx-droplet",
+          label: "facility",
+          locked: !hasFeature("facilityWallet"),
+          // Hidden when the PM switched the wallet off (the plan still includes it)
+          visible: () =>
+            !isPortalUser &&
+            permissions.canAccess("facility") &&
+            (currentUser?.client?.facilityWalletEnabled ?? true),
+        },
       ],
     },
     {
@@ -236,6 +266,7 @@ export const useMenuItems = () => {
           icon: "bx bx-building",
           label: "Vendors",
           visible: () => permissions.canAccess("users.vendors"),
+          locked: !hasFeature("vendorManagement"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/staff`,
@@ -300,7 +331,13 @@ export const useMenuItems = () => {
   };
 
   const getVisibleMenuItems = (section: MenuSection): MenuItem[] => {
-    return section.items.filter((item) => isItemVisible(item.visible));
+    // Features the plan doesn't include stay visible but locked for admins, who can
+    // upgrade; everyone else doesn't see them
+    return section.items.filter(
+      (item) =>
+        isItemVisible(item.visible) &&
+        (!item.locked || (permissions.isAdmin && !isPortalUser))
+    );
   };
 
   const getVisibleMenuSections = (): MenuSection[] => {

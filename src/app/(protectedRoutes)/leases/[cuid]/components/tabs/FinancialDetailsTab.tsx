@@ -5,7 +5,13 @@ import { UseFormReturnType } from "@mantine/form";
 import { useTranslations, useLocale } from "next-intl";
 import { formatCurrency } from "@utils/currencyMapper";
 import { monthlyFromAnnual } from "@utils/leaseHelpers";
-import { LeaseFormValues } from "@interfaces/lease.interface";
+import { usePropertyFacility } from "@hooks/useFacility";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
+import {
+  DEFAULT_PROCESSING_FEE_PAYER,
+  LeaseFormValues,
+} from "@interfaces/lease.interface";
 import {
   FormField,
   FormInput,
@@ -25,9 +31,10 @@ import {
   PROCESSING_FEE_PAYER_OPTIONS,
   PAYMENT_METHOD_OPTIONS,
   LATE_FEE_TYPE_OPTIONS,
-  BANK_TRANSFER_FEE,
   CURRENCY_OPTIONS,
 } from "@utils/constants";
+
+import { useBankTransferFee } from "../../hooks/useBankTransferFee";
 
 const currencyLabel = (code?: string) =>
   CURRENCY_OPTIONS.find((option) => option.value === code)?.label ?? code ?? "";
@@ -68,9 +75,11 @@ export const FinancialDetailsTab = ({
   canChooseCurrency = false,
 }: Props) => {
   const t = useTranslations("leases");
-  const locale = useLocale();
+  const tFacility = useTranslations("facility");
   const { user } = useAuth();
+  const { hasFeature } = useEntitlements();
   const { data: client } = useGetClientDetails(user?.client?.cuid ?? "");
+  const locale = useLocale();
   // Auto-debit leases bill through the payment account; the API rejects them until it's ready
   const onlinePaymentsReady = !!(
     user?.paymentProcessor?.chargesEnabled &&
@@ -81,6 +90,21 @@ export const FinancialDetailsTab = ({
   const isPercentage = lateFeeType === "percentage";
   const isAnnual = leaseForm.values.fees.paymentFrequency === "annual";
   const paymentMethod = leaseForm.values.fees.acceptedPaymentMethod;
+  const bankTransferFee = useBankTransferFee(paymentMethod === "auto-debit");
+  const feePayerLabel = (() => {
+    if (!bankTransferFee) return t("form.processingFeePayerPlain");
+    const rate = bankTransferFee.percentRate.toLocaleString(locale);
+    if (bankTransferFee.capCents === null) {
+      return t("form.processingFeePayerUncapped", { rate });
+    }
+    return t("form.processingFeePayer", {
+      rate,
+      cap: formatCurrency(
+        bankTransferFee.capCents,
+        leaseForm.values.fees.currency
+      ),
+    });
+  })();
   // Methods the tenant pays outside the app — only these get payment instructions
   const isOfflinePayment = OFFLINE_PAYMENT_METHODS.includes(
     paymentMethod as string
@@ -89,6 +113,39 @@ export const FinancialDetailsTab = ({
   // Online payments are naira only, so USD needs an offline method (the API enforces it too)
   const showCurrencyChoice =
     canChooseCurrency && isNairaAccount && isOfflinePayment;
+
+  // Facility wallet: offered once a property is picked; amounts default to the property's
+  const facilityPid = leaseForm.values.property?.pid ?? "";
+  const canUseFacility = hasFeature("facilityWallet") && !!facilityPid;
+  const { data: propertyFacility } = usePropertyFacility(
+    user?.client?.cuid ?? "",
+    facilityPid,
+    canUseFacility
+  );
+  const facilityItems = propertyFacility?.settings?.items ?? [];
+  const facility = leaseForm.values.fees.facility;
+  const overrideFor = (itemKey: string) =>
+    facility?.overrides?.find((override) => override.itemKey === itemKey);
+
+  const handleFacilityToggle = (enabled: boolean) =>
+    leaseForm.setFieldValue("fees.facility", {
+      enabled,
+      overrides: facility?.overrides ?? [],
+    });
+
+  // An empty box removes the override, so the property's amount applies
+  const handleOverrideChange = (itemKey: string, dollars: string) => {
+    const others = (facility?.overrides ?? []).filter(
+      (override) => override.itemKey !== itemKey
+    );
+    leaseForm.setFieldValue("fees.facility", {
+      enabled: facility?.enabled ?? true,
+      overrides:
+        dollars === ""
+          ? others
+          : [...others, { itemKey, amountInCents: dollarsToCents(dollars) }],
+    });
+  };
 
   const handlePaymentMethodChange = (
     value: string | React.ChangeEvent<HTMLSelectElement>
@@ -368,16 +425,7 @@ export const FinancialDetailsTab = ({
               touched: leaseForm.isTouched("fees.processingFeePayer"),
             }}
           >
-            <FormLabel
-              htmlFor="processingFeePayer"
-              label={t("form.processingFeePayer", {
-                rate: BANK_TRANSFER_FEE.percentRate.toLocaleString(locale),
-                cap: formatCurrency(
-                  BANK_TRANSFER_FEE.capCents,
-                  leaseForm.values.fees.currency
-                ),
-              })}
-            />
+            <FormLabel htmlFor="processingFeePayer" label={feePayerLabel} />
             <Select
               id="processingFeePayer"
               name="fees.processingFeePayer"
@@ -385,7 +433,10 @@ export const FinancialDetailsTab = ({
                 value: string | React.ChangeEvent<HTMLSelectElement>
               ) => handleOnChange(value, "fees.processingFeePayer")}
               options={PROCESSING_FEE_PAYER_OPTIONS}
-              value={leaseForm.values.fees.processingFeePayer || "landlord"}
+              value={
+                leaseForm.values.fees.processingFeePayer ||
+                DEFAULT_PROCESSING_FEE_PAYER
+              }
             />
             <span className="field-hint">
               {t("form.processingFeePayerHint")}
@@ -554,6 +605,62 @@ export const FinancialDetailsTab = ({
             }
           />
         </div>
+      )}
+
+      {canUseFacility && (
+        <>
+          <div className="toggle-container mt-4">
+            <div className="toggle-label">
+              <h4>{tFacility("leaseForm.title")}</h4>
+              <p>{tFacility("leaseForm.description")}</p>
+            </div>
+            <Toggle
+              id="facilityWallet"
+              name="fees.facility.enabled"
+              initialState={facility?.enabled ?? false}
+              onChange={handleFacilityToggle}
+              disabled={facilityItems.length === 0}
+            />
+          </div>
+          {facilityItems.length === 0 && (
+            <span className="field-hint">{tFacility("leaseForm.noItems")}</span>
+          )}
+
+          {facility?.enabled &&
+            facilityItems.map((item) => (
+              <div className="form-fields" key={item.key}>
+                <FormField error={{ msg: "", touched: false }}>
+                  <FormLabel
+                    htmlFor={`facility-${item.key}`}
+                    label={`${item.name} · ${tFacility(`kinds.${item.kind}`)}`}
+                  />
+                  <FormInput
+                    id={`facility-${item.key}`}
+                    name={`facility-${item.key}`}
+                    type="number"
+                    value={
+                      overrideFor(item.key)
+                        ? centsToDollarAmount(
+                            overrideFor(item.key)!.amountInCents
+                          )
+                        : ""
+                    }
+                    placeholder={String(
+                      centsToDollarAmount(item.amountInCents)
+                    )}
+                    onChange={(e) =>
+                      handleOverrideChange(item.key, e.target.value)
+                    }
+                    min="0"
+                    step="0.01"
+                  />
+                  <span className="field-hint">
+                    {tFacility("leaseForm.overrideHint")}
+                  </span>
+                </FormField>
+              </div>
+            ))}
+        </>
       )}
     </>
   );

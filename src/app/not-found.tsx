@@ -15,14 +15,14 @@ import {
 const Custom404 = () => {
   const t = useTranslations("errors.notFound");
   const { user } = useAuth();
-  const { isTenant, isVendor } = useUnifiedPermissions();
+  const { isTenantPortalUser, isVendor } = useUnifiedPermissions();
 
   const cuid = user?.client?.cuid ?? "";
   const uid = user?.uid ?? "";
   const vendorUid = user?.vendorInfo?.vuid ?? uid;
 
   let dashboardHref = "/dashboard";
-  if (isTenant && cuid && uid) {
+  if (isTenantPortalUser && cuid && uid) {
     dashboardHref = `/tenants/${cuid}/${uid}/dashboard`;
   } else if (isVendor && cuid && vendorUid) {
     dashboardHref = `/vendors/${cuid}/${vendorUid}/dashboard`;

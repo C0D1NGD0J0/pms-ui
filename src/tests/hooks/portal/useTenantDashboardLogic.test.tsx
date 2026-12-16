@@ -8,6 +8,10 @@ import { useTenantDashboardLogic } from "@app/(protectedRoutes)/(tenantPortal)/t
 const CUID = "client-abc";
 const UID = "user-xyz";
 
+// The facility wallet (a plan feature) stays off in these tests
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => false }),
+}));
 jest.mock("react", () => {
   const actual = jest.requireActual("react");
   return { ...actual, use: jest.fn(() => ({ cuid: CUID, uid: UID })) };

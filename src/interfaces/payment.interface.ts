@@ -61,6 +61,7 @@ export interface DashboardLinkResponse {
 export enum PaymentRecordType {
   SECURITY_DEPOSIT = "security_deposit",
   DEPOSIT_REFUND = "deposit_refund",
+  FACILITY_TOPUP = "facility_topup",
   MAINTENANCE = "maintenance",
   LATE_FEE = "late_fee",
   RENT = "rent",
@@ -159,6 +160,16 @@ export interface PaymentPropertySummary {
   pid: string;
   name: string;
   address: string;
+}
+
+/** Unit and payment instructions on a bill sent to an external unit owner (no lease). */
+export interface PaymentOwnerUnitInfo {
+  acceptedPaymentMethod: string | null;
+  paymentInstructions: string | null;
+  propertyName: string | null;
+  address: string | null;
+  unitNumber: string;
+  puid: string;
 }
 
 /** The lease a charge belongs to, with the property and manager details shown beside it. */
@@ -268,6 +279,8 @@ export interface PaymentRecord {
   tenant: PaymentTenantSummary;
   property: PaymentPropertySummary;
   leaseInfo?: PaymentLeaseInfo;
+  // Bills sent to an external unit owner (no lease): their unit and how to pay
+  ownerUnitInfo?: PaymentOwnerUnitInfo | null;
 
   // Money (all amounts in cents)
   paymentType: PaymentRecordType;

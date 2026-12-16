@@ -4,6 +4,7 @@ import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import type { TimelineItem } from "@components/Timeline";
+import { SidebarLayout } from "@components/SidebarLayout";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 import {
   buildServiceRequestTimeline,
@@ -79,14 +80,17 @@ export function SRDetailLayout({
           actions={headerActions}
         />
 
-        <div className="tsr-body">
+        <SidebarLayout
+          stackBelow="md"
+          sidebar={
+            <div className="tsr-sidebar">
+              <SRTimelinePanel items={timeline} />
+              {sidebarPanels}
+            </div>
+          }
+        >
           <div className="tsr-main">{children}</div>
-
-          <div className="tsr-sidebar">
-            <SRTimelinePanel items={timeline} />
-            {sidebarPanels}
-          </div>
-        </div>
+        </SidebarLayout>
 
         {modals}
       </div>

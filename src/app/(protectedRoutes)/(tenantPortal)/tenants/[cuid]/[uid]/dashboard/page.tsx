@@ -1,15 +1,29 @@
 "use client";
 
 import { withTenantAccess } from "@hooks/permissionHOCs";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 import { TenantDashboardView } from "./view";
-import { useTenantDashboardLogic } from "./hooks";
+import { OwnerDashboardView } from "./view/OwnerDashboardView";
+import { useTenantDashboardLogic, useOwnerDashboardLogic } from "./hooks";
 
 interface TenantDashboardPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
+function OwnerDashboard({ params }: TenantDashboardPageProps) {
+  const logic = useOwnerDashboardLogic({ params });
+  return <OwnerDashboardView {...logic} />;
+}
+
 function TenantDashboardPage({ params }: TenantDashboardPageProps) {
+  // Unit owners have no lease, so they get their own dashboard
+  const { isUnitOwner } = useUnifiedPermissions();
+  if (isUnitOwner) return <OwnerDashboard params={params} />;
+  return <TenantDashboard params={params} />;
+}
+
+function TenantDashboard({ params }: TenantDashboardPageProps) {
   const logic = useTenantDashboardLogic({ params });
 
   return (
@@ -39,8 +53,11 @@ function TenantDashboardPage({ params }: TenantDashboardPageProps) {
       renewalRequest={logic.renewalRequest}
       autoRenew={logic.autoRenew}
       renewalTermMonths={logic.renewalTermMonths}
+      facilityStatus={logic.facilityStatus}
+      hasServiceRequests={logic.hasServiceRequests}
+      hasInspections={logic.hasInspections}
     />
   );
 }
 
-export default withTenantAccess(TenantDashboardPage);
+export default withTenantAccess(TenantDashboardPage, { allowOwner: true });

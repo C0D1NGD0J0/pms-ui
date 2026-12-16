@@ -56,4 +56,5 @@ function InspectionEditPage({ params }: InspectionEditPageProps) {
 
 export default withClientAccess(InspectionEditPage, {
   navKey: "inspections",
+  feature: "inspectionService",
 });

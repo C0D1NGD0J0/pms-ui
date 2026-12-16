@@ -13,6 +13,10 @@ import { BottomSheet } from "../BottomSheet";
 
 const MAX_PRIMARY_TABS = 4;
 
+// Plan-locked items (shown to admins only) get a lock, like the desktop sidebar
+const tabIcon = (item: MenuItem) =>
+  item.locked ? "bx-lock-alt" : item.icon.replace("bx ", "");
+
 export const BottomTabNav: React.FC = () => {
   const pathname = usePathname();
   const logout = useLogout();
@@ -60,7 +64,7 @@ export const BottomTabNav: React.FC = () => {
               className={`bottom-tab-nav__item${active ? " bottom-tab-nav__item--active" : ""}`}
             >
               <span className="bottom-tab-nav__icon-wrapper">
-                <Icon name={item.icon.replace("bx ", "")} />
+                <Icon name={tabIcon(item)} />
                 {hasUnread && <span className="bottom-tab-nav__badge" />}
               </span>
               <span className="bottom-tab-nav__label">{item.label}</span>
@@ -98,7 +102,7 @@ export const BottomTabNav: React.FC = () => {
                   className={`bottom-sheet__menu-item${active ? " bottom-sheet__menu-item--active" : ""}`}
                   onClick={() => setIsMoreOpen(false)}
                 >
-                  <Icon name={item.icon.replace("bx ", "")} />
+                  <Icon name={tabIcon(item)} />
                   <span>{item.label}</span>
                 </Link>
               </li>

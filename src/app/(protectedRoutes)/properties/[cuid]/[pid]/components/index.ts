@@ -9,3 +9,4 @@ export * from "./UnitDetailModal";
 export * from "./RejectVerificationModal";
 export * from "./GrantGracePeriodModal";
 export * from "./VerifyPropertyModal";
+export * from "./facility";

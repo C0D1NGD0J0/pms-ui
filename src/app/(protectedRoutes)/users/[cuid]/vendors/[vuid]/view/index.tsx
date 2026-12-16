@@ -4,10 +4,12 @@ import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
+import { filterTabsByPlan } from "@utils/permissions";
 import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { DocumentsTab, ContactTab } from "@components/UserDetail";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 
 import { useGetVendorReviews, useGetVendor } from "../../hooks";
 import {
@@ -65,6 +67,8 @@ export function VendorDetailView({
       path.split(".").reduce((obj: any, key) => obj?.[key], vendor) || fallback
     );
   };
+
+  const { hasFeature } = useEntitlements();
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!vendor) return [];
@@ -309,7 +313,7 @@ export function VendorDetailView({
         <div className="employee-tabs">
           <TabContainer
             variant="profile"
-            tabItems={tabItems}
+            tabItems={filterTabsByPlan(tabItems, hasFeature)}
             defaultTab={activeTab}
             onChange={onTabChange}
             scrollOnChange={false}

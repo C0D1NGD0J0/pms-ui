@@ -732,6 +732,35 @@ export const PAYMENT_QUERY_KEYS = {
   ],
 };
 
+export const FACILITY_QUERY_KEYS = {
+  getClientSummary: (cuid: string) => [`/facility/${cuid}/summary`],
+  getPropertySummary: (cuid: string, pid: string) => [
+    `/facility/${cuid}/properties/${pid}/summary`,
+  ],
+  getMeterSheet: (cuid: string, pid: string, itemKey: string) => [
+    `/facility/${cuid}/properties/${pid}/meters`,
+    itemKey,
+  ],
+  getLeaseAccount: (cuid: string, luid: string, page?: number) =>
+    page !== undefined
+      ? [`/facility/${cuid}/leases/${luid}/account`, page]
+      : [`/facility/${cuid}/leases/${luid}/account`],
+  getLeaseSummary: (cuid: string, luid: string) => [
+    `/facility/${cuid}/leases/${luid}/summary`,
+  ],
+  getMyOwnedUnits: (cuid: string) => [`/facility/${cuid}/owners/mine`],
+  getUnitOwner: (cuid: string, puid: string) => [
+    `/facility/${cuid}/units/${puid}/owner`,
+  ],
+  getOwnerAccount: (cuid: string, puid: string, page?: number) =>
+    page !== undefined
+      ? [`/facility/${cuid}/owners/${puid}/account`, page]
+      : [`/facility/${cuid}/owners/${puid}/account`],
+  getOwnerSummary: (cuid: string, puid: string) => [
+    `/facility/${cuid}/owners/${puid}/summary`,
+  ],
+};
+
 export const SEARCH_QUERY_KEYS = {
   global: (cuid: string, q: string) => ["/search", cuid, q],
 };
@@ -1031,6 +1060,8 @@ export const ROLES = {
   MANAGER: "manager",
   STAFF: "staff",
   TENANT: "tenant",
+  // External unit owner billed for facility services (uses the tenant portal)
+  OWNER: "owner",
   VENDOR: "vendor",
 } as const;
 
@@ -1290,13 +1321,6 @@ export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
     labelKey: "options.payment.bankTransfer",
   },
 ];
-
-// Mirrors pms-api platform.config.json (achPercentRate, achFeeCapCents); update both together.
-// The same fee applies whoever pays it.
-export const BANK_TRANSFER_FEE = {
-  percentRate: 1.5,
-  capCents: 1200,
-};
 
 // Who pays the bank-transfer fee on auto-debit leases
 export const PROCESSING_FEE_PAYER_OPTIONS: FilterOption[] = [

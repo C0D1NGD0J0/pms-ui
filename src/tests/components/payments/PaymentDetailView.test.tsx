@@ -9,6 +9,10 @@ import {
 } from "@interfaces/payment.interface";
 
 // Mock next/image
+// Plan includes every feature, so nothing is gated here
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 jest.mock("next/image", () => ({
   __esModule: true,
   default: ({ alt, ...props }: any) => <img alt={alt ?? ""} {...props} />,

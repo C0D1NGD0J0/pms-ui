@@ -12,4 +12,7 @@ function InspectionsPage() {
   return <InspectionListView {...logic} />;
 }
 
-export default withClientAccess(InspectionsPage, { navKey: "inspections" });
+export default withClientAccess(InspectionsPage, {
+  navKey: "inspections",
+  feature: "inspectionService",
+});

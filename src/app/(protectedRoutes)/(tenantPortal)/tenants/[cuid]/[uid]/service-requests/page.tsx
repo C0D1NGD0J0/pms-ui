@@ -20,7 +20,7 @@ function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
       stats={logic.stats}
       isLoading={logic.isLoading}
       isLeaseCheckLoading={logic.isLeaseCheckLoading}
-      hasActiveLease={logic.hasActiveLease}
+      canFileRequest={logic.canFileRequest}
       statusFilter={logic.statusFilter}
       searchQuery={logic.searchQuery}
       hasActiveFilters={logic.hasActiveFilters}
@@ -35,4 +35,7 @@ function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
   );
 }
 
-export default withTenantAccess(TenantServiceRequestsPage);
+export default withTenantAccess(TenantServiceRequestsPage, {
+  feature: "maintenanceRequestService",
+  allowOwner: true,
+});

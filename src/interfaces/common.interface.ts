@@ -10,6 +10,7 @@ export type UserRole =
   | "super-admin"
   | "admin"
   | "tenant"
+  | "owner"
   | "manager"
   | "staff"
   | "landlord"

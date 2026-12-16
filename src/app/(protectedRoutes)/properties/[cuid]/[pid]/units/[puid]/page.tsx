@@ -1,6 +1,5 @@
 "use client";
 import { Icon } from "@components/Icon";
-import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { Skeleton } from "@components/Skeleton";
@@ -8,12 +7,14 @@ import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
-import { getTabDepartments } from "@utils/permissions";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
+import { useSearchParams, useRouter } from "next/navigation";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { PendingChangesBanner } from "@components/PendingChangesBanner";
+import { getTabDepartments, filterTabsByPlan } from "@utils/permissions";
 import { PendingChangesReviewModal } from "@components/PendingChangesReviewModal";
 
 import { useGetUnit } from "./hooks/useGetUnit";
@@ -23,6 +24,7 @@ import {
   UnitOverviewTab,
   UnitPaymentsTab,
   UnitDetailsTab,
+  UnitOwnerTab,
   UnitLeaseTab,
 } from "./components";
 
@@ -33,7 +35,11 @@ interface UnitDetailPageProps {
 const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const router = useRouter();
   const { cuid, pid, puid } = React.use(params);
-  const [activeTab, setActiveTab] = useState("overview");
+  // Links such as the facility summary open a tab directly with ?tab=
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") ?? "overview"
+  );
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
 
   const { unit, isLoading } = useGetUnit(cuid, pid, puid);
@@ -46,6 +52,11 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
 
   const hideFinancials =
     permission.isStaff && permission.inDepartment(["security", "maintenance"]);
+
+  const { hasFeature } = useEntitlements();
+  // The PM can switch the facility wallet off in account settings
+  const facilityWalletOn =
+    permission.currentUser?.client?.facilityWalletEnabled ?? true;
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!unit) return [];
@@ -80,15 +91,34 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
         icon: <Icon name="bx-camera" />,
         content: <UnitInspectionsTab unit={unit} />,
       },
+      ...(facilityWalletOn
+        ? [
+            {
+              // "facility" id: plan + department gating come from TAB_PLAN_FEATURES/TAB_DEPARTMENT_ACCESS
+              id: "facility",
+              label: "Owner & Billing",
+              icon: <Icon name="bx-droplet" />,
+              content: (
+                <UnitOwnerTab
+                  cuid={cuid}
+                  pid={pid}
+                  puid={puid}
+                  canManage={permission.isManagerOrAbove}
+                />
+              ),
+            },
+          ]
+        : []),
     ];
-  }, [unit, cuid]);
+  }, [unit, cuid, pid, puid, facilityWalletOn, permission.isManagerOrAbove]);
 
+  const planTabs = filterTabsByPlan(tabItems, hasFeature);
   const visibleTabs = permission.isStaff
-    ? tabItems.filter((tab) => {
+    ? planTabs.filter((tab) => {
         const depts = getTabDepartments(tab.id);
         return depts === null || permission.inDepartment(depts);
       })
-    : tabItems;
+    : planTabs;
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },

@@ -125,8 +125,10 @@ export const getNotificationCategory = (
 };
 
 interface UserContext {
-  uid?: string;
+  // Unit owners have no numeric role but use the tenant portal
+  isTenantPortalUser?: boolean;
   roles?: number[];
+  uid?: string;
 }
 
 /**
@@ -141,7 +143,8 @@ export const buildNotificationActionUrl = (
   const roles = userContext?.roles ?? [];
   const uid = userContext?.uid;
 
-  const isTenant = roles.includes(UserRole.TENANT);
+  const isTenant =
+    roles.includes(UserRole.TENANT) || !!userContext?.isTenantPortalUser;
   const isVendor = roles.includes(UserRole.VENDOR);
 
   switch (type) {

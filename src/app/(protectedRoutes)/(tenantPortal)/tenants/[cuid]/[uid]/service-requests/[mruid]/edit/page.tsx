@@ -41,4 +41,7 @@ function TenantEditServiceRequestPage({
   );
 }
 
-export default withTenantAccess(TenantEditServiceRequestPage);
+export default withTenantAccess(TenantEditServiceRequestPage, {
+  feature: "maintenanceRequestService",
+  allowOwner: true,
+});

@@ -23,6 +23,7 @@ export interface IClientEntitlements {
   vendorManagement: boolean;
   aiTriage: boolean;
   aiInvoiceScanning: boolean;
+  facilityWallet?: boolean;
   prioritySupport?: boolean;
   whiteLabelling?: boolean;
 }
@@ -56,6 +57,8 @@ export interface ICurrentUser {
       onlinePayments: boolean;
       tenantPortalActive: boolean;
     };
+    // PM's facility wallet on/off; missing means on
+    facilityWalletEnabled?: boolean;
     isFormerTenant?: boolean;
     pendingDeactivation?: boolean;
     suspension?: {

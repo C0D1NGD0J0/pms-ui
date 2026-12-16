@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { SidebarLayout } from "@components/SidebarLayout";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { ConditionRating, IInspection } from "@interfaces/inspection.interface";
 import {
@@ -51,7 +52,17 @@ export function DraftSummaryView({
         photosCount={photosCount}
       />
 
-      <div className="inspection-detail-layout">
+      <SidebarLayout
+        stackBelow="md"
+        sidebar={
+          <div className="inspection-detail-layout__sidebar">
+            <InspectionInfoSidebar
+              inspection={inspection}
+              timelineItems={timelineItems}
+            />
+          </div>
+        }
+      >
         <div className="inspection-detail-layout__main">
           <div className="inspection-draft-summary">
             <div className="inspection-draft-summary__icon">
@@ -80,14 +91,7 @@ export function DraftSummaryView({
             </div>
           </div>
         </div>
-
-        <div className="inspection-detail-layout__sidebar">
-          <InspectionInfoSidebar
-            inspection={inspection}
-            timelineItems={timelineItems}
-          />
-        </div>
-      </div>
+      </SidebarLayout>
     </>
   );
 }

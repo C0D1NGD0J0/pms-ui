@@ -4,6 +4,10 @@ import UnitDetailPage from "@app/(protectedRoutes)/properties/[cuid]/[pid]/units
 import { useGetUnit } from "@app/(protectedRoutes)/properties/[cuid]/[pid]/units/[puid]/hooks/useGetUnit";
 
 // Resolve the Promise params synchronously
+// Plan includes every feature, so no tab is hidden here
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 jest.mock("react", () => {
   const actual = jest.requireActual("react");
   return {
@@ -21,6 +25,8 @@ jest.mock("@hooks/permissionHOCs", () => ({
 }));
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({ push: jest.fn(), back: jest.fn() })),
+  // The page opens a tab from ?tab=
+  useSearchParams: jest.fn(() => new URLSearchParams()),
 }));
 jest.mock("@hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: () => ({

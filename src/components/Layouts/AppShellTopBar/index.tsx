@@ -20,7 +20,7 @@ export const AppShellTopBar: React.FC = () => {
   const logout = useLogout();
   const { user, isLoggedIn } = useAuth();
   const { setShellMode } = useShellMode();
-  const { isVendor, isTenant } = useUnifiedPermissions();
+  const { isVendor, isTenantPortalUser } = useUnifiedPermissions();
 
   const cuid = user?.client?.cuid;
 
@@ -103,7 +103,7 @@ export const AppShellTopBar: React.FC = () => {
 
   const profileHref = isVendor
     ? `/vendors/${cuid}/${user?.vendorInfo?.vuid ?? user?.uid}/profile`
-    : isTenant
+    : isTenantPortalUser
       ? `/tenants/${cuid}/${user?.uid}/profile`
       : `/profile/${user?.uid}`;
 

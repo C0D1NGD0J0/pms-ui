@@ -111,6 +111,7 @@ function makeBaseProps(
     recentMRs: [],
     recentMRsLoading: false,
     hasGuestPassFeature: false,
+    hasMaintenanceFeature: true,
     gpStats: null,
     expiringLeases: [],
     expiringLeasesLoading: false,

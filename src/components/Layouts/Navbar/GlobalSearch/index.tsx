@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Modal } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { canStaffAccessNav, NavigationKey } from "@utils/permissions";
 import React, { ChangeEvent, useEffect, useState, useRef } from "react";
 import {
   GlobalSearchResultType,
@@ -21,8 +23,27 @@ const ALL_TYPES = "all";
 const RESULT_TYPE_ICONS: Record<GlobalSearchResultType, string> = {
   property: "bx-building-house",
   tenant: "bx-user",
+  staff: "bx-id-card",
+  vendor: "bx-briefcase",
   lease: "bx-file",
   serviceRequest: "bx-wrench",
+};
+
+// The same checks as each result's page (withClientAccess), so a result never opens a
+// page the user can't see: staff need the page's department access, and some need a plan feature
+const RESULT_TYPE_ACCESS: Record<
+  GlobalSearchResultType,
+  { navKey: NavigationKey; feature?: string }
+> = {
+  property: { navKey: "properties" },
+  tenant: { navKey: "users.tenants" },
+  staff: { navKey: "users.employees" },
+  vendor: { navKey: "users.vendors", feature: "vendorManagement" },
+  lease: { navKey: "leases" },
+  serviceRequest: {
+    navKey: "service_requests",
+    feature: "maintenanceRequestService",
+  },
 };
 
 const getResultUrl = (cuid: string, result: IGlobalSearchResult) => {
@@ -31,6 +52,10 @@ const getResultUrl = (cuid: string, result: IGlobalSearchResult) => {
       return `/properties/${cuid}/${result.id}`;
     case "tenant":
       return `/users/${cuid}/tenants/${result.id}`;
+    case "staff":
+      return `/users/${cuid}/staff/${result.id}`;
+    case "vendor":
+      return `/users/${cuid}/vendors/${result.id}`;
     case "lease":
       return `/leases/${cuid}/${result.id}`;
     case "serviceRequest":
@@ -50,6 +75,14 @@ export const GlobalSearch: React.FC = () => {
   const modalBodyRef = useRef<HTMLDivElement>(null);
 
   const { results, isSearching, isSearchable } = useGlobalSearch(cuid, query);
+  const { hasFeature } = useEntitlements();
+  // Records may outlive a downgrade or a department change; hide what can't be opened
+  const canOpenType = (type: GlobalSearchResultType) => {
+    const { navKey, feature } = RESULT_TYPE_ACCESS[type];
+    if (feature && !hasFeature(feature)) return false;
+    if (user?.client?.role !== "staff") return true;
+    return canStaffAccessNav(user?.employeeInfo?.department, navKey);
+  };
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -82,6 +115,7 @@ export const GlobalSearch: React.FC = () => {
   };
 
   const rows: SearchRow[] = results
+    .filter((result) => canOpenType(result.type))
     .filter((result) => typeFilter === ALL_TYPES || result.type === typeFilter)
     .map((result) => ({ ...result, rowId: `${result.type}:${result.id}` }));
 
@@ -104,9 +138,9 @@ export const GlobalSearch: React.FC = () => {
 
   const typeFilterOptions = [
     { label: t("filterAll"), value: ALL_TYPES },
-    ...(Object.keys(RESULT_TYPE_ICONS) as GlobalSearchResultType[]).map(
-      (type) => ({ label: t(`types.${type}`), value: type })
-    ),
+    ...(Object.keys(RESULT_TYPE_ICONS) as GlobalSearchResultType[])
+      .filter(canOpenType)
+      .map((type) => ({ label: t(`types.${type}`), value: type })),
   ];
 
   return (

@@ -51,7 +51,7 @@ export const Navbar: React.FC = () => {
     currentRole,
     getRoleTitle,
     isVendor,
-    isTenant,
+    isTenantPortalUser,
     isStaffOrAbove,
     isSuperAdmin,
   } = useUnifiedPermissions();
@@ -420,7 +420,7 @@ export const Navbar: React.FC = () => {
                   href={
                     isVendor
                       ? `/vendors/${cuid}/${user?.vendorInfo?.vuid ?? user?.uid}/profile`
-                      : isTenant
+                      : isTenantPortalUser
                         ? `/tenants/${cuid}/${user?.uid}/profile`
                         : `/profile/${user?.uid}`
                   }

@@ -38,6 +38,11 @@ export type {
 export interface UseMaintenanceRequestsOptions {
   /** When provided, scopes list + stats to this tenant (tenant portal usage). */
   tenantId?: string;
+  /**
+   * Tenant portal opened by a unit owner. The server already limits owners to their own
+   * units' requests (including ones staff filed), so the list isn't narrowed to tenantId.
+   */
+  isUnitOwner?: boolean;
   /** Optional property filter (staff portal usage). */
   pid?: string;
 }
@@ -54,8 +59,9 @@ export function useMaintenanceRequests(
   cuid: string,
   options: UseMaintenanceRequestsOptions = {}
 ) {
-  const { tenantId, pid } = options;
+  const { tenantId, pid, isUnitOwner = false } = options;
   const isTenantMode = !!tenantId;
+  const requesterUid = isUnitOwner ? undefined : tenantId;
 
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("");
@@ -72,7 +78,7 @@ export function useMaintenanceRequests(
       priority: (!isTenantMode && priorityFilter) || undefined,
       category: (!isTenantMode && categoryFilter) || undefined,
       pid: pid || undefined,
-      tenantUid: tenantId || undefined,
+      tenantUid: requesterUid || undefined,
       search: debouncedSearch || undefined,
       page,
       limit: MAINTENANCE_LIST_PAGE_SIZE,
@@ -82,7 +88,7 @@ export function useMaintenanceRequests(
       priorityFilter,
       categoryFilter,
       pid,
-      tenantId,
+      requesterUid,
       isTenantMode,
       debouncedSearch,
       page,
@@ -90,8 +96,8 @@ export function useMaintenanceRequests(
   );
 
   const statsFilters = useMemo(
-    () => ({ tenantUid: tenantId || undefined, limit: 100 }),
-    [tenantId]
+    () => ({ tenantUid: requesterUid || undefined, limit: 100 }),
+    [requesterUid]
   );
 
   useEvent(
@@ -151,7 +157,7 @@ export function useMaintenanceRequests(
 
         queryFn: () =>
           leaseService.getFilteredLeases(cuid, { tenantId } as any),
-        enabled: isTenantMode && !!cuid && !!tenantId,
+        enabled: isTenantMode && !isUnitOwner && !!cuid && !!tenantId,
         throwOnError: false,
       },
     ],
@@ -236,11 +242,14 @@ export function useMaintenanceRequests(
     );
   }, [isTenantMode, statsQuery.data, statsQuery.isLoading]);
 
-  const hasActiveLease = useMemo(() => {
+  // Tenants need an active lease to report an issue; owners need none (the form checks they
+  // have a unit)
+  const canFileRequest = useMemo(() => {
     if (!isTenantMode) return false;
+    if (isUnitOwner) return true;
     const raw = leaseQuery.data as { items?: { status: string }[] } | undefined;
     return (raw?.items ?? []).some((l) => l.status === LeaseStatusEnum.ACTIVE);
-  }, [isTenantMode, leaseQuery.data]);
+  }, [isTenantMode, isUnitOwner, leaseQuery.data]);
 
   // ── Return ────────────────────────────────────────────────────────────────────
 
@@ -253,7 +262,7 @@ export function useMaintenanceRequests(
       (listQuery.isFetching && requests.length === 0),
     // Tenant-mode extras (undefined / false in staff mode)
     isLeaseCheckLoading: isTenantMode ? leaseQuery.isLoading : false,
-    hasActiveLease,
+    canFileRequest,
     // Pagination
     pagination: { page, limit: MAINTENANCE_LIST_PAGE_SIZE },
     totalCount,
