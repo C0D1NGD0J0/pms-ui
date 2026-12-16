@@ -7,6 +7,7 @@ import { ExpandableCard } from "@components/ExpandableCard";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   LeaseFinancialSummary,
+  ProcessingFeePayer,
   LeaseStatusEnum,
 } from "@src/interfaces/lease.interface";
 
@@ -14,6 +15,7 @@ interface FinancialTabProps {
   financialSummary: LeaseFinancialSummary;
   leasePayments?: PaymentListItem[];
   leaseStatus?: LeaseStatusEnum;
+  processingFeePayer?: ProcessingFeePayer;
 }
 
 function getDaySuffix(day: number): string {
@@ -120,6 +122,7 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   financialSummary,
   leasePayments = [],
   leaseStatus,
+  processingFeePayer,
 }) => {
   const currencyCode = financialSummary.currency || "USD";
 
@@ -178,6 +181,14 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
       label: "Payment Method",
       value: financialSummary.acceptedPaymentMethod || "N/A",
     },
+    ...(financialSummary.acceptedPaymentMethod === "auto-debit"
+      ? [
+          {
+            label: "Bank-Transfer Fee",
+            value: `Paid by ${processingFeePayer === "tenant" ? "tenant" : "landlord"}`,
+          },
+        ]
+      : []),
     { label: "Next Payment Due", value: nextPaymentDisplay },
     { label: "Last Payment", value: lastPaymentDisplay },
     {

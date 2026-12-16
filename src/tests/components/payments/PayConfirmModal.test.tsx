@@ -210,9 +210,35 @@ describe("PayConfirmModal", () => {
       expect(screen.getByText("Total due")).toBeInTheDocument();
     });
 
-    it("never shows processing fee (tenant pays face value only)", () => {
-      render(<PayConfirmModal {...defaultProps} />);
+    it("shows no processing fee line when the landlord pays the fee", () => {
+      const landlordPays = {
+        ...basePayment,
+        lineItems: [{ description: "Monthly Rent", amountInCents: 150000 }],
+      };
+      render(<PayConfirmModal {...defaultProps} payment={landlordPays} />);
+
       expect(screen.queryByText("Processing fee")).not.toBeInTheDocument();
+      expect(screen.getByText("Total due").parentElement).toHaveTextContent(
+        "$1,500.00"
+      );
+    });
+
+    it("includes the processing fee line in the total when the tenant pays it", () => {
+      const tenantPays = {
+        ...basePayment,
+        baseAmount: 150000,
+        tenantFee: 800,
+        lineItems: [
+          { description: "Monthly Rent", amountInCents: 150000 },
+          { description: "Processing fee", amountInCents: 800 },
+        ],
+      };
+      render(<PayConfirmModal {...defaultProps} payment={tenantPays} />);
+
+      expect(screen.getByText("Processing fee")).toBeInTheDocument();
+      expect(screen.getByText("Total due").parentElement).toHaveTextContent(
+        "$1,508.00"
+      );
     });
   });
 
