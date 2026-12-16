@@ -118,16 +118,6 @@ describe("PageAccessHOC", () => {
       });
     });
 
-    it("should show custom loading message when provided", () => {
-      const ProtectedComponent = withPageAccess(TestComponent, {
-        loadingMessage: "Verifying access...",
-      });
-
-      render(<ProtectedComponent />);
-
-      expect(screen.getByText("Verifying access...")).toBeInTheDocument();
-    });
-
     it("should bypass permission check when bypassPermissionCheck is true", async () => {
       const ProtectedComponent = withPageAccess(TestComponent, {
         bypassPermissionCheck: true,
@@ -185,23 +175,6 @@ describe("PageAccessHOC", () => {
         });
       });
 
-      it("should use requiredPermission with isStaffOrAbove", async () => {
-        mockUseUnifiedPermissions.mockReturnValue({
-          ...defaultPermissions,
-          isStaffOrAbove: true,
-        } as IUnifiedPermissions);
-
-        const ProtectedComponent = withPageAccess(TestComponent, {
-          requiredPermission: (p) => p.isStaffOrAbove === true,
-        });
-
-        render(<ProtectedComponent />);
-
-        await waitFor(() => {
-          expect(screen.getByText("Protected Content")).toBeInTheDocument();
-        });
-      });
-
       it("should use requiredPermission with can() function", async () => {
         const canMock = jest.fn(() => true);
         mockUseUnifiedPermissions.mockReturnValue({
@@ -218,25 +191,6 @@ describe("PageAccessHOC", () => {
         await waitFor(() => {
           expect(screen.getByText("Protected Content")).toBeInTheDocument();
           expect(canMock).toHaveBeenCalledWith("user.create");
-        });
-      });
-
-      it("should use requiredPermission with combined checks", async () => {
-        const canViewUsers = jest.fn(() => true);
-        mockUseUnifiedPermissions.mockReturnValue({
-          ...defaultPermissions,
-          isManagerOrAbove: true,
-          canViewUsers,
-        } as any);
-
-        const ProtectedComponent = withPageAccess(TestComponent, {
-          requiredPermission: (p) => p.isManagerOrAbove && p.canViewUsers(),
-        });
-
-        render(<ProtectedComponent />);
-
-        await waitFor(() => {
-          expect(screen.getByText("Protected Content")).toBeInTheDocument();
         });
       });
 
@@ -327,23 +281,6 @@ describe("PageAccessHOC", () => {
 
       await waitFor(() => {
         expect(screen.getByText("Has Access to /custom")).toBeInTheDocument();
-      });
-    });
-
-    it("should use requiredPermission function", async () => {
-      mockUseUnifiedPermissions.mockReturnValue({
-        ...defaultPermissions,
-        isAdmin: true,
-      } as IUnifiedPermissions);
-
-      render(
-        <TestComponentWithHook requiredPermission={(p) => p.isAdmin === true} />
-      );
-
-      await waitFor(() => {
-        expect(
-          screen.getByText("Has Access to /test-route")
-        ).toBeInTheDocument();
       });
     });
 

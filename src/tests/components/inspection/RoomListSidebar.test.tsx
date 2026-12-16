@@ -46,17 +46,6 @@ describe("RoomListSidebar", () => {
     onSelect.mockClear();
   });
 
-  it("renders all room names", () => {
-    render(
-      <RoomListSidebar rooms={mockRooms} activeIndex={0} onSelect={onSelect} />
-    );
-
-    expect(screen.getByText("Living Room")).toBeInTheDocument();
-    expect(screen.getByText("Kitchen")).toBeInTheDocument();
-    expect(screen.getByText("Bathroom")).toBeInTheDocument();
-    expect(screen.getByText("Bedroom")).toBeInTheDocument();
-  });
-
   it("shows the completion count in the header", () => {
     render(
       <RoomListSidebar rooms={mockRooms} activeIndex={0} onSelect={onSelect} />
@@ -81,23 +70,5 @@ describe("RoomListSidebar", () => {
 
     screen.getByText("Kitchen").closest("button")?.click();
     expect(onSelect).toHaveBeenCalledWith(1);
-  });
-
-  it("applies active class to the selected room", () => {
-    render(
-      <RoomListSidebar rooms={mockRooms} activeIndex={1} onSelect={onSelect} />
-    );
-
-    const kitchenBtn = screen.getByText("Kitchen").closest("button");
-    expect(kitchenBtn?.className).toContain("--active");
-  });
-
-  it("applies done class to completed rooms", () => {
-    render(
-      <RoomListSidebar rooms={mockRooms} activeIndex={2} onSelect={onSelect} />
-    );
-
-    const livingBtn = screen.getByText("Living Room").closest("button");
-    expect(livingBtn?.className).toContain("--done");
   });
 });

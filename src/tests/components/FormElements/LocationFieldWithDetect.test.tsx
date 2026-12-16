@@ -63,3 +63,20 @@ describe("LocationFieldWithDetect", () => {
     expect(screen.getByRole("button", { name: /detecting/i })).toBeDisabled();
   });
 });
+
+describe("LocationFieldWithDetect — hint", () => {
+  it("shows the hint under the field", () => {
+    mockDetect("");
+    render(
+      <LocationFieldWithDetect
+        value=""
+        onChange={jest.fn()}
+        hint="Your account will be set up for Nigeria, in NGN."
+      />
+    );
+
+    expect(
+      screen.getByText("Your account will be set up for Nigeria, in NGN.")
+    ).toBeInTheDocument();
+  });
+});

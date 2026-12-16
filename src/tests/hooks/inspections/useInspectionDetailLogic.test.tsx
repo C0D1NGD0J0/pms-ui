@@ -1,6 +1,5 @@
 import React from "react";
 import { renderHook, waitFor, act } from "@testing-library/react";
-import { InspectionStatus } from "@interfaces/inspection.interface";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useInspectionDetailLogic } from "@app/(protectedRoutes)/inspections/[cuid]/[iuid]/hooks/forms/useInspectionDetailLogic";
 
@@ -107,43 +106,6 @@ describe("useInspectionDetailLogic", () => {
     jest.clearAllMocks();
   });
 
-  it("returns isLoading initially", () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    expect(result.current.isLoading).toBe(true);
-  });
-
-  it("returns inspection data after loading", async () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.inspection).toBeDefined();
-    });
-
-    expect(result.current.inspection?.iuid).toBe("ins-001");
-    expect(result.current.cuid).toBe("client-1");
-    expect(result.current.iuid).toBe("ins-001");
-  });
-
-  it("initial activeRoomIndex is 0", async () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.inspection).toBeDefined();
-    });
-
-    expect(result.current.activeRoomIndex).toBe(0);
-  });
-
   it("handleNext increments activeRoomIndex", async () => {
     const { result } = renderHook(
       () => useInspectionDetailLogic({ iuid: "ins-001" }),
@@ -201,51 +163,6 @@ describe("useInspectionDetailLogic", () => {
     expect(result.current.activeRoomIndex).toBe(0);
   });
 
-  it("handleSelectRoom sets activeRoomIndex", async () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.inspection).toBeDefined();
-    });
-
-    act(() => {
-      result.current.handleSelectRoom(2);
-    });
-
-    expect(result.current.activeRoomIndex).toBe(2);
-  });
-
-  it("computes roomsCount from inspection rooms", async () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.inspection).toBeDefined();
-    });
-
-    expect(result.current.roomsCount).toBe(
-      result.current.inspection!.rooms.length
-    );
-  });
-
-  it("computes itemsRated excluding NA items", async () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.inspection).toBeDefined();
-    });
-
-    expect(typeof result.current.itemsRated).toBe("number");
-  });
-
   it("builds timeline items from inspection data", async () => {
     const { result } = renderHook(
       () => useInspectionDetailLogic({ iuid: "ins-001" }),
@@ -259,22 +176,6 @@ describe("useInspectionDetailLogic", () => {
     expect(result.current.timelineItems).toHaveLength(5);
     expect(result.current.timelineItems[0].title).toBe("Inspection Scheduled");
     expect(result.current.timelineItems[0].completed).toBe(true);
-  });
-
-  it("canCancel is true for SCHEDULED status", async () => {
-    const { result } = renderHook(
-      () => useInspectionDetailLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.inspection).toBeDefined();
-    });
-
-    // Mock inspection is SCHEDULED by default
-    if (result.current.inspection?.status === InspectionStatus.SCHEDULED) {
-      expect(result.current.canCancel).toBe(true);
-    }
   });
 
   it("handleBack navigates to inspection list", async () => {

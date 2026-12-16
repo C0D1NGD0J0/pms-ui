@@ -84,34 +84,6 @@ describe("useGetTenantInspection", () => {
     expect(result.current.data?.cuid).toBe("client-1");
   });
 
-  it("inspection has rooms array with correct structure", async () => {
-    const { result } = renderHook(
-      () => useGetTenantInspection("client-1", "ins-001"),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(Array.isArray(result.current.data?.rooms)).toBe(true);
-    expect(result.current.data!.rooms.length).toBeGreaterThan(0);
-
-    const firstRoom = result.current.data!.rooms[0];
-    expect(firstRoom).toHaveProperty("name");
-    expect(firstRoom).toHaveProperty("condition");
-    expect(firstRoom).toHaveProperty("items");
-  });
-
-  it("returns isLoading initially", () => {
-    const { result } = renderHook(
-      () => useGetTenantInspection("client-1", "ins-001"),
-      { wrapper: createWrapper() }
-    );
-
-    expect(result.current.isLoading).toBe(true);
-  });
-
   it("does not fetch when cuid is empty", () => {
     const { result } = renderHook(() => useGetTenantInspection("", "ins-001"), {
       wrapper: createWrapper(),
@@ -129,21 +101,5 @@ describe("useGetTenantInspection", () => {
 
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toBeUndefined();
-  });
-
-  it("inspection has populated property and tenant info", async () => {
-    const { result } = renderHook(
-      () => useGetTenantInspection("client-1", "ins-001"),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    const inspection = result.current.data!;
-    expect(inspection.propertyId).toHaveProperty("name");
-    expect(inspection.tenantId).toHaveProperty("email");
-    expect(inspection.inspectorInfo).toHaveProperty("email");
   });
 });

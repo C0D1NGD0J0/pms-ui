@@ -3,6 +3,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { humanize } from "@utils/helpers";
+import { useTranslations } from "next-intl";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
@@ -29,6 +30,13 @@ interface PayConfirmModalProps {
 }
 
 function formatMethodShort(pm: PaymentMethodData): string {
+  // Paystack's saved method is the card used on the first payment
+  if (pm.provider === "paystack" && pm.card?.last4) {
+    const brand = pm.card.brand
+      ? pm.card.brand.charAt(0).toUpperCase() + pm.card.brand.slice(1)
+      : "Card";
+    return `${brand} ···· ${pm.card.last4}`;
+  }
   if (pm.last4) {
     const label = pm.bankName
       ? `${pm.bankName.charAt(0).toUpperCase() + pm.bankName.slice(1)} ···· ${pm.last4}`
@@ -51,8 +59,10 @@ export function PayConfirmModal({
   pmName,
   preferCard = false,
 }: PayConfirmModalProps) {
+  const t = useTranslations("tenantPortal.payments.payModal");
   if (!payment) return null;
 
+  const isPaystack = paymentMethod?.provider === "paystack";
   const isRetry = payment.status === PaymentRecordStatus.FAILED;
   const hasBankAccount = !!paymentMethod?.hasPaymentMethod;
   const failureReason = (payment.failure?.reason ?? "").toLowerCase();
@@ -130,7 +140,7 @@ export function PayConfirmModal({
                 <div className="pcm__method-details">
                   <span className="pcm__method-name">Pay by card</span>
                   <span className="pcm__method-sub">
-                    Secure checkout via Stripe
+                    {t("secureCardCheckout")}
                   </span>
                 </div>
                 <Icon name="bx-check-circle" className="pcm__method-check" />
@@ -138,14 +148,14 @@ export function PayConfirmModal({
             ) : (
               <div className="pcm__method">
                 <div className="pcm__method-icon-wrap">
-                  <Icon name="bx-bank" />
+                  <Icon name={isPaystack ? "bx-credit-card" : "bx-bank"} />
                 </div>
                 <div className="pcm__method-details">
                   <span className="pcm__method-name">
                     {formatMethodShort(paymentMethod!)}
                   </span>
                   <span className="pcm__method-sub">
-                    Bank account · Verified
+                    {isPaystack ? t("savedCard") : "Bank account · Verified"}
                   </span>
                 </div>
                 <Icon name="bx-check-circle" className="pcm__method-check" />
@@ -161,7 +171,12 @@ export function PayConfirmModal({
                 )}
                 You&apos;ll be redirected to complete your payment securely via
                 card.
+                {isPaystack && <> {t("cardSavedOnFirstPayment")}</>}
               </>
+            ) : isPaystack ? (
+              t("chargeSavedCard", {
+                pmName: pmName ?? t("yourPropertyManager"),
+              })
             ) : isRetry ? (
               <>
                 By clicking <strong>Retry Payment</strong>, you are
@@ -208,7 +223,9 @@ export function PayConfirmModal({
                 onClick={onConfirm}
                 disabled={isDisabled}
               >
-                Pay with bank debit instead
+                {isPaystack
+                  ? t("paySavedCardInstead")
+                  : "Pay with bank debit instead"}
               </button>
             )}
           </>

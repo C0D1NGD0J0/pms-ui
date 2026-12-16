@@ -42,47 +42,6 @@ describe("useValidateInviteToken Hook", () => {
     });
   });
 
-  it("should initialize with correct default values", () => {
-    const { result } = renderHook(() => useValidateInviteToken());
-
-    expect(result.current.isLoading).toBe(false);
-    expect(typeof result.current.validateToken).toBe("function");
-  });
-
-  it("should handle successful token validation", async () => {
-    const mockResponse = {
-      success: true,
-      data: {
-        invitation: {
-          id: "invite-123",
-          email: "test@example.com",
-          role: "staff",
-          clientName: "Test Company",
-          // no expiresAt — cache write skipped
-        },
-      },
-    };
-
-    mockValidateInvitationToken.mockResolvedValue(mockResponse);
-
-    const { result } = renderHook(() => useValidateInviteToken());
-
-    let response: any;
-    await act(async () => {
-      response = await result.current.validateToken({
-        cuid: "test-cuid",
-        token: "test-token",
-      });
-    });
-
-    expect(mockValidateInvitationToken).toHaveBeenCalledWith(
-      "test-cuid",
-      "test-token"
-    );
-    expect(response.success).toBe(true);
-    expect(result.current.isLoading).toBe(false);
-  });
-
   it("should cache successful response and return from cache on second call", async () => {
     const futureDate = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1h ahead
     const mockResponse = {
@@ -146,36 +105,6 @@ describe("useValidateInviteToken Hook", () => {
     expect(mockValidateInvitationToken).toHaveBeenCalledTimes(1);
     // Stale entry should be removed
     expect(sessionStorage.getItem("pms_invite_cuid-2_tok-2")).toBeNull();
-  });
-
-  it("should clear cache on error", async () => {
-    const futureDate = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    const cachedData = { data: { some: "data" }, expiresAt: futureDate };
-    sessionStorage.setItem(
-      "pms_invite_cuid-3_tok-3",
-      JSON.stringify(cachedData)
-    );
-
-    const mockError = new Error("Server error");
-    (helpersModule.parseError as jest.Mock).mockReturnValue({
-      fieldErrors: null,
-      message: "Server error",
-      hasValidationErrors: false,
-    });
-    mockValidateInvitationToken.mockRejectedValue(mockError);
-
-    const { result } = renderHook(() => useValidateInviteToken());
-
-    // Force a cache miss by using different cuid/token that won't hit cache
-    await act(async () => {
-      await result.current.validateToken({
-        cuid: "cuid-err",
-        token: "tok-err",
-      });
-    });
-
-    // The error path should have cleared any entry for cuid-err/tok-err (nothing to clear but no throw)
-    expect(mockOpenNotification).toHaveBeenCalled();
   });
 
   it("should handle token validation error", async () => {

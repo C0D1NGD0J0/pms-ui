@@ -41,9 +41,7 @@ test.describe("User Profile View", () => {
   }) => {
     await gotoAndWait(page, `/profile/${T.adminUid}`);
     // Profile header with name
-    const header = page
-      .locator(".profile-header, [class*='profile-header']")
-      .first();
+    const header = page.locator(".employee-header").first();
     await expect(header).toBeVisible({ timeout: 8_000 });
   });
 });
@@ -73,9 +71,10 @@ test.describe("User Profile Edit", () => {
 
   test("15.2.3 — settings tab is visible", async ({ page }) => {
     await gotoAndWait(page, `/profile/${T.adminUid}/edit`);
+    // The edit page is an accordion; Settings is one of its sections
     const settingsTab = page
       .locator(
-        "[role='tab']:has-text('Setting'), [class*='tab']:has-text('Setting')"
+        ".accordion-nav-label:has-text('Setting'), .accordion-header:has-text('Setting')"
       )
       .first();
     await expect(settingsTab).toBeVisible({ timeout: 8_000 });
@@ -132,7 +131,7 @@ test.describe("Client Account Settings", () => {
 
   test("16.1.1 — account settings has tabs", async ({ page }) => {
     await gotoAndWait(page, `/client/${T.cuid}/account_settings`);
-    const tabs = page.locator("[role='tab'], [class*='tab-item']");
+    const tabs = page.locator(".settings-sidebar .nav-item");
     await expect(tabs.first()).toBeVisible({ timeout: 8_000 });
   });
 });

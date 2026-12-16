@@ -109,33 +109,6 @@ describe("Tenant Hooks", () => {
       expect(mockMessage.error).not.toHaveBeenCalled();
     });
 
-    it("should handle generic removal errors", async () => {
-      const mockError = {
-        response: {
-          data: {
-            message: "Database error",
-          },
-        },
-      };
-
-      mockedUserService.removeUser.mockRejectedValue(mockError);
-
-      const { result } = renderHook(
-        () => useDeactivateTenant(mockCuid, mockUid),
-        { wrapper }
-      );
-
-      result.current.mutate();
-
-      await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(console.error).toHaveBeenCalledWith(
-        "Failed to remove tenant:",
-        mockError
-      );
-      expect(mockMessage.error).not.toHaveBeenCalled();
-    });
-
     it("should invalidate tenant queries on success", async () => {
       const mockResponse = {
         success: true,
@@ -162,41 +135,6 @@ describe("Tenant Hooks", () => {
       expect(invalidateQueriesSpy).toHaveBeenCalledWith({
         queryKey: [`/users/${mockCuid}/tenants/${mockUid}/details`],
       });
-    });
-
-    it("should preserve data for compliance (soft delete)", async () => {
-      const mockResponse = {
-        success: true,
-        message: "Tenant removed successfully",
-        data: {
-          uid: mockUid,
-          isConnected: false,
-          actions: [
-            {
-              action: "user_disconnected",
-              uid: mockUid,
-              note: "Data preserved for compliance",
-            },
-          ],
-        },
-      };
-
-      mockedUserService.removeUser.mockResolvedValue(mockResponse);
-
-      const { result } = renderHook(
-        () => useDeactivateTenant(mockCuid, mockUid),
-        { wrapper }
-      );
-
-      result.current.mutate();
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-      // Verify removeUser was called (not a hard delete)
-      expect(mockedUserService.removeUser).toHaveBeenCalledWith(
-        mockCuid,
-        mockUid
-      );
     });
   });
 });

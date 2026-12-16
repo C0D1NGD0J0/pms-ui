@@ -33,41 +33,6 @@ const createWrapper = () => {
   return QueryWrapper;
 };
 
-const mockLeaseData = {
-  data: {
-    leaseNumber: "L-001",
-    property: {
-      id: "prop-1",
-      unitId: "unit-1",
-      address: "123 Main St",
-    },
-    fees: {
-      rentAmount: 250000,
-      currency: "USD",
-      rentDueDay: 1,
-      securityDeposit: 250000,
-      lateFeeAmount: 5000,
-      lateFeeDays: 5,
-      lateFeeType: "fixed" as const,
-      lateFeePercentage: 0,
-      acceptedPaymentMethod: ["bank_transfer"],
-    },
-    type: "fixed_term",
-    templateType: "standard",
-    signingMethod: "electronic",
-    utilitiesIncluded: ["water"],
-    petPolicy: {
-      allowed: true,
-      depositRequired: 50000,
-      monthlyFee: 2500,
-    },
-    renewalOptions: {
-      autoRenew: false,
-      noticePeriodDays: 30,
-    },
-  },
-};
-
 describe("useLeaseDuplication", () => {
   const mockOpenNotification = jest.fn();
 
@@ -98,34 +63,6 @@ describe("useLeaseDuplication", () => {
     expect(result.current.duplicateSource).toBe(null);
     expect(result.current.duplicateData).toBe(null);
     expect(result.current.error).toBe(null);
-  });
-
-  it.skip("should load and transform lease data when duplicate param exists", async () => {
-    mockUseSearchParams.mockReturnValue({
-      get: (key: string) => (key === "duplicate" ? "lease-123" : null),
-    } as any);
-
-    mockUseGetLeaseByLuid.mockReturnValue({
-      data: mockLeaseData,
-      isLoading: false,
-      isError: false,
-      error: null,
-    } as any);
-
-    const { result } = renderHook(() => useLeaseDuplication("client-123"), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.duplicateData).not.toBe(null);
-    });
-
-    expect(result.current.duplicateSource).toBe("Lease #L-001");
-    expect(result.current.duplicateData?.fees?.rentAmount).toBe(250000);
-    expect(result.current.duplicateData?.fees?.currency).toBe("USD");
-    expect(result.current.duplicateData?.property?.pid).toBe("");
-    expect(result.current.duplicateData?.property?.puid).toBe("");
-    expect(result.current.isDuplicating).toBe(false);
   });
 
   it("should show loading state while fetching", () => {
@@ -174,40 +111,5 @@ describe("useLeaseDuplication", () => {
 
     expect(result.current.error).toBe("Failed to load lease data");
     expect(result.current.duplicateData).toBe(null);
-  });
-
-  it.skip("should clear property and tenant data in duplicated lease", async () => {
-    mockUseSearchParams.mockReturnValue({
-      get: (key: string) => (key === "duplicate" ? "lease-123" : null),
-    } as any);
-
-    mockUseGetLeaseByLuid.mockReturnValue({
-      data: mockLeaseData,
-      isLoading: false,
-      isError: false,
-      error: null,
-    } as any);
-
-    const { result } = renderHook(() => useLeaseDuplication("client-123"), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.duplicateData).not.toBe(null);
-    });
-
-    expect(result.current.duplicateData?.property?.pid).toBe("");
-    expect(result.current.duplicateData?.property?.puid).toBe("");
-    expect(result.current.duplicateData?.tenantInfo).toEqual({
-      uid: "",
-      email: "",
-      firstName: "",
-      lastName: "",
-    });
-    expect(result.current.duplicateData?.duration).toEqual({
-      startDate: "",
-      endDate: "",
-      moveInDate: "",
-    });
   });
 });

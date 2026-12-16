@@ -56,17 +56,6 @@ describe("EmployeeDetailsTab", () => {
       expect(
         screen.getByRole("textbox", { name: /employee id/i })
       ).toBeDisabled();
-    });
-
-    it("shows read-only label on employeeId when allowSensitiveFields=false", () => {
-      render(
-        <EmployeeDetailsTab
-          form={makeMockForm() as any}
-          collapsableSections={false}
-          allowSensitiveFields={false}
-        />
-      );
-
       expect(
         screen.getByText(/employee id \(read-only\)/i)
       ).toBeInTheDocument();
@@ -86,17 +75,6 @@ describe("EmployeeDetailsTab", () => {
         "employeeStartDate"
       ) as HTMLInputElement;
       expect(dateInput).toBeDisabled();
-    });
-
-    it("shows read-only label on start date when allowSensitiveFields=false", () => {
-      render(
-        <EmployeeDetailsTab
-          form={makeMockForm() as any}
-          collapsableSections={false}
-          allowSensitiveFields={false}
-        />
-      );
-
       expect(screen.getByText(/start date \(read-only\)/i)).toBeInTheDocument();
     });
 
@@ -183,29 +161,6 @@ describe("EmployeeDetailsTab", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("always includes staff and manager options when allowRoleChange=true", () => {
-      render(
-        <EmployeeDetailsTab
-          form={makeMockForm() as any}
-          collapsableSections={false}
-          allowRoleChange={true}
-          currentRole="staff"
-        />
-      );
-
-      // Open the dropdown first — options are only rendered when isOpen=true.
-      // When currentRole="staff", the trigger button also shows the selected label
-      // so there can be multiple elements matching the text; queryAllByText handles that.
-      const trigger = document.getElementById("employeeRole");
-      fireEvent.click(trigger!);
-      expect(
-        screen.queryAllByText(/staff — read-only/i).length
-      ).toBeGreaterThan(0);
-      expect(
-        screen.queryAllByText(/manager — full operations access/i).length
-      ).toBeGreaterThan(0);
-    });
-
     it("calls onRoleChange when role is selected", () => {
       const onRoleChange = jest.fn();
       render(
@@ -266,26 +221,6 @@ describe("EmployeeDetailsTab", () => {
         "employeeInfo.reportsTo",
         "SUPADM000001"
       );
-    });
-
-    it("renders a Select when managers array is provided", () => {
-      // Use empty reportsTo so no option matches and the placeholder text is shown
-      // inside the custom Select trigger button span.
-      render(
-        <EmployeeDetailsTab
-          form={makeMockForm({ reportsTo: "" }) as any}
-          collapsableSections={false}
-          managers={defaultManagers}
-        />
-      );
-
-      // Placeholder "Select supervisor" is rendered inside the button span when
-      // no option value matches — confirms a Select (not plain input) was rendered.
-      expect(screen.getByText(/select supervisor/i)).toBeInTheDocument();
-      // Also confirm the plain-text fallback input is NOT present.
-      expect(
-        screen.queryByPlaceholderText(/enter supervisor name/i)
-      ).not.toBeInTheDocument();
     });
 
     it("marks the field required and shows its error when reportsToRequired", () => {

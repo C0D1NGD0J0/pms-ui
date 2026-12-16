@@ -21,30 +21,41 @@ test.describe("Login page", () => {
     await page.waitForLoadState("domcontentloaded");
   });
 
-  test("2.2.1 — login page renders email and password inputs", async ({
-    page,
-  }) => {
+  // Login is two steps: email first, then the password field appears
+  test("2.2.1 — login page renders the email step", async ({ page }) => {
     await expect(page.locator('input[name="email"]')).toBeVisible();
-    await expect(page.locator('input[name="password"]')).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeVisible();
+    await expect(page.locator('input[name="password"]')).toHaveCount(0);
   });
 
-  test("2.2.2 — submitting empty form shows validation errors", async ({
-    page,
-  }) => {
-    await page.locator('button[type="submit"]').click();
-    // At least one form error should appear
-    const errors = page.locator(".form-error, [class*='error']").first();
-    await expect(errors).toBeVisible({ timeout: 5_000 });
-  });
-
-  test("2.2.2 — wrong password shows error toast or inline error", async ({
+  test("2.2.1 — continuing with an email shows the password field", async ({
     page,
   }) => {
     await page.locator('input[name="email"]').fill("wrong@example.com");
-    await page.locator('input[name="password"]').fill("badpassword");
     await page.locator('button[type="submit"]').click();
-    // Should not redirect to /dashboard
+    await expect(page.locator('input[name="password"]')).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
+  test("2.2.2 — submit stays disabled until a valid email is entered", async ({
+    page,
+  }) => {
+    const submit = page.locator('button[type="submit"]');
+    await expect(submit).toBeDisabled();
+    await page.locator('input[name="email"]').fill("not-an-email");
+    await expect(submit).toBeDisabled();
+    await page.locator('input[name="email"]').fill("wrong@example.com");
+    await expect(submit).toBeEnabled();
+  });
+
+  test("2.2.2 — wrong password does not log in", async ({ page }) => {
+    await page.locator('input[name="email"]').fill("wrong@example.com");
+    await page.locator('button[type="submit"]').click();
+    const password = page.locator('input[name="password"]');
+    await password.waitFor({ state: "visible", timeout: 15_000 });
+    await password.fill("badpassword");
+    await page.locator('button[type="submit"]').click();
     await expect(page).not.toHaveURL(/\/dashboard/, { timeout: 5_000 });
   });
 
@@ -89,13 +100,14 @@ test.describe("Forgot password", () => {
     await expect(page.locator('button[type="submit"]')).toBeVisible();
   });
 
-  test("2.4.1 — submitting empty email shows validation error", async ({
+  test("2.4.1 — submit stays disabled until a valid email is entered", async ({
     page,
   }) => {
     await page.goto("/forgot_password");
-    await page.locator('button[type="submit"]').click();
-    const error = page.locator(".form-error, [class*='error']").first();
-    await expect(error).toBeVisible({ timeout: 5_000 });
+    const submit = page.locator('button[type="submit"]');
+    await expect(submit).toBeDisabled();
+    await page.locator("input[type='email']").fill("someone@example.com");
+    await expect(submit).toBeEnabled();
   });
 });
 

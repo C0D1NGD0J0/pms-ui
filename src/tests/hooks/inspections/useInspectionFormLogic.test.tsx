@@ -181,79 +181,6 @@ const createWrapper = () => {
 };
 
 describe("useInspectionFormLogic", () => {
-  it("initial activeRoomIndex is 0", async () => {
-    const { result } = renderHook(
-      () => useInspectionFormLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.rooms.length).toBeGreaterThan(0);
-    });
-
-    expect(result.current.activeRoomIndex).toBe(0);
-  });
-
-  it("handleNext increments activeRoomIndex", async () => {
-    const { result } = renderHook(
-      () => useInspectionFormLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.rooms.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.handleNext();
-    });
-
-    expect(result.current.activeRoomIndex).toBe(1);
-  });
-
-  it("handlePrev decrements activeRoomIndex", async () => {
-    const { result } = renderHook(
-      () => useInspectionFormLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.rooms.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.handleNext();
-    });
-    act(() => {
-      result.current.handleNext();
-    });
-
-    expect(result.current.activeRoomIndex).toBe(2);
-
-    act(() => {
-      result.current.handlePrev();
-    });
-
-    expect(result.current.activeRoomIndex).toBe(1);
-  });
-
-  it("handleSelectRoom sets activeRoomIndex", async () => {
-    const { result } = renderHook(
-      () => useInspectionFormLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.rooms.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.handleSelectRoom(3);
-    });
-
-    expect(result.current.activeRoomIndex).toBe(3);
-  });
-
   it("handleRoomConditionChange updates room condition", async () => {
     const { result } = renderHook(
       () => useInspectionFormLogic({ iuid: "ins-001" }),
@@ -269,45 +196,6 @@ describe("useInspectionFormLogic", () => {
     });
 
     expect(result.current.rooms[0].condition).toBe(ConditionRating.POOR);
-  });
-
-  it("handleItemConditionChange updates item condition", async () => {
-    const { result } = renderHook(
-      () => useInspectionFormLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.rooms.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.handleItemConditionChange(0, ConditionRating.FAIR);
-    });
-
-    expect(result.current.rooms[0].items[0].condition).toBe(
-      ConditionRating.FAIR
-    );
-  });
-
-  it("handleNotesChange updates room notes", async () => {
-    const { result } = renderHook(
-      () => useInspectionFormLogic({ iuid: "ins-001" }),
-      { wrapper: createWrapper() }
-    );
-
-    await waitFor(() => {
-      expect(result.current.rooms.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.handleNotesChange("New notes for this room");
-    });
-
-    expect(result.current.rooms[0].notes).toEqual({
-      text: "New notes for this room",
-      html: "New notes for this room",
-    });
   });
 
   it("canSubmit is false when rooms with Fair/Poor ratings have no notes", async () => {

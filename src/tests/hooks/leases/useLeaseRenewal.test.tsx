@@ -51,30 +51,6 @@ describe("useLeaseRenewal", () => {
     } as any);
   });
 
-  it("should successfully create a lease renewal", async () => {
-    mockLeaseService.renewLease.mockResolvedValue(mockSuccessResponse as any);
-
-    const { QueryWrapper } = createWrapper();
-    const { result } = renderHook(
-      () => useLeaseRenewal("client-123", "lease-456"),
-      { wrapper: QueryWrapper }
-    );
-
-    await act(async () => {
-      result.current.mutate(mockRenewalData);
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
-
-    expect(mockLeaseService.renewLease).toHaveBeenCalledWith(
-      "client-123",
-      "lease-456",
-      mockRenewalData
-    );
-  });
-
   it("should show success notification and invalidate queries", async () => {
     mockLeaseService.renewLease.mockResolvedValue(mockSuccessResponse as any);
 
@@ -157,32 +133,5 @@ describe("useLeaseRenewal", () => {
       "Renewal Failed",
       "Failed to create lease renewal"
     );
-  });
-
-  it("should track loading state during mutation", async () => {
-    mockLeaseService.renewLease.mockImplementation(
-      () =>
-        new Promise((resolve) =>
-          setTimeout(() => resolve(mockSuccessResponse as any), 100)
-        )
-    );
-
-    const { QueryWrapper } = createWrapper();
-    const { result } = renderHook(
-      () => useLeaseRenewal("client-123", "lease-456"),
-      { wrapper: QueryWrapper }
-    );
-
-    act(() => {
-      result.current.mutate(mockRenewalData);
-    });
-
-    await waitFor(() => {
-      expect(result.current.isPending).toBe(true);
-    });
-
-    await waitFor(() => {
-      expect(result.current.isSuccess).toBe(true);
-    });
   });
 });

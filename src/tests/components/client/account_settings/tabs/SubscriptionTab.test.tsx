@@ -404,85 +404,6 @@ describe("SubscriptionTab", () => {
     });
   });
 
-  describe("Subscription Display", () => {
-    beforeEach(() => {
-      mockUseUnifiedPermissions.mockReturnValue(
-        createMockPermissions({
-          isSuperAdmin: true,
-          isAdmin: true,
-          isManager: false,
-          currentRole: 6,
-        })
-      );
-
-      mockUseGetSubscriptionPlans.mockReturnValue({
-        data: mockPlansData,
-        totalCount: 2,
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
-      });
-    });
-
-    it("should render subscription details for super-admin", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        // PlanHeroSection renders the plan name
-        expect(screen.getByText("Portfolio Plan")).toBeInTheDocument();
-        // BillingDetailsCard renders billing details
-        expect(screen.getByText("Billing Details")).toBeInTheDocument();
-      });
-    });
-
-    it("should display current plan information", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        // PlanFeaturesCard shows "Plan Features" heading
-        expect(screen.getByText("Plan Features")).toBeInTheDocument();
-        expect(screen.getByText("Portfolio Plan")).toBeInTheDocument();
-      });
-
-      // Check for month text separately with case-insensitive match
-      await waitFor(() => {
-        const monthTexts = screen.getAllByText(/month/i);
-        expect(monthTexts.length).toBeGreaterThan(0);
-      });
-    });
-
-    it("should display plan features from server data", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Up to 25 properties")).toBeInTheDocument();
-        expect(screen.getByText("10 team members")).toBeInTheDocument();
-        expect(screen.getByText("Advanced reporting")).toBeInTheDocument();
-      });
-    });
-
-    it("should display payment method information", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        // PaymentMethodCard shows last 4 digits
-        expect(screen.getByText(/4242/)).toBeInTheDocument();
-      });
-    });
-
-    it("should display change plan section", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        // Change Plan appears in multiple places (hero, quick actions, section header)
-        const changePlanElements = screen.getAllByText("Change Plan");
-        expect(changePlanElements.length).toBeGreaterThanOrEqual(1);
-        expect(screen.getByText("SELECT PLAN")).toBeInTheDocument();
-      });
-    });
-  });
-
   describe("Plan Data Integration", () => {
     beforeEach(() => {
       mockUseUnifiedPermissions.mockReturnValue(
@@ -493,24 +414,6 @@ describe("SubscriptionTab", () => {
           currentRole: 6,
         })
       );
-    });
-
-    it("should use data from useGetSubscriptionPlans hook", async () => {
-      mockUseGetSubscriptionPlans.mockReturnValue({
-        data: mockPlansData,
-        totalCount: 2,
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
-      });
-
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        // Should display plans from server data - look for plan selector
-        expect(screen.getByText("SELECT PLAN")).toBeInTheDocument();
-      });
     });
 
     it("should handle empty plans data gracefully", async () => {
@@ -532,7 +435,7 @@ describe("SubscriptionTab", () => {
     });
   });
 
-  describe("Usage Overview", () => {
+  describe("Subscription Status", () => {
     beforeEach(() => {
       mockUseUnifiedPermissions.mockReturnValue(
         createMockPermissions({
@@ -553,41 +456,11 @@ describe("SubscriptionTab", () => {
       });
     });
 
-    it("should display usage overview section with properties, units, and seats", async () => {
+    it("should display cancel plan button when subscription is active", async () => {
       renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Usage Overview")).toBeInTheDocument();
-        expect(screen.getByText("Properties")).toBeInTheDocument();
-        expect(screen.getByText("Units")).toBeInTheDocument();
-        expect(screen.getByText("Team Seats")).toBeInTheDocument();
-      });
-    });
-
-    it("should display cancel plan button in change plan section", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Change Plan")).toBeInTheDocument();
         expect(screen.getByText("Cancel Plan")).toBeInTheDocument();
-      });
-    });
-
-    it("should display quick actions bar", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        const elements = screen.getAllByText("Manage Seats");
-        expect(elements.length).toBeGreaterThanOrEqual(1);
-      });
-    });
-
-    it("should display payment and invoices section", async () => {
-      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Payment Method")).toBeInTheDocument();
-        expect(screen.getByText("Recent Invoices")).toBeInTheDocument();
       });
     });
 

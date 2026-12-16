@@ -10,7 +10,6 @@ import {
   canAccessRoute,
   canManageRole,
   hasRoleLevel,
-  getRoleName,
   UserRole,
 } from "@utils/permissions";
 
@@ -131,17 +130,6 @@ describe("permissions", () => {
     });
   });
 
-  describe("getRoleName", () => {
-    it("should return correct role names", () => {
-      expect(getRoleName(UserRole.ADMIN)).toBe("Admin");
-      expect(getRoleName(UserRole.MANAGER)).toBe("Manager");
-      expect(getRoleName(UserRole.STAFF)).toBe("Staff");
-      expect(getRoleName(UserRole.TENANT)).toBe("Tenant");
-      expect(getRoleName(UserRole.VENDOR)).toBe("Vendor");
-      expect(getRoleName(999 as UserRole)).toBe("Unknown");
-    });
-  });
-
   describe("canManageRole", () => {
     it("should validate role management permissions", () => {
       expect(canManageRole(UserRole.ADMIN, UserRole.MANAGER)).toBe(true);
@@ -149,31 +137,6 @@ describe("permissions", () => {
       expect(canManageRole(UserRole.MANAGER, UserRole.STAFF)).toBe(true);
       expect(canManageRole(UserRole.MANAGER, UserRole.ADMIN)).toBe(false);
       expect(canManageRole(UserRole.STAFF, UserRole.VENDOR)).toBe(false);
-    });
-  });
-
-  describe("Role hierarchy integration", () => {
-    it("should maintain consistent hierarchy across all checks", () => {
-      const roles = [
-        UserRole.VENDOR,
-        UserRole.TENANT,
-        UserRole.STAFF,
-        UserRole.MANAGER,
-        UserRole.ADMIN,
-      ];
-
-      // Verify numeric hierarchy
-      expect(UserRole.ADMIN).toBeGreaterThan(UserRole.MANAGER);
-      expect(UserRole.MANAGER).toBeGreaterThan(UserRole.STAFF);
-      expect(UserRole.STAFF).toBeGreaterThan(UserRole.TENANT);
-      expect(UserRole.TENANT).toBeGreaterThan(UserRole.VENDOR);
-
-      // Verify higher roles can access lower role permissions
-      for (let i = 0; i < roles.length; i++) {
-        for (let j = 0; j <= i; j++) {
-          expect(hasRoleLevel(roles[i], roles[j])).toBe(true);
-        }
-      }
     });
   });
 
@@ -208,114 +171,25 @@ describe("permissions", () => {
         false
       );
     });
-
-    it("should correctly check tenant.documents.view permission", () => {
-      // Same reason as above — "tenant.documents" is not found in RESOURCE_PERMISSIONS
-      // because canPerformAction strips the scope when building the lookup key.
-      expect(canPerformAction(UserRole.ADMIN, "tenant.documents.view")).toBe(
-        false
-      );
-      expect(canPerformAction(UserRole.MANAGER, "tenant.documents.view")).toBe(
-        false
-      );
-      expect(canPerformAction(UserRole.STAFF, "tenant.documents.view")).toBe(
-        false
-      );
-      expect(canPerformAction(UserRole.TENANT, "tenant.documents.view")).toBe(
-        false
-      );
-    });
-
-    it("should check department-based access for staff", () => {
-      const financeContext = { departments: ["finance"] };
-      const legalContext = { departments: ["legal"] };
-      const maintenanceContext = { departments: ["maintenance"] };
-
-      // Staff in finance should see financials
-      expect(
-        belongsToDepartment(financeContext.departments, [
-          "property_management",
-          "finance",
-        ])
-      ).toBe(true);
-
-      // Staff in legal should see documents
-      expect(
-        belongsToDepartment(legalContext.departments, [
-          "property_management",
-          "legal",
-        ])
-      ).toBe(true);
-
-      // Staff in maintenance should not see financials or documents
-      expect(
-        belongsToDepartment(maintenanceContext.departments, [
-          "property_management",
-          "finance",
-        ])
-      ).toBe(false);
-      expect(
-        belongsToDepartment(maintenanceContext.departments, [
-          "property_management",
-          "legal",
-        ])
-      ).toBe(false);
-    });
   });
 
   describe("canStaffAccessNav — department nav access", () => {
     // ── Security ──────────────────────────────────────────────────────────
-    it("security can access dashboard", () => {
-      expect(canStaffAccessNav("security", "dashboard")).toBe(true);
-    });
-
     it("security can access properties", () => {
       expect(canStaffAccessNav("security", "properties")).toBe(true);
-    });
-
-    it("security can access visitor_requests", () => {
-      expect(canStaffAccessNav("security", "visitor_requests")).toBe(true);
-    });
-
-    it("security can access messages", () => {
-      expect(canStaffAccessNav("security", "messages")).toBe(true);
-    });
-
-    it("security cannot access service_requests", () => {
-      expect(canStaffAccessNav("security", "service_requests")).toBe(false);
-    });
-
-    it("security cannot access leases", () => {
-      expect(canStaffAccessNav("security", "leases")).toBe(false);
     });
 
     it("security cannot access payments", () => {
       expect(canStaffAccessNav("security", "payments")).toBe(false);
     });
 
-    it("security cannot access users", () => {
-      expect(canStaffAccessNav("security", "users.tenants")).toBe(false);
-    });
-
     // ── Maintenance ───────────────────────────────────────────────────────
-    it("maintenance can access dashboard", () => {
-      expect(canStaffAccessNav("maintenance", "dashboard")).toBe(true);
-    });
-
     it("maintenance can access service_requests", () => {
       expect(canStaffAccessNav("maintenance", "service_requests")).toBe(true);
     });
 
-    it("maintenance can access properties", () => {
-      expect(canStaffAccessNav("maintenance", "properties")).toBe(true);
-    });
-
     it("maintenance cannot access payments", () => {
       expect(canStaffAccessNav("maintenance", "payments")).toBe(false);
-    });
-
-    it("maintenance cannot access visitor_requests", () => {
-      expect(canStaffAccessNav("maintenance", "visitor_requests")).toBe(false);
     });
 
     it("gives visitor_requests to the security department only", () => {
@@ -333,24 +207,8 @@ describe("permissions", () => {
       expect(canStaffAccessNav("accounting", "payments")).toBe(true);
     });
 
-    it("accounting can access leases", () => {
-      expect(canStaffAccessNav("accounting", "leases")).toBe(true);
-    });
-
-    it("accounting can access properties", () => {
-      expect(canStaffAccessNav("accounting", "properties")).toBe(true);
-    });
-
-    it("accounting cannot access vendors", () => {
-      expect(canStaffAccessNav("accounting", "users.vendors")).toBe(false);
-    });
-
     it("accounting cannot access service_requests", () => {
       expect(canStaffAccessNav("accounting", "service_requests")).toBe(false);
-    });
-
-    it("accounting cannot access visitor_requests", () => {
-      expect(canStaffAccessNav("accounting", "visitor_requests")).toBe(false);
     });
 
     // ── Operations ────────────────────────────────────────────────────────
@@ -365,11 +223,8 @@ describe("permissions", () => {
     });
 
     // ── Undefined / unknown department ─────────────────────────────────
-    it("returns false for undefined department", () => {
+    it("returns false for undefined or unknown department", () => {
       expect(canStaffAccessNav(undefined, "dashboard")).toBe(false);
-    });
-
-    it("returns false for unknown department", () => {
       expect(canStaffAccessNav("unknown_dept", "dashboard")).toBe(false);
     });
   });

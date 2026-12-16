@@ -1,17 +1,23 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useTranslations } from "next-intl";
+import { authService } from "@services/auth";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import type { PaymentListItem } from "@interfaces/payment.interface";
+import {
+  type PaymentListItem,
+  PaymentRecordStatus,
+} from "@interfaces/payment.interface";
 
 export function useCardPayment(
   cuid: string,
   uid: string,
-  opts?: { cardSuccessUrl?: string }
+  // Built per charge so the return page knows which charge to confirm
+  opts?: { cardSuccessUrl?: (pytuid: string) => string }
 ) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
@@ -91,7 +97,7 @@ export function useCardPayment(
   const cardPaymentMutation = useMutation({
     mutationFn: (pytuid: string) => {
       const successUrl =
-        opts?.cardSuccessUrl ??
+        opts?.cardSuccessUrl?.(pytuid) ??
         `${window.location.origin}/tenants/${cuid}/${uid}/payments/${pytuid}?payment_success=true`;
       const cancelUrl = window.location.href;
       return paymentService.createCardPaymentSession(
@@ -133,4 +139,65 @@ export function useCardPayment(
     handleConfirmPay,
     handlePayWithCard,
   };
+}
+
+/** Query params a card checkout comes back with; stripped once handled. */
+export const CARD_RETURN_PARAMS = [
+  "reference",
+  "trxref",
+  "payment_success",
+  "pytuid",
+];
+
+/**
+ * A Paystack card checkout returns with `?reference=psk-…`. Confirming it records the payment
+ * straight away instead of waiting for the webhook, and the card is saved on that first payment.
+ * Stripe returns carry no reference and are still settled by the webhook.
+ */
+export function useConfirmCardReturn(cuid: string) {
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
+  const t = useTranslations("tenantPortal.payments.cardReturn");
+
+  const { mutate } = useMutation({
+    mutationFn: ({
+      pytuid,
+      reference,
+    }: {
+      pytuid: string;
+      reference: string;
+    }) => paymentService.confirmCardCheckout(cuid, pytuid, reference),
+    onSuccess: async (result, { pytuid }) => {
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+
+      if (result.data?.status !== PaymentRecordStatus.PAID) {
+        openNotification("info", t("processingTitle"), t("processingMessage"));
+        return;
+      }
+
+      // Only promise automatic payments when the card really was saved
+      const method = await authService.getPaymentMethod(cuid).catch(() => null);
+      const methodKey = PAYMENT_QUERY_KEYS.getTenantPaymentMethod(cuid);
+      // A failed lookup must not overwrite the cached card with null; refetch instead
+      if (method) queryClient.setQueryData(methodKey, method);
+      else queryClient.invalidateQueries({ queryKey: methodKey });
+      openNotification(
+        "success",
+        t("paidTitle"),
+        method?.card?.hasCard ? t("paidCardSavedMessage") : t("paidMessage")
+      );
+    },
+    onError: (error) => handleMutationError(error, t("failed")),
+  });
+
+  const confirmCardReturn = (pytuid: string, reference: string) =>
+    mutate({ pytuid, reference });
+
+  return { confirmCardReturn };
 }

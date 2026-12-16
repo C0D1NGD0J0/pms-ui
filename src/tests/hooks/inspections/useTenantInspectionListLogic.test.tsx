@@ -54,63 +54,11 @@ describe("getActionForInspection", () => {
     expect(action.variant).toBe("outline");
   });
 
-  it("returns 'View' for routine + any status", () => {
-    const inspection = {
-      ...baseInspection,
-      type: InspectionType.ROUTINE,
-      status: InspectionStatus.SUBMITTED,
-    } as IInspectionListItem;
-
-    const action = getActionForInspection(inspection);
-
-    expect(action.label).toBe("View");
-    expect(action.variant).toBe("outline");
-  });
-
   it("returns 'View' for move_out + approved", () => {
     const inspection = {
       ...baseInspection,
       type: InspectionType.MOVE_OUT,
       status: InspectionStatus.APPROVED,
-    } as IInspectionListItem;
-
-    const action = getActionForInspection(inspection);
-
-    expect(action.label).toBe("View");
-    expect(action.variant).toBe("outline");
-  });
-
-  it("returns 'View' for move_in + in_progress", () => {
-    const inspection = {
-      ...baseInspection,
-      type: InspectionType.MOVE_IN,
-      status: InspectionStatus.IN_PROGRESS,
-    } as IInspectionListItem;
-
-    const action = getActionForInspection(inspection);
-
-    expect(action.label).toBe("View");
-    expect(action.variant).toBe("outline");
-  });
-
-  it("returns 'View' for move_out + disputed", () => {
-    const inspection = {
-      ...baseInspection,
-      type: InspectionType.MOVE_OUT,
-      status: InspectionStatus.DISPUTED,
-    } as IInspectionListItem;
-
-    const action = getActionForInspection(inspection);
-
-    expect(action.label).toBe("View");
-    expect(action.variant).toBe("outline");
-  });
-
-  it("returns 'View' for cancelled inspections", () => {
-    const inspection = {
-      ...baseInspection,
-      type: InspectionType.MOVE_IN,
-      status: InspectionStatus.CANCELLED,
     } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);

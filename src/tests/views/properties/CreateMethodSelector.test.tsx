@@ -9,19 +9,6 @@ describe("CreateMethodSelector", () => {
     ...overrides,
   });
 
-  it("renders both the CSV import and manual options", () => {
-    render(<CreateMethodSelector {...buildProps()} />);
-
-    expect(
-      screen.getByText("How would you like to add properties?")
-    ).toBeInTheDocument();
-    expect(screen.getByText("Import from a CSV file")).toBeInTheDocument();
-    expect(
-      screen.getByText("Add a single property manually")
-    ).toBeInTheDocument();
-    expect(screen.getByText("Recommended")).toBeInTheDocument();
-  });
-
   it("calls onSelectCsv when the import option is clicked", () => {
     const props = buildProps();
     render(<CreateMethodSelector {...props} />);

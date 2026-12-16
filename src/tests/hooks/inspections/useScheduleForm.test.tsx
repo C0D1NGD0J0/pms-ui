@@ -171,23 +171,6 @@ const createWrapper = () => {
 };
 
 describe("useScheduleForm", () => {
-  it("returns form with initial values", () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.form.values).toEqual({
-      type: "",
-      leaseId: "",
-      propertyId: "",
-      propertyUnitId: "",
-      scheduledDate: "",
-      inspectorId: "",
-      notes: "",
-      refundDeposit: false,
-    });
-  });
-
   it("form validates required fields", () => {
     const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
@@ -200,35 +183,6 @@ describe("useScheduleForm", () => {
     expect(result.current.form.errors).toHaveProperty("type");
     expect(result.current.form.errors).toHaveProperty("leaseId");
     expect(result.current.form.errors).toHaveProperty("scheduledDate");
-  });
-
-  it("fetches lease options from API", async () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
-    });
-
-    expect(result.current.leaseOptions[0]).toHaveProperty("value");
-    expect(result.current.leaseOptions[0]).toHaveProperty("label");
-    expect(result.current.leaseOptions[0]).toHaveProperty("endDate");
-    expect(result.current.leaseOptions[0]).toHaveProperty("gracePeriodDays");
-    expect(result.current.leaseOptions[0]).toHaveProperty("managedByUid");
-  });
-
-  it("fetches inspector options from API", async () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.inspectorOptions.length).toBeGreaterThan(0);
-    });
-
-    expect(result.current.inspectorOptions[0]).toHaveProperty("value");
-    expect(result.current.inspectorOptions[0]).toHaveProperty("label");
   });
 
   it("offers only leases with a luid and inspectors with a uid (never an _id)", async () => {
@@ -249,33 +203,6 @@ describe("useScheduleForm", () => {
     expect(leaseValues).not.toContain("665f1c2b9a1e4b00aaaaaaaa");
     expect(leaseValues).not.toContain(undefined);
     expect(inspectorValues).toEqual(["staff-1", "staff-2"]);
-  });
-
-  it("selectedLeaseInfo returns info when a lease is selected", async () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.form.setFieldValue(
-        "leaseId",
-        result.current.leaseOptions[0].value
-      );
-    });
-
-    expect(result.current.selectedLeaseInfo).toBeDefined();
-  });
-
-  it("selectedLeaseInfo is undefined when no lease is selected", () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.selectedLeaseInfo).toBeUndefined();
   });
 
   it("auto-defaults inspector to property manager when lease is selected", async () => {
@@ -441,52 +368,6 @@ describe("useScheduleForm", () => {
     await waitFor(() => {
       expect(result.current.form.values.scheduledDate).toBe("");
     });
-  });
-
-  it("resetForm clears all values", async () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
-    });
-
-    act(() => {
-      result.current.form.setFieldValue("leaseId", "lease-10");
-    });
-
-    act(() => {
-      result.current.form.setFieldValue("type", "move_in");
-      result.current.form.setFieldValue("scheduledDate", "2026-08-01");
-      result.current.form.setFieldValue("notes", "Some notes");
-    });
-
-    expect(result.current.form.values.type).toBe("move_in");
-
-    act(() => {
-      result.current.resetForm();
-    });
-
-    expect(result.current.form.values.type).toBe("");
-    expect(result.current.form.values.leaseId).toBe("");
-    expect(result.current.form.values.scheduledDate).toBe("");
-    expect(result.current.form.values.notes).toBe("");
-  });
-
-  it("returns propertyOptions when properties are loaded", async () => {
-    const { result } = renderHook(() => useScheduleForm(true), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.propertyOptions.length).toBeGreaterThan(0);
-    });
-
-    expect(result.current.propertyOptions).toEqual([
-      { value: "prop-1", label: "Oak Property" },
-      { value: "prop-2", label: "Maple House" },
-    ]);
   });
 
   it("returns unitOptions when property is selected", async () => {

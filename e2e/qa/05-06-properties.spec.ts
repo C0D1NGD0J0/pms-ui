@@ -61,7 +61,9 @@ test.describe("Create Property", () => {
     page,
   }) => {
     await gotoAndWait(page, `/properties/${T.cuid}/new`);
-    await expect(page.locator("form, [role='form']").first()).toBeVisible();
+    // The page opens on a CSV-or-manual chooser
+    await page.locator(".create-method-selector__alt-link").click();
+    await expect(page.locator(".resource-form").first()).toBeVisible();
   });
 });
 

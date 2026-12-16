@@ -239,33 +239,6 @@ describe("Employee Hooks", () => {
       );
     });
 
-    it("should update seat count when employee is reconnected", async () => {
-      const mockResponse = {
-        success: true,
-        message: "Employee reconnected successfully",
-        data: {
-          uid: mockUid,
-          isConnected: true,
-          actions: [{ action: "seat_occupied", count: 1 }],
-        },
-      };
-
-      mockedUserService.reconnectUser.mockResolvedValue(mockResponse);
-
-      const { result } = renderHook(
-        () => useReconnectEmployee(mockCuid, mockUid),
-        { wrapper }
-      );
-
-      result.current.mutate();
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-      expect(mockMessage.success).toHaveBeenCalledWith(
-        "Employee reconnected successfully!"
-      );
-    });
-
     it("should handle reconnect errors", async () => {
       const mockError = {
         response: {

@@ -81,9 +81,9 @@ export function PaymentsView({
         icon: "bx-transfer",
         group: "Finance",
         groupVariant: "success" as const,
-        isVisible:
-          permission.isSuperAdmin ||
-          permission.inDepartment(["accounting", "finance"]),
+        // Payout balance, history and schedule need billing rights, which only the account
+        // owner has; other staff could open the tab but every request was refused
+        isVisible: permission.isSuperAdmin,
       },
       {
         key: "financial-reports",

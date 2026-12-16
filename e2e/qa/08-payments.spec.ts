@@ -41,9 +41,9 @@ test.describe("Payments Dashboard", () => {
   test("8.2.1-8.2.9 — payments dashboard renders tab navigation", async ({
     page,
   }) => {
-    // The 6 tabs should be present (Payments, Request Payment, Record Payment,
-    // Expenses, Payouts, Reports)
-    const tabs = page.locator("[role='tab'], .tab-item, [class*='tab-item']");
+    // Sections are in the settings-style side menu (Payments, Request Payment,
+    // Record Payment, Expenses, Payouts, Reports)
+    const tabs = page.locator(".settings-sidebar .nav-item");
     await expect(tabs.first()).toBeVisible();
     // At least 3 tabs present
     const count = await tabs.count();
@@ -68,9 +68,7 @@ test.describe("Payments Dashboard", () => {
 
   test("8.2.5 — Record Payment tab renders when clicked", async ({ page }) => {
     const recordTab = page
-      .locator(
-        "[role='tab']:has-text('Record'), [class*='tab']:has-text('Record')"
-      )
+      .locator(".settings-sidebar .nav-item:has-text('Record')")
       .first();
 
     const tabVisible = await recordTab.isVisible();
@@ -87,9 +85,7 @@ test.describe("Payments Dashboard", () => {
 
   test("8.2.7 — Expenses tab renders when clicked", async ({ page }) => {
     const expensesTab = page
-      .locator(
-        "[role='tab']:has-text('Expense'), [class*='tab']:has-text('Expense')"
-      )
+      .locator(".settings-sidebar .nav-item:has-text('Expense')")
       .first();
 
     const tabVisible = await expensesTab.isVisible();

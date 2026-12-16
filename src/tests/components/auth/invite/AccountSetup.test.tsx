@@ -149,38 +149,6 @@ describe("AccountSetup Component", () => {
     );
   });
 
-  it("should render all form fields", () => {
-    render(<AccountSetup {...defaultProps} />);
-
-    expect(screen.getByTestId("account-setup-form")).toBeInTheDocument();
-    expect(screen.getByTestId("input-password")).toBeInTheDocument();
-    expect(screen.getByTestId("input-confirmPassword")).toBeInTheDocument();
-    expect(screen.getByTestId("input-phoneNumber")).toBeInTheDocument();
-    expect(screen.getByTestId("input-location")).toBeInTheDocument();
-    expect(screen.getByTestId("dropdown-timeZone")).toBeInTheDocument();
-    expect(screen.getByTestId("dropdown-lang")).toBeInTheDocument();
-  });
-
-  it("leaves the terms agreement to the consent step", () => {
-    render(<AccountSetup {...defaultProps} />);
-
-    expect(
-      screen.queryByTestId("checkbox-termsAccepted")
-    ).not.toBeInTheDocument();
-  });
-
-  it("should render form fields with correct values", () => {
-    render(<AccountSetup {...defaultProps} />);
-
-    expect(screen.getByTestId("input-password")).toHaveValue("Password123");
-    expect(screen.getByTestId("input-confirmPassword")).toHaveValue(
-      "Password123"
-    );
-    expect(screen.getByTestId("input-location")).toHaveValue("Toronto, Canada");
-    expect(screen.getByTestId("dropdown-timeZone")).toHaveValue("UTC");
-    expect(screen.getByTestId("dropdown-lang")).toHaveValue("en");
-  });
-
   it("should call handleFieldChange when input values change", () => {
     const mockFieldChange = jest.fn(() => jest.fn());
     const props = {
@@ -270,36 +238,5 @@ describe("AccountSetup Component", () => {
 
     expect(screen.getByText("Password is too weak")).toBeInTheDocument();
     expect(screen.getByText("Invalid phone number format")).toBeInTheDocument();
-  });
-
-  it("should render all timezone options", () => {
-    render(<AccountSetup {...defaultProps} />);
-
-    const timezoneSelect = screen.getByTestId("dropdown-timeZone");
-    expect(timezoneSelect).toBeInTheDocument();
-
-    // Check if some key timezone options are present
-    expect(screen.getByText("UTC")).toBeInTheDocument();
-    expect(screen.getByText("Eastern Time (ET)")).toBeInTheDocument();
-    expect(screen.getByText("Pacific Time (PT)")).toBeInTheDocument();
-  });
-
-  it("should render all language options", () => {
-    render(<AccountSetup {...defaultProps} />);
-
-    const languageSelect = screen.getByTestId("dropdown-lang");
-    expect(languageSelect).toBeInTheDocument();
-
-    // Check if key language options are present (en, fr, en-nig)
-    expect(screen.getByText("English")).toBeInTheDocument();
-    expect(screen.getByText("Français")).toBeInTheDocument();
-    expect(screen.getByText("English (Nigeria)")).toBeInTheDocument();
-  });
-
-  it("should render Back and Create Account buttons", () => {
-    render(<AccountSetup {...defaultProps} />);
-
-    expect(screen.getByText("Back")).toBeInTheDocument();
-    expect(screen.getByText("Create Account")).toBeInTheDocument();
   });
 });

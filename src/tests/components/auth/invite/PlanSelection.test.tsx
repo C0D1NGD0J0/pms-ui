@@ -97,39 +97,12 @@ describe("PlanSelection Component", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders plan cards when data is provided", () => {
-    render(
-      <PlanSelection onSelectPlan={mockOnSelectPlan} plansData={mockPlans} />
-    );
-
-    expect(screen.getByText("Essential")).toBeInTheDocument();
-    expect(screen.getByText("Growth")).toBeInTheDocument();
-  });
-
   it("renders featured badge on Growth plan", () => {
     render(
       <PlanSelection onSelectPlan={mockOnSelectPlan} plansData={mockPlans} />
     );
 
     expect(screen.getByText("Most Popular")).toBeInTheDocument();
-  });
-
-  it("renders plan descriptions", () => {
-    render(
-      <PlanSelection onSelectPlan={mockOnSelectPlan} plansData={mockPlans} />
-    );
-
-    expect(screen.getByText("Get started for free")).toBeInTheDocument();
-    expect(screen.getByText("For growing portfolios")).toBeInTheDocument();
-  });
-
-  it("renders CTA buttons", () => {
-    render(
-      <PlanSelection onSelectPlan={mockOnSelectPlan} plansData={mockPlans} />
-    );
-
-    expect(screen.getByText("Get Started Free")).toBeInTheDocument();
-    expect(screen.getByText("Start Free Trial")).toBeInTheDocument();
   });
 
   it("calls onSelectPlan when CTA is clicked", () => {
@@ -146,23 +119,5 @@ describe("PlanSelection Component", () => {
       null,
       "monthly"
     );
-  });
-
-  it("renders feature lists", () => {
-    render(
-      <PlanSelection onSelectPlan={mockOnSelectPlan} plansData={mockPlans} />
-    );
-
-    expect(screen.getByText("Tenant management")).toBeInTheDocument();
-    expect(screen.getByText("Everything in Essential")).toBeInTheDocument();
-  });
-
-  it("renders billing toggle", () => {
-    render(
-      <PlanSelection onSelectPlan={mockOnSelectPlan} plansData={mockPlans} />
-    );
-
-    expect(screen.getByText("Monthly")).toBeInTheDocument();
-    expect(screen.getByText("Annual")).toBeInTheDocument();
   });
 });

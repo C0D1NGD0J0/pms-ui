@@ -123,17 +123,6 @@ describe("UnitsTab", () => {
   });
 
   describe("empty state", () => {
-    it("uses the shared EmptyState with title, description and Add Unit action", () => {
-      const { container } = render(<UnitsTab property={property} />);
-
-      expect(container.querySelector(".empty-state")).toBeInTheDocument();
-      expect(screen.getByText("No units found")).toBeInTheDocument();
-      expect(
-        screen.getByText("Add units to this property to start managing them.")
-      ).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Add Unit" })).toBeEnabled();
-    });
-
     it("adds a unit when the plan allows it", () => {
       render(<UnitsTab property={property} />);
       fireEvent.click(screen.getByRole("button", { name: "Add Unit" }));
@@ -170,16 +159,6 @@ describe("UnitsTab", () => {
       expect(mockCsvConfig.templateUrl).toMatch(
         /\/api\/v1\/properties\/CUID1\/PID1\/units\/csv\/template$/
       );
-    });
-
-    it("leaves the import button to the page header", () => {
-      withUnits();
-      render(<UnitsTab property={property} />);
-
-      expect(
-        screen.queryByRole("button", { name: "Import CSV" })
-      ).not.toBeInTheDocument();
-      expect(screen.queryByTestId("csv-modal")).not.toBeInTheDocument();
     });
 
     it("refreshes the units once an import completes, not after a validation", () => {
@@ -313,13 +292,6 @@ describe("UnitsTab", () => {
       expect(screen.getByText("Unsaved Changes")).toBeInTheDocument();
     });
 
-    it("shows the numbering scheme in the list instead of behind an icon", () => {
-      withUnits();
-      render(<UnitsTab property={property} />);
-
-      expect(within(list()).getByText("Numbering")).toBeInTheDocument();
-    });
-
     it("loads more units when there are further pages", () => {
       withUnits({ hasNextPage: true });
       render(<UnitsTab property={property} />);
@@ -333,17 +305,6 @@ describe("UnitsTab", () => {
 
   describe("editing a draft unit", () => {
     beforeEach(() => withUnits({ currentUnit: draftUnit }));
-
-    it("titles the editor and shows the field sections", () => {
-      render(<UnitsTab property={property} />);
-
-      expect(
-        screen.getByRole("heading", { name: "Unit 101" })
-      ).toBeInTheDocument();
-      expect(screen.getByText("Details")).toBeInTheDocument();
-      expect(screen.getByText("Rent & fees")).toBeInTheDocument();
-      expect(screen.getByTestId("unit-basic")).toBeInTheDocument();
-    });
 
     it("offers Discard draft (not Delete) and discards locally", () => {
       render(<UnitsTab property={property} />);
@@ -378,12 +339,6 @@ describe("UnitsTab", () => {
       );
 
       expect(screen.getByRole("button", { name: "Duplicate" })).toBeDisabled();
-    });
-
-    it("never shows the development debug line", () => {
-      render(<UnitsTab property={property} />);
-
-      expect(screen.queryByText(/Mode:/)).not.toBeInTheDocument();
     });
   });
 

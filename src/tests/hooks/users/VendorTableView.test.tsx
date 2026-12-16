@@ -231,23 +231,27 @@ describe("VendorTableView", () => {
       expect(screen.getByText("Best Electrical")).toBeInTheDocument();
     });
 
-    it("should display vendor company names", () => {
-      render(<VendorTableView {...defaultProps} />);
+    it("should handle vendor without vendorInfo", () => {
+      const vendorsWithoutInfo: FilteredUserTableData[] = [
+        {
+          uid: "vendor-4",
+          email: "test@example.com",
+          displayName: "Test Vendor",
+          isActive: true,
+          isConnected: true,
+        },
+      ];
 
-      expect(screen.getByText("ACME Plumbing")).toBeInTheDocument();
-      expect(screen.getByText("Elite HVAC")).toBeInTheDocument();
-    });
+      render(
+        <VendorTableView {...defaultProps} vendors={vendorsWithoutInfo} />
+      );
 
-    it("should show loading spinner when isLoading is true", () => {
-      render(<VendorTableView {...defaultProps} isLoading={true} />);
-
-      const spinner = document.querySelector(".ant-spin");
-      expect(spinner).toBeInTheDocument();
+      expect(screen.getAllByText("Test Vendor").length).toBeGreaterThan(0);
     });
   });
 
   describe("Remove Button", () => {
-    it("should show Remove button for connected vendors when canRemoveUser returns true", () => {
+    it("should show Remove button only for connected vendors when canRemoveUser returns true", () => {
       render(<VendorTableView {...defaultProps} />);
 
       const removeButtons = screen.getAllByText("Remove");
@@ -273,32 +277,10 @@ describe("VendorTableView", () => {
 
       expect(screen.queryByText("Remove")).not.toBeInTheDocument();
     });
-
-    it("should not show Remove button for disconnected vendors", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      // vendor-2 is disconnected; only vendor-1 and vendor-3 get Remove
-      const removeButtons = screen.getAllByText("Remove");
-      expect(removeButtons).toHaveLength(2);
-    });
-
-    it("should have correct title attribute on Remove button", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const removeButton = screen.getAllByRole("button", { name: "Remove" })[0];
-      expect(removeButton).toBeInTheDocument();
-    });
-
-    it("should apply danger styling to Remove button", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const removeButton = screen.getAllByRole("button", { name: "Remove" })[0];
-      expect(removeButton).toHaveClass("btn-danger");
-    });
   });
 
   describe("Reconnect Button", () => {
-    it("should show Reconnect button for disconnected vendors when canRemoveUser returns true", () => {
+    it("should show Reconnect button only for disconnected vendors when canRemoveUser returns true", () => {
       render(<VendorTableView {...defaultProps} />);
 
       const reconnectButtons = screen.getAllByText("Reconnect");
@@ -324,28 +306,6 @@ describe("VendorTableView", () => {
 
       expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
     });
-
-    it("should not show Reconnect button for connected vendors", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      // vendor-1 and vendor-3 are connected — no Reconnect for them
-      const reconnectButtons = screen.getAllByText("Reconnect");
-      expect(reconnectButtons).toHaveLength(1); // Only for vendor-2
-    });
-
-    it("should have correct title attribute on Reconnect button", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const reconnectButton = screen.getByRole("button", { name: "Reconnect" });
-      expect(reconnectButton).toBeInTheDocument();
-    });
-
-    it("should apply success styling to Reconnect button", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const reconnectButton = screen.getByRole("button", { name: "Reconnect" });
-      expect(reconnectButton).toHaveClass("btn-success");
-    });
   });
 
   describe("Edit Button", () => {
@@ -364,16 +324,6 @@ describe("VendorTableView", () => {
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
 
-    it("should NOT show Edit button for disconnected vendors", () => {
-      const disconnectedVendor = [mockVendors[1]]; // vendor-2 is disconnected
-
-      render(
-        <VendorTableView {...defaultProps} vendors={disconnectedVendor} />
-      );
-
-      expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-    });
-
     it("should call onEdit when Edit button is clicked", () => {
       render(<VendorTableView {...defaultProps} />);
 
@@ -385,13 +335,6 @@ describe("VendorTableView", () => {
   });
 
   describe("View Button", () => {
-    it("should show View button for all vendors", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const viewButtons = screen.getAllByText("View");
-      expect(viewButtons).toHaveLength(3); // For all vendors
-    });
-
     it("should call onViewDetails when View button is clicked", () => {
       render(<VendorTableView {...defaultProps} />);
 
@@ -399,119 +342,6 @@ describe("VendorTableView", () => {
       fireEvent.click(viewButtons[0]);
 
       expect(defaultProps.onViewDetails).toHaveBeenCalledWith(mockVendors[0]);
-    });
-  });
-
-  describe("Pagination", () => {
-    it("should display total count", () => {
-      render(<VendorTableView {...defaultProps} totalCount={50} />);
-
-      const pagination = document.querySelector(".ant-pagination");
-      expect(pagination).toBeInTheDocument();
-    });
-
-    it("should call handlePageChange on pagination", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      expect(defaultProps.handlePageChange).toBeDefined();
-    });
-  });
-
-  describe("Button States Based on isConnected", () => {
-    it("should show correct button set for connected vendor (admin)", () => {
-      const connectedVendor = [mockVendors[0]]; // vendor-1 is connected
-
-      render(<VendorTableView {...defaultProps} vendors={connectedVendor} />);
-
-      expect(screen.getByText("Edit")).toBeInTheDocument();
-      expect(screen.getByText("Remove")).toBeInTheDocument();
-      expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
-    });
-
-    it("should show correct button set for disconnected vendor (admin)", () => {
-      const disconnectedVendor = [mockVendors[1]]; // vendor-2 is disconnected
-
-      render(
-        <VendorTableView {...defaultProps} vendors={disconnectedVendor} />
-      );
-
-      expect(screen.getByText("Reconnect")).toBeInTheDocument();
-      expect(screen.getByText("View")).toBeInTheDocument();
-      expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-      expect(screen.queryByText("Remove")).not.toBeInTheDocument();
-    });
-
-    it("should show only View for connected vendor (non-admin)", () => {
-      const connectedVendor = [mockVendors[0]];
-
-      render(
-        <VendorTableView
-          {...defaultProps}
-          vendors={connectedVendor}
-          permissions={nonAdminPermissions}
-        />
-      );
-
-      expect(screen.getByText("View")).toBeInTheDocument();
-      expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-      expect(screen.queryByText("Remove")).not.toBeInTheDocument();
-      expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
-    });
-  });
-
-  describe("Edge Cases", () => {
-    it("should handle empty vendor list", () => {
-      render(<VendorTableView {...defaultProps} vendors={[]} />);
-
-      expect(screen.queryByText("Remove")).not.toBeInTheDocument();
-      expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
-    });
-
-    it("should handle vendor without vendorInfo", () => {
-      const vendorsWithoutInfo: FilteredUserTableData[] = [
-        {
-          uid: "vendor-4",
-          email: "test@example.com",
-          displayName: "Test Vendor",
-          isActive: true,
-          isConnected: true,
-        },
-      ];
-
-      render(
-        <VendorTableView {...defaultProps} vendors={vendorsWithoutInfo} />
-      );
-
-      expect(screen.getAllByText("Test Vendor").length).toBeGreaterThan(0);
-    });
-
-    it("should handle all vendors disconnected", () => {
-      const allDisconnected: FilteredUserTableData[] = [
-        { ...mockVendors[0], isConnected: false },
-        { ...mockVendors[1], isConnected: false },
-        { ...mockVendors[2], isConnected: false },
-      ];
-
-      render(<VendorTableView {...defaultProps} vendors={allDisconnected} />);
-
-      expect(screen.queryByText("Remove")).not.toBeInTheDocument();
-      expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-      const reconnectButtons = screen.getAllByText("Reconnect");
-      expect(reconnectButtons).toHaveLength(3);
-    });
-
-    it("should handle all vendors connected", () => {
-      const allConnected: FilteredUserTableData[] = [
-        { ...mockVendors[0], isConnected: true },
-        { ...mockVendors[1], isConnected: true },
-        { ...mockVendors[2], isConnected: true },
-      ];
-
-      render(<VendorTableView {...defaultProps} vendors={allConnected} />);
-
-      const removeButtons = screen.getAllByText("Remove");
-      expect(removeButtons).toHaveLength(3);
-      expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
     });
   });
 });

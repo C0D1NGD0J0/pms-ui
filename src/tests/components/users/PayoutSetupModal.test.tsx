@@ -15,50 +15,10 @@ describe("PayoutSetupModal", () => {
     jest.clearAllMocks();
   });
 
-  describe("Rendering", () => {
-    it("should render the modal when isOpen is true", () => {
-      render(<PayoutSetupModal {...defaultProps} />);
+  it("should not render when isOpen is false", () => {
+    render(<PayoutSetupModal {...defaultProps} isOpen={false} />);
 
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
-    });
-
-    it("should not render when isOpen is false", () => {
-      render(<PayoutSetupModal {...defaultProps} isOpen={false} />);
-
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-
-    it("should display the modal title", () => {
-      render(<PayoutSetupModal {...defaultProps} />);
-
-      expect(screen.getByText("Set Up Payout Account")).toBeInTheDocument();
-    });
-
-    it("should display the description text", () => {
-      render(<PayoutSetupModal {...defaultProps} />);
-
-      expect(
-        screen.getByText(/complete a quick identity verification/i)
-      ).toBeInTheDocument();
-    });
-
-    it("should render the checklist items", () => {
-      render(<PayoutSetupModal {...defaultProps} />);
-
-      expect(
-        screen.getByText("Business or personal information")
-      ).toBeInTheDocument();
-      expect(screen.getByText("Bank account details")).toBeInTheDocument();
-      expect(screen.getByText("Identity verification")).toBeInTheDocument();
-    });
-
-    it("should display the redirect note", () => {
-      render(<PayoutSetupModal {...defaultProps} />);
-
-      expect(
-        screen.getByText(/redirected to a secure page/i)
-      ).toBeInTheDocument();
-    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   describe("Button interactions", () => {
@@ -80,24 +40,31 @@ describe("PayoutSetupModal", () => {
   });
 
   describe("Loading state", () => {
-    it("should show loading text when isInitiating is true", () => {
+    it("should show loading text and disable Cancel when isInitiating is true", () => {
       render(<PayoutSetupModal {...defaultProps} isInitiating={true} />);
 
       expect(screen.getByText("Connecting...")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
     });
+  });
+});
 
-    it("should disable Cancel button when isInitiating is true", () => {
-      render(<PayoutSetupModal {...defaultProps} isInitiating={true} />);
+describe("PayoutSetupModal — bank transfer (Paystack vendors)", () => {
+  it("asks for a bank account instead of an identity check", () => {
+    const onSetup = jest.fn();
+    render(
+      <PayoutSetupModal
+        isOpen
+        isInitiating={false}
+        onClose={jest.fn()}
+        onSetup={onSetup}
+        isBankTransfer
+      />
+    );
 
-      const cancelButton = screen.getByRole("button", { name: /cancel/i });
-      expect(cancelButton).toBeDisabled();
-    });
-
-    it("should not show loading text when isInitiating is false", () => {
-      render(<PayoutSetupModal {...defaultProps} isInitiating={false} />);
-
-      expect(screen.queryByText("Connecting...")).not.toBeInTheDocument();
-      expect(screen.getByText("Complete Setup")).toBeInTheDocument();
-    });
+    expect(screen.getByText(/no ID documents needed/)).toBeInTheDocument();
+    expect(screen.queryByText("Identity verification")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Add bank account"));
+    expect(onSetup).toHaveBeenCalled();
   });
 });

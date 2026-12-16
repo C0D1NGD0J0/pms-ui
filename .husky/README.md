@@ -17,18 +17,22 @@ in step.
 
 Runs in this order and stops at the first failure:
 
-| Check               | Command                           | Why                                                                                                            |
-| ------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| No pushes to `main` | —                                 | `main` only changes through pull requests                                                                      |
-| Security audit      | `node .husky/audit-prod.js`       | Blocks high/critical advisories in production dependencies, except reviewed entries in `.audit-allowlist.json` |
-| Type check          | `npx tsc --noEmit`                |                                                                                                                |
-| Unit tests          | `npm test -- --ci`                |                                                                                                                |
-| Build               | `rm -rf .next && npm run build`   | `.next` is cleared first to avoid stale Turbopack cache errors                                                 |
+| Check               | Command                                                      | Why                                                                                                            |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| No pushes to `main` | —                                                            | `main` only changes through pull requests                                                                      |
+| Security audit      | `node .husky/audit-prod.js`                                  | Blocks high/critical advisories in production dependencies, except reviewed entries in `.audit-allowlist.json` |
+| Type check          | `npx tsc --noEmit`                                           |                                                                                                                |
+| Affected tests      | `npx jest --ci --changedSince=origin/main --passWithNoTests` | Only tests touched by files changed against `main`, so pushes stay fast as the suite grows                     |
+
+The full test suite and the production build don't run on push; CI runs them on
+every pull request. To run them yourself before merging:
+`npm test -- --ci && npm run build`.
 
 ### Where else these checks run
 
-- **CI** (`.github/workflows/ci.yml`) runs lint, format check, type check, tests
-  and build on every PR to `main`, and installs with `npm ci` only.
+- **CI** (`.github/workflows/ci.yml`) runs lint, format check, type check, the
+  full test suite and build on every pull request, whatever its base branch
+  (e.g. `task/*` → `feat/*`), and installs with `npm ci` only.
 - **Vercel** skips lint and the type check during `next build` (`next.config.ts`,
   gated on the `VERCEL` env var): running them there ran the build container out
   of memory, and the hooks and CI already cover them.

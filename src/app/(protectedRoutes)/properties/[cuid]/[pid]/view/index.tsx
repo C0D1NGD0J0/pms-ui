@@ -8,7 +8,6 @@ import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
-import { getTabDepartments } from "@utils/permissions";
 import { ImageGallery } from "@components/ImageGallery";
 import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
@@ -20,6 +19,10 @@ import { dollarsToCents, formatCurrency } from "@utils/index";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PropertyVerificationBanner } from "@components/PropertyVerificationBanner";
+import {
+  PROPERTY_EDIT_DEPARTMENTS,
+  getTabDepartments,
+} from "@utils/permissions";
 import {
   ComplianceDrawerTrigger,
   ComplianceDrawer,
@@ -346,12 +349,7 @@ export function PropertyDetailView({
             )}
             {permission.isManagerOrAbove ||
             (permission.isStaff &&
-              permission.inDepartment([
-                "management",
-                "operations",
-                "maintenance",
-                "accounting",
-              ])) ? (
+              permission.inDepartment(PROPERTY_EDIT_DEPARTMENTS)) ? (
               <Link
                 href={{
                   pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
@@ -373,12 +371,7 @@ export function PropertyDetailView({
             {data?.unitInfo?.canAddUnit &&
               (permission.isManagerOrAbove ||
                 (permission.isStaff &&
-                  permission.inDepartment([
-                    "management",
-                    "operations",
-                    "maintenance",
-                    "accounting",
-                  ]))) && (
+                  permission.inDepartment(PROPERTY_EDIT_DEPARTMENTS))) && (
                 <Link
                   href={{
                     pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,

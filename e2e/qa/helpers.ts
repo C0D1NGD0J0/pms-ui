@@ -3,9 +3,9 @@ import { Page, expect } from "@playwright/test";
 // ---------------------------------------------------------------------------
 // QA TEST CONSTANTS
 //
-// These IDs match the dev-seed database. Update if your seed data differs.
-// For tenant/vendor portal tests, set QA_TENANT_UID and QA_VENDOR_PORTAL_UID
-// as environment variables, or update the values below.
+// These IDs match pms-api's `npm run seed:e2e` (and the dev database).
+// For tenant/vendor portal tests, set QA_TENANT_UID (tenant user uid) and
+// QA_VENDOR_PORTAL_UID (vendor organisation vuid) as environment variables.
 // ---------------------------------------------------------------------------
 
 export const T = {
@@ -13,7 +13,7 @@ export const T = {
   adminUid: "IRAOW2Z2E6WP",
   vendorUid: "GNTM8EMXMA2Z",
   staffUid: "9c2ee2e401a07a163cc24a19361eb4cd382dcaf826cb90c7f233c6f2f5e1ab0e",
-  // Portal UIDs for the tenant/vendor user accounts (not the admin viewing them)
+  // Portal ids for the tenant user and the vendor organisation (not the admin viewing them)
   tenantUid: process.env.QA_TENANT_UID ?? "",
   vendorPortalUid: process.env.QA_VENDOR_PORTAL_UID ?? "",
 };

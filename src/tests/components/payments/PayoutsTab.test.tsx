@@ -9,14 +9,19 @@ jest.mock("@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts", () => ({
   useInstantPayout: jest.fn(),
 }));
 
+let mockPaymentProcessor: Record<string, unknown> = {
+  isSetup: true,
+  chargesEnabled: true,
+};
 jest.mock("@store/auth.store", () => ({
-  useAuth: () => ({
-    user: {
-      paymentProcessor: {
-        isSetup: true,
-        chargesEnabled: true,
-      },
-    },
+  useAuth: () => ({ user: { paymentProcessor: mockPaymentProcessor } }),
+}));
+
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => ({
+    provider: "paystack",
+    isLoading: false,
+    account: { bank: { accountNumberLast4: "6789" } },
   }),
 }));
 
@@ -68,6 +73,7 @@ const emptyHistory = {
 describe("PayoutsTab", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPaymentProcessor = { isSetup: true, chargesEnabled: true };
     mockBalance.mockReturnValue(idleBalance);
     mockHistory.mockReturnValue(emptyHistory);
     mockSchedule.mockReturnValue({
@@ -84,13 +90,35 @@ describe("PayoutsTab", () => {
     });
   });
 
-  describe("balance card", () => {
-    it("renders balance section labels", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Available Balance")).toBeInTheDocument();
-      expect(screen.getByText("Pending Balance")).toBeInTheDocument();
+  describe("bank payout (Nigerian) account", () => {
+    beforeEach(() => {
+      mockPaymentProcessor = {
+        isSetup: true,
+        chargesEnabled: true,
+        provider: "paystack",
+      };
     });
 
+    it("explains rent goes straight to the bank and hides the Stripe payout views", () => {
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(
+        screen.getByText("Rent goes straight to your bank")
+      ).toBeInTheDocument();
+      expect(screen.getByText(/ending 6789/)).toBeInTheDocument();
+      expect(screen.queryByText("Available Balance")).not.toBeInTheDocument();
+    });
+
+    it("does not call the Stripe-only balance, history or schedule endpoints", () => {
+      render(<PayoutsTab cuid="cuid-001" />);
+
+      expect(mockBalance).toHaveBeenCalledWith("cuid-001", false);
+      expect(mockHistory).toHaveBeenCalledWith("cuid-001", false);
+      expect(mockSchedule).toHaveBeenCalledWith("cuid-001", false);
+    });
+  });
+
+  describe("balance card", () => {
     it("hides amounts and shows Loading while balance is loading", () => {
       mockBalance.mockReturnValue({ ...idleBalance, isLoading: true });
       render(<PayoutsTab cuid="cuid-001" />);
@@ -113,21 +141,9 @@ describe("PayoutsTab", () => {
       render(<PayoutsTab cuid="cuid-001" />);
       expect(screen.getAllByText("C$0.00")).toHaveLength(2);
     });
-
-    it("renders the pending funds note", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(
-        screen.getByText("Funds being processed, not yet available")
-      ).toBeInTheDocument();
-    });
   });
 
   describe("payout history", () => {
-    it("renders history section title", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Payout History")).toBeInTheDocument();
-    });
-
     it("shows empty state when there are no payouts", () => {
       render(<PayoutsTab cuid="cuid-001" />);
       expect(screen.getByText("No payouts yet")).toBeInTheDocument();
@@ -213,16 +229,6 @@ describe("PayoutsTab", () => {
   });
 
   describe("payout schedule", () => {
-    it("renders Payout Schedule panel header", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Payout Schedule")).toBeInTheDocument();
-    });
-
-    it("renders schedule info note", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText(/Weekly payouts are free/)).toBeInTheDocument();
-    });
-
     it("disables saving until a different weekday is picked", () => {
       render(<PayoutsTab cuid="cuid-001" />);
       expect(

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Icon } from "@components/Icon";
 import "@styles/main.scss";
 import * as Sentry from "@sentry/nextjs";
+import { reloadOnChunkLoadError } from "@utils/chunkLoadError";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -16,6 +17,7 @@ interface GlobalErrorProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
+    if (reloadOnChunkLoadError(error)) return;
     Sentry.captureException(error);
   }, [error]);
 

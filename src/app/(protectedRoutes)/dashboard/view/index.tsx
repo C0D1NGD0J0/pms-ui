@@ -201,7 +201,7 @@ export function DashboardView({
                   ? paymentProcessor.payoutsEnabled
                     ? t("sub.payoutsEnabled")
                     : t("sub.payoutsNotEnabled")
-                  : t("sub.stripeNotConfigured")
+                  : t("sub.payoutNotConfigured")
               }
               color={
                 paymentProcessor?.chargesEnabled

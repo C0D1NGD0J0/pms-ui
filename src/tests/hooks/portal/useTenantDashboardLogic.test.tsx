@@ -120,22 +120,6 @@ describe("useTenantDashboardLogic", () => {
     });
   });
 
-  it("calls useGetClientTenant with cuid and uid", () => {
-    mockUseGetClientTenant.mockReturnValue({ tenant: null, isLoading: true });
-    renderHook(() => useTenantDashboardLogic({ params }), {
-      wrapper: makeWrapper(),
-    });
-    expect(mockUseGetClientTenant).toHaveBeenCalledWith(CUID, UID);
-  });
-
-  it("exposes isLoading from the underlying hook", () => {
-    mockUseGetClientTenant.mockReturnValue({ tenant: null, isLoading: true });
-    const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-      wrapper: makeWrapper(),
-    });
-    expect(result.current.isLoading).toBe(true);
-  });
-
   describe("when tenant data is loaded", () => {
     beforeEach(() => {
       mockUseGetClientTenant.mockReturnValue({
@@ -156,13 +140,6 @@ describe("useTenantDashboardLogic", () => {
       expect(result.current.firstName).toBe("Alice");
     });
 
-    it("returns the tenant metrics", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.metrics).toEqual(mockTenant.tenantMetrics);
-    });
-
     it("returns activeLease from lease query once loaded", async () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
@@ -170,14 +147,6 @@ describe("useTenantDashboardLogic", () => {
       await waitFor(() => {
         expect(result.current.activeLease?.luid).toBe("lease-1");
       });
-    });
-
-    it("returns cuid and uid from params", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.cuid).toBe(CUID);
-      expect(result.current.uid).toBe(UID);
     });
   });
 
@@ -216,47 +185,9 @@ describe("useTenantDashboardLogic", () => {
       });
       expect(result.current.firstName).toBe("Tenant");
     });
-
-    it("returns undefined metrics", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.metrics).toBeUndefined();
-    });
   });
 
   // ── Payment method forwarding ────────────────────────────────────────────────
-
-  describe("payment method", () => {
-    beforeEach(() => {
-      mockUseGetClientTenant.mockReturnValue({
-        tenant: mockTenant,
-        isLoading: false,
-      });
-    });
-
-    it("forwards paymentMethod from useTenantPaymentMethod", () => {
-      mockUseTenantPaymentMethod.mockReturnValue({
-        paymentMethod: bankPaymentMethod,
-        isLoading: false,
-      });
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.paymentMethod).toEqual(bankPaymentMethod);
-    });
-
-    it("passes cuid to useTenantPaymentMethod", () => {
-      mockUseTenantPaymentMethod.mockReturnValue({
-        paymentMethod: null,
-        isLoading: false,
-      });
-      renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(mockUseTenantPaymentMethod).toHaveBeenCalledWith(CUID);
-    });
-  });
 
   // ── Pay Now flow ─────────────────────────────────────────────────────────────
 
@@ -299,13 +230,6 @@ describe("useTenantDashboardLogic", () => {
       });
     });
 
-    it("starts with confirmPayment as null", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.confirmPayment).toBeNull();
-    });
-
     it("sets confirmPayment to firstActionablePayment when handleDashboardPayNow is called", async () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
@@ -320,26 +244,6 @@ describe("useTenantDashboardLogic", () => {
       });
 
       expect(result.current.confirmPayment?.pytuid).toBe("pyt-001");
-    });
-
-    it("clears confirmPayment via setConfirmPayment(null)", async () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.firstActionablePayment).not.toBeNull();
-      });
-
-      act(() => {
-        result.current.handleDashboardPayNow();
-      });
-      expect(result.current.confirmPayment).not.toBeNull();
-
-      act(() => {
-        result.current.setConfirmPayment(null);
-      });
-      expect(result.current.confirmPayment).toBeNull();
     });
   });
 

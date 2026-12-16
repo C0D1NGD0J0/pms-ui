@@ -17,5 +17,5 @@ function EditProperty({ params }: EditPropertyProps) {
 }
 
 export default withClientAccess(withActiveSubscription(EditProperty), {
-  navKey: "properties.create",
+  navKey: "properties.edit",
 });

@@ -14,6 +14,10 @@ import { maintenanceService } from "@services/maintenance";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
+  useConfirmCardReturn,
+  CARD_RETURN_PARAMS,
+} from "@hooks/useCardPayment";
+import {
   buildServiceRequestTimeline,
   SR_PORTAL_ROLE,
 } from "@utils/timelineBuilders";
@@ -81,10 +85,28 @@ export function useTenantServiceRequestDetailLogic({
   const { user } = useAuth();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests`;
 
-  // Handle redirect back from Stripe Checkout
+  const { confirmCardReturn } = useConfirmCardReturn(cuid);
+
+  // Handle the redirect back from a card checkout. A Paystack return carries a
+  // `reference` (and the charge's pytuid) and is confirmed right away.
   useEffect(() => {
     const paymentSuccess = searchParams.get("payment_success");
-    if (paymentSuccess === "true") {
+    const reference = searchParams.get("reference");
+    const returnedPytuid = searchParams.get("pytuid");
+
+    if (reference && returnedPytuid) {
+      confirmCardReturn(returnedPytuid, reference);
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
+      });
+      const clean = new URLSearchParams(searchParams.toString());
+      CARD_RETURN_PARAMS.forEach((param) => clean.delete(param));
+      const qs = clean.toString();
+      router.replace(
+        `/tenants/${cuid}/${uid}/service-requests/${mruid}${qs ? `?${qs}` : ""}`,
+        { scroll: false }
+      );
+    } else if (paymentSuccess === "true") {
       openNotification(
         "success",
         "Payment submitted",
@@ -94,7 +116,7 @@ export function useTenantServiceRequestDetailLogic({
         queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
       });
       const clean = new URLSearchParams(searchParams.toString());
-      clean.delete("payment_success");
+      CARD_RETURN_PARAMS.forEach((param) => clean.delete(param));
       const qs = clean.toString();
       router.replace(
         `/tenants/${cuid}/${uid}/service-requests/${mruid}${qs ? `?${qs}` : ""}`,

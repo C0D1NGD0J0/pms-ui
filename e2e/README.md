@@ -116,6 +116,72 @@ All spec files import `{ test, expect }` from `../fixtures` instead of
 `@playwright/test` — that single import gives every test the auth injection
 automatically, with no `beforeEach` boilerplate.
 
+### Login account
+
+`global-setup.ts` logs in with `E2E_USER_EMAIL` / `E2E_USER_PASSWORD`. Locally
+they fall back to the dev account (`wayne@example.com` / `Password`); in CI they
+are required.
+
+`E2E_TENANT_EMAIL` / `E2E_VENDOR_EMAIL` (same password) add tenant and vendor
+sessions. The `tenant` and `vendor` Playwright projects run `qa/13-tenant-portal`,
+`qa/14-vendor-portal` and `flows/tenant-flows` with them; without the variables
+those specs skip.
+
+`flows/` holds the critical-path tests that change data: add a unit, create a
+property (Google Places is stubbed), create a lease and check its dates, record a
+manual payment, approve proof of payment, staff edit approval, and the tenant
+seeing and paying a charge. Receipt uploads go to S3 inside the request, so the
+tenant's proof submission stubs only that response.
+
+The specs use hard-coded ids from `qa/helpers.ts` (client `MMQHHVX09JJT`, the
+admin, staff and vendor uids), so the account must have exactly those ids.
+
+---
+
+## Nightly CI
+
+The nightly `e2e` job (`.github/workflows/nightly.yml`) needs no deployed API:
+
+1. Starts MongoDB and Redis as service containers.
+2. Checks out `pms-api` (`main`, or the `api_ref` input on a manual run).
+3. Runs `npm run seed:e2e` there, which creates the client, admin, staff, vendor,
+   two tenants, a property with units, an active lease, rent charges (open, awaiting
+   review, paid) and a service request, using the ids above.
+4. Starts the API on `http://localhost:5001` with `NODE_ENV=development` and
+   placeholder keys, then runs Playwright against it.
+
+`e2e/regression/` (screenshot baselines) is skipped in CI: the baselines are
+macOS-only and depend on the local dev data. On failure the job uploads the
+Playwright report and the API log.
+
+### Run it locally
+
+Uses a separate `pms_e2e` database and Redis db 9, so your dev data is untouched
+(the seed refuses any database whose name doesn't contain `e2e`).
+
+1. In **pms-api**, stop your dev API, then seed and start it on the E2E database:
+
+   ```bash
+   export DEV_DB_URL=mongodb://localhost:27017/pms_e2e REDIS_URL=redis://localhost:6379/9 JWT_EXPIREIN=2h
+   npm run seed:e2e && redis-cli -n 9 flushdb
+   npm run dev:api
+   ```
+
+2. In **pms-ui**, with `npm run dev` running on port 3000 (Playwright reuses it):
+
+   ```bash
+   E2E_USER_EMAIL=wayne@example.com E2E_USER_PASSWORD=Password \
+   E2E_TENANT_EMAIL=e2e.tenant@example.com E2E_VENDOR_EMAIL=e2e.vendor@example.com \
+   QA_TENANT_UID=E2ETENANT001 QA_VENDOR_PORTAL_UID=GNTM8EMXMA2Z \
+   npx playwright test e2e/qa e2e/flows
+   ```
+
+   Open the report with `npm run test:e2e:report`.
+
+The flows change data, so re-run step 1's seed and flush before each full run.
+The first run in dev mode is slow while Next compiles each page; a production
+build (`npm run build && npm start`) is closer to what CI does.
+
 ---
 
 ## Masks — Hiding Dynamic Content

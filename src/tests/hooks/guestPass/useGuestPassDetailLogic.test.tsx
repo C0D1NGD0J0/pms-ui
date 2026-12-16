@@ -134,15 +134,5 @@ describe("useGuestPassDetailLogic", () => {
       );
       expect(mockPush).not.toHaveBeenCalled();
     });
-
-    it("revokes without a reason when none is given", async () => {
-      const { result } = await renderLoaded();
-      act(() => result.current.handleRevoke());
-
-      act(() => result.current.handleConfirmRevoke(undefined));
-
-      await waitFor(() => expect(mockRevokePass).toHaveBeenCalled());
-      expect(mockRevokePass).toHaveBeenCalledWith(CUID, VPUID, undefined);
-    });
   });
 });

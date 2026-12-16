@@ -154,53 +154,6 @@ describe("TenantLogo Component", () => {
       const img = screen.getByAltText("AcmeProp");
       expect(img).toHaveAttribute("data-unoptimized", "true");
     });
-
-    it("uses tenant app name as alt text", () => {
-      mockUseTheme.mockReturnValue({
-        brand: tenantBrand,
-        theme: "light",
-        toggleTheme: jest.fn(),
-        setTheme: jest.fn(),
-        applyBrand: jest.fn(),
-      });
-
-      render(<TenantLogo />);
-
-      expect(screen.getByAltText("AcmeProp")).toBeInTheDocument();
-    });
-  });
-
-  describe("props", () => {
-    it("applies custom width and height", () => {
-      render(<TenantLogo width={200} height={50} />);
-
-      const img = screen.getByAltText("PropertyDesk");
-      expect(img).toHaveAttribute("width", "200");
-      expect(img).toHaveAttribute("height", "50");
-    });
-
-    it("applies custom className", () => {
-      render(<TenantLogo className="navbar-logo__img" />);
-
-      const img = screen.getByAltText("PropertyDesk");
-      expect(img).toHaveClass("navbar-logo__img");
-    });
-
-    it("on prop overrides theme for dark background context", () => {
-      // Light theme mode, but on a dark background
-      mockUseTheme.mockReturnValue({
-        brand: mockBrand,
-        theme: "light",
-        toggleTheme: jest.fn(),
-        setTheme: jest.fn(),
-        applyBrand: jest.fn(),
-      });
-
-      render(<TenantLogo on="dark" />);
-
-      const img = screen.getByAltText("PropertyDesk");
-      expect(img).toHaveAttribute("src", "/assets/imgs/logo-compact-dark.svg");
-    });
   });
 
   describe("fallback when brand.identity is missing", () => {

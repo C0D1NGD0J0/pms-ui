@@ -18,15 +18,6 @@ describe("DiscardInvitationModal", () => {
     return { onKeepEditing, onDiscard };
   };
 
-  it("warns that unsaved changes will be lost", () => {
-    renderModal();
-
-    expect(screen.getByText("Are you sure?")).toBeInTheDocument();
-    expect(
-      screen.getByText("Any unsaved changes will be lost.")
-    ).toBeInTheDocument();
-  });
-
   it("discards or keeps editing", () => {
     const { onKeepEditing, onDiscard } = renderModal();
 

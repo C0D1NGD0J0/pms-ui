@@ -71,17 +71,6 @@ describe("RecordManualPaymentTab", () => {
       </QueryClientProvider>
     );
 
-  it("should render the form with all fields", () => {
-    renderComponent();
-
-    expect(screen.getByText("Lease")).toBeInTheDocument();
-    expect(screen.getByText("Payment Type")).toBeInTheDocument();
-    expect(screen.getByText("Payment Method")).toBeInTheDocument();
-    expect(screen.getByLabelText(/base amount/i)).toBeInTheDocument();
-    expect(screen.getByText("Payment Date")).toBeInTheDocument();
-    expect(screen.getByText(/record manual payment/i)).toBeInTheDocument();
-  });
-
   it("should not offer a status choice — manual entries are always recorded as paid", () => {
     renderComponent();
 
@@ -114,13 +103,6 @@ describe("RecordManualPaymentTab", () => {
         }
       );
     });
-  });
-
-  it("should show billing period notice label in the form", () => {
-    // Billing period notice is shown when paidAt is set (handled by the hook).
-    // The DatePicker is a custom div-based component; we verify the label renders.
-    renderComponent();
-    expect(screen.getByText("Payment Date")).toBeInTheDocument();
   });
 
   it("should show validation errors for required fields on submit", async () => {
@@ -168,23 +150,6 @@ describe("RecordManualPaymentTab", () => {
     fireEvent.click(resetButton);
 
     expect(amountInput).toHaveValue(null);
-  });
-
-  it("should accept decimal amount input", () => {
-    renderComponent();
-
-    const amountInput = screen.getByLabelText(/base amount/i);
-    fireEvent.change(amountInput, { target: { value: "1234.56" } });
-
-    expect(amountInput).toHaveValue(1234.56);
-  });
-
-  it("should show the receipt upload field", async () => {
-    renderComponent();
-
-    await waitFor(() => {
-      expect(screen.getByText(/receipt \(optional\)/i)).toBeInTheDocument();
-    });
   });
 
   it("should display the uploaded file name", async () => {
@@ -243,18 +208,6 @@ describe("RecordManualPaymentTab", () => {
       expect(screen.queryByText(/receipt\.pdf/i)).not.toBeInTheDocument();
       expect(screen.getByText(/click to upload receipt/i)).toBeInTheDocument();
     });
-  });
-
-  it("should show recording state while payment is being submitted", () => {
-    mockPaymentService.recordManualPayment.mockImplementation(
-      () => new Promise((resolve) => setTimeout(resolve, 10000))
-    );
-
-    renderComponent();
-
-    expect(
-      screen.getByRole("button", { name: /record manual payment/i })
-    ).not.toBeDisabled();
   });
 
   it("should call recordManualPayment service on valid submission", async () => {

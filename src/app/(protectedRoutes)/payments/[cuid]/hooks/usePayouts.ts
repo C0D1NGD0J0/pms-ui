@@ -17,11 +17,12 @@ const PAYOUT_QUERY_KEYS = {
   schedule: (cuid: string) => [`/payments/${cuid}/payout-account/schedule`],
 };
 
-export function usePayoutBalance(cuid: string) {
+// `enabled` is false for bank-payout (Paystack) accounts: these Stripe views don't apply
+export function usePayoutBalance(cuid: string, enabled = true) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: PAYOUT_QUERY_KEYS.balance(cuid),
     queryFn: () => paymentService.getPayoutBalance(cuid),
-    enabled: !!cuid,
+    enabled: !!cuid && enabled,
     staleTime: 60 * 1000, // 1 minute
     throwOnError: false,
   });
@@ -69,13 +70,13 @@ export function useInstantPayout(cuid: string) {
   return { requestInstantPayout, isPending };
 }
 
-export function usePayoutHistory(cuid: string) {
+export function usePayoutHistory(cuid: string, enabled = true) {
   const [cursor, setCursor] = useState<string | undefined>(undefined);
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: PAYOUT_QUERY_KEYS.history(cuid, cursor),
     queryFn: () => paymentService.getPayoutHistory(cuid, { limit: 20, cursor }),
-    enabled: !!cuid,
+    enabled: !!cuid && enabled,
     throwOnError: false,
   });
 
@@ -103,14 +104,14 @@ export function usePayoutHistory(cuid: string) {
   };
 }
 
-export function usePayoutSchedule(cuid: string) {
+export function usePayoutSchedule(cuid: string, enabled = true) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: PAYOUT_QUERY_KEYS.schedule(cuid),
     queryFn: () => paymentService.getPayoutSchedule(cuid),
-    enabled: !!cuid,
+    enabled: !!cuid && enabled,
     staleTime: 5 * 60 * 1000,
     throwOnError: false,
   });

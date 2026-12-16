@@ -14,6 +14,7 @@ import {
   Select,
   Toggle,
 } from "@components/FormElements";
+import { useGetClientDetails } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/useGetClientDetails";
 import {
   formatCurrencyDisplay,
   validateCurrencyInput,
@@ -38,6 +39,11 @@ const OFFLINE_PAYMENT_METHODS: string[] = [
   "check",
 ];
 
+// Naira accounts may bill a lease in USD when rent is paid outside the app
+const NAIRA_ACCOUNT_CURRENCY_OPTIONS = CURRENCY_OPTIONS.filter((option) =>
+  ["NGN", "USD"].includes(option.value)
+);
+
 const FIXED_LATE_FEE_OPTIONS = LATE_FEE_TYPE_OPTIONS.filter(
   (option) => option.value !== "percentage"
 );
@@ -50,6 +56,8 @@ interface Props {
   handleOnChange: (e: any, field?: string) => void;
   isLimitedEdit?: boolean;
   getAutoFillHint?: (field: string) => string | null;
+  // Create/edit only: a renewal keeps the lease's currency
+  canChooseCurrency?: boolean;
 }
 
 export const FinancialDetailsTab = ({
@@ -57,10 +65,12 @@ export const FinancialDetailsTab = ({
   handleOnChange,
   isLimitedEdit = false,
   getAutoFillHint,
+  canChooseCurrency = false,
 }: Props) => {
   const t = useTranslations("leases");
   const locale = useLocale();
   const { user } = useAuth();
+  const { data: client } = useGetClientDetails(user?.client?.cuid ?? "");
   // Auto-debit leases bill through the payment account; the API rejects them until it's ready
   const onlinePaymentsReady = !!(
     user?.paymentProcessor?.chargesEnabled &&
@@ -75,6 +85,24 @@ export const FinancialDetailsTab = ({
   const isOfflinePayment = OFFLINE_PAYMENT_METHODS.includes(
     paymentMethod as string
   );
+  const isNairaAccount = client?.settings?.defaultCurrency === "NGN";
+  // Online payments are naira only, so USD needs an offline method (the API enforces it too)
+  const showCurrencyChoice =
+    canChooseCurrency && isNairaAccount && isOfflinePayment;
+
+  const handlePaymentMethodChange = (
+    value: string | React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const next = typeof value === "string" ? value : value.target.value;
+    handleOnChange(next, "fees.acceptedPaymentMethod");
+    if (
+      isNairaAccount &&
+      !OFFLINE_PAYMENT_METHODS.includes(next) &&
+      leaseForm.values.fees.currency === "USD"
+    ) {
+      leaseForm.setFieldValue("fees.currency", "NGN");
+    }
+  };
 
   const handleLateFeeTypeChange = (
     value: string | React.ChangeEvent<HTMLSelectElement>
@@ -262,24 +290,41 @@ export const FinancialDetailsTab = ({
           }}
         >
           <FormLabel htmlFor="currency" label={t("form.currency")} />
-          {/* Read-only: the API always uses the property's currency (which is the
-              account's currency), whatever the form sends */}
-          <FormInput
-            id="currency"
-            name="fees.currency"
-            type="text"
-            value={
-              leaseForm.values.property?.pid
-                ? currencyLabel(leaseForm.values.fees.currency)
-                : ""
-            }
-            placeholder="Set from the property"
-            onChange={() => {}}
-            disabled
-          />
-          <span className="field-hint">
-            Set by your account&apos;s currency, through the property.
-          </span>
+          {showCurrencyChoice ? (
+            <>
+              <Select
+                id="currency"
+                name="fees.currency"
+                options={NAIRA_ACCOUNT_CURRENCY_OPTIONS}
+                value={leaseForm.values.fees.currency || "NGN"}
+                onChange={(
+                  value: string | React.ChangeEvent<HTMLSelectElement>
+                ) => handleOnChange(value, "fees.currency")}
+              />
+              <span className="field-hint">{t("form.usdOfflineHint")}</span>
+            </>
+          ) : (
+            <>
+              {/* Read-only: the API uses the property's currency (the account's
+                  currency), apart from USD on naira accounts paid offline */}
+              <FormInput
+                id="currency"
+                name="fees.currency"
+                type="text"
+                value={
+                  leaseForm.values.property?.pid
+                    ? currencyLabel(leaseForm.values.fees.currency)
+                    : ""
+                }
+                placeholder="Set from the property"
+                onChange={() => {}}
+                disabled
+              />
+              <span className="field-hint">
+                Set by your account&apos;s currency, through the property.
+              </span>
+            </>
+          )}
         </FormField>
       </div>
 
@@ -299,9 +344,7 @@ export const FinancialDetailsTab = ({
           <Select
             id="paymentMethod"
             name="fees.acceptedPaymentMethod"
-            onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
-              handleOnChange(value, "fees.acceptedPaymentMethod")
-            }
+            onChange={handlePaymentMethodChange}
             options={PAYMENT_METHOD_OPTIONS}
             placeholder="Select payment method"
             value={leaseForm.values.fees.acceptedPaymentMethod || ""}
@@ -314,8 +357,9 @@ export const FinancialDetailsTab = ({
         </FormField>
       </div>
 
-      {/* Bank (auto-debit) only: card fees always come out of the payout */}
-      {paymentMethod === "auto-debit" && (
+      {/* Bank (auto-debit) only: card fees always come out of the payout. Naira accounts
+          auto-debit by card through Paystack, so there's no bank fee to pass on */}
+      {paymentMethod === "auto-debit" && !isNairaAccount && (
         <div className="form-fields">
           <FormField
             error={{

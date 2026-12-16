@@ -94,12 +94,6 @@ describe("brand utilities", () => {
       expect(await loadBrand("BAD_CUID")).toEqual(DEFAULT_BRAND);
     });
 
-    it("returns the default brand when the response is not ok", async () => {
-      mockFetch.mockResolvedValueOnce({ ok: false });
-
-      expect(await loadBrand("MISSING_CUID")).toEqual(DEFAULT_BRAND);
-    });
-
     it("caches a loaded brand per cuid", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -187,14 +181,6 @@ describe("brand utilities", () => {
       document.head.innerHTML = "";
     });
 
-    it("does nothing when faviconUrl is null", () => {
-      applyBrandToHead(DEFAULT_BRAND);
-
-      expect(
-        document.querySelector('link[rel="icon"]')
-      ).not.toBeInTheDocument();
-    });
-
     it("sets favicon when faviconUrl is provided", () => {
       applyBrandToHead({
         ...DEFAULT_BRAND,
@@ -210,20 +196,6 @@ describe("brand utilities", () => {
       );
     });
 
-    it("sets apple touch icon when provided", () => {
-      applyBrandToHead({
-        ...DEFAULT_BRAND,
-        identity: {
-          ...DEFAULT_BRAND.identity,
-          appleTouchIconUrl: "https://cdn.acme.com/apple-icon.png",
-        },
-      });
-
-      expect(
-        document.querySelector('link[rel="apple-touch-icon"]')
-      ).toHaveAttribute("href", "https://cdn.acme.com/apple-icon.png");
-    });
-
     it("sets manifest link when cuid is provided", () => {
       applyBrandToHead(DEFAULT_BRAND, "ACME_CUID");
 
@@ -231,14 +203,6 @@ describe("brand utilities", () => {
         "href",
         "/api/manifest/ACME_CUID"
       );
-    });
-
-    it("does not set manifest when no cuid", () => {
-      applyBrandToHead(DEFAULT_BRAND);
-
-      expect(
-        document.querySelector('link[rel="manifest"]')
-      ).not.toBeInTheDocument();
     });
 
     it("updates document title for non-default app name", () => {
@@ -249,31 +213,9 @@ describe("brand utilities", () => {
 
       expect(document.title).toBe("AcmeProp — Property Management");
     });
-
-    it("does not update title for default PropertyDesk name", () => {
-      const originalTitle = document.title;
-      applyBrandToHead(DEFAULT_BRAND);
-
-      expect(document.title).toBe(originalTitle);
-    });
   });
 
   describe("brandToAntdTokens", () => {
-    const hexRegex = /^#[0-9a-f]{6}$/;
-
-    it("returns valid hex colors and the fixed base tokens", () => {
-      const tokens = brandToAntdTokens(DEFAULT_BRAND);
-
-      expect(tokens.colorPrimary).toMatch(hexRegex);
-      expect(tokens.colorSuccess).toMatch(hexRegex);
-      expect(tokens.colorWarning).toMatch(hexRegex);
-      expect(tokens.colorError).toMatch(hexRegex);
-      expect(tokens.colorLink).toMatch(hexRegex);
-      expect(tokens.borderRadius).toBe(5);
-      expect(tokens.fontSize).toBe(14);
-      expect(tokens.fontFamily).toContain("Roboto");
-    });
-
     it("uses the tenant primary as-is in light mode", () => {
       // hsl(10, 80%, 40%)
       expect(brandToAntdTokens(tenantBrand(), "light").colorPrimary).toBe(

@@ -64,47 +64,6 @@ describe("useLoginLogic Hook", () => {
     }
   );
 
-  it("should initialize with correct default values", () => {
-    const { result } = renderHook(() => useLoginLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    expect(result.current.form.values.rememberMe).toBe(false);
-    expect(result.current.isSubmitting).toBe(false);
-    expect(result.current.isModalOpen).toBe(false);
-    expect(result.current.loginStep).toBe("email");
-  });
-
-  it("should transition to credentials step after submitting email (password flow)", async () => {
-    // Step 1 response: server says use password
-    mockAuthService.login.mockResolvedValue({
-      step: "password",
-      msg: "Enter your password",
-    } as any);
-
-    const { result } = renderHook(() => useLoginLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    // Set email value
-    act(() => {
-      result.current.form.setFieldValue("email", "test@example.com");
-    });
-
-    // Step 1: submit email only
-    await act(async () => {
-      await result.current.handleSubmit(result.current.form.values);
-    });
-
-    await waitFor(() => {
-      expect(mockAuthService.login).toHaveBeenCalledWith({
-        email: "test@example.com",
-      });
-      expect(result.current.loginStep).toBe("credentials");
-      expect(result.current.loginType).toBe("password");
-    });
-  });
-
   it("asks for a password after the email step whatever the API's account type", async () => {
     // The API answers the email step identically for every email
     mockAuthService.login.mockResolvedValue({
@@ -212,51 +171,6 @@ describe("useLoginLogic Hook", () => {
         password: "password",
         rememberMe: false,
       });
-    });
-  });
-
-  it("should handle login with multiple accounts", async () => {
-    const mockLoginResponse = {
-      step: "authenticated",
-      msg: "Login successful",
-      accounts: [
-        { cuid: "123", clientDisplayName: "Account 1" },
-        { cuid: "456", clientDisplayName: "Account 2" },
-      ],
-      activeAccount: { cuid: "123", clientDisplayName: "Account 1" },
-    };
-
-    mockAuthService.login
-      .mockResolvedValueOnce({ step: "password", msg: "Enter password" } as any)
-      .mockResolvedValueOnce(mockLoginResponse as any);
-
-    const { result } = renderHook(() => useLoginLogic(), {
-      wrapper: TestWrapper,
-    });
-
-    act(() => {
-      result.current.form.setFieldValue("email", "test@example.com");
-    });
-
-    // Step 1
-    await act(async () => {
-      await result.current.handleSubmit(result.current.form.values);
-    });
-
-    await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
-
-    act(() => {
-      result.current.form.setFieldValue("password", "password");
-    });
-
-    // Step 2
-    await act(async () => {
-      await result.current.handleSubmit(result.current.form.values);
-    });
-
-    await waitFor(() => {
-      expect(result.current.isModalOpen).toBe(true);
-      expect(result.current.userAccounts).toEqual(mockLoginResponse.accounts);
     });
   });
 

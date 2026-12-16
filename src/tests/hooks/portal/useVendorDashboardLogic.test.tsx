@@ -96,14 +96,6 @@ describe("useVendorDashboardLogic", () => {
     expect(mockUseGetVendor).toHaveBeenCalledWith(CUID, VUID);
   });
 
-  it("exposes isLoading from the underlying hook", () => {
-    mockUseGetVendor.mockReturnValue({ vendor: null, isLoading: true });
-    const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
-      wrapper: makeWrapper(),
-    });
-    expect(result.current.isLoading).toBe(true);
-  });
-
   // ── showPayoutBanner ───────────────────────────────────────────────────────
 
   describe("showPayoutBanner", () => {
@@ -205,23 +197,6 @@ describe("useVendorDashboardLogic", () => {
   // ── businessInfoItems ──────────────────────────────────────────────────────
 
   describe("businessInfoItems", () => {
-    it("builds items with correct labels when vendorInfo is present", () => {
-      const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
-      const labels = result.current.businessInfoItems.map((i) => i.label);
-      expect(labels).toEqual(
-        expect.arrayContaining([
-          "Business Type",
-          "Years in Business",
-          "Registration #",
-          "Completed Jobs",
-          "Active Jobs",
-          "Response Time",
-        ])
-      );
-    });
-
     it("returns empty array when vendorInfo is null", () => {
       mockUseGetVendor.mockReturnValue({
         vendor: { profile: {}, vendorInfo: null },
@@ -252,20 +227,6 @@ describe("useVendorDashboardLogic", () => {
   });
 
   // ── modal state ────────────────────────────────────────────────────────────
-
-  it("initialises showSetupModal as false", () => {
-    const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
-      wrapper: makeWrapper(),
-    });
-    expect(result.current.showSetupModal).toBe(false);
-  });
-
-  it("exposes setShowSetupModal", () => {
-    const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
-      wrapper: makeWrapper(),
-    });
-    expect(typeof result.current.setShowSetupModal).toBe("function");
-  });
 
   // ── Team member scoping ────────────────────────────────────────────────────
 

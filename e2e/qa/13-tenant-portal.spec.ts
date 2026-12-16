@@ -1,11 +1,8 @@
 /**
  * QA Section 13 — Tenant Portal
  *
- * These routes are meant for users with TENANT role. Tests run as SUPER_ADMIN
- * by default; routes may redirect if RBAC denies access.
- *
- * To fully test the tenant portal, set QA_TENANT_UID env var to a tenant
- * user's UID and run global-setup with tenant credentials.
+ * Runs in the "tenant" project (playwright.config.ts) with the session saved by
+ * global-setup for E2E_TENANT_EMAIL. Set QA_TENANT_UID to that tenant's uid.
  *
  * QA items covered: 13.1.x, 13.2.x, 13.3.x, 13.4.x, 13.5.x, 13.6.x
  */
@@ -17,7 +14,7 @@ import { T, gotoAndWait } from "./helpers";
 // ---------------------------------------------------------------------------
 
 function tenantUrl(path: string): string {
-  return `/tenants/${T.tenantUid}${path}`;
+  return `/tenants/${T.cuid}/${T.tenantUid}${path}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -40,21 +37,18 @@ test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
     await expect(page.locator(".page")).toBeVisible();
   });
 
-  test("13.5.2 — pets section uses generic ListItem variant (not info)", async ({
+  test("13.5.2 — pets tab lists pets with the generic ListItem variant", async ({
     page,
   }) => {
     await gotoAndWait(page, tenantUrl("/profile"));
+    await page.getByRole("tab", { name: "Pets" }).click();
 
-    // Pets section should use variant="generic" — check the DOM class
-    // ListItem with variant="generic" renders with class .list-item--generic (or similar)
-    const petsSection = page.locator("[class*='list-item']").first();
-    const hasGeneric = await petsSection
-      .evaluate(
-        (el) =>
-          el.className.includes("generic") || !el.className.includes("info")
-      )
-      .catch(() => true); // If no pets, default to true (empty state)
-    expect(hasGeneric).toBeTruthy();
+    // Seeded tenant has a cat (pms-api seed:e2e)
+    const pet = page.locator(".list-item--generic", { hasText: "Tabby" });
+    await expect(pet).toBeVisible();
+    await expect(
+      page.locator(".list-item--info", { hasText: "Tabby" })
+    ).toHaveCount(0);
   });
 
   test("13.5.3 — pets section shows EmptyState when no pets", async ({
@@ -73,18 +67,15 @@ test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
     }
   });
 
-  test("13.5.4 — emergency contact shows EmptyState (info type) when no data", async ({
+  test("13.5.4 — emergency contact tab shows the contact or an EmptyState", async ({
     page,
   }) => {
     await gotoAndWait(page, tenantUrl("/profile"));
-    // Emergency contact section — if no data, EmptyState with type="info"
-    const hasEmergencyData = await page
-      .locator("[class*='emergency'], [class*='contact']")
-      .first()
-      .isVisible();
-    if (!hasEmergencyData) {
-      await expect(page.locator(".empty-state")).toBeVisible();
-    }
+    await page.getByRole("tab", { name: "Emergency Contact" }).click();
+
+    const contact = page.locator(".list-item", { hasText: "Mei Chen" });
+    const emptyState = page.locator(".empty-state");
+    await expect(contact.or(emptyState).first()).toBeVisible();
   });
 
   test("13.6.1 — profile edit page loads AccordionContainer with sidebar", async ({

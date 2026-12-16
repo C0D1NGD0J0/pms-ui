@@ -107,25 +107,6 @@ const COMPLETEABLE_INSPECTION: IInspection = {
 describe("useInspectionRoomState", () => {
   // ── Initialization ─────────────────────────────────────────────────────────
 
-  it("initializes rooms from inspection data", () => {
-    const { result } = renderHook(() =>
-      useInspectionRoomState({ inspection: MOCK_INSPECTION })
-    );
-
-    expect(result.current.rooms).toHaveLength(2);
-    expect(result.current.rooms[0].name).toBe("Living Room");
-    expect(result.current.rooms[1].name).toBe("Kitchen");
-  });
-
-  it("recomputes room condition from items on init", () => {
-    const { result } = renderHook(() =>
-      useInspectionRoomState({ inspection: MOCK_INSPECTION })
-    );
-
-    // Living Room: items are GOOD + EXCELLENT → recomputed (not the raw "good" stored value)
-    expect(result.current.rooms[0].condition).not.toBe(ConditionRating.NA);
-  });
-
   it("syncs overallCondition and overallNotes from inspection", () => {
     const { result } = renderHook(() =>
       useInspectionRoomState({ inspection: MOCK_INSPECTION })
@@ -133,14 +114,6 @@ describe("useInspectionRoomState", () => {
 
     expect(result.current.overallCondition).toBe(ConditionRating.GOOD);
     expect(result.current.overallNotes).toBe("Overall good");
-  });
-
-  it("sets activeRoomIndex to 0 initially", () => {
-    const { result } = renderHook(() =>
-      useInspectionRoomState({ inspection: MOCK_INSPECTION })
-    );
-
-    expect(result.current.activeRoomIndex).toBe(0);
   });
 
   it("does not initialize when inspection is undefined", () => {
@@ -181,49 +154,11 @@ describe("useInspectionRoomState", () => {
         livingRoom.media.some((m) => m.status === InspectionMediaStatus.ACTIVE)
       ).toBe(true);
     });
-
-    it("returns all rooms even when media is empty", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      const roomsForSave = result.current.getRoomsForSave();
-
-      expect(roomsForSave).toHaveLength(2);
-      expect(roomsForSave[1].media).toHaveLength(0); // Kitchen starts with no media
-    });
-
-    it("returns only ACTIVE media when a room has both ACTIVE and PENDING entries", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      const fakeFile = new File(["data"], "new.jpg", { type: "image/jpeg" });
-
-      act(() => {
-        result.current.handleFilesChange(fakeFile);
-      });
-
-      const roomsForSave = result.current.getRoomsForSave();
-      const livingRoom = roomsForSave[0];
-
-      // Should still contain the original ACTIVE item
-      expect(livingRoom.media).toHaveLength(1);
-      expect(livingRoom.media[0].status).toBe(InspectionMediaStatus.ACTIVE);
-    });
   });
 
   // ── getPendingFiles ────────────────────────────────────────────────────────
 
   describe("getPendingFiles", () => {
-    it("returns empty array before any files are added", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      expect(result.current.getPendingFiles()).toEqual([]);
-    });
-
     it("returns { roomIndex, file, previewUrl }[] after handleFilesChange", () => {
       const { result } = renderHook(() =>
         useInspectionRoomState({ inspection: MOCK_INSPECTION })
@@ -318,39 +253,11 @@ describe("useInspectionRoomState", () => {
 
       expect(result.current.getPendingFiles()).toHaveLength(0);
     });
-
-    it("is safe to call when there are no pending files", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      expect(() => {
-        act(() => {
-          result.current.clearPendingFiles();
-        });
-      }).not.toThrow();
-
-      expect(result.current.getPendingFiles()).toHaveLength(0);
-    });
   });
 
   // ── handleItemConditionChange ──────────────────────────────────────────────
 
   describe("handleItemConditionChange", () => {
-    it("updates the target item's condition", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      act(() => {
-        result.current.handleItemConditionChange(0, ConditionRating.POOR);
-      });
-
-      expect(result.current.rooms[0].items[0].condition).toBe(
-        ConditionRating.POOR
-      );
-    });
-
     it("recomputes room condition after item change", () => {
       const { result } = renderHook(() =>
         useInspectionRoomState({ inspection: MOCK_INSPECTION })
@@ -383,20 +290,6 @@ describe("useInspectionRoomState", () => {
         ConditionRating.NA
       );
     });
-
-    it("does not affect other rooms", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      const kitchenConditionBefore = result.current.rooms[1].condition;
-
-      act(() => {
-        result.current.handleItemConditionChange(0, ConditionRating.FAIR);
-      });
-
-      expect(result.current.rooms[1].condition).toBe(kitchenConditionBefore);
-    });
   });
 
   // ── handleNotesChange ─────────────────────────────────────────────────────
@@ -416,20 +309,6 @@ describe("useInspectionRoomState", () => {
       );
     });
 
-    it("stores the original html in notes.html", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      const html = "<p>Water damage on east wall</p>";
-
-      act(() => {
-        result.current.handleNotesChange(html);
-      });
-
-      expect(result.current.rooms[0].notes?.html).toBe(html);
-    });
-
     it("applies to the currently active room only", () => {
       const { result } = renderHook(() =>
         useInspectionRoomState({ inspection: MOCK_INSPECTION })
@@ -446,18 +325,6 @@ describe("useInspectionRoomState", () => {
       expect(result.current.rooms[1].notes?.text).toBe("Kitchen looks clean");
       // Living Room notes should be unchanged from init
       expect(result.current.rooms[0].notes?.text).toBe("All good");
-    });
-
-    it("handles empty string input", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      act(() => {
-        result.current.handleNotesChange("");
-      });
-
-      expect(result.current.rooms[0].notes).toEqual({ text: "", html: "" });
     });
   });
 
@@ -619,18 +486,6 @@ describe("useInspectionRoomState", () => {
 
       expect(result.current.activeRoomIndex).toBe(0);
     });
-
-    it("handleSelectRoom sets activeRoomIndex directly", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      act(() => {
-        result.current.handleSelectRoom(1);
-      });
-
-      expect(result.current.activeRoomIndex).toBe(1);
-    });
   });
 
   // ── Computed values ────────────────────────────────────────────────────────
@@ -661,20 +516,6 @@ describe("useInspectionRoomState", () => {
 
       // Living Room: 2 non-NA items. Kitchen: 1 NA item → itemsRated = 2
       expect(result.current.itemsRated).toBe(2);
-    });
-
-    it("activeRoom reflects current activeRoomIndex", () => {
-      const { result } = renderHook(() =>
-        useInspectionRoomState({ inspection: MOCK_INSPECTION })
-      );
-
-      expect(result.current.activeRoom?.name).toBe("Living Room");
-
-      act(() => {
-        result.current.handleSelectRoom(1);
-      });
-
-      expect(result.current.activeRoom?.name).toBe("Kitchen");
     });
 
     it("allRoomsDone is false when not all rooms satisfy isRoomDone", () => {

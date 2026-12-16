@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button, Modal } from "@components/FormElements";
 
 interface PayoutSetupModalProps {
@@ -9,6 +10,7 @@ interface PayoutSetupModalProps {
   isInitiating: boolean;
   onClose: () => void;
   onSetup: () => void;
+  isBankTransfer?: boolean;
 }
 
 export const PayoutSetupModal: React.FC<PayoutSetupModalProps> = ({
@@ -16,7 +18,43 @@ export const PayoutSetupModal: React.FC<PayoutSetupModalProps> = ({
   isInitiating,
   onClose,
   onSetup,
+  isBankTransfer = false,
 }) => {
+  const t = useTranslations("vendorPortal.payoutSetup.bankTransfer");
+  if (isBankTransfer) {
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} size="small">
+        <Modal.Header title="Set Up Payout Account" onClose={onClose} />
+        <Modal.Content>
+          <div className="payout-setup-modal">
+            <div className="payout-setup-modal__icon">
+              <Icon name="bx-building-house" />
+            </div>
+            <p className="payout-setup-modal__description">
+              {t("description")}
+            </p>
+            <p className="payout-setup-modal__note">{t("note")}</p>
+          </div>
+        </Modal.Content>
+        <Modal.Footer>
+          <Button
+            className="btn btn-default"
+            label="Cancel"
+            onClick={onClose}
+          />
+          <Button
+            className="btn btn-primary"
+            label={t("action")}
+            loading={isInitiating}
+            icon={<Icon name="bx-right-arrow-alt" />}
+            iconPosition="right"
+            onClick={onSetup}
+          />
+        </Modal.Footer>
+      </Modal>
+    );
+  }
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="small">
       <Modal.Header title="Set Up Payout Account" onClose={onClose} />

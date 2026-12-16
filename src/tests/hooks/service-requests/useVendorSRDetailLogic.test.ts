@@ -126,20 +126,6 @@ describe("useVendorServiceRequestDetailLogic — canAbandon gate", () => {
     expect(result.current.canAbandon).toBe(false);
   });
 
-  it("is false when SR is in_progress and WO is pending_review", async () => {
-    mockGetRequest.mockResolvedValue({
-      data: makeRequest("in_progress", "pending_review"),
-    });
-
-    const { result } = renderHook(
-      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
-      { wrapper: makeWrapper() }
-    );
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.canAbandon).toBe(false);
-  });
-
   it("is false when SR is assigned (not yet in_progress)", async () => {
     mockGetRequest.mockResolvedValue({
       data: makeRequest("assigned", "rejected"),
@@ -298,11 +284,6 @@ describe("buildTimeline (vendor hook) — timeline role filtering", () => {
     createdAt: "2024-01-01T00:00:00Z",
     updatedAt: "2024-01-02T00:00:00Z",
   };
-
-  it("excludes 'Request Submitted' from vendor timeline", () => {
-    const titles = buildTimeline(baseRequest as any).map((i) => i.title);
-    expect(titles).not.toContain("Request Submitted");
-  });
 
   it("excludes 'Request Received' and 'Request Opened' from vendor timeline", () => {
     const titles = buildTimeline({

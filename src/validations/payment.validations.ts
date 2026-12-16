@@ -108,3 +108,42 @@ export const defaultRecordManualPaymentValues: RecordManualPaymentFormValues = {
   year: "",
   description: "",
 };
+
+// ── Tenant proof of an offline payment ───────────────────────────────────────
+// Mirrors the API: every field is required, and the amount is the full charge.
+
+export const paymentProofSchema = z.object({
+  amount: z
+    .number({ error: "Amount must be a number" })
+    .min(0.01, "Amount must be greater than 0"),
+  paidAt: z
+    .string()
+    .min(1, "Payment date is required")
+    .refine((value) => !isFuturePaymentDate(value), {
+      message: "Payment date cannot be in the future",
+    }),
+  bankName: z.string().trim().min(1, "Bank name is required").max(100),
+  senderName: z.string().trim().min(1, "Sender name is required").max(100),
+  reference: z.string().trim().min(1, "Reference is required").max(100),
+});
+
+export type PaymentProofFormValues = z.infer<typeof paymentProofSchema>;
+
+// ── Payout bank account (Nigerian accounts) ──────────────────────────────────
+// Mirrors the API. Bank codes come from the bank list and can contain letters (e.g. "035A").
+
+export const payoutBankAccountSchema = z.object({
+  bankCode: z
+    .string()
+    .trim()
+    .min(1, "Please choose your bank")
+    .regex(/^[0-9A-Za-z]{2,12}$/, "Please choose your bank"),
+  accountNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, "Account number must be 10 digits"),
+});
+
+export type PayoutBankAccountFormValues = z.infer<
+  typeof payoutBankAccountSchema
+>;

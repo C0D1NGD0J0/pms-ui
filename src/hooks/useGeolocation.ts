@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Country } from "country-state-city";
 
 interface GeolocationResult {
   city: string;
@@ -129,19 +130,15 @@ export function useGeolocation(): UseGeolocationReturn {
 
             const city = data.city || data.locality || "";
             const state = data.state || data.principalSubdivision || "";
-            const country = data.country || data.countryName || "";
             const countryCode = data.countryCode || "";
-
-            let location = "";
-            if (countryCode === "US" || countryCode === "CA") {
-              location = state
-                ? `${city}, ${state} ${country}`
-                : `${city}, ${country}`;
-            } else {
-              location = state
-                ? `${city}, ${state}, ${country}`
-                : `${city}, ${country}`;
-            }
+            // Signup reads the country from the end of the location, so use the same country
+            // names as the location list (the geocoder says "United States of America (the)")
+            const country =
+              Country.getCountryByCode(countryCode)?.name ||
+              data.country ||
+              data.countryName ||
+              "";
+            const location = [city, state, country].filter(Boolean).join(", ");
 
             setIsDetecting(false);
             resolve({ location, countryCode });

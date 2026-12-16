@@ -42,21 +42,13 @@ const cancelled: Partial<MaintenanceRequest> = {
 // ── Vendor role ───────────────────────────────────────────────────────────────
 
 describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.VENDOR}`, () => {
-  it("excludes Request Submitted event", () => {
-    const titles = buildServiceRequestTimeline(
-      base as MaintenanceRequest,
-      SR_PORTAL_ROLE.VENDOR
-    ).map((i) => i.title);
-
-    expect(titles).not.toContain("Request Submitted");
-  });
-
-  it("excludes Request Received/Opened event", () => {
+  it("excludes Request Submitted and Received/Opened events", () => {
     const titles = buildServiceRequestTimeline(
       { ...base, status: "open" } as MaintenanceRequest,
       SR_PORTAL_ROLE.VENDOR
     ).map((i) => i.title);
 
+    expect(titles).not.toContain("Request Submitted");
     expect(titles).not.toContain("Request Opened");
     expect(titles).not.toContain("Request Received");
   });
@@ -106,21 +98,13 @@ describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.VENDOR}`, () => {
 // ── PM role ───────────────────────────────────────────────────────────────────
 
 describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.PM}`, () => {
-  it("includes Request Submitted event", () => {
-    const titles = buildServiceRequestTimeline(
-      base as MaintenanceRequest,
-      SR_PORTAL_ROLE.PM
-    ).map((i) => i.title);
-
-    expect(titles).toContain("Request Submitted");
-  });
-
   it("uses 'Request Opened' label (not tenant wording)", () => {
     const titles = buildServiceRequestTimeline(
       { ...base, status: "open" } as MaintenanceRequest,
       SR_PORTAL_ROLE.PM
     ).map((i) => i.title);
 
+    expect(titles).toContain("Request Submitted");
     expect(titles).toContain("Request Opened");
     expect(titles).not.toContain("Request Received");
   });
@@ -173,21 +157,13 @@ describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.PM}`, () => {
 // ── Tenant role ───────────────────────────────────────────────────────────────
 
 describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.TENANT}`, () => {
-  it("includes Request Submitted event", () => {
-    const titles = buildServiceRequestTimeline(
-      base as MaintenanceRequest,
-      SR_PORTAL_ROLE.TENANT
-    ).map((i) => i.title);
-
-    expect(titles).toContain("Request Submitted");
-  });
-
   it("uses 'Request Received' label (not PM wording)", () => {
     const titles = buildServiceRequestTimeline(
       { ...base, status: "open" } as MaintenanceRequest,
       SR_PORTAL_ROLE.TENANT
     ).map((i) => i.title);
 
+    expect(titles).toContain("Request Submitted");
     expect(titles).toContain("Request Received");
     expect(titles).not.toContain("Request Opened");
   });

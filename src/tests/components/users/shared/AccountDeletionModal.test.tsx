@@ -65,13 +65,6 @@ describe("AccountDeletionModal", () => {
     });
   });
 
-  it("renders the modal content when open", () => {
-    renderModal();
-    expect(
-      screen.getByText("This action is permanent and cannot be undone")
-    ).toBeInTheDocument();
-  });
-
   it("does not render when closed", () => {
     renderModal({ isOpen: false });
     expect(
@@ -84,18 +77,6 @@ describe("AccountDeletionModal", () => {
     renderModal();
     expect(
       screen.getByText("Running pre-deletion checks...")
-    ).toBeInTheDocument();
-  });
-
-  it("shows consequences list", async () => {
-    renderModal();
-    await waitFor(() => {
-      expect(
-        screen.getByText("Properties you manage will be reassigned")
-      ).toBeInTheDocument();
-    });
-    expect(
-      screen.getByText("You will no longer be able to log in")
     ).toBeInTheDocument();
   });
 

@@ -61,6 +61,7 @@ describe("paymentHelpers", () => {
           reason: "Overcharge",
           failureReason: "card_declined",
           vendorTransferReversalId: "trr_1",
+          processedAt: "2026-12-06T10:00:00.000Z",
         },
       } as PaymentRecord);
 
@@ -69,6 +70,7 @@ describe("paymentHelpers", () => {
         reason: "Overcharge",
         failureReason: "card_declined",
         vendorTransferReversalId: "trr_1",
+        processedAt: "2026-12-06T10:00:00.000Z",
       });
     });
   });

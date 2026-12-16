@@ -140,7 +140,7 @@ export const usePayment = (cuid: string, pytuid: string) => {
 
   const payVendorMutation = useMutation({
     mutationFn: (mruid: string) => paymentService.payVendor(cuid, mruid),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
@@ -149,17 +149,21 @@ export const usePayment = (cuid: string, pytuid: string) => {
           queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
         }),
       ]);
+      // Bank transfers (Nigerian accounts) show as paid once the bank confirms them
+      const isTransferSent = result?.data?.status === "processing";
       openNotification(
         "success",
-        "Vendor Paid",
-        "The vendor payout has been initiated successfully."
+        isTransferSent
+          ? t("notifications.vendorTransferSentTitle")
+          : t("notifications.vendorPaidTitle"),
+        result?.message ?? t("notifications.vendorPaidMessage")
       );
     },
     onError: (error: any) => {
       openNotification(
         "error",
-        "Vendor Payout Failed",
-        getApiErrorMessage(error, "Failed to pay vendor. Please try again.")
+        t("notifications.vendorPayoutFailedTitle"),
+        getApiErrorMessage(error, t("notifications.vendorPayoutFailedMessage"))
       );
     },
   });
@@ -201,9 +205,9 @@ export const usePayment = (cuid: string, pytuid: string) => {
   });
 
   const reviewPaymentMutation = useMutation({
-    mutationFn: (data: { notes?: string }) =>
+    mutationFn: (data: { notes?: string; decision?: "approve" | "reject" }) =>
       paymentService.reviewPayment(cuid, pytuid, data),
-    onSuccess: async () => {
+    onSuccess: async (_result, data) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
@@ -212,6 +216,14 @@ export const usePayment = (cuid: string, pytuid: string) => {
           queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
         }),
       ]);
+      if (data.decision === "reject") {
+        openNotification(
+          "success",
+          t("detail.proof.rejectedTitle"),
+          t("detail.proof.rejectedMessage")
+        );
+        return;
+      }
       openNotification(
         "success",
         "Payment Confirmed",

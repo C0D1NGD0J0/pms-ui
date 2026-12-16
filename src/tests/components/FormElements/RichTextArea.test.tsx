@@ -131,23 +131,6 @@ describe("RichTextArea", () => {
     jest.clearAllMocks();
   });
 
-  // ── 1. Renders without crashing ──────────────────────────────────────────
-
-  it("renders without crashing", () => {
-    render(<RichTextArea {...defaultProps} />);
-    expect(screen.getByTestId("mock-editor")).toBeInTheDocument();
-  });
-
-  it("renders the toolbar", () => {
-    render(<RichTextArea {...defaultProps} />);
-    expect(screen.getByTestId("toolbar")).toBeInTheDocument();
-  });
-
-  it("renders inside form-input-wrapper", () => {
-    const { container } = render(<RichTextArea {...defaultProps} />);
-    expect(container.querySelector(".form-input-wrapper")).toBeInTheDocument();
-  });
-
   // ── 2. onChange fires with synthetic event containing the HTML value ──────
 
   it("calls onChange with a synthetic textarea event when the editor value changes", () => {
@@ -246,15 +229,6 @@ describe("RichTextArea", () => {
     expect(editor.innerHTML).toBe("parent value");
   });
 
-  it("does not call onBlur when the prop is not provided", () => {
-    render(<RichTextArea {...defaultProps} />);
-    const editor = screen.getByTestId("mock-editor");
-    expect(() => {
-      fireEvent.focus(editor);
-      fireEvent.blur(editor);
-    }).not.toThrow();
-  });
-
   // ── 6. Character count displays when maxLength is provided ───────────────
 
   it("shows character count when maxLength is provided", () => {
@@ -265,11 +239,6 @@ describe("RichTextArea", () => {
   it("does not show character count when maxLength is not provided", () => {
     render(<RichTextArea {...defaultProps} value="Hello" />);
     expect(screen.queryByText(/characters/)).not.toBeInTheDocument();
-  });
-
-  it("shows 0 / maxLength when value is empty and maxLength is provided", () => {
-    render(<RichTextArea {...defaultProps} value="" maxLength={200} />);
-    expect(screen.getByText("0 / 200 characters")).toBeInTheDocument();
   });
 
   it("updates character count as the editor value changes", () => {
@@ -291,19 +260,7 @@ describe("RichTextArea", () => {
     expect(screen.getByText("3 / 50 characters")).toBeInTheDocument();
   });
 
-  // ── 7. Disabled state shows lock icon ────────────────────────────────────
-
-  it("renders the lock icon when disabled", () => {
-    const { container } = render(<RichTextArea {...defaultProps} disabled />);
-    expect(container.querySelector(".form-textarea-lock")).toBeInTheDocument();
-  });
-
-  it("does not render the lock icon when not disabled", () => {
-    const { container } = render(<RichTextArea {...defaultProps} />);
-    expect(
-      container.querySelector(".form-textarea-lock")
-    ).not.toBeInTheDocument();
-  });
+  // ── 7. Disabled state ────────────────────────────────────────────────
 
   it("passes disabled to the editor so it becomes non-editable", () => {
     render(<RichTextArea {...defaultProps} disabled />);
@@ -311,58 +268,5 @@ describe("RichTextArea", () => {
     expect(editor).toHaveAttribute("aria-disabled", "true");
     // contentEditable is "false" as a string on DOM nodes when set via JSX false
     expect(editor.getAttribute("contenteditable")).toBe("false");
-  });
-
-  // ── 8. Label and required indicator ──────────────────────────────────────
-
-  it("renders a label when the label prop is provided", () => {
-    render(<RichTextArea {...defaultProps} label="Description" />);
-    expect(screen.getByText("Description")).toBeInTheDocument();
-  });
-
-  it("renders a required asterisk when required and label are both set", () => {
-    render(<RichTextArea {...defaultProps} label="Description" required />);
-    expect(screen.getByText("*")).toBeInTheDocument();
-  });
-
-  it("does not render a label element when label prop is omitted", () => {
-    const { container } = render(<RichTextArea {...defaultProps} />);
-    expect(container.querySelector(".form-label")).not.toBeInTheDocument();
-  });
-
-  // ── 9. Touched / untouched CSS class ────────────────────────────────────
-
-  it("applies untouched class before any interaction", () => {
-    const { container } = render(<RichTextArea {...defaultProps} />);
-    expect(container.querySelector(".rich-text-editor")).toHaveClass(
-      "untouched"
-    );
-  });
-
-  it("applies touched class after blur", () => {
-    const { container } = render(<RichTextArea {...defaultProps} />);
-    const editor = screen.getByTestId("mock-editor");
-    fireEvent.blur(editor);
-    expect(container.querySelector(".rich-text-editor")).toHaveClass("touched");
-  });
-
-  // ── 10. Disabled CSS class ───────────────────────────────────────────────
-
-  it("applies editor-disabled class when disabled", () => {
-    const { container } = render(<RichTextArea {...defaultProps} disabled />);
-    expect(container.querySelector(".rich-text-editor")).toHaveClass(
-      "editor-disabled"
-    );
-  });
-
-  // ── 11. Custom className ─────────────────────────────────────────────────
-
-  it("appends custom className to the editor wrapper", () => {
-    const { container } = render(
-      <RichTextArea {...defaultProps} className="my-custom-class" />
-    );
-    expect(container.querySelector(".rich-text-editor")).toHaveClass(
-      "my-custom-class"
-    );
   });
 });

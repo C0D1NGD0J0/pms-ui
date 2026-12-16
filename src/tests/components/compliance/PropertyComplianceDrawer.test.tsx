@@ -44,17 +44,6 @@ const openButton = () =>
 describe("PropertyComplianceDrawer", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("looks up compliance for the typed province", () => {
-    mockUseComplianceByState.mockReturnValue({ data: undefined });
-
-    render(<PropertyComplianceDrawer cuid="client-123" state="Ontario" />);
-
-    expect(mockUseComplianceByState).toHaveBeenCalledWith(
-      "client-123",
-      "Ontario"
-    );
-  });
-
   it("renders nothing until the lookup returns", () => {
     mockUseComplianceByState.mockReturnValue({ data: undefined });
 

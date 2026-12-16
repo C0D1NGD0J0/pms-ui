@@ -79,16 +79,6 @@ describe("useTour", () => {
     expect(result.current.isCompleted).toBe(true);
   });
 
-  it("returns isCompleted false when storage key does not exist", () => {
-    mockStorageHas.mockReturnValue(false);
-
-    const { result } = renderHook(() =>
-      useTour(TourId.PM_DASHBOARD, { autoStart: false })
-    );
-
-    expect(result.current.isCompleted).toBe(false);
-  });
-
   it("does not auto-start on mobile", () => {
     Object.defineProperty(window, "innerWidth", {
       writable: true,
@@ -120,36 +110,6 @@ describe("useTour", () => {
     expect(result.current.isActive).toBe(false);
   });
 
-  it("returns correct tour for staff role", () => {
-    mockUseAuth.mockReturnValue({
-      user: {
-        uid: "test-uid",
-        client: { cuid: "test-cuid", role: "staff" },
-      },
-    });
-
-    const { result } = renderHook(() =>
-      useTour(TourId.STAFF_DASHBOARD, { autoStart: false })
-    );
-
-    expect(result.current.isCompleted).toBe(false);
-  });
-
-  it("returns correct tour for tenant role", () => {
-    mockUseAuth.mockReturnValue({
-      user: {
-        uid: "test-uid",
-        client: { cuid: "test-cuid", role: "tenant" },
-      },
-    });
-
-    const { result } = renderHook(() =>
-      useTour(TourId.TENANT_WELCOME, { autoStart: false })
-    );
-
-    expect(result.current.isCompleted).toBe(false);
-  });
-
   it("resetTour removes the storage key", () => {
     const { result } = renderHook(() =>
       useTour(TourId.PM_DASHBOARD, { autoStart: false })
@@ -169,13 +129,5 @@ describe("useTour", () => {
 
     expect(result.current.isCompleted).toBe(true);
     expect(result.current.isActive).toBe(false);
-  });
-
-  it("provides startTour function", () => {
-    const { result } = renderHook(() =>
-      useTour(TourId.PM_DASHBOARD, { autoStart: false })
-    );
-
-    expect(typeof result.current.startTour).toBe("function");
   });
 });

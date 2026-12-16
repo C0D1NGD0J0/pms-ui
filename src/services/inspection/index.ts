@@ -204,23 +204,31 @@ class InspectionService {
     });
   }
 
+  /**
+   * Returns the stored report ("ready", signed link) or starts one ("pending"). A pending report
+   * is made in the background; the requester gets an `inspection` resource-event and an
+   * in-app notification when it's done.
+   */
   async generateReport(
     cuid: string,
     iuid: string,
     includePhotos = true
-  ): Promise<
-    AxiosResponse<{
-      success: boolean;
-      data: { url: string; filename: string; fileSize?: number };
-      message?: string;
-    }>
-  > {
+  ): Promise<{
+    success: boolean;
+    data: {
+      status: "ready" | "pending";
+      url: string;
+      filename: string;
+      fileSize?: number;
+    };
+    message?: string;
+  }> {
     return axios.post(
       `${this.baseUrl}/${cuid}/${iuid}/report`,
+      {},
       {
-        includePhotos,
-      },
-      {
+        // The API reads these from the query string
+        params: { includePhotos },
         formId: `generate-inspection-report-${iuid}`,
       }
     );

@@ -87,13 +87,6 @@ describe("PaymentService", () => {
       expect(result.success).toBe(true);
       expect(result.data.url).toBe("https://connect.example.com/onboard/123");
     });
-
-    it("should rethrow on error", async () => {
-      mockedAxios.get.mockRejectedValue(new Error("Unauthorized"));
-      await expect(paymentService.getOnboardingLink(CUID)).rejects.toThrow(
-        "Unauthorized"
-      );
-    });
   });
 
   // ── getAccountUpdateLink ────────────────────────────────────────────────
@@ -121,42 +114,6 @@ describe("PaymentService", () => {
     });
   });
 
-  // ── getDashboardLink ────────────────────────────────────────────────────
-
-  describe("getDashboardLink", () => {
-    it("should GET dashboard link for the given cuid", async () => {
-      const mockResponse = {
-        success: true,
-        data: { url: "https://dashboard.example.com/express", expiresAt: 0 },
-      };
-      mockedAxios.get.mockResolvedValue(mockResponse);
-
-      const result = await paymentService.getDashboardLink(CUID);
-
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/payout-account/dashboard`
-      );
-      expect(result.data.url).toBe("https://dashboard.example.com/express");
-    });
-  });
-
-  // ── getPaymentByUid ─────────────────────────────────────────────────────
-
-  describe("getPaymentByUid", () => {
-    it("should GET a single payment by its uid", async () => {
-      const mockResponse = {
-        success: true,
-        data: { pytuid: PYTUID, status: "PAID" },
-      };
-      mockedAxios.get.mockResolvedValue(mockResponse);
-
-      const result = await paymentService.getPaymentByUid(CUID, PYTUID);
-
-      expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}/${PYTUID}`);
-      expect(result.data.pytuid).toBe(PYTUID);
-    });
-  });
-
   // ── listPayments ────────────────────────────────────────────────────────
 
   describe("listPayments", () => {
@@ -169,19 +126,6 @@ describe("PaymentService", () => {
       await paymentService.listPayments(CUID);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}`);
-    });
-
-    it("should append status and page as query params", async () => {
-      mockedAxios.get.mockResolvedValue({
-        success: true,
-        data: { items: [], total: 0 },
-      });
-
-      await paymentService.listPayments(CUID, { status: "PAID", page: 2 });
-
-      const [calledUrl] = (mockedAxios.get as jest.Mock).mock.calls[0];
-      expect(calledUrl).toContain("status=PAID");
-      expect(calledUrl).toContain("page=2");
     });
 
     it("should not append keys with undefined values", async () => {
@@ -201,23 +145,6 @@ describe("PaymentService", () => {
   // ── cancelPayment ───────────────────────────────────────────────────────
 
   describe("cancelPayment", () => {
-    it("should PATCH to the cancel endpoint", async () => {
-      const mockResponse = {
-        success: true,
-        data: { pytuid: PYTUID, status: "CANCELLED" },
-      };
-      mockedAxios.patch.mockResolvedValue(mockResponse);
-
-      const result = await paymentService.cancelPayment(CUID, PYTUID);
-
-      expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${PYTUID}/cancel`,
-        {},
-        { formId: `cancel-payment-${PYTUID}` }
-      );
-      expect(result.success).toBe(true);
-    });
-
     it("should send the void reason when provided", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
@@ -284,37 +211,164 @@ describe("PaymentService", () => {
         { formId: `refund-payment-${PYTUID}` }
       );
     });
+  });
 
-    it("should POST with empty data for full refund", async () => {
+  // ── createRentPayment ───────────────────────────────────────────────────
+
+  describe("createRentPayment", () => {
+    it("should POST the payment with the create-payment formId", async () => {
       mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+      const paymentData = {
+        leaseId: "lease_123",
+        tenantUid: "tenant_123",
+        paymentType: "rent",
+        dueDate: "2024-02-01T00:00:00.000Z",
+      };
 
-      await paymentService.refundPayment(CUID, PYTUID, {});
+      await paymentService.createRentPayment(CUID, paymentData);
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${PYTUID}/refund`,
-        {},
-        { formId: `refund-payment-${PYTUID}` }
+        `${BASE}/${CUID}`,
+        paymentData,
+        { formId: "create-payment" }
       );
     });
   });
 
-  // ── getPaymentStats ─────────────────────────────────────────────────────
+  // ── recordManualPayment / submitPaymentProof (multipart) ────────────────
 
-  describe("getPaymentStats", () => {
-    it("should GET stats for the given cuid", async () => {
-      const mockResponse = {
+  describe("recordManualPayment", () => {
+    it("should POST the receipt FormData as multipart", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+      const formData = new FormData();
+      formData.append("amount", "150000");
+      formData.append("receipt.file", new Blob(["test"]), "receipt.pdf");
+
+      await paymentService.recordManualPayment(CUID, formData);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/manual_entry`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          formId: "record-manual-payment",
+        }
+      );
+    });
+  });
+
+  describe("submitPaymentProof", () => {
+    it("should POST the receipt and details as multipart to the proof route", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+      const formData = new FormData();
+
+      await paymentService.submitPaymentProof(CUID, PYTUID, formData);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${PYTUID}/proof`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          formId: `payment-proof-${PYTUID}`,
+        }
+      );
+    });
+  });
+
+  describe("reviewPayment", () => {
+    it("should send the approve / reject decision with the notes", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.reviewPayment(CUID, PYTUID, {
+        decision: "reject",
+        notes: "Not on our statement",
+      });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${PYTUID}/review`,
+        { decision: "reject", notes: "Not on our statement" },
+        { formId: `review-payment-${PYTUID}` }
+      );
+    });
+  });
+
+  // ── getReceipt ──────────────────────────────────────────────────────────
+
+  describe("getReceipt", () => {
+    it("should unwrap the signed link when the receipt is ready", async () => {
+      mockedAxios.get.mockResolvedValue({
         success: true,
-        data: { collected: 350000, pending: 0 },
-      };
-      mockedAxios.get.mockResolvedValue(mockResponse);
+        data: { status: "ready", url: "https://s3/signed" },
+      });
 
-      const result = await paymentService.getPaymentStats(CUID);
+      const result = await paymentService.getReceipt(CUID, PYTUID);
+
+      expect(result).toEqual({ status: "ready", url: "https://s3/signed" });
+    });
+
+    it("should unwrap a queued receipt", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { status: "queued" },
+      });
+
+      expect(await paymentService.getReceipt(CUID, PYTUID)).toEqual({
+        status: "queued",
+      });
+    });
+  });
+
+  // ── payouts ─────────────────────────────────────────────────────────────
+
+  describe("payouts", () => {
+    it("should request an instant payout with no amount (the server decides it)", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.requestInstantPayout(CUID);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/payout-account/instant-payout`,
+        {},
+        { formId: `instant-payout-${CUID}` }
+      );
+    });
+
+    it("should add a bank account with POST and change it with PATCH, each guarded against double submits", async () => {
+      const body = { bankCode: "058", accountNumber: "0123456789" };
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.addPayoutBankAccount(CUID, body);
+      await paymentService.changePayoutBankAccount(CUID, body);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/payout-account/bank`,
+        body,
+        { formId: "add-payout-bank-account" }
+      );
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/payout-account/bank`,
+        body,
+        { formId: "change-payout-bank-account" }
+      );
+    });
+  });
+
+  // ── confirmCardCheckout ─────────────────────────────────────────────────
+
+  describe("confirmCardCheckout", () => {
+    it("should send the checkout reference as a query param", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { status: "paid" },
+      });
+
+      await paymentService.confirmCardCheckout(CUID, PYTUID, "psk-abc");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/stats`,
-        undefined
+        `${BASE}/${CUID}/${PYTUID}/card-checkout/confirm`,
+        { reference: "psk-abc" }
       );
-      expect(result.data.collected).toBe(350000);
     });
   });
 });

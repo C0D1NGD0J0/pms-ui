@@ -72,114 +72,11 @@ const mockVendorMinimal = {
 };
 
 describe("Vendor OverviewTab", () => {
-  describe("Personal Information Panel", () => {
-    it("should render the Personal Information panel header", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Personal Information")).toBeInTheDocument();
-    });
-
-    it("should display vendor full name", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Bob Plumber")).toBeInTheDocument();
-    });
-
-    it("should display vendor email", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("bob@plumbing.com")).toBeInTheDocument();
-    });
-
-    it("should display vendor phone number", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("555-0300")).toBeInTheDocument();
-    });
-  });
-
-  describe("Business Details Panel", () => {
-    it("should render the Business Details panel header", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Business Details")).toBeInTheDocument();
-    });
-
-    it("should display company name", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Bob's Plumbing Co.")).toBeInTheDocument();
-    });
-
-    it("should display business type", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Plumbing")).toBeInTheDocument();
-    });
-
-    it("should display registration number", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("REG-001")).toBeInTheDocument();
-    });
-
-    it("should display years in business", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("8")).toBeInTheDocument();
-    });
-  });
-
-  describe("Field Labels", () => {
-    it("should render all expected field labels", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText(/Full Name/)).toBeInTheDocument();
-      // Email label appears on multiple panels (Personal Info + Contact) — use getAllByText
-      expect(screen.getAllByText(/Email/).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/Phone/).length).toBeGreaterThan(0);
-      expect(screen.getByText(/Company/)).toBeInTheDocument();
-      expect(screen.getByText(/Business Type/)).toBeInTheDocument();
-      expect(screen.getByText(/Registration #/)).toBeInTheDocument();
-      expect(screen.getByText(/Years in Business/)).toBeInTheDocument();
-    });
-  });
-
   describe("Performance Panel", () => {
-    it("should render the Performance panel when stats are present", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Performance")).toBeInTheDocument();
-    });
-
-    it("should display completed jobs count", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("85")).toBeInTheDocument();
-    });
-
-    it("should display active jobs count", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("3")).toBeInTheDocument();
-    });
-
-    it("should display rating", () => {
+    it("should format rating out of 5", () => {
       render(<OverviewTab vendor={mockVendor as any} />);
 
       expect(screen.getByText("4.7 / 5")).toBeInTheDocument();
-    });
-
-    it("should display on-time rate", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("92%")).toBeInTheDocument();
-    });
-
-    it("should display response time", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("2h")).toBeInTheDocument();
     });
 
     it("should not render Performance panel when stats are null", () => {
@@ -198,26 +95,11 @@ describe("Vendor OverviewTab", () => {
   });
 
   describe("Services Offered Panel", () => {
-    it("should render the Services Offered panel when enabled services exist", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      expect(screen.getByText("Services Offered")).toBeInTheDocument();
-    });
-
-    it("should display enabled services as formatted labels", () => {
-      render(<OverviewTab vendor={mockVendor as any} />);
-
-      // plumbing: true → "Plumbing"
-      expect(screen.getAllByText("Plumbing").length).toBeGreaterThan(0);
-    });
-
     it("should not display disabled services", () => {
       render(<OverviewTab vendor={mockVendor as any} />);
 
-      // hvac: false → should not appear in Services Offered as a chip
-      // There are no "Hvac" entries (camelCase → "Hvac", but it's filtered out)
-      const hvacChips = screen.queryAllByText("Hvac");
-      expect(hvacChips.length).toBe(0);
+      expect(screen.getByText("Services Offered")).toBeInTheDocument();
+      expect(screen.queryAllByText("Hvac").length).toBe(0);
     });
 
     it("should not render Services Offered panel when all services are disabled", () => {
@@ -250,21 +132,13 @@ describe("Vendor OverviewTab", () => {
     });
   });
 
-  describe("Third row visibility", () => {
-    it("should not render third row when vendorInfo is null", () => {
+  describe("Missing vendorInfo", () => {
+    it("should hide third row and show N/A fallbacks when vendorInfo is null", () => {
       render(<OverviewTab vendor={mockVendorMinimal as any} />);
 
       expect(screen.queryByText("Performance")).not.toBeInTheDocument();
       expect(screen.queryByText("Services Offered")).not.toBeInTheDocument();
-    });
-  });
-
-  describe("Fallback values", () => {
-    it("should show N/A for missing vendor info fields", () => {
-      render(<OverviewTab vendor={mockVendorMinimal as any} />);
-
-      const naElements = screen.getAllByText("N/A");
-      expect(naElements.length).toBeGreaterThan(0);
+      expect(screen.getAllByText("N/A").length).toBeGreaterThan(0);
     });
   });
 });

@@ -29,7 +29,13 @@
     "tagline": "Your Rental Operation, One Dashboard",
     "description": "You got into real estate to build wealth, not to chase rent checks. PropertyDesk puts your entire rental operation in one dashboard — so you can spend less time managing and more time growing.",
     "metaDescription": "PropertyDesk — property management that just works",
-    "metaKeywords": "PropertyDesk, property management, landlord, tenant, rental management"
+    "metaKeywords": "PropertyDesk, property management, landlord, tenant, rental management",
+    "updateAvailable": {
+      "title": "A new version is available",
+      "description": "PropertyDesk has been updated. Reload to get the latest version — save anything you're working on first.",
+      "reload": "Reload",
+      "later": "Later"
+    }
   },
   "common": {
     "legal": {
@@ -318,7 +324,15 @@
       "password": {
         "title": "Set Your Password",
         "subtitle": "Almost there! Create a secure password for your account."
-      }
+      },
+      "location": {
+        "label": "Location (city and country)",
+        "placeholder": "City, Country — e.g. Lagos, Nigeria",
+        "hint": "Include your country. It sets your account's currency and how rent is collected, and can't be changed once payments are set up.",
+        "accountCountry": "Your account will be set up for {country}, in {currency}. This can't be changed once payments are set up.",
+        "countryUnavailable": "We're not available in {country} yet."
+      },
+      "countryUnavailable": "We're not available in {country} yet."
     },
     "forgotPassword": {
       "title": "Forgot Password?",
@@ -370,7 +384,7 @@
         "dataCollection": "We collect information necessary to provide property management services, including your contact details, employment information, and activity within the platform.",
         "communication": "You may receive email notifications about property updates, maintenance requests, lease changes, and other operational communications relevant to your role.",
         "dataRetention": "Your data is retained for the duration of your account activity and as required by applicable regulations. You may request data deletion at any time.",
-        "thirdParty": "We use trusted third-party services for payment processing (Stripe), communication, and analytics. Your data is shared only as necessary to provide these services."
+        "thirdParty": "We use trusted third-party services for payment processing (Stripe and Paystack), communication, and analytics. Your data is shared only as necessary to provide these services."
       }
     }
   },
@@ -428,6 +442,20 @@
     "sidebar": {
       "expand": "Expand Sidebar",
       "collapse": "Collapse Sidebar"
+    },
+    "linkedAccount": {
+      "menuItem": "Add account",
+      "title": "Add a linked account",
+      "description": "For properties in the other region: add a Nigerian account if your account is outside Nigeria, or the reverse. It uses your current plan and sets up its own payout account.",
+      "displayName": "Account name",
+      "location": "Where the properties are",
+      "locationPlaceholder": "City, Country — e.g. Lagos, Nigeria",
+      "cancel": "Cancel",
+      "submit": "Create and switch",
+      "created": "Linked account created",
+      "createdMessage": "You're now in {name}. Set up its payout account under Account settings.",
+      "locationHint": "Include the country. It sets the new account's currency and how rent is collected.",
+      "accountCountry": "The new account will be set up for {country}, in {currency}."
     }
   },
   "breadcrumb": {
@@ -492,7 +520,7 @@
       "noActivePlan": "No active plan",
       "payoutsEnabled": "Payouts enabled",
       "payoutsNotEnabled": "Payouts not yet enabled",
-      "stripeNotConfigured": "Stripe Connect not configured",
+      "payoutNotConfigured": "Payout account not set up",
       "pendingSetup": "Pending setup",
       "notConnected": "Not connected",
       "actionRequired": "Action required",
@@ -1176,7 +1204,8 @@
         "summary": "{count, plural, one {# property is} other {# properties are}} hidden",
         "detail": "The following properties require units before they can be leased:",
         "link": "Add units to these properties →"
-      }
+      },
+      "usdOfflineHint": "USD is available for rent paid outside the app. Automatic debit is naira only."
     },
     "coTenants": {
       "title": "Co-Tenants (Optional)",
@@ -1391,6 +1420,13 @@
       "placeholderDays": "e.g., {days}"
     }
   },
+  "inspections": {
+    "report": {
+      "queued": "Report is being generated. You'll be notified when it's ready.",
+      "failedTitle": "Report generation failed",
+      "failedMessage": "Failed to generate report. Please try again."
+    }
+  },
   "payments": {
     "pageTitle": "Payments",
     "paymentManagement": "Payment Management",
@@ -1454,7 +1490,9 @@
         "no_instant_balance": "no balance is ready for instant payout, or no debit card is linked to your payout account",
         "pricing_unavailable": "temporarily unavailable"
       },
-      "instantCappedNote": "Instant payouts are limited to 9,999 per payout. The rest of your balance goes out with your weekly payout."
+      "instantCappedNote": "Instant payouts are limited to 9,999 per payout. The rest of your balance goes out with your weekly payout.",
+      "bankPayoutTitle": "Rent goes straight to your bank",
+      "bankPayoutDesc": "Rent settles directly into your bank account ending {last4}. Balance and payout history aren't shown here."
     },
     "reports": "Reports",
     "search": "Search tenant...",
@@ -1536,7 +1574,6 @@
       "platformFee": "Platform Fee",
       "platformFeeBreakdown": "Fee Breakdown",
       "tenantCharged": "Tenant Charged",
-      "gatewayFee": "Gateway Fee (Stripe)",
       "pmPayout": "PM Net Payout",
       "platformRevenue": "Platform Revenue",
       "total": "Total",
@@ -1578,10 +1615,27 @@
       "refundAmountPlaceholder": "Leave blank to refund the remaining {amount}",
       "refundableHint": "Up to {amount} can be refunded",
       "vendorReversalTitle": "The vendor has already been paid for this maintenance request",
-      "vendorReversalDescription": "Refunding the tenant will reverse the vendor payout on Stripe. Confirm to continue.",
+      "vendorReversalDescription": "Refunding the tenant will also reverse the vendor's payout. Confirm to continue.",
       "vendorReversalConfirm": "Reverse vendor payout & refund",
       "vendorReversalBack": "Go back",
-      "refundFailedTitle": "Last refund attempt failed"
+      "refundFailedTitle": "Last refund attempt failed",
+      "proof": {
+        "title": "Tenant's proof of payment",
+        "reviewNeeded": "The tenant says they paid this charge outside the app and sent proof. Check it against your bank records, then approve or reject it.",
+        "reviewProof": "Review proof",
+        "reviewHint": "Approving records this charge as paid with the tenant's receipt. Rejecting keeps it owed and tells the tenant your reason.",
+        "notesLabel": "Notes (required to reject — the tenant sees this)",
+        "approve": "Approve payment",
+        "reject": "Reject proof",
+        "rejectedTitle": "Proof rejected",
+        "rejectedMessage": "The tenant has been told why. The charge is still owed.",
+        "paidAt": "Date paid",
+        "bankName": "Bank (sent from)",
+        "senderName": "Sender's name",
+        "reference": "Reference",
+        "submittedAt": "Sent on"
+      },
+      "refundReachedTenant": "Reached the tenant"
     },
     "financialReports": {
       "title": "Financial Reports",
@@ -1599,7 +1653,6 @@
       "noIncomeData": "No Income Data",
       "noExpenseData": "No Expense Data",
       "totalCollected": "Application Fees Collected",
-      "stripeFees": "Stripe Gateway Fees",
       "netPlatformRevenue": "Net Platform Revenue",
       "pmNetPayout": "PM Net Payouts",
       "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
@@ -1643,6 +1696,11 @@
       "paymentVoidedMessage": "The manual payment has been voided.",
       "paymentCancelledTitle": "Payment Cancelled",
       "paymentCancelledMessage": "The payment has been cancelled successfully.",
+      "vendorPaidTitle": "Vendor Paid",
+      "vendorTransferSentTitle": "Transfer Sent",
+      "vendorPaidMessage": "The vendor payout has been initiated successfully.",
+      "vendorPayoutFailedTitle": "Vendor Payout Failed",
+      "vendorPayoutFailedMessage": "Failed to pay vendor. Please try again.",
       "chargeSettledTitle": "Charge Settled",
       "chargeSettledMessage": "The open charge was marked as paid with this manual payment.",
       "paymentRecordedTitle": "Payment Recorded",
@@ -1661,6 +1719,42 @@
       "chargeAlreadySettled": "This charge has already been paid or refunded and cannot be paid again.",
       "futurePaymentDate": "Payment date cannot be in the future",
       "generic": "Failed to record payment. Please try again."
+    },
+    "payoutAccount": {
+      "sectionTitle": "PAYOUT BANK ACCOUNT",
+      "title": "Bank account for rent payouts",
+      "description": "Rent from your tenants is paid straight into this bank account.",
+      "bank": "Bank",
+      "bankPlaceholder": "Choose your bank",
+      "searchBanks": "Search banks...",
+      "accountNumber": "Account number",
+      "accountNumberHint": "Your 10-digit account number",
+      "accountName": "Account name",
+      "checking": "Checking account...",
+      "confirmName": "Make sure this is your account before saving.",
+      "save": "Save bank account",
+      "saveChange": "Save new bank account",
+      "change": "Change bank account",
+      "cancel": "Cancel",
+      "managersNotified": "Your account managers will be notified of this change.",
+      "addedOn": "Added on",
+      "status": "Status",
+      "active": "Active",
+      "added": "Bank account added",
+      "changed": "Bank account changed",
+      "savedMessage": "Rent payouts will go to this account.",
+      "saveFailed": "Couldn't save bank account",
+      "saveFailedDesc": "Please check the details and try again.",
+      "verifyFailed": "We couldn't verify this bank account.",
+      "vendorPayoutsSoon": "Paying vendors by bank transfer from the app is coming soon. For now, pay vendors outside the app.",
+      "vendorTitle": "Bank account for your payouts",
+      "vendorDescription": "Payments for completed jobs are sent to this bank account.",
+      "vendorChangeHint": "Future payouts will go to the new account.",
+      "inactive": "Inactive",
+      "inactiveHint": "Payouts to this bank account are paused, so tenants can't pay online. Change the bank account or contact support."
+    },
+    "payVendor": {
+      "transferNote": "The money is sent to the vendor's payout account. A bank transfer can take up to a business day to arrive. This can't be undone."
     }
   },
   "tenantPortal": {
@@ -1695,7 +1789,12 @@
       "leaseExpired": "Lease Expired",
       "leaseExpiresToday": "Your lease expires today. Please contact your property manager to discuss your options.",
       "leaseExpiringDesc": "Your lease expires in {days, plural, one {# day} other {# days}}. Please contact your property manager about renewal options.",
-      "leaseExpiredDesc": "Your lease has expired. Please contact your property manager to discuss your options."
+      "leaseExpiredDesc": "Your lease has expired. Please contact your property manager to discuss your options.",
+      "savedCardCharged": "Your saved card (••••{last4}) will be charged automatically.",
+      "payByCardForAutopay": "Pay your first charge by card to turn on automatic payments.",
+      "payNowSavedCard": "Click Pay Now to charge your saved card.",
+      "payByCardSavesCard": "Pay it by card — the card is then saved for automatic payments.",
+      "payByCard": "Pay by card"
     },
     "payments": {
       "title": "My Payments",
@@ -1714,7 +1813,74 @@
       "payNow": "Pay Now",
       "retryPayment": "Retry Payment",
       "maxRetries": "Maximum retry attempts reached — please contact your property manager",
-      "paymentsDisabled": "Online payments have been disabled by your property manager"
+      "paymentsDisabled": "Online payments have been disabled by your property manager",
+      "proof": {
+        "title": "Send proof of payment",
+        "description": "Paid outside the app? Upload your receipt and the payment details. Your property manager checks them and confirms the payment.",
+        "sendProof": "Send proof of payment",
+        "howToPay": "How to pay",
+        "awaitingTitle": "Proof sent — awaiting confirmation",
+        "awaitingMessage": "Your property manager is checking your proof of payment. This charge shows as paid once they confirm it.",
+        "rejectedTitle": "Proof of payment not accepted",
+        "rejectedMessage": "Your property manager didn't accept your last proof: {reason}. Please check it and send it again.",
+        "receiptRequired": "Please attach your receipt.",
+        "receiptHint": "JPG, PNG, WEBP or PDF, up to {size}MB",
+        "amountHint": "The full amount of this charge",
+        "fields": {
+          "receipt": "Receipt",
+          "amount": "Amount paid",
+          "paidAt": "Date paid",
+          "bankName": "Bank (sent from)",
+          "senderName": "Sender's name",
+          "reference": "Transfer reference / cheque number"
+        },
+        "cancel": "Cancel",
+        "submit": "Send proof",
+        "sentTitle": "Proof sent",
+        "sentMessage": "Your property manager will check it and confirm your payment.",
+        "failedTitle": "Could not send proof",
+        "failedMessage": "Please try again."
+      },
+      "cardReturn": {
+        "paidTitle": "Payment received",
+        "paidMessage": "Thank you — your payment has been recorded.",
+        "paidCardSavedMessage": "Thank you — your payment has been recorded and your card is saved for automatic payments.",
+        "processingTitle": "Payment processing",
+        "processingMessage": "Your payment is being processed. The status will update shortly.",
+        "failed": "We couldn't confirm your card payment yet. If you were charged, it will appear here shortly."
+      },
+      "payModal": {
+        "secureCardCheckout": "Secure card checkout",
+        "savedCard": "Saved card",
+        "cardSavedOnFirstPayment": "Your card will be saved for automatic rent payments.",
+        "chargeSavedCard": "By clicking Confirm Payment, you authorize {pmName} to charge the amount above to your saved card. This cannot be reversed once submitted.",
+        "yourPropertyManager": "your property manager",
+        "paySavedCardInstead": "Pay with saved card instead"
+      },
+      "savedCard": {
+        "title": "Saved card",
+        "savedHint": "Used for automatic payments",
+        "none": "No card saved yet",
+        "noneHint": "Pay a charge by card once and the card is saved for automatic payments",
+        "remove": "Remove",
+        "removeTitle": "Remove saved card?",
+        "removeMessage": "Rent won't be charged automatically until you pay by card again. The card you use then is saved for automatic payments.",
+        "removedTitle": "Payment method removed",
+        "removedMessage": "It won't be used for future payments.",
+        "removeFailed": "Could not remove the payment method. Please try again."
+      },
+      "firstCardPayment": {
+        "title": "Pay rent by card",
+        "description": "Your first rent payment is made by card. That card is then saved, and later rent is charged to it automatically.",
+        "noActionTitle": "Nothing to link",
+        "noActionHint": "When your first charge is ready, pay it by card from your payments page.",
+        "goToDashboard": "Go to Dashboard"
+      },
+      "cardReceipt": "Payment receipt",
+      "receiptDownload": {
+        "failedTitle": "Download failed",
+        "failedMessage": "Could not download the receipt."
+      }
     },
     "serviceRequests": {
       "title": "Service Requests",
@@ -1821,6 +1987,13 @@
       "policyNumber": "Policy Number",
       "expirationDate": "Expiration Date",
       "insuranceCertificate": "Insurance Certificate"
+    },
+    "payoutSetup": {
+      "bankTransfer": {
+        "description": "Add the bank account you want to be paid into. We check the account holder's name with your bank — no ID documents needed.",
+        "note": "You're paid by bank transfer once the tenant's payment for the job has cleared.",
+        "action": "Add bank account"
+      }
     }
   },
   "guestPass": {
@@ -2625,7 +2798,6 @@
       "noIncomeData": "No Income Data",
       "noExpenseData": "No Expense Data",
       "totalCollected": "Application Fees Collected",
-      "stripeFees": "Stripe Gateway Fees",
       "netPlatformRevenue": "Net Platform Revenue",
       "pmNetPayout": "PM Net Payouts",
       "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
@@ -2897,6 +3069,44 @@
       "yearBuilt": "Year Built",
       "leaseNumber": "Lease Number",
       "unitNumber": "Unit Number"
+    }
+  },
+  "accountVerification": {
+    "bankAccount": {
+      "title": "Add your payout bank account",
+      "description": "Your account is verified when you add the bank account rent is paid into. You have {days, plural, one {# day} other {# days}} left before some features are restricted.",
+      "expired": "Some account features are restricted until you add the bank account rent is paid into.",
+      "action": "Add bank account",
+      "verifiedDescription": "Your account was verified when you added your payout bank account.",
+      "cardDescription": "Add the bank account rent is paid into. The account holder's name is checked with your bank, and that verifies your account.",
+      "sectionTitle": "Account Verification",
+      "sectionDescription": "Verified through your payout bank account"
+    },
+    "identity": {
+      "sectionTitle": "Identity Verification",
+      "sectionDescription": "Confirm your identity to unlock all account features",
+      "verifiedTitle": "Account Verified",
+      "verified": "Verified",
+      "notVerified": "Not Verified",
+      "verifiedDescription": "Your identity has been successfully verified.",
+      "pendingTitle": "Verification In Progress",
+      "pendingStatus": "Pending Review",
+      "pendingDescription": "Your identity document has been submitted and is being processed. This page will update automatically.",
+      "failedTitle": "Verification Unsuccessful",
+      "failedStatus": "Failed",
+      "failedDescription": "Your identity could not be verified. Please try again.",
+      "retry": "Retry Verification",
+      "requiredTitle": "Verification Required",
+      "graceExpired": "Grace Period Expired",
+      "requiredDescription": "Your grace period has expired. Key actions are blocked until you complete identity verification.",
+      "verify": "Verify Identity",
+      "verifyTitle": "Verify Your Identity",
+      "daysRemaining": "{days, plural, one {# day} other {# days}} remaining",
+      "graceEndsToday": "Grace period ends today",
+      "verifyDescriptionGrace": "Complete identity verification to avoid restrictions on creating properties, leases, or inviting users.",
+      "verifyDescription": "Verify your identity to unlock all platform features.",
+      "document": "Document:",
+      "starting": "Starting..."
     }
   }
 }

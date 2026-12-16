@@ -42,6 +42,33 @@ jest.mock(
   })
 );
 
+// Which payout setup the account uses; Stripe by default
+let mockPayoutAccount: {
+  provider: string | null;
+  account: any;
+  isLoading: boolean;
+} = {
+  provider: "stripe",
+  account: null,
+  isLoading: false,
+};
+jest.mock("@hooks/usePayoutBankAccount", () => ({
+  usePayoutAccount: () => mockPayoutAccount,
+  usePayoutBanks: () => ({
+    bankOptions: [{ value: "058", label: "Guaranty Trust Bank" }],
+    isLoading: false,
+  }),
+  useResolvedAccountName: () => ({
+    accountName: null,
+    isChecking: false,
+    errorMessage: null,
+  }),
+  useSavePayoutBankAccount: () => ({
+    saveBankAccount: jest.fn(),
+    isSaving: false,
+  }),
+}));
+
 const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<
   typeof useCurrentUser
 >;
@@ -63,6 +90,7 @@ describe("PaymentTab", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPayoutAccount = { provider: "stripe", account: null, isLoading: false };
     mockUseUnifiedPermissions.mockReturnValue({
       isSuperAdmin: true,
       isManagerOrAbove: true,
@@ -122,46 +150,6 @@ describe("PaymentTab", () => {
       } as any);
     });
 
-    it("should render enable online payments heading and description", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      // h3 and button span both contain this text — assert via heading role
-      expect(
-        screen.getByRole("heading", { name: "Enable Online Payments" })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "Connect your payment account to start collecting rent automatically"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("should show benefits section", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("BENEFITS")).toBeInTheDocument();
-      expect(
-        screen.getByText("Automatic rent collection on due dates")
-      ).toBeInTheDocument();
-      expect(screen.getByText("Secure payment processing")).toBeInTheDocument();
-    });
-
-    it("should show country confirmation step after clicking Enable Online Payments", async () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      fireEvent.click(
-        screen.getByRole("button", { name: /Enable Online Payments/i })
-      );
-
-      // Wait for async detectLocation to resolve and React to re-render
-      await waitFor(() => {
-        expect(screen.getByText("Confirm your country")).toBeInTheDocument();
-      });
-      expect(
-        screen.getByRole("button", { name: /Confirm & Enable/i })
-      ).toBeInTheDocument();
-    });
-
     it("should call handleEnablePayments with email and detected country on confirm", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
@@ -210,25 +198,6 @@ describe("PaymentTab", () => {
       } as any);
     });
 
-    it("should render verification required UI", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("Verification Required")).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "Complete account verification to activate payment processing"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("should show required information section", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("REQUIRED INFORMATION")).toBeInTheDocument();
-      expect(screen.getByText("Business information")).toBeInTheDocument();
-      expect(screen.getByText("Tax ID (EIN or SSN)")).toBeInTheDocument();
-    });
-
     it("should call handleCompleteKYC when Complete Verification is clicked", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
@@ -255,33 +224,25 @@ describe("PaymentTab", () => {
             chargesEnabled: true,
             payoutsEnabled: true,
             needsOnboarding: false,
-            accountId: "acct_1T8NiTPwh03BZHli",
             onboardedAt: "2025-01-15T10:00:00.000Z",
           },
         } as any,
         refreshUser: jest.fn(),
         isLoading: false,
       } as any);
-    });
-
-    it("should render active status UI", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("Payment Processing Active")).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "Your account is verified and ready to collect rent online"
-        )
-      ).toBeInTheDocument();
-    });
-
-    it("should show capabilities section", () => {
-      render(<PaymentTab cuid="test-cuid" />, { wrapper });
-
-      expect(screen.getByText("CAPABILITIES")).toBeInTheDocument();
-      expect(screen.getByText("KYC Verified")).toBeInTheDocument();
-      expect(screen.getByText("Charges Enabled")).toBeInTheDocument();
-      expect(screen.getByText("Payouts Enabled")).toBeInTheDocument();
+      // Account details come from the payout-account endpoint
+      mockPayoutAccount = {
+        provider: "stripe",
+        isLoading: false,
+        account: {
+          provider: "stripe",
+          accountIdLast4: "ZHli",
+          chargesEnabled: true,
+          payoutsEnabled: true,
+          onboardedAt: "2025-01-15T10:00:00.000Z",
+          bank: null,
+        },
+      };
     });
 
     it("should show account details with obfuscated account ID", () => {
@@ -335,6 +296,73 @@ describe("PaymentTab", () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
       expect(screen.getByText("Payouts Pending")).toBeInTheDocument();
+    });
+  });
+
+  describe("Bank payout (Nigerian) account", () => {
+    beforeEach(() => {
+      mockUseCurrentUser.mockReturnValue({
+        user: { email: "pm@example.com", cuid: "test-cuid" } as any,
+        refreshUser: jest.fn(),
+        isLoading: false,
+      } as any);
+    });
+
+    it("shows the bank account form instead of Stripe setup when nothing is set up", () => {
+      mockPayoutAccount = {
+        provider: "paystack",
+        account: null,
+        isLoading: false,
+      };
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(
+        screen.getByText("Bank account for rent payouts")
+      ).toBeInTheDocument();
+      expect(screen.getByText("Save bank account")).toBeInTheDocument();
+      expect(
+        screen.queryByText("Enable Online Payments")
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the saved bank, the refund setting and the vendor note once set up", () => {
+      mockPayoutAccount = {
+        provider: "paystack",
+        isLoading: false,
+        account: {
+          provider: "paystack",
+          accountIdLast4: "1234",
+          chargesEnabled: true,
+          payoutsEnabled: true,
+          onboardedAt: "2026-11-20T10:00:00.000Z",
+          bank: {
+            bankName: "Guaranty Trust Bank",
+            accountName: "ADEBAYO TOLU",
+            accountNumberLast4: "6789",
+          },
+        },
+      };
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(screen.getByText("Guaranty Trust Bank")).toBeInTheDocument();
+      expect(screen.getByText("••••6789")).toBeInTheDocument();
+      expect(screen.getByText("Change bank account")).toBeInTheDocument();
+      expect(screen.getByText("DEPOSIT REFUND APPROVAL")).toBeInTheDocument();
+      expect(
+        screen.getByText(/Paying vendors by bank transfer/)
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("View Payment Dashboard")
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows a loading state while the payout setup is being checked", () => {
+      mockPayoutAccount = { provider: null, account: null, isLoading: true };
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(
+        screen.getByText("Loading payment information...")
+      ).toBeInTheDocument();
     });
   });
 });

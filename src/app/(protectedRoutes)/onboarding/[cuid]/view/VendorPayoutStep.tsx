@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { useVendorPayoutActions } from "@vendorsPortal/dashboard/hooks/useVendorPayoutActions";
 
@@ -15,11 +16,13 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
   const uid = user?.uid ?? "";
   const cuid = user?.client?.cuid ?? "";
 
-  const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
-    cuid,
-    vuid,
-    uid,
-  });
+  const t = useTranslations("vendorPortal.payoutSetup.bankTransfer");
+  const { initiateOnboarding, isInitiating, isBankTransfer } =
+    useVendorPayoutActions({
+      cuid,
+      vuid,
+      uid,
+    });
 
   return (
     <div className="onboarding-content">
@@ -61,9 +64,15 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
               Payout Account Required
             </h3>
             <p className="onboarding-form-panel__section-hint">
-              You&apos;ll be redirected to our secure payment provider to
-              connect your bank account. This only needs to be done once and
-              takes about two minutes.
+              {isBankTransfer ? (
+                t("description")
+              ) : (
+                <>
+                  You&apos;ll be redirected to our secure payment provider to
+                  connect your bank account. This only needs to be done once and
+                  takes about two minutes.
+                </>
+              )}
             </p>
           </div>
 

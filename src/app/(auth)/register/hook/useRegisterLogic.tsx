@@ -1,11 +1,14 @@
 import { useForm } from "@mantine/form";
+import { useTranslations } from "next-intl";
 import { authService } from "@services/auth";
 import { useCaptcha } from "@hooks/useCaptcha";
 import { ISignupForm } from "@interfaces/index";
-import { useMutation } from "@tanstack/react-query";
+import { getStatedCountry } from "@utils/helpers";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { SignupSchema } from "@validations/auth.validations";
+import { getCurrencyForCountry } from "@utils/currencyMapper";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
 import { ChangeEvent, useCallback, useEffect, useState, useRef } from "react";
 import {
@@ -49,6 +52,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
   >(null);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
 
+  const tRegister = useTranslations("auth.register");
   const form = useForm<ISignupForm, (values: ISignupForm) => ISignupForm>({
     validateInputOnChange: true,
     initialValues: {
@@ -203,7 +207,35 @@ export function useRegisterLogic(config?: RegisterConfig) {
     }
   };
 
+  // The API refuses other countries too; checking here tells the user before they submit.
+  // If this list fails to load, the form lets the country through and the API's message shows instead.
+  const { data: signupCountries } = useQuery({
+    queryKey: ["auth", "signup-countries"],
+    queryFn: () => authService.getSignupCountries(),
+    staleTime: 60 * 60 * 1000,
+    throwOnError: false,
+  });
+  const statedCountry = getStatedCountry(form.values.location);
+  const isCountryUnsupported =
+    !!statedCountry &&
+    !!signupCountries?.countries &&
+    !signupCountries.countries.includes(statedCountry.code);
+  const locationCountry = statedCountry
+    ? {
+        ...statedCountry,
+        currency: getCurrencyForCountry(statedCountry.code),
+        isSupported: !isCountryUnsupported,
+      }
+    : null;
+
   const handleSubmit = async (values: typeof form.values) => {
+    if (isCountryUnsupported && statedCountry) {
+      form.setFieldError(
+        "location",
+        tRegister("countryUnavailable", { country: statedCountry.name })
+      );
+      return;
+    }
     try {
       const formData = {
         ...values,
@@ -239,6 +271,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
     isLoadingPlans,
     isPlansError,
     registrationSuccess,
+    locationCountry,
     preselectedInterval: config?.preselectedInterval,
     captchaWidget,
     isCaptchaReady,

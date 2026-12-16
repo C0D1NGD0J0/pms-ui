@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
+import { reloadOnChunkLoadError } from "@utils/chunkLoadError";
 
 export default function Error({
   error,
@@ -12,6 +13,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
+    if (reloadOnChunkLoadError(error)) return;
     console.error(error);
   }, [error]);
 

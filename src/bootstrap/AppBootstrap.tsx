@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { registerServiceWorker } from "@utils/registerSW";
+import { useAppVersionCheck } from "@hooks/useAppVersionCheck";
 import { useTenantBrand, useTheme } from "@theme/theme.config";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
@@ -24,6 +25,8 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
   const isBusy = useIsFetching() + useIsMutating() > 0;
   const hasWhiteLabelling =
     entitlementsResp?.clientEntitlements?.whiteLabelling === true;
+
+  useAppVersionCheck();
 
   // White-label branding is enterprise-only; everyone else gets the defaults.
   useEffect(() => {

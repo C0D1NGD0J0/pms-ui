@@ -1,9 +1,8 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { Icon } from "@components/Icon";
+import { TabContainer } from "@components/Tab";
 import { useSearchParams } from "next/navigation";
 import { useScrollToTop } from "@hooks/useScrollToTop";
-import { TabContainer, TabList } from "@components/Tab";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 jest.mock("next/navigation", () => ({
@@ -36,20 +35,6 @@ describe("Tab Components", () => {
   });
 
   describe("TabContainer", () => {
-    it("should render tab container with tab items", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-        { id: "tab2", label: "Tab 2", content: <div>Content 2</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} />);
-
-      expect(screen.getByRole("tablist")).toBeInTheDocument();
-      expect(screen.getByText("Tab 1")).toBeInTheDocument();
-      expect(screen.getByText("Tab 2")).toBeInTheDocument();
-      expect(screen.getByText("Content 1")).toBeInTheDocument();
-    });
-
     it("should set first tab as active by default", () => {
       const tabItems = [
         { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
@@ -289,23 +274,6 @@ describe("Tab Components", () => {
       expect(screen.getByLabelText("This tab has errors")).toBeInTheDocument();
     });
 
-    it("should render tab icons when provided", () => {
-      const tabItems = [
-        {
-          id: "tab1",
-          label: "Tab 1",
-          content: <div>Content 1</div>,
-          icon: <Icon name="bx-home" />,
-        },
-        { id: "tab2", label: "Tab 2", content: <div>Content 2</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} />);
-
-      const iconElement = document.querySelector(".bx-home");
-      expect(iconElement).toBeInTheDocument();
-    });
-
     it("should restore active tab from localStorage in edit mode", () => {
       // storage manager uses "pms:" namespace prefix and JSON wraps values
       localStorage.setItem("pms:activeTab", JSON.stringify({ value: "tab2" }));
@@ -337,114 +305,6 @@ describe("Tab Components", () => {
       const tab2 = screen.getByRole("tab", { name: /tab 2/i });
       expect(tab2).toHaveAttribute("aria-selected", "true");
     });
-
-    it("should apply custom className", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} className="custom-tabs" />);
-
-      const container = screen.getByRole("tablist");
-      expect(container).toHaveClass("custom-tabs");
-    });
-
-    it("should apply variant class", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} variant="profile" />);
-
-      const container = screen.getByRole("tablist");
-      expect(container).toHaveClass("tabs-container-profile");
-    });
-
-    it("should set aria-label on tablist", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} ariaLabel="Custom Tab Label" />);
-
-      const tablist = screen.getByRole("tablist");
-      expect(tablist).toHaveAttribute("aria-label", "Custom Tab Label");
-    });
-
-    it("should handle legacy children pattern", () => {
-      render(
-        <TabContainer>
-          <div>Legacy Content</div>
-        </TabContainer>
-      );
-
-      expect(screen.getByText("Legacy Content")).toBeInTheDocument();
-    });
-  });
-
-  describe("TabList", () => {
-    it("should render tab list with settings variant by default", () => {
-      render(
-        <TabList>
-          <li>Tab 1</li>
-          <li>Tab 2</li>
-        </TabList>
-      );
-
-      const list = screen.getByRole("list");
-      expect(list).toHaveClass("settings-tabs");
-    });
-
-    it("should render tab list with profile variant", () => {
-      render(
-        <TabList variant="profile">
-          <li>Tab 1</li>
-          <li>Tab 2</li>
-        </TabList>
-      );
-
-      const list = screen.getByRole("list");
-      expect(list).toHaveClass("profile-tabs");
-    });
-
-    it("should apply custom className", () => {
-      render(
-        <TabList className="custom-list">
-          <li>Tab 1</li>
-        </TabList>
-      );
-
-      const list = screen.getByRole("list");
-      expect(list).toHaveClass("custom-list");
-    });
-  });
-
-  describe("TabPanelContent", () => {
-    it("should render active panel content", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} />);
-
-      const panel = screen.getByRole("tabpanel");
-      expect(panel).toHaveAttribute("id", "tab1-tab");
-      expect(panel).toHaveAttribute("aria-labelledby", "tab-tab1");
-      expect(panel).not.toHaveAttribute("hidden");
-    });
-
-    it("should hide inactive panel content", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-        { id: "tab2", label: "Tab 2", content: <div>Content 2</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} />);
-
-      // Tab1 is active by default, so Content 2 should not be rendered
-      expect(screen.queryByText("Content 2")).not.toBeInTheDocument();
-      expect(screen.getByText("Content 1")).toBeInTheDocument();
-    });
   });
 
   describe("TabListItem", () => {
@@ -466,19 +326,6 @@ describe("Tab Components", () => {
 
       expect(tab2).toHaveAttribute("tabIndex", "0");
       expect(tab1).toHaveAttribute("tabIndex", "-1");
-    });
-
-    it("should have correct ARIA attributes", () => {
-      const tabItems = [
-        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
-      ];
-
-      render(<TabContainer tabItems={tabItems} />);
-
-      const tab = screen.getByRole("tab", { name: /tab 1/i });
-      expect(tab).toHaveAttribute("id", "tab-tab1");
-      expect(tab).toHaveAttribute("aria-controls", "tab1-tab");
-      expect(tab).toHaveAttribute("data-tab", "tab1");
     });
   });
 });

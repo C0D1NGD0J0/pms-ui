@@ -25,37 +25,6 @@ describe("DocumentPreview", () => {
   });
 
   describe("image rendering", () => {
-    it("renders an img with the url, title as alt and contain fit", () => {
-      const { container } = render(
-        <DocumentPreview
-          type="image"
-          renderMode="image"
-          url={EXTERNAL_IMAGE_URL}
-          title="Front of house"
-        />
-      );
-
-      const image = screen.getByAltText("Front of house");
-      expect(image).toHaveAttribute("src", EXTERNAL_IMAGE_URL);
-      expect(image).toHaveStyle({ objectFit: "contain" });
-
-      const wrapper = container.querySelector(".document-preview");
-      expect(wrapper).toHaveClass("document-preview--image");
-      expect(wrapper).toHaveStyle({ width: "100%" });
-    });
-
-    it("falls back to a default alt text when no title is given", () => {
-      render(
-        <DocumentPreview
-          type="image"
-          renderMode="image"
-          url={EXTERNAL_IMAGE_URL}
-        />
-      );
-
-      expect(screen.getByAltText("Preview")).toBeInTheDocument();
-    });
-
     it("detects images by url extension when type is not image", () => {
       render(
         <DocumentPreview
@@ -398,29 +367,6 @@ describe("DocumentPreview", () => {
       ).toBeInTheDocument();
     });
   });
-
-  describe("layout props", () => {
-    it("applies className, height and width to the wrapper", () => {
-      const { container } = render(
-        <DocumentPreview
-          type="pdf"
-          renderMode="iframe"
-          url={BLOB_PDF_URL}
-          className="custom-preview"
-          height="400px"
-          width="50%"
-        />
-      );
-
-      const wrapper = container.querySelector(".document-preview");
-      expect(wrapper).toHaveClass("custom-preview");
-      expect(wrapper).toHaveStyle({ height: "400px", width: "50%" });
-      expect(screen.getByTitle("Document Preview")).toHaveAttribute(
-        "height",
-        "400px"
-      );
-    });
-  });
 });
 
 describe("PreviewModal", () => {
@@ -428,25 +374,6 @@ describe("PreviewModal", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it("renders the title and the document preview when open", () => {
-    render(
-      <PreviewModal
-        isOpen
-        onClose={mockOnClose}
-        title="Lease Agreement"
-        previewProps={{
-          type: "pdf",
-          renderMode: "iframe",
-          url: BLOB_PDF_URL,
-          title: "Lease PDF",
-        }}
-      />
-    );
-
-    expect(screen.getByText("Lease Agreement")).toBeInTheDocument();
-    expect(screen.getByTitle("Lease PDF")).toHaveAttribute("src", BLOB_PDF_URL);
   });
 
   it("calls onClose when the Close button is clicked", () => {

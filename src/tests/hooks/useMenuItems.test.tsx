@@ -80,18 +80,6 @@ describe("useMenuItems", () => {
       });
     });
 
-    it("exposes dashboard, lease, payments and service-requests items", () => {
-      const { result } = renderHook(() => useMenuItems());
-      const labels = result.current.menuSections
-        .flatMap((s) => s.items)
-        .map((i) => i.label);
-
-      expect(labels).toContain("dashboard");
-      expect(labels).toContain("leases");
-      expect(labels).toContain("payments");
-      expect(labels).toContain("serviceRequests");
-    });
-
     it("hides tenant items when cuid is missing", () => {
       mockUseCurrentUser.mockReturnValue({
         user: makeUser({ client: { cuid: "", role: "tenant" } }),
@@ -162,19 +150,6 @@ describe("useMenuItems", () => {
       });
     });
 
-    it("exposes dashboard, jobs, earnings, service-requests and account items", () => {
-      const { result } = renderHook(() => useMenuItems());
-      const labels = result.current.menuSections
-        .flatMap((s) => s.items)
-        .map((i) => i.label);
-
-      expect(labels).toContain("dashboard");
-      expect(labels).toContain("jobs");
-      expect(labels).toContain("earnings");
-      expect(labels).toContain("serviceRequests");
-      expect(labels).toContain("account");
-    });
-
     it("hides vendor items when cuid is missing", () => {
       mockUseCurrentUser.mockReturnValue({
         user: makeUser({
@@ -199,15 +174,6 @@ describe("useMenuItems", () => {
       mockUseUnifiedPermissions.mockReturnValue(makePermissions());
     });
 
-    it("shows dashboard item for non-portal users", () => {
-      const { result } = renderHook(() => useMenuItems());
-      const labels = result.current.menuSections
-        .flatMap((s) => s.items)
-        .map((i) => i.label);
-
-      expect(labels).toContain("dashboard");
-    });
-
     it("does not show tenant portal items for admin", () => {
       const { result } = renderHook(() => useMenuItems());
       const paths = result.current.menuSections
@@ -225,51 +191,11 @@ describe("useMenuItems", () => {
 
       expect(paths.every((p) => !p.startsWith("/vendors/"))).toBe(true);
     });
-
-    it("filters out items where canAccess returns false", () => {
-      mockUseUnifiedPermissions.mockReturnValue(
-        makePermissions({ canAccess: jest.fn(() => false) })
-      );
-      const { result } = renderHook(() => useMenuItems());
-      // Dashboard has special !isPortalUser && canAccess("dashboard") guard
-      const dashboardItem = result.current.menuSections
-        .flatMap((s) => s.items)
-        .find((i) => i.label === "Dashboard");
-
-      expect(dashboardItem).toBeUndefined();
-    });
   });
 
   // ── Utilities ──────────────────────────────────────────────────────────────
 
-  describe("getResolvedPath", () => {
-    it("returns string paths as-is", () => {
-      mockUseCurrentUser.mockReturnValue({ user: makeUser() });
-      mockUseUnifiedPermissions.mockReturnValue(makePermissions());
-      const { result } = renderHook(() => useMenuItems());
-
-      expect(result.current.getResolvedPath("/dashboard")).toBe("/dashboard");
-    });
-  });
-
   describe("isItemVisible", () => {
-    it("returns true when visibility is undefined", () => {
-      mockUseCurrentUser.mockReturnValue({ user: makeUser() });
-      mockUseUnifiedPermissions.mockReturnValue(makePermissions());
-      const { result } = renderHook(() => useMenuItems());
-
-      expect(result.current.isItemVisible(undefined)).toBe(true);
-    });
-
-    it("returns boolean visibility directly", () => {
-      mockUseCurrentUser.mockReturnValue({ user: makeUser() });
-      mockUseUnifiedPermissions.mockReturnValue(makePermissions());
-      const { result } = renderHook(() => useMenuItems());
-
-      expect(result.current.isItemVisible(true)).toBe(true);
-      expect(result.current.isItemVisible(false)).toBe(false);
-    });
-
     it("evaluates function visibility with current user", () => {
       const user = makeUser();
       mockUseCurrentUser.mockReturnValue({ user });

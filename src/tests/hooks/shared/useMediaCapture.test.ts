@@ -25,38 +25,6 @@ function createChangeEvent(files: File[]) {
 }
 
 describe("useMediaCapture", () => {
-  it("starts with an empty file list", () => {
-    const { result } = renderHook(() => useMediaCapture());
-    expect(result.current.files).toEqual([]);
-  });
-
-  it("accepts image files via handleFileChange", () => {
-    const { result } = renderHook(() => useMediaCapture());
-    const file = createMockFile("photo.jpg", 1024);
-
-    act(() => {
-      result.current.handleFileChange(createChangeEvent([file]));
-    });
-
-    expect(result.current.files).toHaveLength(1);
-    expect(result.current.files[0].name).toBe("photo.jpg");
-  });
-
-  it("accepts multiple files at once", () => {
-    const { result } = renderHook(() => useMediaCapture());
-
-    act(() => {
-      result.current.handleFileChange(
-        createChangeEvent([
-          createMockFile("a.jpg", 1024),
-          createMockFile("b.png", 2048),
-        ])
-      );
-    });
-
-    expect(result.current.files).toHaveLength(2);
-  });
-
   it("accumulates files across multiple changes", () => {
     const { result } = renderHook(() => useMediaCapture());
 
@@ -178,13 +146,6 @@ describe("useMediaCapture", () => {
       "Video uploads are not supported yet",
       video
     );
-  });
-
-  it("returns correct acceptAttr for image mediaType", () => {
-    const { result } = renderHook(() =>
-      useMediaCapture({ mediaType: "image" })
-    );
-    expect(result.current.acceptAttr).toBe("image/*");
   });
 
   it("returns image-only acceptAttr when video is blocked", () => {

@@ -10,6 +10,7 @@ jest.mock("@services/payment", () => ({
     getPaymentByUid: jest.fn(),
     cancelPayment: jest.fn(),
     refundPayment: jest.fn(),
+    payVendor: jest.fn(),
   },
 }));
 
@@ -94,6 +95,46 @@ describe("usePayment", () => {
         "success",
         "Payment Cancelled",
         "The payment has been cancelled successfully."
+      );
+    });
+  });
+
+  describe("payVendor", () => {
+    it("says the transfer was sent when the bank still has to confirm it", async () => {
+      mockedPaymentService.payVendor.mockResolvedValue({
+        success: true,
+        data: { status: "processing" },
+        message:
+          "Bank transfer sent to the vendor. It will show as paid once the bank confirms it.",
+      });
+      const { result } = renderUsePayment();
+
+      await act(async () => {
+        await result.current.payVendor("MR1");
+      });
+
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "success",
+        "Transfer Sent",
+        expect.stringContaining("once the bank confirms")
+      );
+    });
+
+    it("says the vendor was paid for an immediate payout", async () => {
+      mockedPaymentService.payVendor.mockResolvedValue({
+        success: true,
+        data: { status: "paid" },
+      });
+      const { result } = renderUsePayment();
+
+      await act(async () => {
+        await result.current.payVendor("MR1");
+      });
+
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "success",
+        "Vendor Paid",
+        expect.any(String)
       );
     });
   });

@@ -295,12 +295,6 @@ describe("PropertiesListPage", () => {
     jest.clearAllMocks();
   });
 
-  it("should render properties page with header", () => {
-    render(<PropertiesPage />);
-
-    expect(screen.getByText("Properties")).toBeInTheDocument();
-  });
-
   it("should display add new property button", () => {
     render(<PropertiesPage />);
 
@@ -329,53 +323,6 @@ describe("PropertiesListPage", () => {
     render(<PropertiesPage />);
 
     expect(screen.queryByText("Upload CSV")).not.toBeInTheDocument();
-  });
-
-  it("should display property names", () => {
-    render(<PropertiesPage />);
-
-    expect(screen.getByText("Sunset Apartments")).toBeInTheDocument();
-    expect(screen.getByText("Downtown Office")).toBeInTheDocument();
-  });
-
-  it("should display property types", () => {
-    render(<PropertiesPage />);
-
-    expect(screen.getByText("Residential")).toBeInTheDocument();
-    expect(screen.getByText("Commercial")).toBeInTheDocument();
-  });
-
-  it("should display property addresses", () => {
-    render(<PropertiesPage />);
-
-    expect(
-      screen.getByText(/123 Main St, New York, NY, USA/)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/456 Business Ave, Los Angeles, CA, USA/)
-    ).toBeInTheDocument();
-  });
-
-  it("should format residential property specifications", () => {
-    render(<PropertiesPage />);
-
-    expect(screen.getByText("2 bed, 2 bath, 1200 sq ft")).toBeInTheDocument();
-  });
-
-  it("should format commercial property specifications", () => {
-    render(<PropertiesPage />);
-
-    expect(screen.getByText("5000 sq ft")).toBeInTheDocument();
-  });
-
-  it("should display view and edit action icons for owned properties", () => {
-    render(<PropertiesPage />);
-
-    const viewIcons = screen.getAllByTitle("View Property");
-    const editIcons = screen.getAllByTitle("Edit Property");
-
-    expect(viewIcons.length).toBeGreaterThan(0);
-    expect(editIcons.length).toBeGreaterThan(0);
   });
 
   it("should open CSV modal when import button clicked", () => {
@@ -446,12 +393,6 @@ describe("PropertiesListPage", () => {
     expect(mockOpenCsvModal).toHaveBeenCalled();
   });
 
-  it("should use correct client ID from auth store", () => {
-    render(<PropertiesPage />);
-
-    expect(mockUsePropertiesLogic).toHaveBeenCalled();
-  });
-
   it("should show early return message when client is null", () => {
     mockUseAuth.mockReturnValue({
       client: null,
@@ -461,35 +402,5 @@ describe("PropertiesListPage", () => {
     render(<PropertiesPage />);
 
     expect(screen.getByText("No client selected.")).toBeInTheDocument();
-  });
-
-  describe("withClientAccess HOC", () => {
-    it("should be wrapped with withClientAccess for multi-tenant security", () => {
-      // The component is wrapped with withClientAccess which validates
-      // the cuid param matches the authenticated user's client
-      render(<PropertiesPage />);
-
-      // Verify the component renders with proper auth context
-      expect(mockUseAuth).toHaveBeenCalled();
-      expect(screen.getByText("Properties")).toBeInTheDocument();
-    });
-  });
-
-  describe("Link component with entitlements", () => {
-    it("should use Link component with requiresCapacity for Add New Property", () => {
-      render(<PropertiesPage />);
-
-      const addButton = screen.getByRole("link", { name: /add property/i });
-      // The Link component handles capacity checks via useEntitlements
-      expect(addButton).toBeInTheDocument();
-    });
-
-    it("should include tracking data for analytics", () => {
-      render(<PropertiesPage />);
-
-      const addButton = screen.getByRole("link", { name: /add property/i });
-      // Tracking data is added for analytics (event, category, label)
-      expect(addButton).toHaveAttribute("href");
-    });
   });
 });

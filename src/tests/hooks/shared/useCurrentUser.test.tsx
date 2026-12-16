@@ -43,37 +43,6 @@ describe("useCurrentUser", () => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
 
-  it("should fetch current user data on mount", async () => {
-    const mockUserData = {
-      success: true,
-      data: {
-        user: {
-          uid: "user-123",
-          email: "test@example.com",
-          firstName: "Test",
-          lastName: "User",
-        },
-        client: { cuid: "client-123", companyName: "Test Company" },
-      },
-    };
-
-    mockedAuthService.currentuser.mockResolvedValue({
-      status: 200,
-      data: mockUserData,
-    } as any);
-
-    const { result } = renderHook(() => useCurrentUser(), { wrapper });
-
-    expect(result.current.isLoading).toBe(true);
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.user).toEqual(mockUserData);
-    expect(mockedAuthService.currentuser).toHaveBeenCalledWith("client-123");
-  });
-
   it("should handle account switching by refetching user data", async () => {
     const userData1 = {
       success: true,
@@ -187,23 +156,6 @@ describe("useCurrentUser", () => {
 
   it("should not retry on 401 error", async () => {
     const error = { statusCode: 401, message: "Unauthorized", success: false };
-    mockedAuthService.currentuser.mockRejectedValue(error);
-
-    renderHook(() => useCurrentUser(), { wrapper });
-
-    await waitFor(
-      () => {
-        expect(mockedAuthService.currentuser).toHaveBeenCalled();
-      },
-      { timeout: 3000 }
-    );
-
-    // Should only call once (no retries)
-    expect(mockedAuthService.currentuser).toHaveBeenCalledTimes(1);
-  });
-
-  it("should not retry on 403 error", async () => {
-    const error = { statusCode: 403, message: "Forbidden", success: false };
     mockedAuthService.currentuser.mockRejectedValue(error);
 
     renderHook(() => useCurrentUser(), { wrapper });

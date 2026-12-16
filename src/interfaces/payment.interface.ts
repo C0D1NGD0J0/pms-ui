@@ -7,8 +7,6 @@ export interface PaymentProcessor {
   chargesEnabled: boolean; // Has PM completed KYC verification? (can accept charges)
   payoutsEnabled: boolean; // Can PM receive payouts to bank account?
   needsOnboarding: boolean; // Needs to complete Stripe KYC?
-  accountId?: string; // Stripe Connect account ID (acct_xxx)
-  accountType?: string; // "express" | "standard" | "custom"
   onboardedAt?: string; // ISO date when KYC was completed
 }
 
@@ -122,6 +120,7 @@ export interface PaymentRefundInfo {
   vendorTransferReversalId?: string; // Maintenance refund that pulled the vendor payout back
   failureReason?: string; // Last gateway refund failure — cleared when a refund succeeds
   failedAt?: string;
+  processedAt?: string; // Paystack confirmed a card refund reached the tenant
 }
 
 export interface RefundPaymentRequest {
@@ -147,122 +146,172 @@ export interface PaymentDispute {
   resolvedAt?: string;
 }
 
-/**
- * Payment Record
- */
-export interface PaymentRecord {
-  pytuid: string; // Payment record unique ID
-  cuid: string; // Client unique ID
-  luid: string; // Lease unique ID
-  maintenanceRequestUid?: string; // MR uid for maintenance/vendor payments
-  description?: string; // Job description for maintenance payments
-  tenant: {
-    uid: string; // Tenant Profile ID
+/** Tenant on a payment, as the detail endpoint returns it. */
+export interface PaymentTenantSummary {
+  uid: string; // tenant profile id
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+  avatar?: string;
+}
+
+export interface PaymentPropertySummary {
+  pid: string;
+  name: string;
+  address: string;
+}
+
+/** The lease a charge belongs to, with the property and manager details shown beside it. */
+export interface PaymentLeaseInfo {
+  leaseUid: string;
+  leaseNumber: string;
+  status: string;
+  unitNumber?: string;
+  propertyName?: string;
+  propertyType?: string;
+  propertyStatus?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  address?: string;
+  startDate?: string;
+  endDate?: string;
+  // How the tenant pays: offline leases pay outside the app and send proof
+  acceptedPaymentMethod?: string;
+  paymentInstructions?: string;
+  propertyManager?: {
     fullName: string;
     email: string;
     phoneNumber?: string;
-    avatar?: string;
   };
-  property: {
-    pid: string;
-    name: string;
-    address: string;
-  };
-  leaseInfo?: {
-    leaseUid: string;
-    leaseNumber: string;
-    status: string;
-    unitNumber?: string;
-    propertyName?: string;
-    propertyType?: string;
-    propertyStatus?: string;
-    bedrooms?: number;
-    bathrooms?: number;
-    address?: string;
-    startDate?: string;
-    endDate?: string;
-    propertyManager?: {
-      fullName: string;
-      email: string;
-      phoneNumber?: string;
-    };
-  };
-  paymentType: PaymentRecordType;
-  baseAmount: number; // Amount in cents
-  processingFee: number; // Stripe gateway fee estimate in cents (2.9% + $0.30)
-  applicationFee?: number; // Platform's application fee in cents (what platform keeps)
-  tenantFee?: number; // Bank-transfer fee the tenant pays on top of baseAmount, in cents
-  lineItems?: {
-    description: string;
-    amountInCents: number;
-  }[];
-  currency: string;
-  status: PaymentRecordStatus;
-  invoiceNumber: string; // Invoice/receipt number
-  period?: {
-    month: number; // 1-12
-    year: number; // e.g., 2025
-  };
-  failure?: {
-    retryCount: number; // Number of manual retry attempts made by the tenant
-    reason?: string; // Last Stripe error message from invoice.payment_failed webhook
-    lastFailedAt?: string;
-  };
-  isManualEntry?: boolean; // True for cash/check/bank-transfer entries recorded by PM
-  paymentMethod?: PaymentMethod; // Payment method used
-  invoiceDocument?: {
-    url: string;
-    key: string;
-    generatedAt: string;
-  };
-  gatewayPaymentId?: string; // Stripe invoice ID
-  gatewayChargeId?: string; // Stripe charge ID (only for online payments)
-  stripePaymentMethodType?: string; // e.g. 'card', 'acss_debit', 'us_bank_account'
-  splitInvoices?: {
-    invoiceId: string;
-    amount: number;
-    category: "rent" | "fees";
-    status: "pending" | "paid" | "failed";
-    chargeId?: string;
-    paidAt?: string;
-  }[];
-  chargedAt?: string; // When payment was charged (Stripe invoice finalized)
+}
+
+export interface PaymentLineItem {
+  description: string;
+  amountInCents: number;
+}
+
+export interface PaymentPeriod {
+  month: number; // 1-12
+  year: number;
+}
+
+export interface PaymentFailure {
+  retryCount: number; // manual retries by the tenant; drives the retry cap in the UI
+  reason?: string; // last gateway error, shown on the FAILED badge
+  lastFailedAt?: string;
+}
+
+/** A receipt file: staff-uploaded, or the tenant's proof of an offline payment. */
+export interface PaymentReceipt {
+  url?: string;
+  filename?: string;
+  key?: string;
+  uploadedAt?: string;
+}
+
+export interface PaymentNote {
+  note: string;
+  author: string;
+  createdAt: string;
+}
+
+export interface PaymentInvoiceDocument {
+  url: string;
+  key: string;
+  generatedAt: string;
+}
+
+/** Stripe PAD charges over the per-transaction limit are split into rent and fees invoices. */
+export interface PaymentSplitInvoice {
+  invoiceId: string;
+  amount: number;
+  category: "rent" | "fees";
+  status: "pending" | "paid" | "failed";
+  chargeId?: string;
   paidAt?: string;
+}
+
+export interface PaymentVendorPayout {
+  status: string;
+  paidAt?: string;
+  transferId?: string;
+  vendorName?: string;
+  invoiceAmount?: number;
+  invoiceCurrency?: string;
+}
+
+export interface PaymentManagerReview {
+  reviewedBy?: string;
+  reviewedAt?: string;
+  notes?: string;
+}
+
+/** Details of a tenant's proof of an offline payment (its file is the payment's `receipt`). */
+export interface TenantPaymentProof {
+  paidAt: string;
+  bankName: string;
+  senderName: string;
+  reference: string;
+  submittedAt: string;
+}
+
+/**
+ * A payment record as the detail endpoint returns it. Refunds are only in `refund` (see
+ * getRefundDetails); the list endpoint's flat `refundAmount` is on PaymentListItem.
+ */
+export interface PaymentRecord {
+  pytuid: string;
+  cuid: string;
+  luid: string;
+  maintenanceRequestUid?: string; // maintenance and vendor payments
+  description?: string; // job description for maintenance payments
+  tenant: PaymentTenantSummary;
+  property: PaymentPropertySummary;
+  leaseInfo?: PaymentLeaseInfo;
+
+  // Money (all amounts in cents)
+  paymentType: PaymentRecordType;
+  baseAmount: number;
+  processingFee: number; // gateway fee estimate
+  applicationFee?: number; // the platform's share
+  tenantFee?: number; // bank-transfer fee the tenant pays on top of baseAmount
+  lineItems?: PaymentLineItem[];
+  currency: string;
+  period?: PaymentPeriod;
+
+  // Status and dates
+  status: PaymentRecordStatus;
+  invoiceNumber: string;
   dueDate?: string;
-  refundedAt?: string; // When refund was processed
-  refundedBy?: string; // User ID who approved the refund
-  refundAmount?: number; // Refund amount in cents
-  refundReason?: string; // Reason for refund
-  gatewayRefundId?: string; // Stripe refund ID (e.g., re_xxx)
-  refund?: PaymentRefundInfo; // Detail endpoint returns the raw refund subdocument
-  dispute?: PaymentDispute;
-  padNoticeSentAt?: string; // When the PAD (ACSS) pre-debit notice was sent
-  cancelledBy?: string;
-  receipt?: {
-    url?: string;
-    filename?: string;
-    key?: string;
-    uploadedAt?: string;
-  };
-  notes?: {
-    note: string;
-    author: string;
-    createdAt: string;
-  }[];
+  chargedAt?: string;
+  paidAt?: string;
   overdueAt?: string;
   cancelledAt?: string;
-  vendorPayout?: {
-    status: string;
-    paidAt?: string;
-    transferId?: string;
-    vendorName?: string;
-    invoiceAmount?: number;
-    invoiceCurrency?: string;
-  };
-  managerReviewRequired?: boolean;
-  managerReview?: { reviewedBy?: string; reviewedAt?: string; notes?: string };
+  cancelledBy?: string;
+  padNoticeSentAt?: string; // PAD (ACSS) pre-debit notice
+  failure?: PaymentFailure;
+
+  // How it was paid
+  isManualEntry?: boolean; // cash, cheque or transfer recorded by staff
+  paymentMethod?: PaymentMethod;
   paymentSource?: "cron" | "pm_initiated" | "staff_initiated";
-  metadata?: Record<string, any>;
+  gatewayPaymentId?: string; // Stripe invoice id, or a Paystack `psk-` reference
+  gatewayChargeId?: string; // online payments only
+  stripePaymentMethodType?: string; // e.g. 'card', 'acss_debit', 'us_bank_account'
+  splitInvoices?: PaymentSplitInvoice[];
+
+  // Documents and review
+  invoiceDocument?: PaymentInvoiceDocument;
+  receipt?: PaymentReceipt;
+  notes?: PaymentNote[];
+  managerReviewRequired?: boolean;
+  managerReview?: PaymentManagerReview;
+  tenantProof?: TenantPaymentProof;
+
+  refund?: PaymentRefundInfo;
+  dispute?: PaymentDispute;
+  vendorPayout?: PaymentVendorPayout;
+  metadata?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }
@@ -343,15 +392,11 @@ export interface PaymentListItem {
   paymentMethod: PaymentMethod;
   dueDate: string;
   paidAt?: string;
-  period?: { month: number; year: number };
-  receipt?: { url?: string; filename?: string };
-  failure?: {
-    retryCount: number; // Number of manual retry attempts; drives retry cap in UI
-    reason?: string; // Last Stripe error message — shown as tooltip on FAILED badge
-    lastFailedAt?: string;
-  };
+  period?: PaymentPeriod;
+  receipt?: Pick<PaymentReceipt, "url" | "filename">;
+  failure?: PaymentFailure;
   currency?: string;
-  lineItems?: { description: string; amountInCents: number }[];
+  lineItems?: PaymentLineItem[];
   maintenanceRequestUid?: string;
   managerReviewRequired?: boolean;
   refundAmount?: number; // Cumulative refunded cents (partial refunds stay PAID)
@@ -419,6 +464,8 @@ export interface PaymentMethodCardInfo {
 
 export interface PaymentMethodData {
   hasPaymentMethod: boolean;
+  // Paystack accounts save a card on the first card payment; there is no bank debit
+  provider?: PayoutProvider;
   bankName?: string;
   last4?: string;
   accountType?: string;
@@ -457,4 +504,39 @@ export interface InstantPayoutQuote {
   fee: number;
   net: number;
   currency?: string;
+}
+
+// ── Payout account (payment settings) ────────────────────────────────────────
+
+/** "stripe": Stripe Connect. "paystack": Nigerian accounts, paid out to a bank account. */
+export type PayoutProvider = "stripe" | "paystack";
+
+/** Only the last 4 characters of identifiers come from the API. */
+export interface IPayoutAccountDetails {
+  provider: PayoutProvider;
+  accountIdLast4: string;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  onboardedAt: string | null;
+  bank: {
+    bankName: string;
+    accountName: string;
+    accountNumberLast4: string;
+  } | null;
+}
+
+/** Which payout setup the account uses, and what is set up (null until then). */
+export interface IPayoutAccountInfo {
+  provider: PayoutProvider;
+  account: IPayoutAccountDetails | null;
+}
+
+export interface IPayoutBank {
+  name: string;
+  code: string;
+}
+
+export interface IPayoutBankAccountInput {
+  bankCode: string;
+  accountNumber: string;
 }

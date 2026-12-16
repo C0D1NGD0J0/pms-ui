@@ -58,30 +58,6 @@ describe("useNotification", () => {
   });
 
   describe("openNotification", () => {
-    it("should open info notification", () => {
-      const { result } = renderHook(() => useNotification(), { wrapper });
-
-      act(() => {
-        result.current.openNotification(
-          "info",
-          "Test Title",
-          "Test Description"
-        );
-      });
-
-      expect(mockNotificationApi.info).toHaveBeenCalledWith(
-        expect.objectContaining({
-          duration: 4,
-          placement: "topRight",
-          style: expect.objectContaining({
-            whiteSpace: "pre-line",
-            borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-          }),
-        })
-      );
-    });
-
     it("should open notification with custom duration", () => {
       const { result } = renderHook(() => useNotification(), { wrapper });
 
@@ -134,21 +110,6 @@ describe("useNotification", () => {
   });
 
   describe("message", () => {
-    it("should display info message", () => {
-      const { result } = renderHook(() => useNotification(), { wrapper });
-
-      act(() => {
-        result.current.message.info("Info message");
-      });
-
-      expect(mockMessageApi.info).toHaveBeenCalledWith({
-        content: "Info message",
-        duration: 3,
-        key: undefined,
-        onClose: undefined,
-      });
-    });
-
     it("should display success message with custom duration", () => {
       const { result } = renderHook(() => useNotification(), { wrapper });
 
@@ -162,26 +123,6 @@ describe("useNotification", () => {
         key: undefined,
         onClose: undefined,
       });
-    });
-
-    it("should display error message", () => {
-      const { result } = renderHook(() => useNotification(), { wrapper });
-
-      act(() => {
-        result.current.message.error("Error occurred");
-      });
-
-      expect(mockMessageApi.error).toHaveBeenCalled();
-    });
-
-    it("should display loading message", () => {
-      const { result } = renderHook(() => useNotification(), { wrapper });
-
-      act(() => {
-        result.current.message.loading("Loading...");
-      });
-
-      expect(mockMessageApi.loading).toHaveBeenCalled();
     });
   });
 

@@ -825,6 +825,7 @@ export function useLeaseFormManagement({
             handleOnChange={handleOnChange}
             isLimitedEdit={isLimitedEdit}
             getAutoFillHint={getAutoFillHint}
+            canChooseCurrency={!isLimitedEdit}
           />
         ),
       },

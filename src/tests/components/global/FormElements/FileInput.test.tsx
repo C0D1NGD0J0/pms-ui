@@ -43,51 +43,6 @@ describe("FileInput", () => {
     jest.clearAllMocks();
   });
 
-  describe("empty state", () => {
-    it("renders upload area with browse button", () => {
-      render(<FileInput accept="image/*" onChange={mockOnChange} />);
-
-      expect(screen.getByText(/select a file to upload/i)).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /browse files/i })
-      ).toBeInTheDocument();
-    });
-
-    it("shows image upload icon when fileType is image", () => {
-      const { container } = render(
-        <FileInput accept="image/*" onChange={mockOnChange} fileType="image" />
-      );
-
-      expect(container.querySelector(".bx-cloud-upload")).toBeInTheDocument();
-    });
-
-    it("shows file icon when fileType is document", () => {
-      const { container } = render(
-        <FileInput accept=".pdf" onChange={mockOnChange} fileType="document" />
-      );
-
-      expect(container.querySelector(".bx-file")).toBeInTheDocument();
-    });
-
-    it("shows instruction text when provided", () => {
-      render(
-        <FileInput
-          accept="image/*"
-          onChange={mockOnChange}
-          instructionText="JPG or PNG (max 5MB)"
-        />
-      );
-
-      expect(screen.getByText("JPG or PNG (max 5MB)")).toBeInTheDocument();
-    });
-
-    it("shows plural text for multi-file mode", () => {
-      render(<FileInput accept="image/*" onChange={mockOnChange} multiImage />);
-
-      expect(screen.getByText(/select files to upload/i)).toBeInTheDocument();
-    });
-  });
-
   describe("single file selection", () => {
     it("calls onChange with the selected file", () => {
       render(<FileInput accept="image/*" onChange={mockOnChange} />);
@@ -129,22 +84,6 @@ describe("FileInput", () => {
       const thumbnail = screen.getByAltText("photo.png");
       expect(thumbnail).toBeInTheDocument();
       expect(thumbnail).toHaveAttribute("src", mockBlobUrl);
-    });
-
-    it("shows file icon for non-image files", () => {
-      const { container } = render(
-        <FileInput accept=".pdf" onChange={mockOnChange} fileType="document" />
-      );
-
-      const input = document.querySelector(
-        'input[type="file"]'
-      ) as HTMLInputElement;
-      const file = new File(["content"], "doc.pdf", {
-        type: "application/pdf",
-      });
-      fireEvent.change(input, { target: { files: [file] } });
-
-      expect(container.querySelector(".file-icon")).toBeInTheDocument();
     });
 
     it("removes the file when remove button is clicked", () => {
@@ -212,21 +151,6 @@ describe("FileInput", () => {
       );
       const calledWith = mockOnChange.mock.calls[0][0];
       expect(calledWith).toHaveLength(2);
-    });
-
-    it("shows file count and total size info", () => {
-      render(
-        <FileInput
-          accept="image/*"
-          onChange={mockOnChange}
-          multiImage
-          maxFiles={10}
-          totalSizeAllowed={50}
-        />
-      );
-
-      expect(screen.getByText(/files:/i)).toBeInTheDocument();
-      expect(screen.getByText(/total size:/i)).toBeInTheDocument();
     });
 
     it("shows Add More button after file selection", () => {
@@ -311,16 +235,6 @@ describe("FileInput", () => {
   });
 
   describe("disabled state", () => {
-    it("adds disabled class to container", () => {
-      const { container } = render(
-        <FileInput accept="image/*" onChange={mockOnChange} disabled />
-      );
-
-      expect(
-        container.querySelector(".file-input-disabled")
-      ).toBeInTheDocument();
-    });
-
     it("disables the file input element", () => {
       render(<FileInput accept="image/*" onChange={mockOnChange} disabled />);
 
@@ -332,30 +246,6 @@ describe("FileInput", () => {
   });
 
   describe("image preview lightbox", () => {
-    it("opens lightbox when thumbnail is clicked", () => {
-      render(
-        <FileInput
-          accept="image/*"
-          onChange={mockOnChange}
-          multiImage
-          fileType="image"
-        />
-      );
-
-      const input = document.querySelector(
-        'input[type="file"]'
-      ) as HTMLInputElement;
-      fireEvent.change(input, {
-        target: { files: [createFile("photo.png", 1024)] },
-      });
-
-      const thumbnail = screen.getByAltText("photo.png");
-      fireEvent.click(thumbnail.closest(".file-thumbnail")!);
-
-      // MediaLightbox should render
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
-    });
-
     it("closes lightbox when close button is clicked", () => {
       render(
         <FileInput

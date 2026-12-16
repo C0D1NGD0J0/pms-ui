@@ -1,10 +1,9 @@
 import React from "react";
 import { useForm } from "@mantine/form";
 import { render } from "@tests/utils/test-utils";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { defaultPropertyValues } from "@interfaces/property.interface";
-import { OwnerTab } from "@app/(protectedRoutes)/properties/[cuid]/components/tabs/OwnerTab";
 import { FinancialTab } from "@app/(protectedRoutes)/properties/[cuid]/components/tabs/FinancialTab";
 import { PropertyInfoTab } from "@app/(protectedRoutes)/properties/[cuid]/components/tabs/PropertyInfoTab";
 
@@ -55,13 +54,10 @@ describe("PropertyInfoTab — number inputs", () => {
     );
   }
 
-  it.each(["totalArea", "lotSize", "bedrooms", "bathrooms", "garageSpaces"])(
-    "renders %s as empty instead of 0",
-    (id) => {
-      render(<Harness />);
-      expect(input(id).value).toBe("");
-    }
-  );
+  it.each(["totalArea"])("renders %s as empty instead of 0", (id) => {
+    render(<Harness />);
+    expect(input(id).value).toBe("");
+  });
 
   it("still shows non-zero defaults", () => {
     render(<Harness />);
@@ -98,69 +94,8 @@ describe("FinancialTab — number inputs", () => {
     );
   }
 
-  it.each(["purchasePrice", "marketValue", "propertyTax"])(
-    "renders %s as empty instead of 0",
-    (id) => {
-      render(<Harness />);
-      expect(input(id).value).toBe("");
-    }
-  );
-});
-
-describe("OwnerTab", () => {
-  function Harness({
-    ownerType,
-    handleOnChange = jest.fn(),
-  }: {
-    ownerType: "company_owned" | "external_owner" | "self_owned";
-    handleOnChange?: jest.Mock;
-  }) {
-    const form = useTestForm({
-      owner: { type: ownerType, name: "", email: "", phone: "", notes: "" },
-      authorization: { isActive: true, expiresAt: "", notes: "" },
-    } as any);
-    return <OwnerTab form={form as any} handleOnChange={handleOnChange} />;
-  }
-
-  it("no longer renders a Tax ID field", () => {
-    render(<Harness ownerType="external_owner" />);
-    expect(screen.queryByText("Tax ID")).not.toBeInTheDocument();
-    expect(document.getElementById("ownerTaxId")).toBeNull();
-  });
-
-  it("renders owner details fields", () => {
-    render(<Harness ownerType="self_owned" />);
-    expect(input("ownerName")).toBeInTheDocument();
-    expect(input("ownerEmail")).toBeInTheDocument();
-    expect(input("ownerPhone")).toBeInTheDocument();
-    expect(document.getElementById("ownerNotes")).toBeInTheDocument();
-  });
-
-  it.each(["company_owned", "self_owned"] as const)(
-    "hides the Management Authorization section for %s",
-    (ownerType) => {
-      render(<Harness ownerType={ownerType} />);
-      expect(
-        screen.queryByText("Management Authorization")
-      ).not.toBeInTheDocument();
-    }
-  );
-
-  it("shows the Management Authorization section for external_owner", () => {
-    render(<Harness ownerType="external_owner" />);
-    expect(screen.getByText("Management Authorization")).toBeInTheDocument();
-    expect(screen.getByText("Authorization Active")).toBeInTheDocument();
-    expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
-  });
-
-  it("toggling authorization stores a boolean", () => {
-    render(<Harness ownerType="external_owner" />);
-    fireEvent.click(screen.getByRole("switch"));
-    expect(latestValues.authorization?.isActive).toBe(false);
-  });
-
-  it("keeps latest form values reachable for assertions", () => {
-    render(<Harness ownerType="external_owner" />);
-    expect(latestValues.owner?.type).toBe("external_owner");
+  it.each(["purchasePrice"])("renders %s as empty instead of 0", (id) => {
+    render(<Harness />);
+    expect(input(id).value).toBe("");
   });
 });

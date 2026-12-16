@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { validatePhoneNumber } from "@utils/helpers";
 import { toDateInputString } from "@utils/dateFormatter";
+import { validatePhoneNumber, getStatedCountry } from "@utils/helpers";
 
 export const AccountActivationSchema = z.object({
   token: z
@@ -46,7 +46,12 @@ export const SignupSchema = z
     cpassword: z.string(),
     // Honeypot: hidden from people, so a value here means a bot filled the form
     website: z.string().optional(),
-    location: z.string().min(3, { message: "Location is required" }),
+    location: z
+      .string()
+      .min(3, { message: "Location is required" })
+      .refine((location) => !!getStatedCountry(location), {
+        message: "Include your country, for example: Lagos, Nigeria",
+      }),
     accountType: z.object({
       planId: z.string().min(1, { message: "Plan is required" }).optional(),
       isEnterpriseAccount: z.boolean(),
@@ -188,6 +193,20 @@ export const onboardingSchema = z.object({
 });
 
 export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
+
+export const linkedAccountSchema = z.object({
+  displayName: z.string().trim().min(2).max(100),
+  // Same rule as signup: the country picks the new account's currency and market
+  location: z
+    .string()
+    .trim()
+    .min(2)
+    .max(200)
+    .refine((location) => !!getStatedCountry(location), {
+      message: "Include your country, for example: Lagos, Nigeria",
+    }),
+});
+export type LinkedAccountFormValues = z.infer<typeof linkedAccountSchema>;
 
 export const ForgotPasswordSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),

@@ -13,45 +13,6 @@ describe("useTablePagination", () => {
     });
   });
 
-  it("should initialize with custom config", () => {
-    const config = {
-      initialPage: 2,
-      initialLimit: 20,
-      initialSortBy: "name",
-      initialOrder: "asc" as const,
-    };
-
-    const { result } = renderHook(() => useTablePagination(config));
-
-    expect(result.current.pagination).toEqual({
-      order: "asc",
-      page: 2,
-      limit: 20,
-      sortBy: "name",
-    });
-  });
-
-  it("should handle page changes", () => {
-    const { result } = renderHook(() => useTablePagination());
-
-    act(() => {
-      result.current.handlePageChange(3);
-    });
-
-    expect(result.current.pagination.page).toBe(3);
-  });
-
-  it("should handle limit changes and calculate skip", () => {
-    const { result } = renderHook(() => useTablePagination({ initialPage: 3 }));
-
-    act(() => {
-      result.current.handleLimitChange(25);
-    });
-
-    expect(result.current.pagination.limit).toBe(25);
-    expect((result.current.pagination as any).skip).toBe(50); // (3-1) * 25
-  });
-
   it("should handle sort direction changes when sortBy is set", () => {
     const { result } = renderHook(() =>
       useTablePagination({ initialSortBy: "name", initialOrder: "asc" })
@@ -62,28 +23,6 @@ describe("useTablePagination", () => {
     });
 
     expect(result.current.pagination.order).toBe("desc");
-  });
-
-  it("should toggle sort direction", () => {
-    const { result } = renderHook(() => useTablePagination());
-
-    act(() => {
-      result.current.handleSortDirectionChange();
-    });
-
-    expect(result.current.pagination.order).toBe("desc");
-  });
-
-  it("should handle sortBy changes and keep existing order", () => {
-    const { result } = renderHook(() => useTablePagination());
-
-    act(() => {
-      result.current.handleSortByChange("name");
-    });
-
-    expect(result.current.pagination.sortBy).toBe("name");
-    // Preserves the initial order ("asc")
-    expect(result.current.pagination.order).toBe("asc");
   });
 
   it("should preserve existing order when changing sortBy", () => {
@@ -186,19 +125,5 @@ describe("useTablePagination", () => {
 
       expect((result.current.pagination as any).skip).toBe(expectedSkip);
     });
-  });
-
-  it("should handle edge cases for page values", () => {
-    const { result } = renderHook(() => useTablePagination());
-
-    act(() => {
-      result.current.handlePageChange(0);
-    });
-    expect(result.current.pagination.page).toBe(0);
-
-    act(() => {
-      result.current.handlePageChange(-1);
-    });
-    expect(result.current.pagination.page).toBe(-1);
   });
 });

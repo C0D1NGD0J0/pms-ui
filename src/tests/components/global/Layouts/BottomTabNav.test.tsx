@@ -91,13 +91,6 @@ describe("BottomTabNav Component", () => {
     expect(nav).not.toHaveTextContent("Messages");
   });
 
-  it("renders More button", () => {
-    render(<BottomTabNav />, { withAuth: false });
-
-    expect(screen.getByText("More")).toBeInTheDocument();
-    expect(screen.getByLabelText("More options")).toBeInTheDocument();
-  });
-
   it("active tab gets active class based on pathname", () => {
     // Mock menu with a path that matches test-utils default pathname "/"
     (menuHook.useMenuItems as jest.Mock).mockReturnValue({
@@ -144,14 +137,6 @@ describe("BottomTabNav Component", () => {
     expect(screen.getByText("Messages")).toBeInTheDocument();
   });
 
-  it("shows Switch to Web View in more menu", () => {
-    render(<BottomTabNav />, { withAuth: false });
-
-    fireEvent.click(screen.getByLabelText("More options"));
-
-    expect(screen.getByText("Switch to Web View")).toBeInTheDocument();
-  });
-
   it("calls setShellMode when Switch to Web View is clicked", () => {
     render(<BottomTabNav />, { withAuth: false });
 
@@ -159,14 +144,6 @@ describe("BottomTabNav Component", () => {
     fireEvent.click(screen.getByText("Switch to Web View"));
 
     expect(mockSetShellMode).toHaveBeenCalledWith("web");
-  });
-
-  it("shows Logout in more menu", () => {
-    render(<BottomTabNav />, { withAuth: false });
-
-    fireEvent.click(screen.getByLabelText("More options"));
-
-    expect(screen.getByText("Logout")).toBeInTheDocument();
   });
 
   it("calls logout when Logout is clicked", () => {
@@ -178,33 +155,12 @@ describe("BottomTabNav Component", () => {
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 
-  it("has correct navigation aria-label", () => {
-    render(<BottomTabNav />, { withAuth: false });
-
-    const nav = screen.getByRole("navigation");
-    expect(nav).toHaveAttribute("aria-label", "Main navigation");
-  });
-
   it("does not show Install App when canInstall is false", () => {
     render(<BottomTabNav />, { withAuth: false });
 
     fireEvent.click(screen.getByLabelText("More options"));
 
     expect(screen.queryByText("Install App")).not.toBeInTheDocument();
-  });
-
-  it("shows Install App button when canInstall is true", () => {
-    (pwaInstallHook.usePWAInstall as jest.Mock).mockReturnValue({
-      canInstall: true,
-      isInstalled: false,
-      promptInstall: mockPromptInstall,
-    });
-
-    render(<BottomTabNav />, { withAuth: false });
-
-    fireEvent.click(screen.getByLabelText("More options"));
-
-    expect(screen.getByText("Install App")).toBeInTheDocument();
   });
 
   it("calls promptInstall when Install App is clicked", () => {

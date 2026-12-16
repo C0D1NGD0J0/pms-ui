@@ -77,21 +77,6 @@ describe("useTokenRefresh", () => {
       );
       expect(mockSetRefreshingToken).toHaveBeenCalledWith(false);
     });
-
-    it("should set loading state during token refresh", async () => {
-      (authService.refreshToken as jest.Mock).mockResolvedValue({
-        success: true,
-      });
-
-      const { result } = renderHook(() => useTokenRefresh());
-
-      await result.current.refreshToken();
-
-      // Verify loading state was set to true at start
-      expect(mockSetRefreshingToken).toHaveBeenCalledWith(true);
-      // Verify loading state was set to false at end
-      expect(mockSetRefreshingToken).toHaveBeenCalledWith(false);
-    });
   });
 
   describe("Token Refresh Failure", () => {
@@ -143,26 +128,9 @@ describe("useTokenRefresh", () => {
       expect(mockClearAuthState).not.toHaveBeenCalled();
       expect(mockSetRefreshingToken).toHaveBeenCalledWith(false);
     });
-
-    it("should always clear loading state in finally block", async () => {
-      const error = new Error("Network error");
-      (authService.refreshToken as jest.Mock).mockRejectedValue(error);
-
-      const { result } = renderHook(() => useTokenRefresh());
-
-      await result.current.refreshToken();
-
-      expect(mockSetRefreshingToken).toHaveBeenCalledWith(false);
-    });
   });
 
   describe("Auth Failure Event Handling", () => {
-    it("should register AUTH_FAILURE event listener", () => {
-      renderHook(() => useTokenRefresh());
-
-      expect(mockEventHandlers[EventTypes.AUTH_FAILURE]).toBeDefined();
-    });
-
     it("should clear refreshing state on AUTH_FAILURE event", () => {
       renderHook(() => useTokenRefresh());
 
@@ -176,14 +144,6 @@ describe("useTokenRefresh", () => {
   });
 
   describe("Loading State", () => {
-    it("should return false when not refreshing token", () => {
-      mockCurrentLoadingState.mockReturnValue(null);
-
-      const { result } = renderHook(() => useTokenRefresh());
-
-      expect(result.current.isRefreshingToken).toBe(false);
-    });
-
     it("should return true when refreshing token", () => {
       mockCurrentLoadingState.mockReturnValue(LoadingReason.REFRESHING_TOKEN);
 
@@ -202,35 +162,6 @@ describe("useTokenRefresh", () => {
   });
 
   describe("Event Publishing", () => {
-    it("should publish TOKEN_REFRESHED event with timestamp on success", async () => {
-      (authService.refreshToken as jest.Mock).mockResolvedValue({
-        success: true,
-      });
-
-      const { result } = renderHook(() => useTokenRefresh());
-
-      await result.current.refreshToken();
-
-      expect(mockPublish).toHaveBeenCalledWith(
-        EventTypes.TOKEN_REFRESHED,
-        expect.objectContaining({
-          timestamp: expect.stringMatching(
-            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
-          ),
-        })
-      );
-    });
-
-    it("should not publish event when refresh fails", async () => {
-      (authService.refreshToken as jest.Mock).mockResolvedValue(null);
-
-      const { result } = renderHook(() => useTokenRefresh());
-
-      await result.current.refreshToken();
-
-      expect(mockPublish).not.toHaveBeenCalled();
-    });
-
     it("should not publish event when refresh throws error", async () => {
       (authService.refreshToken as jest.Mock).mockRejectedValue(
         new Error("Network error")

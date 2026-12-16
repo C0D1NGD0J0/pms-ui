@@ -32,6 +32,7 @@ export const NAVIGATION_PERMISSIONS = {
   dashboard: UserRole.VENDOR, // Everyone can access
   properties: UserRole.STAFF, // Staff and above
   "properties.create": UserRole.MANAGER, // Manager and above
+  "properties.edit": UserRole.STAFF, // Staff edits wait for manager approval
   leases: UserRole.STAFF, // Staff and above
   "leases.create": UserRole.MANAGER, // Manager and above
   maintenance: UserRole.VENDOR, // Vendors and above
@@ -371,6 +372,13 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
  * user:list, which the vendors page needs).
  * Non-staff roles bypass this map entirely and use role-level checks.
  */
+/**
+ * Staff departments that can edit properties (and add units, which happens on the edit page).
+ * Matches the API: management edits any property, operations the ones they're assigned to.
+ * Staff edits to anything beyond descriptive fields wait for a manager's approval.
+ */
+export const PROPERTY_EDIT_DEPARTMENTS = ["management", "operations"];
+
 export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
   security: ["dashboard", "properties", "visitor_requests", "messages"],
   maintenance: ["dashboard", "service_requests", "properties"],
@@ -385,6 +393,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
   operations: [
     "dashboard",
     "properties",
+    "properties.edit",
     "service_requests",
     "leases",
     "payments",
@@ -396,6 +405,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
   management: [
     "dashboard",
     "properties",
+    "properties.edit",
     "service_requests",
     "leases",
     "payments",

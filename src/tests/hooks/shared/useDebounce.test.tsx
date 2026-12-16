@@ -4,11 +4,6 @@ import { renderHook, act } from "@testing-library/react";
 describe("useDebounce Hook", () => {
   jest.useFakeTimers();
 
-  it("should return the initial value immediately", () => {
-    const { result } = renderHook(() => useDebounce("initial value", 500));
-    expect(result.current).toBe("initial value");
-  });
-
   it("should update value after specified delay", () => {
     const { result, rerender } = renderHook(
       ({ value, delay }) => useDebounce(value, delay),

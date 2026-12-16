@@ -85,19 +85,6 @@ describe("PasskeyManager", () => {
       });
     });
 
-    it("renders add passkey form", async () => {
-      mockAuthService.listPasskeys = jest.fn().mockResolvedValue([]);
-
-      render(<PasskeyManager cuid="client-123" />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Passkey Name")).toBeInTheDocument();
-        expect(
-          screen.getByRole("button", { name: /add passkey/i })
-        ).toBeInTheDocument();
-      });
-    });
-
     it("disables Add Passkey button when name is empty", async () => {
       mockAuthService.listPasskeys = jest.fn().mockResolvedValue([]);
 

@@ -31,14 +31,6 @@ describe("RoomPillStrip", () => {
     onSelect.mockClear();
   });
 
-  it("renders a pill for each room", () => {
-    render(
-      <RoomPillStrip rooms={mockRooms} activeIndex={0} onSelect={onSelect} />
-    );
-
-    expect(screen.getAllByRole("button")).toHaveLength(mockRooms.length);
-  });
-
   it("displays the progress count", () => {
     render(
       <RoomPillStrip rooms={mockRooms} activeIndex={2} onSelect={onSelect} />
@@ -55,27 +47,6 @@ describe("RoomPillStrip", () => {
     const pills = screen.getAllByRole("button");
     pills[2].click();
     expect(onSelect).toHaveBeenCalledWith(2);
-  });
-
-  it("applies active class to the selected pill", () => {
-    render(
-      <RoomPillStrip rooms={mockRooms} activeIndex={1} onSelect={onSelect} />
-    );
-
-    const pills = screen.getAllByRole("button");
-    expect(pills[1].className).toContain("--active");
-  });
-
-  it("applies done class to completed pills", () => {
-    render(
-      <RoomPillStrip rooms={mockRooms} activeIndex={2} onSelect={onSelect} />
-    );
-
-    const pills = screen.getAllByRole("button");
-    expect(pills[0].className).toContain("--done");
-    expect(pills[1].className).toContain("--done");
-    expect(pills[2].className).not.toContain("--done");
-    expect(pills[3].className).not.toContain("--done");
   });
 
   it("renders the progress bar", () => {

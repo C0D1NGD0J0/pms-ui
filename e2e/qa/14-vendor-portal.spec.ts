@@ -1,8 +1,9 @@
 /**
  * QA Section 14 — Vendor Portal
  *
- * These routes are meant for users with VENDOR role.
- * Set QA_VENDOR_PORTAL_UID env var to the vendor user's UID to run these tests.
+ * Runs in the "vendor" project (playwright.config.ts) with the session saved by
+ * global-setup for E2E_VENDOR_EMAIL. Set QA_VENDOR_PORTAL_UID to the vendor
+ * organisation's vuid — the portal URL uses the vuid, not the user's uid.
  *
  * QA items covered: 14.1.x, 14.2.x, 14.3.x, 14.4.x, 14.5.x
  */
@@ -10,7 +11,7 @@ import { test, expect } from "../fixtures";
 import { T, gotoAndWait } from "./helpers";
 
 function vendorUrl(path: string): string {
-  return `/vendors/${T.vendorPortalUid}${path}`;
+  return `/vendors/${T.cuid}/${T.vendorPortalUid}${path}`;
 }
 
 // ---------------------------------------------------------------------------

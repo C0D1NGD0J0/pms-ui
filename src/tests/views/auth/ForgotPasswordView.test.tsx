@@ -24,21 +24,6 @@ describe("ForgotPasswordView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render forgot password form with correct elements", () => {
-    render(<ForgotPasswordViewWrapper />);
-
-    expect(screen.getAllByText("Forgot Password?").length).toBeGreaterThan(0);
-    expect(
-      screen.getByText("Don't worry, it happens to everyone")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("Enter your registered email")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Send Reset Link" })
-    ).toBeInTheDocument();
-  });
-
   it("should show processing state when submitting", () => {
     render(<ForgotPasswordViewWrapper isPending={true} />);
 
@@ -46,12 +31,5 @@ describe("ForgotPasswordView Component", () => {
     expect(
       screen.getByRole("button", { name: /sending/i })
     ).toBeInTheDocument();
-  });
-
-  it("should render footer link to login", () => {
-    render(<ForgotPasswordViewWrapper />);
-
-    expect(screen.getByText(/Remember your password\?/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
   });
 });

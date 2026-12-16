@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
@@ -8,8 +9,10 @@ import { formatDate } from "@utils/dateFormatter";
 import { Tooltip } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { getRefundDetails } from "@utils/paymentHelpers";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
+import type { PaymentProofFormValues } from "@validations/payment.validations";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
@@ -23,6 +26,7 @@ import {
 } from "@components/Panel";
 
 import { PayConfirmModal } from "../../components/PayConfirmModal";
+import { SendPaymentProofModal } from "../../components/SendPaymentProofModal";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   acss_debit: "Bank Debit (ACSS)",
@@ -73,6 +77,16 @@ interface TenantPaymentDetailViewProps {
   handlePay: () => void;
   handleConfirmPay: () => void;
   handlePayWithCard: () => void;
+  canSendProof: boolean;
+  isAwaitingConfirmation: boolean;
+  proofRejectionReason?: string;
+  paymentInstructions?: string;
+  showProofForm: boolean;
+  setShowProofForm: (v: boolean) => void;
+  isSubmittingProof: boolean;
+  handleSubmitProof: (values: PaymentProofFormValues, receipt: File) => void;
+  handleProofFileError: (message: string) => void;
+  currencySymbol: string;
 }
 
 export function TenantPaymentDetailView({
@@ -96,8 +110,19 @@ export function TenantPaymentDetailView({
   handlePay,
   handleConfirmPay,
   handlePayWithCard,
+  canSendProof,
+  isAwaitingConfirmation,
+  proofRejectionReason,
+  paymentInstructions,
+  showProofForm,
+  setShowProofForm,
+  isSubmittingProof,
+  handleSubmitProof,
+  handleProofFileError,
+  currencySymbol,
 }: TenantPaymentDetailViewProps) {
   const t = useTranslations("tenantPortal.payments");
+  const tProof = useTranslations("tenantPortal.payments.proof");
   const timelineItems = payment ? buildPaymentTimeline(payment) : [];
   const isPaymentInFlight = isPaying || isRedirecting;
   const isMutating = isPaymentInFlight || isDownloadingReceipt;
@@ -131,6 +156,7 @@ export function TenantPaymentDetailView({
   };
 
   const isRetry = payment.status === PaymentRecordStatus.FAILED;
+  const refund = getRefundDetails(payment);
 
   return (
     <div className="page payment-detail-page tenant-portal-payment-detail">
@@ -185,6 +211,16 @@ export function TenantPaymentDetailView({
                 </span>
               </Tooltip>
             ) : null}
+            {canSendProof && (
+              <Button
+                label={tProof("sendProof")}
+                className="btn btn-primary"
+                type="button"
+                onClick={() => setShowProofForm(true)}
+                disabled={isMutating || isSubmittingProof}
+                icon={<Icon name="bx-upload" />}
+              />
+            )}
             <Button
               label="Download Receipt"
               className="btn btn-outline"
@@ -203,6 +239,34 @@ export function TenantPaymentDetailView({
           </div>
         }
       />
+
+      {/* Paid outside the app: how to pay, and where the tenant's proof stands */}
+      {paymentInstructions && !isAwaitingConfirmation && (
+        <Banner
+          type="info"
+          icon="bx-info-circle"
+          title={tProof("howToPay")}
+          description={paymentInstructions}
+        />
+      )}
+      {isAwaitingConfirmation && (
+        <Banner
+          type="info"
+          icon="bx-time-five"
+          title={tProof("awaitingTitle")}
+          description={tProof("awaitingMessage")}
+        />
+      )}
+      {proofRejectionReason && (
+        <Banner
+          type="warning"
+          icon="bx-error-circle"
+          title={tProof("rejectedTitle")}
+          description={tProof("rejectedMessage", {
+            reason: proofRejectionReason,
+          })}
+        />
+      )}
 
       <div className="flex-row">
         <PanelsWrapper>
@@ -285,7 +349,7 @@ export function TenantPaymentDetailView({
                 {payment.receipt?.url && (
                   <div className="detail-row">
                     <span className="detail-label">
-                      {payment.isManualEntry ? "Receipt" : "Stripe receipt"}
+                      {payment.isManualEntry ? "Receipt" : t("cardReceipt")}
                     </span>
                     <span className="detail-value">
                       <a
@@ -386,7 +450,7 @@ export function TenantPaymentDetailView({
                 </div>
               </div>
 
-              {payment.refundedAt && (
+              {refund.refundedAt && (
                 <div className="refund-section">
                   <div className="refund-header">
                     <Icon name="bx-revision" />
@@ -396,28 +460,23 @@ export function TenantPaymentDetailView({
                     <div className="detail-row">
                       <span className="detail-label">Refund Amount</span>
                       <span className="detail-value">
-                        {payment.refundAmount
-                          ? formatCurrency(
-                              payment.refundAmount,
-                              payment.currency
-                            )
+                        {refund.amount
+                          ? formatCurrency(refund.amount, payment.currency)
                           : "—"}
                       </span>
                     </div>
                     <div className="detail-row">
                       <span className="detail-label">Refund Date</span>
                       <span className="detail-value">
-                        {formatDate(payment.refundedAt, {
+                        {formatDate(refund.refundedAt, {
                           displayFormat: "shortMonth",
                         })}
                       </span>
                     </div>
-                    {payment.refundReason && (
+                    {refund.reason && (
                       <div className="detail-row">
                         <span className="detail-label">Reason</span>
-                        <span className="detail-value">
-                          {payment.refundReason}
-                        </span>
+                        <span className="detail-value">{refund.reason}</span>
                       </div>
                     )}
                   </div>
@@ -525,6 +584,16 @@ export function TenantPaymentDetailView({
         isProcessing={isPaying}
         isRedirecting={isRedirecting}
         pmName={pmName}
+      />
+
+      <SendPaymentProofModal
+        isOpen={showProofForm}
+        amountInCents={payment.baseAmount}
+        currencySymbol={currencySymbol}
+        isSubmitting={isSubmittingProof}
+        onClose={() => setShowProofForm(false)}
+        onSubmit={handleSubmitProof}
+        onError={handleProofFileError}
       />
     </div>
   );

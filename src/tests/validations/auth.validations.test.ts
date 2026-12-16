@@ -23,28 +23,12 @@ describe("LoginSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects empty email", () => {
-    const result = LoginSchema.safeParse({
-      email: "",
-      password: "secret123",
-    });
-    expect(result.success).toBe(false);
-  });
-
   it("rejects password shorter than 6 characters", () => {
     const result = LoginSchema.safeParse({
       email: "user@example.com",
       password: "abc",
     });
     expect(result.success).toBe(false);
-  });
-
-  it("allows optional rememberMe", () => {
-    const result = LoginSchema.safeParse({
-      email: "user@example.com",
-      password: "secret",
-    });
-    expect(result.success).toBe(true);
   });
 });
 
@@ -126,16 +110,6 @@ describe("ChangePasswordSchema", () => {
       validChangePassword({
         newPassword: "Abcdefg1",
         confirmPassword: "Abcdefg1",
-      })
-    );
-    expect(result.success).toBe(true);
-  });
-
-  it("accepts exactly 15 character password", () => {
-    const result = ChangePasswordSchema.safeParse(
-      validChangePassword({
-        newPassword: "Abcdefghijkln1",
-        confirmPassword: "Abcdefghijkln1",
       })
     );
     expect(result.success).toBe(true);

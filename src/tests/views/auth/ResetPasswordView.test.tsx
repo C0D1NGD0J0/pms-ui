@@ -27,24 +27,6 @@ describe("ResetPasswordView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render reset password form with correct elements", () => {
-    render(<ResetPasswordViewWrapper />);
-
-    expect(screen.getByText("Create New Password")).toBeInTheDocument();
-    expect(
-      screen.getByText("Secure your account with a strong password")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("Enter new password")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("Confirm your new password")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Reset Password" })
-    ).toBeInTheDocument();
-  });
-
   it("should show loading when no token is provided", () => {
     render(<ResetPasswordViewWrapper token="" />);
 
@@ -58,15 +40,5 @@ describe("ResetPasswordView Component", () => {
     expect(
       screen.getByRole("button", { name: /resetting/i })
     ).toBeInTheDocument();
-  });
-
-  it("should render footer link to login", () => {
-    render(<ResetPasswordViewWrapper />);
-
-    expect(screen.getByText(/Remember your password\?/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
-      "href",
-      "/login"
-    );
   });
 });

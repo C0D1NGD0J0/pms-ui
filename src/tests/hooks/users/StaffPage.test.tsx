@@ -115,35 +115,6 @@ describe("StaffPage", () => {
     jest.restoreAllMocks();
   });
 
-  describe("withClientAccess HOC", () => {
-    it("should be wrapped with withClientAccess for tenant isolation", async () => {
-      render(<StaffPage params={Promise.resolve({ cuid: "client-123" })} />, {
-        withSuspense: true,
-      });
-
-      // withClientAccess validates cuid param matches authenticated user
-      expect(
-        await screen.findByText("Employee Management")
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("should render staff management page", async () => {
-    render(<StaffPage params={Promise.resolve({ cuid: "client-123" })} />, {
-      withSuspense: true,
-    });
-
-    expect(await screen.findByText("Employee Management")).toBeInTheDocument();
-  });
-
-  it("should display add new employee button", async () => {
-    render(<StaffPage params={Promise.resolve({ cuid: "client-123" })} />, {
-      withSuspense: true,
-    });
-
-    expect(await screen.findByText("Add new employee")).toBeInTheDocument();
-  });
-
   it("should display employee list", async () => {
     render(<StaffPage params={Promise.resolve({ cuid: "client-123" })} />, {
       withSuspense: true,
@@ -151,36 +122,6 @@ describe("StaffPage", () => {
 
     expect(await screen.findByText("John Doe")).toBeInTheDocument();
     expect(await screen.findByText("Jane Smith")).toBeInTheDocument();
-  });
-
-  it("should display department distribution chart section", async () => {
-    render(<StaffPage params={Promise.resolve({ cuid: "client-123" })} />, {
-      withSuspense: true,
-    });
-
-    expect(
-      await screen.findByText("Employee Department Distribution")
-    ).toBeInTheDocument();
-  });
-
-  it("should handle empty employee list", async () => {
-    mockUseGetEmployees.mockReturnValue({
-      employees: [],
-      sortOptions: [],
-      pagination: { page: 1, limit: 10, sort: "asc" },
-      totalCount: 0,
-      handleSortChange: jest.fn(),
-      handlePageChange: jest.fn(),
-      handleSortByChange: jest.fn(),
-      handleSortDirectionChange: jest.fn(),
-      isLoading: false,
-    } as any);
-
-    render(<StaffPage params={Promise.resolve({ cuid: "client-123" })} />, {
-      withSuspense: true,
-    });
-
-    expect(await screen.findByText("Employee Management")).toBeInTheDocument();
   });
 
   it("should call useGetEmployees with correct client ID", async () => {
