@@ -186,4 +186,43 @@ describe("AuthService", () => {
       expect(result.activeAccount).toEqual(activeAccount);
     });
   });
+
+  describe("captcha token on public forms", () => {
+    it("sends the Turnstile token in the x-captcha-token header", async () => {
+      mockedAxios.post.mockResolvedValue({ data: { success: true } });
+      mockedAxios.patch.mockResolvedValue({ data: { success: true } });
+
+      await authService.signup({ email: "a@b.com" } as any, "turnstile-token");
+      await authService.forgotPassword("a@b.com", "turnstile-token");
+      await authService.resendActivationLink("a@b.com", "turnstile-token");
+
+      const captchaHeader = {
+        headers: { "x-captcha-token": "turnstile-token" },
+      };
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/auth/signup",
+        { email: "a@b.com" },
+        expect.objectContaining(captchaHeader)
+      );
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/auth/forgot_password",
+        { email: "a@b.com" },
+        expect.objectContaining(captchaHeader)
+      );
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/auth/resend_activation_link",
+        { email: "a@b.com" },
+        expect.objectContaining(captchaHeader)
+      );
+    });
+
+    it("sends no captcha header when there is no token", async () => {
+      mockedAxios.patch.mockResolvedValue({ data: { success: true } });
+
+      await authService.forgotPassword("a@b.com");
+
+      const config = mockedAxios.patch.mock.calls[0][2] as Record<string, any>;
+      expect(config.headers).toBeUndefined();
+    });
+  });
 });

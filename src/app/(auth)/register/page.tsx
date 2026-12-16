@@ -56,6 +56,8 @@ export default function Register() {
     registrationSuccess,
     locationCountry,
     preselectedInterval,
+    captchaWidget,
+    isCaptchaReady,
   } = useRegisterLogic(config);
 
   return (
@@ -79,6 +81,8 @@ export default function Register() {
       registrationSuccess={registrationSuccess}
       locationCountry={locationCountry}
       preselectedInterval={preselectedInterval}
+      captchaWidget={captchaWidget}
+      isCaptchaReady={isCaptchaReady}
     />
   );
 }
