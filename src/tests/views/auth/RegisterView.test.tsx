@@ -216,6 +216,17 @@ describe("RegisterView Component", () => {
     expect(handleSelectPlanMock.mock.calls[0][2]).toBe("starter_monthly"); // lookUpKey
   });
 
+  it("hides the honeypot field from people, screen readers and the tab order", () => {
+    const { container } = render(<RegisterViewWrapper currentStep={2} />);
+
+    const honeypot = container.querySelector(
+      'input[name="website"]'
+    ) as HTMLInputElement;
+    expect(honeypot).toBeInTheDocument();
+    expect(honeypot.tabIndex).toBe(-1);
+    expect(honeypot.closest("[aria-hidden='true']")).toHaveClass("sr-only");
+  });
+
   it("should show selected plan in subtitle when plan is selected", () => {
     render(<RegisterViewWrapper currentStep={2} selectedPlan="starter" />);
 

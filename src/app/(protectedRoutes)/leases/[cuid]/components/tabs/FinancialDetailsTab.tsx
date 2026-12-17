@@ -414,8 +414,9 @@ export const FinancialDetailsTab = ({
         </FormField>
       </div>
 
-      {/* Bank (auto-debit) only: card fees always come out of the payout */}
-      {paymentMethod === "auto-debit" && (
+      {/* Bank (auto-debit) only: card fees always come out of the payout. Naira accounts
+          auto-debit by card through Paystack, so there's no bank fee to pass on */}
+      {paymentMethod === "auto-debit" && !isNairaAccount && (
         <div className="form-fields">
           <FormField
             error={{

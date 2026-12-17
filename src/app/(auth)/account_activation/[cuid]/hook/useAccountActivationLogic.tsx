@@ -1,6 +1,7 @@
 import { useForm } from "@mantine/form";
 import { authService } from "@services/auth";
 import { useErrorHandler } from "@src/hooks";
+import { useCaptcha } from "@hooks/useCaptcha";
 import { errorFormatter } from "@utils/helpers";
 import { useEffect, useState, use } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -26,13 +27,23 @@ export function useAccountActivationLogic({
   const [email, setEmail] = useState("");
   const token = searchParams.get("t");
   const { cuid } = use(params);
+  // Only the resend form is public and sends email, so only it needs the check
+  const { captchaToken, captchaWidget, isCaptchaReady, resetCaptcha } =
+    useCaptcha();
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (
-      values: IAccountActivationForm & { type: string; email: string }
+      values: IAccountActivationForm & {
+        type: string;
+        email: string;
+        captchaToken?: string;
+      }
     ) => {
       if (values.type === "resendCode") {
-        return authService.resendActivationLink(values.email);
+        return authService.resendActivationLink(
+          values.email,
+          values.captchaToken
+        );
       } else if (values.type === "verifyCode") {
         return authService.accountActivation(cuid, values);
       }
@@ -82,6 +93,7 @@ export function useAccountActivationLogic({
         firstName: "",
         lastName: "",
         consentDate: "",
+        captchaToken,
       });
       openNotification(
         "success",
@@ -91,8 +103,10 @@ export function useAccountActivationLogic({
       setIsPopoverOpen(false);
       setShowResendActivation(false);
       router.refresh();
-    } catch (error: any) {
+    } catch (error: unknown) {
       openNotification("error", "Request Failed", errorFormatter(error));
+    } finally {
+      resetCaptcha();
     }
   };
 
@@ -144,5 +158,7 @@ export function useAccountActivationLogic({
     showResendActivation,
     handleResendActivation,
     setEmailError,
+    captchaWidget,
+    isCaptchaReady,
   };
 }

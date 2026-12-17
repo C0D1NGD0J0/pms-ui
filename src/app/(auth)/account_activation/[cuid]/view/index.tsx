@@ -28,6 +28,9 @@ interface AccountActivationViewProps {
   showResendActivation: boolean;
   handleResendActivation: () => void;
   setEmailError: (error: string) => void;
+  // Cloudflare Turnstile; absent when no site key is configured
+  captchaWidget?: React.ReactNode;
+  isCaptchaReady?: boolean;
 }
 
 export function AccountActivationView({
@@ -44,6 +47,8 @@ export function AccountActivationView({
   showResendActivation,
   handleResendActivation,
   setEmailError,
+  captchaWidget,
+  isCaptchaReady = true,
 }: AccountActivationViewProps) {
   const t = useTranslations("auth.activation");
 
@@ -75,6 +80,7 @@ export function AccountActivationView({
             error={emailError}
             autoComplete="email"
           />
+          {captchaWidget}
           <div className="resend-activation__actions">
             <Button
               label="Cancel"
@@ -91,7 +97,7 @@ export function AccountActivationView({
               className="btn btn-primary"
               onClick={handleResendActivation}
               type="button"
-              disabled={false}
+              disabled={!isCaptchaReady}
             />
           </div>
         </div>
