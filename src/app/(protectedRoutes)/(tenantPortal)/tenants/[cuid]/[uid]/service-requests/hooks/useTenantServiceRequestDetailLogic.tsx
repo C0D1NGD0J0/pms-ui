@@ -3,20 +3,17 @@
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
+import { useRouter } from "next/navigation";
+import { useState, useMemo, use } from "react";
 import { getApiErrorMessage } from "@utils/helpers";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import type { TimelineItem } from "@components/Timeline";
-import { useEffect, useState, useMemo, use } from "react";
 import type { MediaItem } from "@components/ImageGallery";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useCardReturnHandler } from "@hooks/useCardPayment";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import {
-  useConfirmCardReturn,
-  CARD_RETURN_PARAMS,
-} from "@hooks/useCardPayment";
 import {
   buildServiceRequestTimeline,
   SR_PORTAL_ROLE,
@@ -79,51 +76,19 @@ export function useTenantServiceRequestDetailLogic({
 }: TenantServiceRequestDetailLogicParams) {
   const { cuid, uid, mruid } = use(params);
   const router = useRouter();
-  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { user } = useAuth();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests`;
 
-  const { confirmCardReturn } = useConfirmCardReturn(cuid);
-
-  // Handle the redirect back from a card checkout. A Paystack return carries a
-  // `reference` (and the charge's pytuid) and is confirmed right away.
-  useEffect(() => {
-    const paymentSuccess = searchParams.get("payment_success");
-    const reference = searchParams.get("reference");
-    const returnedPytuid = searchParams.get("pytuid");
-
-    if (reference && returnedPytuid) {
-      confirmCardReturn(returnedPytuid, reference);
+  useCardReturnHandler({
+    cuid,
+    returnPath: `/tenants/${cuid}/${uid}/service-requests/${mruid}`,
+    onReturn: () =>
       queryClient.invalidateQueries({
         queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
-      });
-      const clean = new URLSearchParams(searchParams.toString());
-      CARD_RETURN_PARAMS.forEach((param) => clean.delete(param));
-      const qs = clean.toString();
-      router.replace(
-        `/tenants/${cuid}/${uid}/service-requests/${mruid}${qs ? `?${qs}` : ""}`,
-        { scroll: false }
-      );
-    } else if (paymentSuccess === "true") {
-      openNotification(
-        "success",
-        "Payment submitted",
-        "Your payment is being processed. The status will update shortly."
-      );
-      queryClient.invalidateQueries({
-        queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
-      });
-      const clean = new URLSearchParams(searchParams.toString());
-      CARD_RETURN_PARAMS.forEach((param) => clean.delete(param));
-      const qs = clean.toString();
-      router.replace(
-        `/tenants/${cuid}/${uid}/service-requests/${mruid}${qs ? `?${qs}` : ""}`,
-        { scroll: false }
-      );
-    }
-  }, []);
+      }),
+  });
 
   const {
     request,

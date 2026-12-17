@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { authService } from "@services/auth";
 import { paymentService } from "@services/payment";
+import { useEffect, useState, useRef } from "react";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
   type PaymentListItem,
@@ -200,4 +201,64 @@ export function useConfirmCardReturn(cuid: string) {
     mutate({ pytuid, reference });
 
   return { confirmCardReturn };
+}
+
+/**
+ * Handles the redirect back from a card checkout once, on mount: a Paystack return carries a
+ * `reference` and is confirmed right away (for `pytuid`, or the `?pytuid=` it came back with);
+ * a Stripe return is settled by the webhook. `onReturn` refreshes the page's own data. The
+ * return params are then stripped so a reload doesn't handle them again.
+ */
+export function useCardReturnHandler({
+  returnPath,
+  onReturn,
+  pytuid,
+  cuid,
+}: {
+  onReturn?: () => void;
+  returnPath: string;
+  pytuid?: string;
+  cuid: string;
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { openNotification } = useNotification();
+  const { confirmCardReturn } = useConfirmCardReturn(cuid);
+
+  useEffect(() => {
+    const reference = searchParams.get("reference");
+    const returnedPytuid = pytuid ?? searchParams.get("pytuid");
+    const succeeded = searchParams.get("payment_success") === "true";
+    const cancelled = searchParams.get("payment_cancelled") === "true";
+    if (!reference && !succeeded && !cancelled) return;
+
+    if (reference && returnedPytuid) {
+      confirmCardReturn(returnedPytuid, reference);
+      onReturn?.();
+    } else if (succeeded) {
+      openNotification(
+        "success",
+        "Payment submitted",
+        "Your payment is being processed. The status will update shortly."
+      );
+      onReturn?.();
+    }
+    if (cancelled) {
+      openNotification(
+        "info",
+        "Payment cancelled",
+        "You cancelled the payment. No charge was made."
+      );
+    }
+
+    const clean = new URLSearchParams(searchParams.toString());
+    [...CARD_RETURN_PARAMS, "payment_cancelled"].forEach((param) =>
+      clean.delete(param)
+    );
+    const query = clean.toString();
+    router.replace(`${returnPath}${query ? `?${query}` : ""}`, {
+      scroll: false,
+    });
+    // Run once on mount — searchParams is stable on the initial render
+  }, []);
 }

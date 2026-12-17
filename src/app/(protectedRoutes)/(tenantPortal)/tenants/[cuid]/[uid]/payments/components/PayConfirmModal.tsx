@@ -8,6 +8,7 @@ import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
+import { formatPaymentMethodLabel } from "@utils/paymentHelpers";
 import {
   type PaymentMethodData,
   type PaymentListItem,
@@ -27,23 +28,6 @@ interface PayConfirmModalProps {
   isRedirecting?: boolean;
   pmName?: string;
   preferCard?: boolean;
-}
-
-function formatMethodShort(pm: PaymentMethodData): string {
-  // Paystack's saved method is the card used on the first payment
-  if (pm.provider === "paystack" && pm.card?.last4) {
-    const brand = pm.card.brand
-      ? pm.card.brand.charAt(0).toUpperCase() + pm.card.brand.slice(1)
-      : "Card";
-    return `${brand} ···· ${pm.card.last4}`;
-  }
-  if (pm.last4) {
-    const label = pm.bankName
-      ? `${pm.bankName.charAt(0).toUpperCase() + pm.bankName.slice(1)} ···· ${pm.last4}`
-      : `···· ${pm.last4}`;
-    return label;
-  }
-  return pm.bankName ?? "Bank account on file";
 }
 
 export function PayConfirmModal({
@@ -152,7 +136,7 @@ export function PayConfirmModal({
                 </div>
                 <div className="pcm__method-details">
                   <span className="pcm__method-name">
-                    {formatMethodShort(paymentMethod!)}
+                    {formatPaymentMethodLabel(paymentMethod!)}
                   </span>
                   <span className="pcm__method-sub">
                     {isPaystack ? t("savedCard") : "Bank account · Verified"}
