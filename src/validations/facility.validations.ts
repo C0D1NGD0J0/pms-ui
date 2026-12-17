@@ -50,8 +50,7 @@ export const facilitySettingsSchema = z.object({
 });
 
 export type FacilitySettingsFormValues = z.infer<typeof facilitySettingsSchema>;
-export type FacilityItemFormValues =
-  FacilitySettingsFormValues["items"][number];
+type FacilityItemFormValues = FacilitySettingsFormValues["items"][number];
 
 export const emptyFacilityItem: FacilityItemFormValues = {
   name: "",

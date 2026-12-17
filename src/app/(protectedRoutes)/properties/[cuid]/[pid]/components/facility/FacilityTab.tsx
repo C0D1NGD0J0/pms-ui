@@ -1,20 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { Icon } from "@components/Icon";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
-import { StatusBadge } from "@components/Badge";
-import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
-import { facilityWalletHref } from "@utils/helpers";
 import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
-import { FACILITY_BALANCE_BADGE_MAP } from "@utils/statusMaps";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import {
   useSendFacilityReminder,
   usePropertyFacility,
@@ -30,9 +25,10 @@ import type {
   FacilityChargeRound,
 } from "@interfaces/facility.interface";
 import {
-  FACILITY_SETTINGS_DEPARTMENTS,
-  FACILITY_CHARGE_DEPARTMENTS,
-} from "@utils/permissions";
+  useFacilityUnitColumns,
+  FacilitySpendingDonut,
+  useFacilitySpending,
+} from "@components/Facility";
 
 import { ChargeUnitsModal } from "./ChargeUnitsModal";
 import { ChargeRoundsPanel } from "./ChargeRoundsPanel";
@@ -48,13 +44,12 @@ type OpenModal = "settings" | "charge" | "readings" | null;
 
 export function FacilityTab({ cuid, pid }: FacilityTabProps) {
   const t = useTranslations("facility");
-  const permission = useUnifiedPermissions();
   const [openModal, setOpenModal] = useState<OpenModal>(null);
   const { data, isLoading } = usePropertyFacility(cuid, pid);
+  const { canEditSettings, canCharge } = useFacilityAccess();
   const [editingRound, setEditingRound] = useState<FacilityChargeRound | null>(
     null
   );
-  // Wallets reminded this visit, so a second click can't send a duplicate push
   const [remindedIds, setRemindedIds] = useState<string[]>([]);
   const { mutate: sendReminder, isPending: isReminding } =
     useSendFacilityReminder(cuid);
@@ -77,29 +72,23 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
       }
     );
 
-  const canEditSettings =
-    permission.isManagerOrAbove ||
-    permission.inDepartment(FACILITY_SETTINGS_DEPARTMENTS);
-  const canCharge =
-    permission.isManagerOrAbove ||
-    permission.inDepartment(FACILITY_CHARGE_DEPARTMENTS);
-
   const currency = data?.currency ?? "USD";
   const items = data?.settings?.items ?? [];
   const units = data?.units ?? [];
   const hasMeteredItem = items.some((item) => item.kind === "metered");
-
-  const spendingData = useMemo(() => {
-    const entries = Object.entries(data?.spentByCategory ?? {}).filter(
-      ([, amount]) => (amount ?? 0) > 0
-    );
-    const total = entries.reduce((sum, [, amount]) => sum + (amount ?? 0), 0);
-    return entries.map(([category, amount]) => ({
-      name: t(`categories.${category}`),
-      value: total > 0 ? Math.round(((amount ?? 0) / total) * 100) : 0,
-      amount: amount ?? 0,
-    }));
-  }, [data?.spentByCategory, t]);
+  const spendingData = useFacilitySpending(data?.spentByCategory);
+  const walletColumns = useFacilityUnitColumns<FacilityUnitBalance>(
+    cuid,
+    currency,
+    () => pid,
+    canCharge
+      ? {
+          onRemind: (row) => remind(row.accountId),
+          remindedIds,
+          isPending: isReminding,
+        }
+      : undefined
+  );
 
   const columns: TableColumn<FacilityUnitBalance>[] = [
     {
@@ -121,64 +110,7 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
         </div>
       ),
     },
-    {
-      title: t("property.balance"),
-      dataIndex: "balanceInCents",
-      key: "balanceInCents",
-      render: (balance: number) => (
-        <span className="payment-amount">
-          {formatCurrency(balance, currency)}
-        </span>
-      ),
-    },
-    {
-      title: t("property.status"),
-      dataIndex: "status",
-      key: "status",
-      render: (status: FacilityUnitBalance["status"]) => (
-        <StatusBadge status={FACILITY_BALANCE_BADGE_MAP[status]}>
-          {t(`status.${status}`)}
-        </StatusBadge>
-      ),
-    },
-    {
-      title: "",
-      dataIndex: "accountId",
-      key: "actions",
-      render: (accountId: string, row) => {
-        const href = facilityWalletHref(cuid, pid, row);
-        const canRemind = canCharge && row.status !== "healthy";
-        const reminded = remindedIds.includes(accountId);
-        return (
-          <div className="flex-row gap-xs">
-            {canRemind && (
-              <button
-                type="button"
-                className="table-action-btn"
-                title={reminded ? t("property.reminded") : t("property.remind")}
-                onClick={() => remind(accountId)}
-                disabled={reminded || isReminding}
-              >
-                <Icon name={reminded ? "bx-check" : "bx-bell"} />
-              </button>
-            )}
-            {href && (
-              <Link
-                href={href}
-                className="table-action-btn"
-                title={
-                  row.accountType === "owner"
-                    ? t("property.viewUnit")
-                    : t("property.viewLease")
-                }
-              >
-                <Icon name="bx-chevron-right" />
-              </Link>
-            )}
-          </div>
-        );
-      },
-    },
+    ...walletColumns,
   ];
 
   if (isLoading) {
@@ -318,25 +250,9 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
                   description={t("property.noSpending")}
                 />
               ) : (
-                <ChartContainer
-                  type="donut"
+                <FacilitySpendingDonut
                   data={spendingData}
-                  height={260}
-                  colors={DEFAULT_COLOR_ARRAY}
-                  showLegend={true}
-                  legend={spendingData.map((item, index) => ({
-                    name: `${item.name} · ${formatCurrency(item.amount, currency)}`,
-                    color:
-                      DEFAULT_COLOR_ARRAY[index % DEFAULT_COLOR_ARRAY.length],
-                  }))}
-                  chartProps={{
-                    donutchart: {
-                      showTotal: false,
-                      showTooltip: true,
-                      innerRadius: "55%",
-                      outerRadius: "80%",
-                    },
-                  }}
+                  currency={currency}
                 />
               )}
             </PanelContent>

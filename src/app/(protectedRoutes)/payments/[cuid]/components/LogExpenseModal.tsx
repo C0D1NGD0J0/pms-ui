@@ -1,9 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import React, { ChangeEvent, useMemo } from "react";
-import { propertyService } from "@services/property";
+import React, { ChangeEvent } from "react";
 import { useNotification } from "@hooks/useNotification";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import {
   formatCurrencyDisplay,
   validateCurrencyInput,
@@ -76,21 +75,9 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
     validateInput: validateCurrencyInput,
   });
 
-  const { data: propertiesData } = useQuery({
-    queryKey: ["expense-properties", cuid],
-    queryFn: () => propertyService.getClientProperties(cuid),
-    enabled: !!cuid && isOpen,
-    staleTime: 5 * 60 * 1000,
+  const { propertyOptions } = usePropertyUnitOptions(cuid, "", {
+    enabled: isOpen,
   });
-
-  const propertyOptions = useMemo(
-    () =>
-      ((propertiesData as any)?.items ?? []).map((p: any) => ({
-        label: p.name,
-        value: p.pid,
-      })),
-    [propertiesData]
-  );
 
   const handleClose = () => {
     handleReset();

@@ -3,14 +3,8 @@
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useState, useMemo, use } from "react";
-import { leaseService } from "@services/lease";
-import { useQuery } from "@tanstack/react-query";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
-import {
-  LeaseStatusEnum,
-  LeaseListItem,
-  LeaseTypeEnum,
-} from "@interfaces/lease.interface";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
+import { LeaseStatusEnum, LeaseTypeEnum } from "@interfaces/lease.interface";
 
 export { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 
@@ -35,18 +29,7 @@ export function useTenantLeaseLogic({ params }: TenantLeaseLogicParams) {
 
   const [statusFilter, setStatusFilter] = useState("");
 
-  const { data, isLoading } = useQuery({
-    enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
-      filter: { tenantId: uid },
-    }),
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-  });
-
-  const leases: LeaseListItem[] = data?.items ?? [];
-
-  const activeLease = leases.find((l) => l.status === LeaseStatusEnum.ACTIVE);
+  const { leases, activeLease, isLoading } = useTenantActiveLease(cuid, uid);
 
   const filteredLeases = useMemo(() => {
     if (!statusFilter) return leases;

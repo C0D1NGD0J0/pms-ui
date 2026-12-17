@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { Icon } from "@components/Icon";
-import { humanize } from "@utils/helpers";
 import { useTranslations } from "next-intl";
 import { Button } from "@components/FormElements";
+import { formatPaymentMethodLabel } from "@utils/paymentHelpers";
 import type {
   StripePaymentMethodType,
-  PaymentMethodCardInfo,
   PaymentMethodData,
 } from "@interfaces/payment.interface";
 
@@ -28,30 +27,6 @@ const DEBIT_TYPE_LABELS: Record<StripePaymentMethodType, string> = {
   bacs_debit: "Bacs direct debit",
   card: "",
 };
-
-function formatBankLabel(pm: PaymentMethodData): string {
-  const parts: string[] = [];
-  if (pm.bankName) {
-    parts.push(pm.bankName.charAt(0).toUpperCase() + pm.bankName.slice(1));
-  } else if (pm.type) {
-    parts.push(humanize(pm.type));
-  } else {
-    parts.push("Bank account");
-  }
-  if (pm.last4) parts.push(`···· ${pm.last4}`);
-  return parts.join(" ");
-}
-
-function formatCardLabel(card: PaymentMethodCardInfo): string {
-  const parts: string[] = [];
-  if (card.brand) {
-    parts.push(card.brand.charAt(0).toUpperCase() + card.brand.slice(1));
-  } else {
-    parts.push("Card");
-  }
-  if (card.last4) parts.push(`···· ${card.last4}`);
-  return parts.join(" ");
-}
 
 export function PaymentMethodCard({
   paymentMethod,
@@ -104,7 +79,9 @@ export function PaymentMethodCard({
           <div className="pm-compact__card-body">
             {card?.hasCard ? (
               <>
-                <div className="pm-compact__name">{formatCardLabel(card)}</div>
+                <div className="pm-compact__name">
+                  {formatPaymentMethodLabel(paymentMethod!, "card")}
+                </div>
                 <div className="pm-compact__sub">{t("savedHint")}</div>
               </>
             ) : (
@@ -181,7 +158,7 @@ export function PaymentMethodCard({
             {hasBank ? (
               <>
                 <div className="pm-compact__name">
-                  {formatBankLabel(paymentMethod!)}
+                  {formatPaymentMethodLabel(paymentMethod!, "bank")}
                 </div>
                 <div className="pm-compact__sub">
                   {paymentMethod!.accountType || "Checking"} &middot; Auto-debit
@@ -248,7 +225,7 @@ export function PaymentMethodCard({
             {hasCard && paymentMethod?.card ? (
               <>
                 <div className="pm-compact__name">
-                  {formatCardLabel(paymentMethod.card)}
+                  {formatPaymentMethodLabel(paymentMethod, "card")}
                 </div>
                 <div className="pm-compact__sub">
                   Charged if bank payment fails

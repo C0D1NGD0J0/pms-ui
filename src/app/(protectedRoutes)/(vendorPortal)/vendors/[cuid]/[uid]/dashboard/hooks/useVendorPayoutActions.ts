@@ -27,17 +27,18 @@ export function useVendorPayoutActions({
   const queryClient = useQueryClient();
   const bankFormPath = `/vendors/${cuid}/${uid}/account?tab=payout`;
   // Paystack vendors add a bank account here; there's no provider redirect or ID check
-  const { provider } = usePayoutAccount(cuid, !!vuid, vuid);
-  const isBankTransfer = provider === "paystack";
+  const payoutAccount = usePayoutAccount(cuid, !!vuid, vuid);
+  const isBankTransfer = payoutAccount.provider === "paystack";
 
   const initiateOnboardingMutation = useMutation({
     mutationFn: async () => {
       // Nigerian clients pay vendors by bank transfer: the vendor adds a bank account instead.
-      // Reads through the cache, so pages that already know the provider don't refetch it.
-      const setup = await queryClient.fetchQuery(
-        payoutAccountQueryOptions(cuid, vuid)
-      );
-      if (setup?.data?.provider === "paystack") {
+      // Only a click before the provider has loaded needs to wait for it.
+      const provider =
+        payoutAccount.provider ??
+        (await queryClient.fetchQuery(payoutAccountQueryOptions(cuid, vuid)))
+          ?.data?.provider;
+      if (provider === "paystack") {
         return { bankForm: true as const };
       }
       await vendorService.initiatePayoutOnboarding(cuid, vuid);
@@ -99,6 +100,7 @@ export function useVendorPayoutActions({
   });
 
   return {
+    payoutAccount,
     isBankTransfer,
     initiateOnboarding: initiateOnboardingMutation.mutate,
     isInitiating: initiateOnboardingMutation.isPending,

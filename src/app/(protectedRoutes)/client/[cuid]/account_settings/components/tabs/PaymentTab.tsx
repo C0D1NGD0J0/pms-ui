@@ -74,9 +74,18 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     },
   });
 
-  const { data: clientDetails } = useGetClientDetails(cuid);
-  // Which payout setup this account uses; Nigerian accounts add a bank account instead of Stripe
-  const payoutAccount = usePayoutAccount(cuid, isSuperAdmin);
+  const { data: clientDetails, isLoading: isLoadingClientDetails } =
+    useGetClientDetails(cuid);
+  // Nigerian accounts add a bank account instead of Stripe. Before any payout account exists
+  // the current user has no processor, so Naira accounts ask the API which setup to offer.
+  const processor = user?.paymentProcessor;
+  const mayUseBankPayout = processor
+    ? processor.provider === "paystack"
+    : clientDetails?.settings?.defaultCurrency === "NGN";
+  const payoutAccount = usePayoutAccount(
+    cuid,
+    isSuperAdmin && mayUseBankPayout
+  );
 
   const depositRefundApprovalMutation = useMutation({
     mutationFn: (val: boolean) =>
@@ -154,7 +163,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     );
   }
 
-  if (payoutAccount.isLoading) {
+  if (payoutAccount.isLoading || (!processor && isLoadingClientDetails)) {
     return (
       <div className="resource-form">
         <FormSection

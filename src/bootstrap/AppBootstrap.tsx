@@ -8,6 +8,7 @@ import { useAppVersionCheck } from "@hooks/useAppVersionCheck";
 import { useTenantBrand, useTheme } from "@theme/theme.config";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
+import { useFacilityLiveRefresh } from "@hooks/useFacilityLiveRefresh";
 
 interface AppBootstrapProps {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
     entitlementsResp?.clientEntitlements?.whiteLabelling === true;
 
   useAppVersionCheck();
+  useFacilityLiveRefresh();
 
   // White-label branding is enterprise-only; everyone else gets the defaults.
   useEffect(() => {

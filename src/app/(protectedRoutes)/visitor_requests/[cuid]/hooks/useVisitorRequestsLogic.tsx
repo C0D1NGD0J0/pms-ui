@@ -6,7 +6,6 @@ import { useTour } from "@hooks/useTour";
 import { EventTypes } from "@services/events";
 import { useEvent } from "@hooks/event/useEvent";
 import { getApiErrorMessage } from "@utils/helpers";
-import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
@@ -15,6 +14,7 @@ import { getGuestPassHostName } from "@utils/guestPassHelpers";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import type { CreateGuestPassAdminFormValues } from "@validations/guestPass.validations";
 import {
   invalidateGuestPassQueries,
@@ -173,12 +173,8 @@ export function useVisitorRequestsLogic({
   });
 
   // Fetch properties for admin create form dropdowns
-  const { data: propertiesData } = useQuery({
-    queryKey: ["guest-pass-properties", cuid],
-    queryFn: () => propertyService.getClientProperties(cuid),
-    enabled:
-      !!cuid && isCreateModalOpen && (isAdminOrManager || !isSecurityStaff),
-    staleTime: 5 * 60 * 1000,
+  const { properties, propertyOptions } = usePropertyUnitOptions(cuid, "", {
+    enabled: isCreateModalOpen && (isAdminOrManager || !isSecurityStaff),
   });
 
   // Only the properties the caller can check visitors in at
@@ -198,26 +194,17 @@ export function useVisitorRequestsLogic({
     [checkInPropertiesData]
   );
 
-  const propertyOptions = useMemo(
-    () =>
-      ((propertiesData as any)?.items ?? []).map((p: any) => ({
-        value: p.pid,
-        label: p.name,
-      })),
-    [propertiesData]
-  );
-
   const unitOptions = useMemo(() => {
     if (!form.values.propertyId) return [];
-    const property = ((propertiesData as any)?.items ?? []).find(
-      (p: any) => p.pid === form.values.propertyId
+    const property: any = properties.find(
+      (p) => p.pid === form.values.propertyId
     );
     if (!property?.units) return [];
     return property.units.map((u: any) => ({
       value: u.puid,
       label: u.unitNumber,
     }));
-  }, [form.values.propertyId, propertiesData]);
+  }, [form.values.propertyId, properties]);
 
   // ── Mutations ───────────────────────────────────────────────────────────────
   const createMutation = useMutation({
