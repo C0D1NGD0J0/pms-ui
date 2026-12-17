@@ -3,7 +3,11 @@
 import { useState, use } from "react";
 import { FACILITY_CHARGE_DEPARTMENTS } from "@utils/permissions";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { usePropertyFacility, useClientFacility } from "@hooks/useFacility";
+import {
+  useSendFacilityReminder,
+  usePropertyFacility,
+  useClientFacility,
+} from "@hooks/useFacility";
 
 export type FacilityPageModal = "charge" | "readings" | null;
 
@@ -33,7 +37,20 @@ export function useFacilityPageLogic({ params }: FacilityPageLogicParams) {
     setOpenModal(modal);
   };
 
+  // Wallets reminded this visit, so a second click can't send a duplicate push
+  const [remindedIds, setRemindedIds] = useState<string[]>([]);
+  const { mutate: sendReminder, isPending: isReminding } =
+    useSendFacilityReminder(cuid);
+  const remind = (pid: string, accountId: string) =>
+    sendReminder(
+      { pid, accountId },
+      { onSuccess: () => setRemindedIds((ids) => [...ids, accountId]) }
+    );
+
   return {
+    remindedIds,
+    isReminding,
+    remind,
     cuid,
     summary,
     isSwitchedOff,

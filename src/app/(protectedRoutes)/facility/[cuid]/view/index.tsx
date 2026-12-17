@@ -33,6 +33,9 @@ import type {
 import type { FacilityPageModal } from "../hooks";
 
 interface FacilityViewProps {
+  remind: (pid: string, accountId: string) => void;
+  remindedIds: string[];
+  isReminding: boolean;
   openForProperty: (pid: string, modal: FacilityPageModal) => void;
   selectedProperty: FacilityPropertySummary | undefined;
   summary: FacilityClientSummary | undefined;
@@ -47,6 +50,9 @@ interface FacilityViewProps {
 }
 
 export function FacilityView({
+  remindedIds,
+  isReminding,
+  remind,
   selectedProperty,
   openForProperty,
   selectedPid,
@@ -117,21 +123,37 @@ export function FacilityView({
       title: "",
       dataIndex: "accountId",
       key: "actions",
-      render: (_accountId: string, unit) => {
+      render: (accountId: string, unit) => {
         const href = facilityWalletHref(cuid, unit.pid, unit);
-        return href ? (
-          <Link
-            href={href}
-            className="table-action-btn"
-            title={
-              unit.accountType === "owner"
-                ? t("property.viewUnit")
-                : t("property.viewLease")
-            }
-          >
-            <Icon name="bx-chevron-right" />
-          </Link>
-        ) : null;
+        const reminded = remindedIds.includes(accountId);
+        return (
+          <div className="flex-row gap-xs">
+            {canCharge && (
+              <button
+                type="button"
+                className="table-action-btn"
+                title={reminded ? t("property.reminded") : t("property.remind")}
+                onClick={() => remind(unit.pid, accountId)}
+                disabled={reminded || isReminding}
+              >
+                <Icon name={reminded ? "bx-check" : "bx-bell"} />
+              </button>
+            )}
+            {href && (
+              <Link
+                href={href}
+                className="table-action-btn"
+                title={
+                  unit.accountType === "owner"
+                    ? t("property.viewUnit")
+                    : t("property.viewLease")
+                }
+              >
+                <Icon name="bx-chevron-right" />
+              </Link>
+            )}
+          </div>
+        );
       },
     },
   ];
