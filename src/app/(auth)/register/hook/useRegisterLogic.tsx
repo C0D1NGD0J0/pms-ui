@@ -9,6 +9,7 @@ import { useErrorHandler } from "@hooks/useErrorHandler";
 import { SignupSchema } from "@validations/auth.validations";
 import { getCurrencyForCountry } from "@utils/currencyMapper";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useGetSubscriptionPlans } from "@hooks/useGetSubscriptionPlans";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
 import { ChangeEvent, useCallback, useEffect, useState, useRef } from "react";
 import {
@@ -17,8 +18,6 @@ import {
   SUBSCRIPTION_PLANS,
   VALID_PLAN_NAMES,
 } from "@utils/constants";
-
-import { useGetSubscriptionPlans } from "./queries/useGetSubscriptionPlans";
 
 export interface RegisterConfig {
   preselectedPlan?: SubscriptionPlan | null;

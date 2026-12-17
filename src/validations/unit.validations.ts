@@ -35,7 +35,7 @@ const createNumericField = (
 
 // Contact details of an outside owner (a flat in a building the PM manages but doesn't own).
 // The owner is linked as a platform user later, through an owner invitation.
-export const unitOwnerContactSchema = z.object({
+const unitOwnerContactSchema = z.object({
   name: z.string().trim().min(1, "Owner name is required").max(120),
   email: z
     .string()

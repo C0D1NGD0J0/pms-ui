@@ -5,10 +5,9 @@ import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
-import { useQuery } from "@tanstack/react-query";
-import { propertyService } from "@services/property";
 import { zod4Resolver } from "mantine-form-zod-resolver";
-import React, { ChangeEvent, useEffect, useState, useMemo } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import {
   SELECTABLE_SECTIONS,
   type IReportMeta,
@@ -65,21 +64,9 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
     validateInputOnBlur: true,
   });
 
-  const { data: propertiesData } = useQuery({
-    queryKey: ["report-properties", cuid],
-    queryFn: () => propertyService.getClientProperties(cuid),
-    enabled: !!cuid && isOpen,
-    staleTime: 5 * 60 * 1000,
+  const { propertyOptions } = usePropertyUnitOptions(cuid, "", {
+    enabled: isOpen,
   });
-
-  const propertyOptions = useMemo(
-    () =>
-      ((propertiesData as any)?.items ?? []).map((p: any) => ({
-        label: p.name,
-        value: p.pid,
-      })),
-    [propertiesData]
-  );
 
   useEffect(() => {
     if (schedule && isEditing) {

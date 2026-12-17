@@ -6,7 +6,8 @@ import { useTranslations, useLocale } from "next-intl";
 import { formatCurrency } from "@utils/currencyMapper";
 import { monthlyFromAnnual } from "@utils/leaseHelpers";
 import { usePropertyFacility } from "@hooks/useFacility";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
+import { FacilityOverrideFields } from "@components/Facility";
 import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
 import {
   DEFAULT_PROCESSING_FEE_PAYER,
@@ -77,7 +78,6 @@ export const FinancialDetailsTab = ({
   const t = useTranslations("leases");
   const tFacility = useTranslations("facility");
   const { user } = useAuth();
-  const { hasFeature } = useEntitlements();
   const { data: client } = useGetClientDetails(user?.client?.cuid ?? "");
   const locale = useLocale();
   // Auto-debit leases bill through the payment account; the API rejects them until it's ready
@@ -90,7 +90,11 @@ export const FinancialDetailsTab = ({
   const isPercentage = lateFeeType === "percentage";
   const isAnnual = leaseForm.values.fees.paymentFrequency === "annual";
   const paymentMethod = leaseForm.values.fees.acceptedPaymentMethod;
-  const bankTransferFee = useBankTransferFee(paymentMethod === "auto-debit");
+  const isNairaAccount = client?.settings?.defaultCurrency === "NGN";
+  // Naira accounts have no bank-transfer fee to pass on, so the fee field stays hidden
+  const bankTransferFee = useBankTransferFee(
+    paymentMethod === "auto-debit" && !isNairaAccount
+  );
   const feePayerLabel = (() => {
     if (!bankTransferFee) return t("form.processingFeePayerPlain");
     const rate = bankTransferFee.percentRate.toLocaleString(locale);
@@ -109,14 +113,14 @@ export const FinancialDetailsTab = ({
   const isOfflinePayment = OFFLINE_PAYMENT_METHODS.includes(
     paymentMethod as string
   );
-  const isNairaAccount = client?.settings?.defaultCurrency === "NGN";
   // Online payments are naira only, so USD needs an offline method (the API enforces it too)
   const showCurrencyChoice =
     canChooseCurrency && isNairaAccount && isOfflinePayment;
 
   // Facility wallet: offered once a property is picked; amounts default to the property's
   const facilityPid = leaseForm.values.property?.pid ?? "";
-  const canUseFacility = hasFeature("facilityWallet") && !!facilityPid;
+  const { walletOn } = useFacilityAccess();
+  const canUseFacility = walletOn && !!facilityPid;
   const { data: propertyFacility } = usePropertyFacility(
     user?.client?.cuid ?? "",
     facilityPid,
@@ -626,40 +630,23 @@ export const FinancialDetailsTab = ({
             <span className="field-hint">{tFacility("leaseForm.noItems")}</span>
           )}
 
-          {facility?.enabled &&
-            facilityItems.map((item) => (
-              <div className="form-fields" key={item.key}>
-                <FormField error={{ msg: "", touched: false }}>
-                  <FormLabel
-                    htmlFor={`facility-${item.key}`}
-                    label={`${item.name} · ${tFacility(`kinds.${item.kind}`)}`}
-                  />
-                  <FormInput
-                    id={`facility-${item.key}`}
-                    name={`facility-${item.key}`}
-                    type="number"
-                    value={
-                      overrideFor(item.key)
-                        ? centsToDollarAmount(
-                            overrideFor(item.key)!.amountInCents
-                          )
-                        : ""
-                    }
-                    placeholder={String(
-                      centsToDollarAmount(item.amountInCents)
-                    )}
-                    onChange={(e) =>
-                      handleOverrideChange(item.key, e.target.value)
-                    }
-                    min="0"
-                    step="0.01"
-                  />
-                  <span className="field-hint">
-                    {tFacility("leaseForm.overrideHint")}
-                  </span>
-                </FormField>
-              </div>
-            ))}
+          {facility?.enabled && (
+            <FacilityOverrideFields
+              fields={facilityItems.map((item) => {
+                const override = overrideFor(item.key);
+                return {
+                  itemKey: item.key,
+                  label: `${item.name} · ${tFacility(`kinds.${item.kind}`)}`,
+                  value: override
+                    ? centsToDollarAmount(override.amountInCents)
+                    : "",
+                  defaultAmountInCents: item.amountInCents,
+                };
+              })}
+              onChange={handleOverrideChange}
+              hint={tFacility("leaseForm.overrideHint")}
+            />
+          )}
         </>
       )}
     </>

@@ -2,13 +2,12 @@ import { useForm } from "@mantine/form";
 import { leaseService } from "@services/lease";
 import { formatDate } from "@utils/dateFormatter";
 import { paymentService } from "@services/payment";
-import { propertyService } from "@services/property";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useTranslations, useLocale } from "next-intl";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
-import { propertyUnitService } from "@services/propertyUnit";
 import { getManualPaymentError } from "@utils/paymentHelpers";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import React, { ChangeEvent, useCallback, useState, useMemo } from "react";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -218,36 +217,13 @@ export const useRecordPaymentForm = (
   // ── Property mode data ──────────────────────────────────────────────────
   const selectedPropertyId = form.values.propertyId;
 
-  const { data: propertiesData, isLoading: isLoadingProperties } = useQuery({
-    queryKey: ["record-payment-properties", cuid],
-    queryFn: async () => {
-      const res = await propertyService.getClientProperties(cuid);
-      return res?.items || [];
-    },
-    enabled: !!cuid && entryMode === "property",
-    staleTime: 5 * 60 * 1000,
-  });
+  const { properties, propertyOptions, unitOptions, isLoadingProperties } =
+    usePropertyUnitOptions(cuid, selectedPropertyId ?? "", {
+      enabled: entryMode === "property",
+    });
 
-  const { data: unitsData } = useQuery({
-    queryKey: ["record-payment-units", cuid, selectedPropertyId],
-    queryFn: async () => {
-      const res = await propertyUnitService.getPropertyUnits(
-        cuid,
-        selectedPropertyId!
-      );
-      return res?.items || [];
-    },
-    enabled: !!cuid && !!selectedPropertyId && entryMode === "property",
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const propertyOptions = (propertiesData ?? []).map((p: any) => ({
-    value: p.pid,
-    label: p.name,
-  }));
-
-  const selectedProperty = (propertiesData ?? []).find(
-    (p: any) => p.pid === selectedPropertyId
+  const selectedProperty = properties.find(
+    (property) => property.pid === selectedPropertyId
   );
 
   // Symbol for the amount field: whatever is being paid sets the currency
@@ -264,11 +240,6 @@ export const useRecordPaymentForm = (
     !!selectedPropertyId &&
     !!selectedProperty &&
     selectedProperty.maxAllowedUnits > 1;
-
-  const unitOptions = (unitsData ?? []).map((u: any) => ({
-    value: u.puid,
-    label: u.unitNumber,
-  }));
 
   const totalAmount =
     (form.values.baseAmount || 0) + (form.values.processingFee || 0);

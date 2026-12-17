@@ -2,6 +2,12 @@ import { z } from "zod";
 import { supervisorUidSchema } from "@validations/profile.validations";
 
 // Helper function to transform form data before validation
+// Translation keys (users.invitePage.owner.errors.*); the form translates them for display
+export const OWNER_INVITE_ERRORS = {
+  propertyRequired: "users.invitePage.owner.errors.propertyRequired",
+  unitRequired: "users.invitePage.owner.errors.unitRequired",
+};
+
 export const sanitizeInvitationFormData = (data: any) => {
   const sanitized = { ...data };
   const emptyStringToUndefined = (value: any) => {
@@ -377,14 +383,14 @@ export const invitationSchema = z
       if (!data.ownerInfo?.propertyId) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Choose the property the owner's unit is in",
+          message: OWNER_INVITE_ERRORS.propertyRequired,
           path: ["ownerInfo", "propertyId"],
         });
       }
       if (!data.ownerInfo?.unitId) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Choose the unit this owner owns",
+          message: OWNER_INVITE_ERRORS.unitRequired,
           path: ["ownerInfo", "unitId"],
         });
       }

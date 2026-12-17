@@ -10,9 +10,6 @@ let mockBankPayout: {
 } = { provider: "paystack", account: null, isLoading: false };
 const mockSection = jest.fn();
 
-jest.mock("@hooks/usePayoutBankAccount", () => ({
-  usePayoutAccount: () => mockBankPayout,
-}));
 jest.mock("@components/PayoutBankAccountSection", () => ({
   PayoutBankAccountSection: (props: Record<string, unknown>) => {
     mockSection(props);
@@ -27,6 +24,7 @@ jest.mock(
       isInitiating: false,
       openDashboard: jest.fn(),
       isDashboardLoading: false,
+      payoutAccount: mockBankPayout,
     }),
   })
 );

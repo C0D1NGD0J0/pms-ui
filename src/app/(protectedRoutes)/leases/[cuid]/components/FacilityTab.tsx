@@ -2,32 +2,24 @@
 
 import { Icon } from "@components/Icon";
 import React, { useState } from "react";
+import { Table } from "@components/Table";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
-import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
-import { TableColumn, Table } from "@components/Table";
 import { useNotification } from "@hooks/useNotification";
-import { FACILITY_BALANCE_BADGE_MAP } from "@utils/statusMaps";
+import type { FacilityWalletTarget } from "@interfaces/facility.interface";
+import { useSettleFacilityWallet, useFacilityWallet } from "@hooks/useFacility";
+import { FacilityLedgerTable, FacilityBalanceCard } from "@components/Facility";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
-import type {
-  FacilityWalletTarget,
-  FacilityLedgerEntry,
-} from "@interfaces/facility.interface";
-import {
-  useOwnerFacilityAccount,
-  useLeaseFacilityAccount,
-  useSettleFacilityWallet,
-} from "@hooks/useFacility";
 
 import { AdjustFacilityBalanceModal } from "./AdjustFacilityBalanceModal";
 
@@ -41,8 +33,6 @@ interface FacilityTabProps {
   cuid: string;
 }
 
-const PAGE_SIZE = 20;
-
 export function FacilityTab({
   canManage,
   hasEnded,
@@ -53,22 +43,9 @@ export function FacilityTab({
   const { confirm } = useNotification();
   const [page, setPage] = useState(1);
   const [isAdjustOpen, setIsAdjustOpen] = useState(false);
-  const isOwnerWallet = "puid" in wallet;
-  const leaseAccount = useLeaseFacilityAccount(
-    cuid,
-    "luid" in wallet ? wallet.luid : "",
+  const { data: account, isLoading } = useFacilityWallet(cuid, wallet, {
     page,
-    !isOwnerWallet
-  );
-  const ownerAccount = useOwnerFacilityAccount(
-    cuid,
-    "puid" in wallet ? wallet.puid : "",
-    page,
-    isOwnerWallet
-  );
-  const { data: account, isLoading } = isOwnerWallet
-    ? ownerAccount
-    : leaseAccount;
+  });
   const { mutate: settle, isPending: isSettling } = useSettleFacilityWallet(
     cuid,
     wallet
@@ -102,55 +79,6 @@ export function FacilityTab({
       onConfirm: () => settle(currency),
     });
 
-  const columns: TableColumn<FacilityLedgerEntry>[] = [
-    {
-      title: t("lease.date"),
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date: string) =>
-        formatDate(date, { displayFormat: "shortMonth" }),
-    },
-    {
-      title: t("lease.type"),
-      dataIndex: "type",
-      key: "type",
-      render: (type: FacilityLedgerEntry["type"]) => t(`entryTypes.${type}`),
-    },
-    {
-      title: t("lease.description"),
-      dataIndex: "description",
-      key: "description",
-      render: (description: string, entry) => (
-        <div>
-          <div>{description}</div>
-          {entry.reason && (
-            <div className="table-secondary-text">{entry.reason}</div>
-          )}
-          {entry.meterReading?.photo?.url && (
-            <a
-              href={entry.meterReading.photo.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("readings.viewPhoto")}
-            </a>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: t("lease.amount"),
-      dataIndex: "amountInCents",
-      key: "amountInCents",
-      render: (amount: number) => (
-        <span className="payment-amount">
-          {amount > 0 ? "+" : ""}
-          {formatCurrency(amount, currency)}
-        </span>
-      ),
-    },
-  ];
-
   return (
     <>
       <AdjustFacilityBalanceModal
@@ -182,22 +110,11 @@ export function FacilityTab({
       )}
 
       <CardGrid cols={3}>
-        <Card
-          label={t("lease.balance")}
-          value={formatCurrency(account.balanceInCents, currency)}
-          description={
-            <StatusBadge status={FACILITY_BALANCE_BADGE_MAP[account.status]}>
-              {t(`status.${account.status}`)}
-            </StatusBadge>
-          }
-          icon={<Icon name="bx-wallet" />}
-          color={
-            account.status === "owing"
-              ? "danger"
-              : account.status === "low"
-                ? "warning"
-                : "success"
-          }
+        <FacilityBalanceCard
+          balanceInCents={account.balanceInCents}
+          status={account.status}
+          currency={currency}
+          showBadge
         />
         <Card
           label={t("lease.topUpPerPeriod")}
@@ -266,20 +183,13 @@ export function FacilityTab({
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <Table
-              columns={columns}
-              dataSource={account.entries}
-              rowKey="fleuid"
-              withHeader={true}
-              headerTitle={t("lease.activity")}
-              tableVariant="alt-2"
-              emptyText={t("lease.noActivity")}
-              pagination={{
-                current: page,
-                pageSize: PAGE_SIZE,
-                total: account.pagination?.total ?? account.entries.length,
-                onChange: setPage,
-              }}
+            <FacilityLedgerTable
+              audience="staff"
+              entries={account.entries}
+              currency={currency}
+              page={page}
+              total={account.pagination?.total ?? account.entries.length}
+              onPageChange={setPage}
             />
           </Panel>
         </PanelsWrapper>

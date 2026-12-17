@@ -1,12 +1,11 @@
 import { useAuth } from "@src/store";
 import { invitationService } from "@services/invite";
-import { propertyService } from "@services/property";
 import { useTableData } from "@components/Table/hook";
 import { FilterOption } from "@interfaces/utils.interface";
-import { propertyUnitService } from "@services/propertyUnit";
 import { useNotification, useErrorHandler } from "@src/hooks";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import { IInvitationFormData } from "@interfaces/invitation.interface";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   sanitizeInvitationFormData,
   InvitationFormValues,
@@ -184,27 +183,14 @@ export const useOwnerUnitOptions = (
   pid: string,
   enabled: boolean
 ) => {
-  const { data: properties = [], isLoading: isLoadingProperties } = useQuery({
-    queryKey: ["owner-invite-properties", cuid],
-    queryFn: async () =>
-      (await propertyService.getClientProperties(cuid))?.items || [],
-    enabled: !!cuid && enabled,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const { data: units = [], isLoading: isLoadingUnits } = useQuery({
-    queryKey: ["owner-invite-units", cuid, pid],
-    queryFn: async () =>
-      (await propertyUnitService.getPropertyUnits(cuid, pid))?.items || [],
-    enabled: !!cuid && !!pid && enabled,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { propertyOptions, unitOptions, isLoadingProperties, isLoadingUnits } =
+    usePropertyUnitOptions(cuid, pid, { enabled });
 
   return {
     // For the "add a missing unit" link
     cuid,
-    propertyOptions: properties.map((p) => ({ value: p.pid, label: p.name })),
-    unitOptions: units.map((u) => ({ value: u.puid, label: u.unitNumber })),
+    propertyOptions,
+    unitOptions,
     isLoadingProperties,
     isLoadingUnits,
   };

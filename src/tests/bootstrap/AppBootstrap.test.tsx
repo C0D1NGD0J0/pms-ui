@@ -21,6 +21,9 @@ jest.mock("@utils/registerSW", () => ({ registerServiceWorker: jest.fn() }));
 jest.mock("@hooks/useAppVersionCheck", () => ({
   useAppVersionCheck: jest.fn(),
 }));
+jest.mock("@hooks/useFacilityLiveRefresh", () => ({
+  useFacilityLiveRefresh: jest.fn(),
+}));
 jest.mock("@components/Loading", () => ({ Loading: () => null }));
 jest.mock("@tanstack/react-query", () => ({
   useIsFetching: () => 0,

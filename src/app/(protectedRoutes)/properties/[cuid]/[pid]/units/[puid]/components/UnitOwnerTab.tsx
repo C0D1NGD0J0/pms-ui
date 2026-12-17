@@ -10,6 +10,7 @@ import { ListItem } from "@components/ListItem";
 import { EmptyState } from "@components/EmptyState";
 import React, { ChangeEvent, useEffect } from "react";
 import { zod4Resolver } from "mantine-form-zod-resolver";
+import { FacilityOverrideFields } from "@components/Facility";
 import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
 import type {
   FacilityUnitOwner,
@@ -28,19 +29,18 @@ import {
 } from "@hooks/useFacility";
 import { FacilityTab as WalletTab } from "@app/(protectedRoutes)/leases/[cuid]/components/FacilityTab";
 import {
-  OwnerBillingFormValues,
-  OWNER_PAYMENT_METHODS,
-  ownerBillingSchema,
-} from "@validations/facility.validations";
-import {
   ToggleListItem,
   FormField,
   FormLabel,
-  FormInput,
   TextArea,
   Button,
   Select,
 } from "@components/FormElements";
+import {
+  OwnerBillingFormValues,
+  OWNER_PAYMENT_METHODS,
+  ownerBillingSchema,
+} from "@validations/facility.validations";
 
 interface UnitOwnerTabProps {
   // Managers and above change billing and adjust or settle the wallet
@@ -92,7 +92,12 @@ export function UnitOwnerTab({
 }: UnitOwnerTabProps) {
   const t = useTranslations("facility");
   const { data, isLoading } = useUnitOwner(cuid, puid);
-  const { data: propertyFacility } = usePropertyFacility(cuid, pid);
+  // Item amounts are only needed for the billing form, which shows once the owner is linked
+  const { data: propertyFacility } = usePropertyFacility(
+    cuid,
+    pid,
+    !!data?.owner?.linked
+  );
   const items = propertyFacility?.settings?.items ?? [];
   const { mutate: saveBilling, isPending } = useUpdateOwnerBilling(cuid, puid);
 
@@ -250,41 +255,29 @@ export function UnitOwnerTab({
               </FormField>
 
               {form.values.overrides.length > 0 && (
-                <div className="form-fields">
+                <>
                   <p className="text-muted">{t("owner.overridesHint")}</p>
-                  {form.values.overrides.map((override, index) => {
-                    const item = items.find((i) => i.key === override.itemKey);
-                    return (
-                      <FormField
-                        key={override.itemKey}
-                        error={errorFor(`overrides.${index}.amount`)}
-                      >
-                        <FormLabel
-                          htmlFor={`override-${override.itemKey}`}
-                          label={override.name}
-                        />
-                        <FormInput
-                          type="number"
-                          id={`override-${override.itemKey}`}
-                          name={`override-${override.itemKey}`}
-                          value={override.amount ?? ""}
-                          placeholder={
-                            item
-                              ? String(centsToDollarAmount(item.amountInCents))
-                              : ""
-                          }
-                          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            form.setFieldValue(
-                              `overrides.${index}.amount`,
-                              toAmount(e.target.value)
-                            )
-                          }
-                          disabled={!canManage}
-                        />
-                      </FormField>
-                    );
-                  })}
-                </div>
+                  <FacilityOverrideFields
+                    fields={form.values.overrides.map((override, index) => ({
+                      itemKey: override.itemKey,
+                      label: override.name,
+                      value: override.amount ?? "",
+                      defaultAmountInCents: items.find(
+                        (item) => item.key === override.itemKey
+                      )?.amountInCents,
+                      error: errorFor(`overrides.${index}.amount`).msg,
+                    }))}
+                    onChange={(itemKey, value) =>
+                      form.setFieldValue(
+                        `overrides.${form.values.overrides.findIndex(
+                          (override) => override.itemKey === itemKey
+                        )}.amount`,
+                        toAmount(value)
+                      )
+                    }
+                    disabled={!canManage}
+                  />
+                </>
               )}
 
               {canManage && (

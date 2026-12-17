@@ -13,6 +13,15 @@ jest.mock("@hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: () => mockUseUnifiedPermissions(),
 }));
 
+// The PM's facility switch lives on the current user's client
+jest.mock("@hooks/useFacilityAccess", () => ({
+  useFacilityAccess: () => {
+    const isSwitchedOff =
+      mockUseCurrentUser().user?.client?.facilityWalletEnabled === false;
+    return { walletOn: !isSwitchedOff, isSwitchedOff };
+  },
+}));
+
 jest.mock("@src/hooks/contexts", () => ({
   useEntitlements: jest.fn(() => ({
     hasFeature: jest.fn().mockReturnValue(true),

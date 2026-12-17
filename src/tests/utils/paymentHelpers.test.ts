@@ -1,11 +1,13 @@
 import enMessages from "@src/i18n/messages/en.json";
 import {
   PaymentRecordStatus,
+  PaymentMethodData,
   PaymentErrorCode,
   PaymentRecord,
 } from "@interfaces/payment.interface";
 import {
   isVendorPayoutReversalRequiredError,
+  formatPaymentMethodLabel,
   isVoidableManualPayment,
   getPendingRefundAmount,
   MANUAL_PAYMENT_ERRORS,
@@ -262,5 +264,39 @@ describe("paymentHelpers", () => {
         messageKey: "manualErrors.generic",
       });
     });
+  });
+});
+
+describe("formatPaymentMethodLabel", () => {
+  const method = {
+    hasPaymentMethod: true,
+    bankName: "td",
+    last4: "6789",
+    card: { hasCard: true, brand: "visa", last4: "4081" },
+  } as unknown as PaymentMethodData;
+
+  it("labels the bank account or the card", () => {
+    expect(formatPaymentMethodLabel(method, "bank")).toBe("Td ···· 6789");
+    expect(formatPaymentMethodLabel(method, "card")).toBe("Visa ···· 4081");
+  });
+
+  it("shows a Paystack account's saved card by default", () => {
+    expect(formatPaymentMethodLabel(method)).toBe("Td ···· 6789");
+    expect(formatPaymentMethodLabel({ ...method, provider: "paystack" })).toBe(
+      "Visa ···· 4081"
+    );
+  });
+
+  it("falls back to the debit type, then a plain name", () => {
+    expect(
+      formatPaymentMethodLabel({
+        ...method,
+        bankName: undefined,
+        type: "us_bank_account",
+      } as PaymentMethodData)
+    ).toBe("Us Bank Account ···· 6789");
+    expect(
+      formatPaymentMethodLabel({ hasPaymentMethod: false } as PaymentMethodData)
+    ).toBe("Bank account");
   });
 });

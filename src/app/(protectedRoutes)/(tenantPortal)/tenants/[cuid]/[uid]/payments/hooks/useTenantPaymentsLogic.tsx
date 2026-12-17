@@ -5,15 +5,13 @@ import { useEffect, use } from "react";
 import { useTour } from "@hooks/useTour";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
-import { leaseService } from "@services/lease";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { useMutation } from "@tanstack/react-query";
 import { useCardPayment } from "@hooks/useCardPayment";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { usePaymentsList } from "@hooks/usePaymentsList";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 
 import { useTenantPaymentMethod } from "./useTenantPaymentMethod";
 
@@ -67,18 +65,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     }
   }, []);
 
-  const { data: leaseData } = useQuery({
-    enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
-      filter: { tenantId: uid },
-    }),
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-    throwOnError: false,
-  });
-  const activeLease = leaseData?.items?.find(
-    (l) => l.status === LeaseStatusEnum.ACTIVE
-  );
+  const { activeLease } = useTenantActiveLease(cuid, uid);
   const hasActiveLease = !!activeLease;
   const gracePeriodDays = activeLease?.gracePeriodDays ?? 3;
 

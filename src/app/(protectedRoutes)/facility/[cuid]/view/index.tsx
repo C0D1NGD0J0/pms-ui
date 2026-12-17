@@ -1,24 +1,25 @@
+import React from "react";
 import Link from "next/link";
-import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
-import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
-import { facilityWalletHref } from "@utils/helpers";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
-import { FACILITY_BALANCE_BADGE_MAP } from "@utils/statusMaps";
-import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import {
+  useFacilityUnitColumns,
+  FacilitySpendingDonut,
+  useFacilitySpending,
+} from "@components/Facility";
 import {
   MeterReadingsModal,
   ChargeUnitsModal,
@@ -61,17 +62,12 @@ export function FacilityView({
   const t = useTranslations("facility");
   const currency = summary?.currency ?? "USD";
 
-  const spendingData = useMemo(() => {
-    const entries = Object.entries(summary?.spentByCategory ?? {}).filter(
-      ([, amount]) => (amount ?? 0) > 0
-    );
-    const total = entries.reduce((sum, [, amount]) => sum + (amount ?? 0), 0);
-    return entries.map(([category, amount]) => ({
-      name: t(`categories.${category}`),
-      value: total > 0 ? Math.round(((amount ?? 0) / total) * 100) : 0,
-      amount: amount ?? 0,
-    }));
-  }, [summary?.spentByCategory, t]);
+  const spendingData = useFacilitySpending(summary?.spentByCategory);
+  const walletColumns = useFacilityUnitColumns<FacilityAttentionUnit>(
+    cuid,
+    currency,
+    (unit) => unit.pid
+  );
 
   const attentionColumns: TableColumn<FacilityAttentionUnit>[] = [
     {
@@ -93,47 +89,7 @@ export function FacilityView({
         </div>
       ),
     },
-    {
-      title: t("property.balance"),
-      dataIndex: "balanceInCents",
-      key: "balanceInCents",
-      render: (balance: number) => (
-        <span className="payment-amount">
-          {formatCurrency(balance, currency)}
-        </span>
-      ),
-    },
-    {
-      title: t("property.status"),
-      dataIndex: "status",
-      key: "status",
-      render: (status: FacilityAttentionUnit["status"]) => (
-        <StatusBadge status={FACILITY_BALANCE_BADGE_MAP[status]}>
-          {t(`status.${status}`)}
-        </StatusBadge>
-      ),
-    },
-    {
-      title: "",
-      dataIndex: "accountId",
-      key: "actions",
-      render: (_accountId: string, unit) => {
-        const href = facilityWalletHref(cuid, unit.pid, unit);
-        return href ? (
-          <Link
-            href={href}
-            className="table-action-btn"
-            title={
-              unit.accountType === "owner"
-                ? t("property.viewUnit")
-                : t("property.viewLease")
-            }
-          >
-            <Icon name="bx-chevron-right" />
-          </Link>
-        ) : null;
-      },
-    },
+    ...walletColumns,
   ];
 
   const propertyColumns: TableColumn<FacilityPropertyRow>[] = [
@@ -360,25 +316,9 @@ export function FacilityView({
                   header={{ title: t("property.spendingByCategory") }}
                 />
                 <PanelContent>
-                  <ChartContainer
-                    type="donut"
+                  <FacilitySpendingDonut
                     data={spendingData}
-                    height={260}
-                    colors={DEFAULT_COLOR_ARRAY}
-                    showLegend={true}
-                    legend={spendingData.map((item, index) => ({
-                      name: `${item.name} · ${formatCurrency(item.amount, currency)}`,
-                      color:
-                        DEFAULT_COLOR_ARRAY[index % DEFAULT_COLOR_ARRAY.length],
-                    }))}
-                    chartProps={{
-                      donutchart: {
-                        showTotal: false,
-                        showTooltip: true,
-                        innerRadius: "55%",
-                        outerRadius: "80%",
-                      },
-                    }}
+                    currency={currency}
                   />
                 </PanelContent>
               </Panel>

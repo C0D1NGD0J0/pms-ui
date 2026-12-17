@@ -6,6 +6,7 @@ import { Modal } from "@components/FormElements";
 import { MediaItem } from "@components/ImageGallery";
 import { AccordionItem } from "@components/Accordion";
 import { PageHeader } from "@components/PageElements";
+import { OwnerUnitPicker } from "@components/Facility";
 import type { UseFormReturnType } from "@mantine/form";
 import { ImageGallery } from "@components/ImageGallery";
 import { MediaLightbox } from "@components/MediaLightbox";
@@ -32,7 +33,6 @@ import {
   FormInput,
   FormLabel,
   Button,
-  Select,
 } from "@components/FormElements";
 
 const PRIORITY_HINTS: Record<string, string> = {
@@ -112,14 +112,10 @@ export function TenantServiceRequestNewView({
       {unitOptions.length > 1 && changeUnit && (
         <FormField>
           <FormLabel htmlFor="owned-unit" label="Unit" required />
-          <Select
-            id="owned-unit"
-            name="ownedUnit"
-            options={unitOptions}
-            value={selectedPuid}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              changeUnit(e.target.value)
-            }
+          <OwnerUnitPicker
+            unitOptions={unitOptions}
+            selectedPuid={selectedPuid}
+            changeUnit={changeUnit}
           />
         </FormField>
       )}

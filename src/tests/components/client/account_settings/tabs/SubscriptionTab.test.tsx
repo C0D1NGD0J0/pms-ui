@@ -5,7 +5,7 @@ import { waitFor, render, screen } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
+import { useGetSubscriptionPlans } from "@hooks/useGetSubscriptionPlans";
 import { SubscriptionTab } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/SubscriptionTab";
 
 jest.mock("next/navigation", () => ({
@@ -19,7 +19,7 @@ jest.mock("next/navigation", () => ({
 }));
 
 jest.mock("@hooks/useUnifiedPermissions");
-jest.mock("@app/(auth)/register/hook/queries/useGetSubscriptionPlans");
+jest.mock("@hooks/useGetSubscriptionPlans");
 jest.mock("@hooks/useEntitlementsUsage", () => ({
   useEntitlementsUsage: jest.fn(() => ({
     data: {

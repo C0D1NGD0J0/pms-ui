@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, use } from "react";
-import { FACILITY_CHARGE_DEPARTMENTS } from "@utils/permissions";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { usePropertyFacility, useClientFacility } from "@hooks/useFacility";
 
 export type FacilityPageModal = "charge" | "readings" | null;
@@ -13,10 +12,8 @@ interface FacilityPageLogicParams {
 
 export function useFacilityPageLogic({ params }: FacilityPageLogicParams) {
   const { cuid } = use(params);
-  const permission = useUnifiedPermissions();
   // The PM can switch the wallet off in account settings; nothing loads while it's off
-  const isSwitchedOff =
-    permission.currentUser?.client?.facilityWalletEnabled === false;
+  const { isSwitchedOff, canCharge } = useFacilityAccess();
   const { data: summary, isLoading } = useClientFacility(cuid, !isSwitchedOff);
 
   // The charge and readings windows need one property's facilities and units
@@ -44,8 +41,6 @@ export function useFacilityPageLogic({ params }: FacilityPageLogicParams) {
     openModal: selectedProperty ? openModal : null,
     openForProperty,
     closeModal: () => setOpenModal(null),
-    canCharge:
-      permission.isManagerOrAbove ||
-      permission.inDepartment(FACILITY_CHARGE_DEPARTMENTS),
+    canCharge,
   };
 }
