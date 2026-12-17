@@ -412,6 +412,7 @@ export interface LeaseListItem {
   expiryGracePeriodDaysRemaining?: number;
   rentDueDay?: number;
   acceptedPaymentMethod?: PaymentMethodEnum;
+  petsAllowed?: boolean;
   tenant?: {
     id: string;
     uid: string;

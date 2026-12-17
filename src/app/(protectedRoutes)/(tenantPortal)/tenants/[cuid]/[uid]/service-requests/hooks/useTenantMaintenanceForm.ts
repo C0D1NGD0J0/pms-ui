@@ -1,17 +1,16 @@
 import { useForm } from "@mantine/form";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { leaseService } from "@services/lease";
+import { useMutation } from "@tanstack/react-query";
 import { useOwnedUnitPicker } from "@hooks/useFacility";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { getRequestMediaKey } from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
 import {
   defaultMaintenanceCreateValues,
@@ -20,15 +19,6 @@ import {
 } from "@validations/maintenanceRequest.validations";
 
 export type { MaintenanceCreateFormValues };
-
-interface LeaseListItemWithPid {
-  status: string;
-  propertyAddress: string;
-  unitNumber?: string | null;
-  unitPuid?: string | null;
-  property?: { pid?: string };
-  petsAllowed?: boolean;
-}
 
 interface ActiveLeaseInfo {
   propertyId: string;
@@ -55,14 +45,8 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
   const { isUnitOwner } = useUnifiedPermissions();
   const ownedUnits = useOwnedUnitPicker(cuid, isUnitOwner);
 
-  const { data: leaseData, isLoading: isLeaseQueryLoading } = useQuery({
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
-
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-    enabled: !!cuid && !!uid && !isUnitOwner,
-    throwOnError: false,
-  });
+  const { activeLease: tenantLease, isLoading: isLeaseQueryLoading } =
+    useTenantActiveLease(cuid, uid, !isUnitOwner);
   const isLeaseLoading = isUnitOwner
     ? ownedUnits.isLoading
     : isLeaseQueryLoading;
@@ -79,18 +63,15 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
         petsAllowed: false,
       };
     }
-    const rawData = leaseData as { items?: LeaseListItemWithPid[] } | undefined;
-    const items = rawData?.items ?? [];
-    const found = items.find((l) => l.status === LeaseStatusEnum.ACTIVE);
-    if (!found) return null;
+    if (!tenantLease) return null;
     return {
-      propertyId: found.property?.pid ?? "",
-      propertyAddress: found.propertyAddress,
-      unitNumber: found.unitNumber,
-      unitPuid: found.unitPuid,
-      petsAllowed: found.petsAllowed ?? false,
+      propertyId: tenantLease.property?.pid ?? "",
+      propertyAddress: tenantLease.propertyAddress,
+      unitNumber: tenantLease.unitNumber,
+      unitPuid: tenantLease.unitPuid,
+      petsAllowed: tenantLease.petsAllowed ?? false,
     };
-  }, [leaseData, isUnitOwner, ownedUnits.selectedUnit]);
+  }, [tenantLease, isUnitOwner, ownedUnits.selectedUnit]);
 
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,

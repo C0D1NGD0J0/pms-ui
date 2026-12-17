@@ -1,10 +1,7 @@
 "use client";
 
 import { useState, use } from "react";
-import { leaseService } from "@services/lease";
-import { useQuery } from "@tanstack/react-query";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   useOwnerFacilityAccount,
@@ -24,17 +21,10 @@ export function useTenantFacilityLogic({ params }: TenantFacilityLogicParams) {
   const [page, setPage] = useState(1);
   const { isUnitOwner } = useUnifiedPermissions();
 
-  // Same lease query as the tenant dashboard, so it's usually already cached
-  const { data: leaseData, isLoading: isLeaseLoading } = useQuery({
-    enabled: !!cuid && !!uid && !isUnitOwner,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
-      filter: { tenantId: uid },
-    }),
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-  });
-  const activeLease = (leaseData?.items ?? []).find(
-    (lease) => lease.status === LeaseStatusEnum.ACTIVE
+  const { activeLease, isLoading: isLeaseLoading } = useTenantActiveLease(
+    cuid,
+    uid,
+    !isUnitOwner
   );
   const luid = activeLease?.luid ?? "";
 

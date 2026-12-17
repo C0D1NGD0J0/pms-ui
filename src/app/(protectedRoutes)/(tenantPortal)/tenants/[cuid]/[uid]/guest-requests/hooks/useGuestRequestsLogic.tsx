@@ -3,17 +3,15 @@
 import { TourId } from "@src/tours";
 import { useForm } from "@mantine/form";
 import { useTour } from "@hooks/useTour";
-import { leaseService } from "@services/lease";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { getApiErrorMessage } from "@utils/helpers";
 import { guestPassService } from "@services/guestPass";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useCallback, useState, useMemo, use } from "react";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
 import {
@@ -42,18 +40,8 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   const queryClient = useQueryClient();
   const isPendingDeactivation = user?.client?.pendingDeactivation ?? false;
 
-  // Fetch active lease to get property/unit info
-  const { data: leaseData } = useQuery({
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-    enabled: !!cuid && !!uid,
-  });
-
-  const activeLease = useMemo(() => {
-    const items = (leaseData as any)?.items ?? [];
-    return items.find((l: any) => l.status === LeaseStatusEnum.ACTIVE) ?? null;
-  }, [leaseData]);
+  const { activeLease: tenantLease } = useTenantActiveLease(cuid, uid);
+  const activeLease = tenantLease ?? null;
 
   // ── State ───────────────────────────────────────────────────────────────────
   const [statusFilter, setStatusFilter] = useState("");

@@ -90,7 +90,11 @@ export const FinancialDetailsTab = ({
   const isPercentage = lateFeeType === "percentage";
   const isAnnual = leaseForm.values.fees.paymentFrequency === "annual";
   const paymentMethod = leaseForm.values.fees.acceptedPaymentMethod;
-  const bankTransferFee = useBankTransferFee(paymentMethod === "auto-debit");
+  const isNairaAccount = client?.settings?.defaultCurrency === "NGN";
+  // Naira accounts have no bank-transfer fee to pass on, so the fee field stays hidden
+  const bankTransferFee = useBankTransferFee(
+    paymentMethod === "auto-debit" && !isNairaAccount
+  );
   const feePayerLabel = (() => {
     if (!bankTransferFee) return t("form.processingFeePayerPlain");
     const rate = bankTransferFee.percentRate.toLocaleString(locale);
@@ -109,7 +113,6 @@ export const FinancialDetailsTab = ({
   const isOfflinePayment = OFFLINE_PAYMENT_METHODS.includes(
     paymentMethod as string
   );
-  const isNairaAccount = client?.settings?.defaultCurrency === "NGN";
   // Online payments are naira only, so USD needs an offline method (the API enforces it too)
   const showCurrencyChoice =
     canChooseCurrency && isNairaAccount && isOfflinePayment;

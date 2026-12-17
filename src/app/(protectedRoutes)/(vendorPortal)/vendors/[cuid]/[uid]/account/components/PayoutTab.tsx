@@ -7,7 +7,6 @@ import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { ListItem } from "@components/ListItem/ListItem";
-import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
 import { PayoutBankAccountSection } from "@components/PayoutBankAccountSection";
 import {
   PanelsWrapper,
@@ -32,9 +31,9 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
     isInitiating,
     openDashboard,
     isDashboardLoading,
+    // Nigerian clients pay vendors by bank transfer: the vendor adds a bank account, not Stripe
+    payoutAccount: bankPayout,
   } = useVendorPayoutActions({ cuid, vuid, uid });
-  // Nigerian clients pay vendors by bank transfer: the vendor adds a bank account, not Stripe
-  const bankPayout = usePayoutAccount(cuid, true, vuid);
 
   const payoutAccount = user?.vendorInfo?.payoutAccount;
   const isSetup = payoutAccount?.isSetup ?? false;

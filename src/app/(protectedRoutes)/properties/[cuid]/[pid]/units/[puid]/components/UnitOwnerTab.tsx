@@ -92,7 +92,12 @@ export function UnitOwnerTab({
 }: UnitOwnerTabProps) {
   const t = useTranslations("facility");
   const { data, isLoading } = useUnitOwner(cuid, puid);
-  const { data: propertyFacility } = usePropertyFacility(cuid, pid);
+  // Item amounts are only needed for the billing form, which shows once the owner is linked
+  const { data: propertyFacility } = usePropertyFacility(
+    cuid,
+    pid,
+    !!data?.owner?.linked
+  );
   const items = propertyFacility?.settings?.items ?? [];
   const { mutate: saveBilling, isPending } = useUpdateOwnerBilling(cuid, puid);
 

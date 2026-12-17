@@ -1,29 +1,26 @@
 "use client";
 
-import { useMemo, use } from "react";
-import { usePaymentsList } from "@hooks/usePaymentsList";
+import { useCallback, use } from "react";
+import { useEvent } from "@hooks/event/useEvent";
+import { paymentService } from "@services/payment";
+import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { EventTypes } from "@services/events/eventSystem";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { PaymentRecordType } from "@interfaces/payment.interface";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import {
   useOwnerFacilityAccount,
   useOwnedUnitPicker,
 } from "@hooks/useFacility";
-import {
-  PaymentRecordStatus,
-  PaymentRecordType,
-} from "@interfaces/payment.interface";
 
 interface OwnerDashboardLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-const OPEN_BILL_STATUSES = [
-  PaymentRecordStatus.PENDING,
-  PaymentRecordStatus.OVERDUE,
-];
-
 /** A unit owner's home: wallet balance, the next bill to pay, and recent wallet activity. */
 export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
   const { cuid, uid } = use(params);
+  const queryClient = useQueryClient();
   const { hasFeature } = useEntitlements();
   const picker = useOwnedUnitPicker(cuid);
   const unit = picker.selectedUnit;
@@ -32,22 +29,30 @@ export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
   const { data: account, isLoading: isAccountLoading } =
     useOwnerFacilityAccount(cuid, picker.selectedPuid, 1, walletOn);
 
-  // The API only returns the owner's own payments, whatever uid is passed
-  const { payments, isLoadingPayments } = usePaymentsList(cuid, {
+  // The API only returns the owner's own payments, whatever uid is passed; oldest due first
+  const nextBillFilters = {
     tenantUid: uid,
-    limit: 20,
+    status: "pending,overdue",
+    paymentType: PaymentRecordType.FACILITY_TOPUP,
+    limit: 1,
+    sortDirection: "asc" as const,
+  };
+  const { data: nextBillData, isLoading: isLoadingNextBill } = useQuery({
+    enabled: !!cuid,
+    queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, nextBillFilters),
+    queryFn: () => paymentService.listPayments(cuid, nextBillFilters),
+    // Bills change as the owner pays them, so never trust a cached "nothing due"
+    refetchOnMount: true,
   });
-  const nextBill = useMemo(
-    () =>
-      payments
-        .filter(
-          (payment) =>
-            payment.paymentType === PaymentRecordType.FACILITY_TOPUP &&
-            OPEN_BILL_STATUSES.includes(payment.status)
-        )
-        // Bills without a due date go last instead of breaking the sort
-        .sort((a, b) => dueTime(a.dueDate) - dueTime(b.dueDate))[0],
-    [payments]
+  const nextBill = nextBillData?.data?.items?.[0];
+
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+    }, [queryClient, cuid])
   );
 
   return {
@@ -61,9 +66,6 @@ export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
     selectedPuid: picker.selectedPuid,
     changeUnit: picker.selectUnit,
     isLoading:
-      picker.isLoading || isLoadingPayments || (walletOn && isAccountLoading),
+      picker.isLoading || isLoadingNextBill || (walletOn && isAccountLoading),
   };
 }
-
-const dueTime = (dueDate?: string | null): number =>
-  dueDate ? new Date(dueDate).getTime() : Infinity;

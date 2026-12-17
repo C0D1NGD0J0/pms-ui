@@ -154,8 +154,8 @@ class PaymentService {
   ): Promise<PaymentListResponse> {
     const queryParams = new URLSearchParams();
     if (filters?.status) queryParams.append("status", filters.status);
-    if (filters?.paymentType)
-      queryParams.append("paymentType", filters.paymentType);
+    // The API reads the payment-type filter from `type`
+    if (filters?.paymentType) queryParams.append("type", filters.paymentType);
     if (filters?.page) queryParams.append("page", filters.page.toString());
     if (filters?.limit) queryParams.append("limit", filters.limit.toString());
     if (filters?.searchTerm)

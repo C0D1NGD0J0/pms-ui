@@ -4,11 +4,10 @@ import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { isUnlimited } from "@utils/planLimits";
-import { useQuery } from "@tanstack/react-query";
-import { propertyService } from "@services/property";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import type { IReportMeta } from "@interfaces/report.interface";
 import { SELECTABLE_SECTIONS } from "@interfaces/report.interface";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import {
   PanelsWrapper,
   PanelContent,
@@ -68,21 +67,7 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
     [t]
   );
 
-  const { data: propertiesData } = useQuery({
-    queryKey: ["report-properties", cuid],
-    queryFn: () => propertyService.getClientProperties(cuid),
-    enabled: !!cuid,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const propertyOptions = useMemo(
-    () =>
-      ((propertiesData as any)?.items ?? []).map((p: any) => ({
-        label: p.name,
-        value: p.pid,
-      })),
-    [propertiesData]
-  );
+  const { propertyOptions } = usePropertyUnitOptions(cuid, "");
 
   // ── Meta-driven constraints (meta is null for staff users) ────────────────
   const hasMeta = !!meta;

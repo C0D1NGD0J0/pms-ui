@@ -10,10 +10,11 @@ import { useCardPayment } from "@hooks/useCardPayment";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useLeaseFacilityAccount } from "@hooks/useFacility";
+import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
-import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
@@ -34,19 +35,11 @@ export function useTenantDashboardLogic({
 
   const { tenant, isLoading: isLoadingTenant } = useGetClientTenant(cuid, uid);
 
-  const { data: leaseData, isLoading: isLoadingLeases } = useQuery({
-    enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
-      filter: { tenantId: uid },
-    }),
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-  });
-
-  const leases: LeaseListItem[] = leaseData?.items ?? [];
-  const rawActiveLease = leases.find(
-    (l) => l.status === LeaseStatusEnum.ACTIVE
-  );
+  const {
+    leases,
+    activeLease,
+    isLoading: isLoadingLeases,
+  } = useTenantActiveLease(cuid, uid);
 
   // Find the most recent expired/terminated lease (for post-expiry UX)
   const mostRecentExpiredLease = useMemo(() => {
@@ -60,8 +53,6 @@ export function useTenantDashboardLogic({
       (a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime()
     )[0];
   }, [leases]);
-
-  const activeLease = rawActiveLease ?? undefined;
 
   const metrics = tenant?.tenantMetrics;
 

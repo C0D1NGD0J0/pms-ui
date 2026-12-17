@@ -7,10 +7,9 @@ import { userService } from "@services/users";
 import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
-import { propertyService } from "@services/property";
 import { zod4Resolver } from "mantine-form-zod-resolver";
-import { propertyUnitService } from "@services/propertyUnit";
 import { InspectionType } from "@interfaces/inspection.interface";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import { differenceInDays, parseISO, addDays, format } from "date-fns";
 import {
   scheduleInspectionSchema,
@@ -88,49 +87,23 @@ export function useScheduleForm(isOpen = false) {
     enabled: !!cuid && isOpen,
   });
 
-  const { data: propertiesData } = useQuery({
-    queryKey: ["inspection-properties", cuid],
-    queryFn: async () => {
-      const res = await propertyService.getClientProperties(cuid);
-      return res?.items || [];
-    },
-    enabled: !!cuid && isOpen,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const propertyOptions = (propertiesData ?? []).map((p: any) => ({
-    value: p.pid,
-    label: p.name,
-  }));
-
   const selectedPropertyPid = form.values.propertyId || "";
 
-  const { data: unitsData } = useQuery({
-    queryKey: ["inspection-units", cuid, selectedPropertyPid],
-    queryFn: async () => {
-      const res = await propertyUnitService.getPropertyUnits(
-        cuid,
-        selectedPropertyPid
-      );
-      return res?.items || [];
-    },
-    enabled: !!cuid && !!selectedPropertyPid && !form.values.leaseId,
-    staleTime: 5 * 60 * 1000,
-  });
+  // Units only load for the property path; a picked lease already fixes the unit
+  const { properties, propertyOptions, unitOptions } = usePropertyUnitOptions(
+    cuid,
+    selectedPropertyPid,
+    { enabled: isOpen, unitsEnabled: !form.values.leaseId }
+  );
 
-  const selectedProperty = (propertiesData ?? []).find(
-    (p: any) => p.pid === selectedPropertyPid
+  const selectedProperty = properties.find(
+    (property) => property.pid === selectedPropertyPid
   );
 
   const showUnitField =
     !!selectedPropertyPid &&
     !!selectedProperty &&
     (selectedProperty as any).maxAllowedUnits > 1;
-
-  const unitOptions = (unitsData ?? []).map((u: any) => ({
-    value: u.puid,
-    label: u.unitNumber,
-  }));
 
   const leaseOptions = useMemo(() => {
     const activeItems = (leaseData as any)?.items ?? [];
