@@ -3203,7 +3203,9 @@
       "viewLease": "View lease",
       "billedTo": "Billed to",
       "owner": "Owner",
-      "viewUnit": "View unit"
+      "viewUnit": "View unit",
+      "remind": "Send top-up reminder",
+      "reminded": "Reminder sent"
     },
     "settings": {
       "title": "Service charge settings",
@@ -3251,7 +3253,13 @@
         "itemRequired": "Select a service",
         "descriptionRequired": "Enter a description",
         "noAmounts": "Enter an amount for at least one unit"
-      }
+      },
+      "editTitle": "Edit charge round",
+      "expense": "Linked expense (optional)",
+      "expensePlaceholder": "Select an expense",
+      "noExpense": "No linked expense",
+      "expenseHelp": "Pick the expense this round passes on, like a diesel purchase. Its amount fills the total to split.",
+      "summaryWithExpense": "{count} units charged · {total} of the {expense} expense"
     },
     "readings": {
       "title": "Enter meter readings",
@@ -3302,7 +3310,11 @@
         "billed": "Settled. A final bill of {amount} was sent to the tenant.",
         "none": "Settled. The balance was zero.",
         "already_settled": "This wallet was already settled."
-      }
+      },
+      "roundDeleted": "The charge round was deleted.",
+      "roundDeleteFailed": "Couldn't delete the charge round. Please try again.",
+      "reminderSent": "Reminder sent.",
+      "reminderFailed": "Couldn't send the reminder. Please try again."
     },
     "lease": {
       "offTitle": "Service charge wallet is off",
@@ -3411,6 +3423,16 @@
     "clientSetting": {
       "saved": "Facility wallet setting saved",
       "failed": "Couldn’t change the facility wallet setting"
+    },
+    "rounds": {
+      "title": "Recent charge rounds",
+      "units": "Units",
+      "edit": "Edit round",
+      "delete": "Delete round",
+      "deleteTitle": "Delete this charge round?",
+      "deleteMessage": "{total} will be taken off {count} wallets, as if it was never charged.",
+      "meterRound": "Meter round",
+      "fromExpense": "From an expense"
     }
   },
   "ownerPortal": {

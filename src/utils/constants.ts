@@ -737,6 +737,9 @@ export const FACILITY_QUERY_KEYS = {
   getPropertySummary: (cuid: string, pid: string) => [
     `/facility/${cuid}/properties/${pid}/summary`,
   ],
+  getChargeRounds: (cuid: string, pid: string) => [
+    `/facility/${cuid}/properties/${pid}/charges`,
+  ],
   getMeterSheet: (cuid: string, pid: string, itemKey: string) => [
     `/facility/${cuid}/properties/${pid}/meters`,
     itemKey,

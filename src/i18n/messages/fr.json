@@ -2967,7 +2967,9 @@
       "viewLease": "Voir le bail",
       "billedTo": "Facturé à",
       "owner": "Propriétaire",
-      "viewUnit": "Voir le logement"
+      "viewUnit": "Voir le logement",
+      "remind": "Envoyer un rappel de recharge",
+      "reminded": "Rappel envoyé"
     },
     "settings": {
       "title": "Paramètres des charges",
@@ -3015,7 +3017,13 @@
         "itemRequired": "Choisissez un service",
         "descriptionRequired": "Saisissez une description",
         "noAmounts": "Saisissez un montant pour au moins un logement"
-      }
+      },
+      "editTitle": "Modifier le débit",
+      "expense": "Dépense liée (facultatif)",
+      "expensePlaceholder": "Choisir une dépense",
+      "noExpense": "Aucune dépense liée",
+      "expenseHelp": "Choisissez la dépense que ce débit répercute, comme un achat de diesel. Son montant remplit le total à répartir.",
+      "summaryWithExpense": "{count} logements débités · {total} sur la dépense de {expense}"
     },
     "readings": {
       "title": "Saisir les relevés de compteur",
@@ -3066,7 +3074,11 @@
         "billed": "Soldé. Une facture finale de {amount} a été envoyée au locataire.",
         "none": "Soldé. Le solde était nul.",
         "already_settled": "Ce portefeuille était déjà soldé."
-      }
+      },
+      "roundDeleted": "Le débit a été supprimé.",
+      "roundDeleteFailed": "Impossible de supprimer le débit. Veuillez réessayer.",
+      "reminderSent": "Rappel envoyé.",
+      "reminderFailed": "Impossible d'envoyer le rappel. Veuillez réessayer."
     },
     "lease": {
       "offTitle": "Portefeuille de charges désactivé",
@@ -3175,6 +3187,16 @@
     "clientSetting": {
       "saved": "Paramètre du portefeuille enregistré",
       "failed": "Impossible de modifier le paramètre du portefeuille"
+    },
+    "rounds": {
+      "title": "Débits récents",
+      "units": "Logements",
+      "edit": "Modifier le débit",
+      "delete": "Supprimer le débit",
+      "deleteTitle": "Supprimer ce débit ?",
+      "deleteMessage": "{total} sera retiré de {count} portefeuilles, comme s'il n'avait jamais été débité.",
+      "meterRound": "Relevé de compteur",
+      "fromExpense": "Depuis une dépense"
     }
   },
   "ownerPortal": {

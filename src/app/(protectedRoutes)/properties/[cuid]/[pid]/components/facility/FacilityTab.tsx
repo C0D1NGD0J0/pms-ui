@@ -12,23 +12,30 @@ import { facilityWalletHref } from "@utils/helpers";
 import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
-import { usePropertyFacility } from "@hooks/useFacility";
 import { FACILITY_BALANCE_BADGE_MAP } from "@utils/statusMaps";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
-import type { FacilityUnitBalance } from "@interfaces/facility.interface";
+import {
+  useSendFacilityReminder,
+  usePropertyFacility,
+} from "@hooks/useFacility";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import type {
+  FacilityUnitBalance,
+  FacilityChargeRound,
+} from "@interfaces/facility.interface";
 import {
   FACILITY_SETTINGS_DEPARTMENTS,
   FACILITY_CHARGE_DEPARTMENTS,
 } from "@utils/permissions";
 
 import { ChargeUnitsModal } from "./ChargeUnitsModal";
+import { ChargeRoundsPanel } from "./ChargeRoundsPanel";
 import { MeterReadingsModal } from "./MeterReadingsModal";
 import { FacilitySettingsModal } from "./FacilitySettingsModal";
 
@@ -44,6 +51,31 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
   const permission = useUnifiedPermissions();
   const [openModal, setOpenModal] = useState<OpenModal>(null);
   const { data, isLoading } = usePropertyFacility(cuid, pid);
+  const [editingRound, setEditingRound] = useState<FacilityChargeRound | null>(
+    null
+  );
+  // Wallets reminded this visit, so a second click can't send a duplicate push
+  const [remindedIds, setRemindedIds] = useState<string[]>([]);
+  const { mutate: sendReminder, isPending: isReminding } =
+    useSendFacilityReminder(cuid);
+
+  const closeModal = () => {
+    setOpenModal(null);
+    setEditingRound(null);
+  };
+
+  const openRoundEditor = (round: FacilityChargeRound) => {
+    setEditingRound(round);
+    setOpenModal("charge");
+  };
+
+  const remind = (accountId: string) =>
+    sendReminder(
+      { pid, accountId },
+      {
+        onSuccess: () => setRemindedIds((ids) => [...ids, accountId]),
+      }
+    );
 
   const canEditSettings =
     permission.isManagerOrAbove ||
@@ -113,21 +145,38 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
       title: "",
       dataIndex: "accountId",
       key: "actions",
-      render: (_accountId: string, row) => {
+      render: (accountId: string, row) => {
         const href = facilityWalletHref(cuid, pid, row);
-        return href ? (
-          <Link
-            href={href}
-            className="table-action-btn"
-            title={
-              row.accountType === "owner"
-                ? t("property.viewUnit")
-                : t("property.viewLease")
-            }
-          >
-            <Icon name="bx-chevron-right" />
-          </Link>
-        ) : null;
+        const canRemind = canCharge && row.status !== "healthy";
+        const reminded = remindedIds.includes(accountId);
+        return (
+          <div className="flex-row gap-xs">
+            {canRemind && (
+              <button
+                type="button"
+                className="table-action-btn"
+                title={reminded ? t("property.reminded") : t("property.remind")}
+                onClick={() => remind(accountId)}
+                disabled={reminded || isReminding}
+              >
+                <Icon name={reminded ? "bx-check" : "bx-bell"} />
+              </button>
+            )}
+            {href && (
+              <Link
+                href={href}
+                className="table-action-btn"
+                title={
+                  row.accountType === "owner"
+                    ? t("property.viewUnit")
+                    : t("property.viewLease")
+                }
+              >
+                <Icon name="bx-chevron-right" />
+              </Link>
+            )}
+          </div>
+        );
       },
     },
   ];
@@ -143,16 +192,17 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
         pid={pid}
         settings={data?.settings ?? null}
         isOpen={openModal === "settings"}
-        onClose={() => setOpenModal(null)}
+        onClose={closeModal}
       />
       <ChargeUnitsModal
+        editingRound={editingRound}
         cuid={cuid}
         pid={pid}
         items={items}
         units={units}
         currency={currency}
         isOpen={openModal === "charge"}
-        onClose={() => setOpenModal(null)}
+        onClose={closeModal}
       />
       <MeterReadingsModal
         cuid={cuid}
@@ -160,7 +210,7 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
         items={items}
         currency={currency}
         isOpen={openModal === "readings"}
-        onClose={() => setOpenModal(null)}
+        onClose={closeModal}
       />
     </>
   );
@@ -309,6 +359,15 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
           </Panel>
         </PanelsWrapper>
       </div>
+
+      <ChargeRoundsPanel
+        cuid={cuid}
+        pid={pid}
+        items={items}
+        currency={currency}
+        canEdit={canEditSettings}
+        onEdit={openRoundEditor}
+      />
     </>
   );
 }

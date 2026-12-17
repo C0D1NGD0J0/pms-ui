@@ -3,15 +3,26 @@ import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type {
   FacilityUnitBalance,
+  FacilityChargeRound,
   FacilityItem,
 } from "@interfaces/facility.interface";
 import { ChargeUnitsModal } from "@app/(protectedRoutes)/properties/[cuid]/[pid]/components/facility/ChargeUnitsModal";
 
 const mockSaveCharges = jest.fn();
 jest.mock("@hooks/useFacility", () => ({
-  useChargeFacilityUnits: () => ({
+  useSaveFacilityChargeRound: () => ({
     mutate: mockSaveCharges,
     isPending: false,
+  }),
+  usePropertyExpenses: () => ({
+    data: [
+      {
+        expuid: "EXP1",
+        description: "Diesel, 200 litres",
+        amount: 30000,
+        currency: "NGN",
+      },
+    ],
   }),
 }));
 
@@ -44,9 +55,10 @@ const units: FacilityUnitBalance[] = ["A1", "A2", "A3"].map((unit) => ({
   status: "healthy",
 }));
 
-const renderModal = () =>
+const renderModal = (editingRound?: FacilityChargeRound) =>
   render(
     <ChargeUnitsModal
+      editingRound={editingRound}
       cuid="CUID1"
       pid="PID1"
       items={items}
@@ -124,5 +136,64 @@ describe("ChargeUnitsModal", () => {
     expect(
       screen.getByText("Enter an amount for at least one unit")
     ).toBeInTheDocument();
+  });
+
+  it("opens a past round filled in and replaces it when saved", () => {
+    renderModal({
+      batchId: "BATCH1",
+      itemKey: "DIESEL1",
+      description: "Diesel, March",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      isMeterRound: false,
+      expuid: null,
+      totalInCents: 15000,
+      charges: [
+        { accountId: "LUID-A1", amountInCents: 10000 },
+        { accountId: "LUID-A2", amountInCents: 5000 },
+      ],
+    });
+
+    expect(screen.getByText("Edit charge round")).toBeInTheDocument();
+    expect(amountInput("A1")).toHaveValue(100);
+    fireEvent.change(amountInput("A2"), { target: { value: "60" } });
+    fireEvent.submit(document.getElementById("facility-charge-form")!);
+
+    expect(mockSaveCharges).toHaveBeenCalledWith({
+      batchId: "BATCH1",
+      itemKey: "DIESEL1",
+      description: "Diesel, March",
+      charges: [
+        { accountId: "LUID-A1", amountInCents: 10000 },
+        { accountId: "LUID-A2", amountInCents: 6000 },
+      ],
+    });
+  });
+
+  it("links an expense: fills the total to split and sends it with the round", () => {
+    renderModal();
+
+    fireEvent.click(document.getElementById("expuid")!);
+    fireEvent.click(screen.getByRole("option", { name: /Diesel, 200 litres/ }));
+    expect(document.getElementById("helperAmount")).toHaveValue(300);
+    expect(document.getElementById("description")).toHaveValue(
+      "Diesel, 200 litres"
+    );
+
+    fireEvent.click(document.getElementById("itemKey")!);
+    fireEvent.click(screen.getByRole("option", { name: "Generator diesel" }));
+    fireEvent.click(screen.getByText("Split equally"));
+    fireEvent.submit(document.getElementById("facility-charge-form")!);
+
+    expect(mockSaveCharges).toHaveBeenCalledWith(
+      expect.objectContaining({ expuid: "EXP1", itemKey: "DIESEL1" })
+    );
+    const { charges } = mockSaveCharges.mock.calls[0][0];
+    expect(
+      charges.reduce(
+        (sum: number, charge: { amountInCents: number }) =>
+          sum + charge.amountInCents,
+        0
+      )
+    ).toBe(30000);
   });
 });
