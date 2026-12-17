@@ -130,6 +130,12 @@ export const FACILITY_BALANCE_BADGE_MAP: Record<
   owing: "error",
 };
 
+/** Card colour for a wallet's balance: owing is danger, low a warning, healthy success. */
+export const facilityStatusColor = (
+  status: FacilityBalanceStatus
+): "danger" | "warning" | "success" =>
+  status === "owing" ? "danger" : status === "low" ? "warning" : "success";
+
 export const PAYOUT_STATUS_LABEL: Record<string, string> = {
   paid: "Paid",
   failed: "Failed",

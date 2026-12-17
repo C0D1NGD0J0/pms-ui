@@ -8,6 +8,9 @@ let mockAccountCurrency = "CAD";
 jest.mock("@hooks/contexts/EntitlementsContext", () => ({
   useEntitlements: () => ({ hasFeature: () => false }),
 }));
+jest.mock("@hooks/useFacilityAccess", () => ({
+  useFacilityAccess: () => ({ walletOn: false }),
+}));
 jest.mock("@hooks/useFacility", () => ({
   usePropertyFacility: () => ({ data: undefined }),
 }));

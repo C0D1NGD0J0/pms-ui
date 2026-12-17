@@ -7,8 +7,7 @@ import { FacilityTab } from "@app/(protectedRoutes)/leases/[cuid]/components/Fac
 const mockSettle = jest.fn();
 let mockAccount: Partial<FacilityLeaseAccount> | null = null;
 jest.mock("@hooks/useFacility", () => ({
-  useLeaseFacilityAccount: () => ({ data: mockAccount, isLoading: false }),
-  useOwnerFacilityAccount: () => ({ data: undefined, isLoading: false }),
+  useFacilityWallet: () => ({ data: mockAccount, isLoading: false }),
   useSettleFacilityWallet: () => ({ mutate: mockSettle, isPending: false }),
   useAdjustFacilityBalance: () => ({ mutate: jest.fn(), isPending: false }),
 }));
