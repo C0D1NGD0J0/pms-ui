@@ -23,23 +23,15 @@ type ApiResponse<T> = Promise<{ success: boolean; data: T; message?: string }>;
 class FacilityService {
   private readonly baseUrl = `/api/v1/facility`;
 
-  async getClientSummary(
-    cuid: string,
-    range?: { from?: string; to?: string }
-  ): ApiResponse<FacilityClientSummary> {
-    return axios.get(
-      `${this.baseUrl}/${cuid}/summary${this.toRangeQuery(range)}`
-    );
+  async getClientSummary(cuid: string): ApiResponse<FacilityClientSummary> {
+    return axios.get(`${this.baseUrl}/${cuid}/summary`);
   }
 
   async getPropertySummary(
     cuid: string,
-    pid: string,
-    range?: { from?: string; to?: string }
+    pid: string
   ): ApiResponse<FacilityPropertySummary> {
-    return axios.get(
-      `${this.baseUrl}/${cuid}/properties/${pid}/summary${this.toRangeQuery(range)}`
-    );
+    return axios.get(`${this.baseUrl}/${cuid}/properties/${pid}/summary`);
   }
 
   async updatePropertySettings(
@@ -190,13 +182,6 @@ class FacilityService {
     enabled: boolean
   ): ApiResponse<{ enabled: boolean }> {
     return axios.patch(`${this.baseUrl}/${cuid}/client-setting`, { enabled });
-  }
-
-  private toRangeQuery(range?: { from?: string; to?: string }): string {
-    const params = new URLSearchParams();
-    if (range?.from) params.append("from", range.from);
-    if (range?.to) params.append("to", range.to);
-    return params.toString() ? `?${params.toString()}` : "";
   }
 }
 

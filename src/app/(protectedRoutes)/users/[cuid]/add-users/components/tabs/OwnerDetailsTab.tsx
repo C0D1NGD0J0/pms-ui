@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
 import { InvitationFormValues } from "@validations/invitation.validations";
@@ -34,19 +35,18 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
 }) => {
   const ownerInfo = formData.values?.ownerInfo;
   const propertyId = ownerInfo?.propertyId ?? "";
-  const errorFor = (path: string) => ({
-    msg: (formData.errors[path] as string) ?? "",
-    touched: !!formData.errors[path],
-  });
+  const t = useTranslations("users.invitePage.owner");
+  const tAll = useTranslations();
+  const errorFor = (path: string) => {
+    const message = formData.errors[path] as string | undefined;
+    return { msg: message ? tAll(message) : "", touched: !!message };
+  };
 
   return (
-    <FormSection
-      title="Unit Owned"
-      description="The unit this owner owns in a building you manage"
-    >
+    <FormSection title={t("title")} description={t("description")}>
       <div className="form-fields">
         <FormField error={errorFor("ownerInfo.propertyId")}>
-          <FormLabel htmlFor="ownerPropertyId" label="Property" required />
+          <FormLabel htmlFor="ownerPropertyId" label={t("property")} required />
           <Select
             id="ownerPropertyId"
             name="ownerPropertyId"
@@ -65,8 +65,8 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
               {
                 value: "",
                 label: isLoadingProperties
-                  ? "Loading properties…"
-                  : "Select property",
+                  ? t("loadingProperties")
+                  : t("selectProperty"),
               },
               ...propertyOptions,
             ]}
@@ -74,7 +74,7 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
         </FormField>
 
         <FormField error={errorFor("ownerInfo.unitId")}>
-          <FormLabel htmlFor="ownerUnitId" label="Unit" required />
+          <FormLabel htmlFor="ownerUnitId" label={t("unit")} required />
           <Select
             id="ownerUnitId"
             name="ownerUnitId"
@@ -88,7 +88,7 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
             options={[
               {
                 value: "",
-                label: isLoadingUnits ? "Loading units…" : "Select unit",
+                label: isLoadingUnits ? t("loadingUnits") : t("selectUnit"),
               },
               ...unitOptions,
             ]}
@@ -100,7 +100,7 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
               href={`/properties/${cuid}/${propertyId}/edit?activeTab=units`}
               className="text-primary"
             >
-              <Icon name="bx-plus" /> Unit not listed? Add it to the property
+              <Icon name="bx-plus" /> {t("addMissingUnit")}
             </Link>
           )}
         </FormField>
@@ -113,7 +113,7 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
             onChange={(e) =>
               onFieldChange("ownerInfo.enableFacilityBilling", e.target.checked)
             }
-            label="Bill this owner for facility charges once they accept"
+            label={t("enableBilling")}
           />
         </FormField>
       </div>

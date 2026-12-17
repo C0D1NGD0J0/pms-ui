@@ -2903,7 +2903,23 @@
       "resent": "Invitation resent successfully",
       "resendFailed": "Failed to resend invitation",
       "revoked": "Invitation revoked successfully",
-      "revokeFailed": "Failed to revoke invitation"
+      "revokeFailed": "Failed to revoke invitation",
+      "owner": {
+        "title": "Unit Owned",
+        "description": "The unit this owner owns in a building you manage",
+        "property": "Property",
+        "unit": "Unit",
+        "loadingProperties": "Loading properties…",
+        "selectProperty": "Select property",
+        "loadingUnits": "Loading units…",
+        "selectUnit": "Select unit",
+        "addMissingUnit": "Unit not listed? Add it to the property",
+        "enableBilling": "Bill this owner for facility charges once they accept",
+        "errors": {
+          "propertyRequired": "Choose the property the owner's unit is in",
+          "unitRequired": "Choose the unit this owner owns"
+        }
+      }
     }
   },
   "notificationPreferences": {
@@ -3197,7 +3213,6 @@
       "unitBalances": "Unit balances",
       "noUnits": "No leases have the service charge wallet switched on yet.",
       "unit": "Unit",
-      "tenant": "Tenant",
       "balance": "Balance",
       "status": "Status",
       "viewLease": "View lease",
@@ -3240,7 +3255,6 @@
       "descriptionPlaceholder": "e.g. Diesel, 200 litres",
       "total": "Total to split",
       "splitTotal": "Split equally",
-      "sameAmount": "Same amount for all",
       "applyToAll": "Apply to all",
       "amount": "Amount",
       "summary": "{count} units charged · {total} total",
