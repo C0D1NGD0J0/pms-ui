@@ -9,6 +9,7 @@ import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { useSearchParams, useRouter } from "next/navigation";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -54,9 +55,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
     permission.isStaff && permission.inDepartment(["security", "maintenance"]);
 
   const { hasFeature } = useEntitlements();
-  // The PM can switch the facility wallet off in account settings
-  const facilityWalletOn =
-    permission.currentUser?.client?.facilityWalletEnabled ?? true;
+  const { walletOn: facilityWalletOn } = useFacilityAccess();
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!unit) return [];

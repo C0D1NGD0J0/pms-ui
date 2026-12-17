@@ -381,15 +381,10 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
 export const PROPERTY_EDIT_DEPARTMENTS = ["management", "operations"];
 
 /**
- * Matches the API facility grants. Charging units and entering meter readings is open to
- * operations; changing a property's facility list is accounting and management only.
- * Adjusting a wallet or settling at move-out stays with managers and above.
+ * Matches the API facility grants. Charging units and entering meter readings follows the
+ * facility tab (TAB_DEPARTMENT_ACCESS.facility); changing a property's facility list is
+ * accounting and management only. Adjusting a wallet or settling stays with managers and above.
  */
-export const FACILITY_CHARGE_DEPARTMENTS = [
-  "accounting",
-  "operations",
-  "management",
-];
 export const FACILITY_SETTINGS_DEPARTMENTS = ["accounting", "management"];
 
 export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {

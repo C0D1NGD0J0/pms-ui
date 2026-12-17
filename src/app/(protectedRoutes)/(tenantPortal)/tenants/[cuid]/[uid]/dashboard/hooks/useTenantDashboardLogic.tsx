@@ -7,9 +7,10 @@ import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useMemo, use } from "react";
 import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
+import { useFacilityWallet } from "@hooks/useFacility";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
-import { useLeaseFacilityAccount } from "@hooks/useFacility";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
@@ -56,17 +57,16 @@ export function useTenantDashboardLogic({
 
   const metrics = tenant?.tenantMetrics;
 
-  // Facility wallet: the dashboard only warns when it's low or owing
+  // Facility wallet: the dashboard only warns when it's low or owing, so one entry is enough
   const { hasFeature } = useEntitlements();
-  const { data: facilityAccount } = useLeaseFacilityAccount(
+  const { walletOn } = useFacilityAccess();
+  const { data: facilityAccount } = useFacilityWallet(
     cuid,
-    activeLease?.luid ?? "",
-    1,
-    hasFeature("facilityWallet")
+    activeLease ? { luid: activeLease.luid } : null,
+    { limit: 1, enabled: walletOn }
   );
-  const facilityStatus = facilityAccount?.enabled
-    ? facilityAccount.status
-    : null;
+  const facilityStatus =
+    walletOn && facilityAccount?.enabled ? facilityAccount.status : null;
 
   const { data: activeLeaseDetail } = useQuery({
     enabled: !!activeLease?.luid,

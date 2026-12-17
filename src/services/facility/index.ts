@@ -112,25 +112,23 @@ class FacilityService {
     );
   }
 
-  async getLeaseAccount(
+  /** A lease wallet ({ luid }) or an outside owner's wallet ({ puid }), newest entries first. */
+  async getWalletAccount(
     cuid: string,
-    luid: string,
+    wallet: FacilityWalletTarget,
     page = 1,
     limit = 20
-  ): ApiResponse<FacilityLeaseAccount> {
+  ): ApiResponse<FacilityLeaseAccount | FacilityOwnerAccount> {
     return axios.get(
-      `${this.baseUrl}/${cuid}/leases/${luid}/account?page=${page}&limit=${limit}`
+      `${this.walletPath(cuid, wallet)}/account?page=${page}&limit=${limit}`
     );
   }
 
-  async getLeaseSummary(
+  async getWalletSummary(
     cuid: string,
-    luid: string,
-    range?: { from?: string; to?: string }
+    wallet: FacilityWalletTarget
   ): ApiResponse<FacilityLeaseSummary> {
-    return axios.get(
-      `${this.baseUrl}/${cuid}/leases/${luid}/summary${this.toRangeQuery(range)}`
-    );
+    return axios.get(`${this.walletPath(cuid, wallet)}/summary`);
   }
 
   /** Manager correction on a lease wallet ({ luid }) or an owner's wallet ({ puid }). */
@@ -162,27 +160,6 @@ class FacilityService {
 
   async getMyOwnedUnits(cuid: string): ApiResponse<OwnedUnit[]> {
     return axios.get(`${this.baseUrl}/${cuid}/owners/mine`);
-  }
-
-  async getOwnerAccount(
-    cuid: string,
-    puid: string,
-    page = 1,
-    limit = 20
-  ): ApiResponse<FacilityOwnerAccount> {
-    return axios.get(
-      `${this.baseUrl}/${cuid}/owners/${puid}/account?page=${page}&limit=${limit}`
-    );
-  }
-
-  async getOwnerSummary(
-    cuid: string,
-    puid: string,
-    range?: { from?: string; to?: string }
-  ): ApiResponse<FacilityLeaseSummary> {
-    return axios.get(
-      `${this.baseUrl}/${cuid}/owners/${puid}/summary${this.toRangeQuery(range)}`
-    );
   }
 
   /** A unit's outside owner and billing settings, for staff (works before billing is on). */

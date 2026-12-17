@@ -5,13 +5,12 @@ import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { EventTypes } from "@services/events/eventSystem";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { PaymentRecordType } from "@interfaces/payment.interface";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
-import {
-  useOwnerFacilityAccount,
-  useOwnedUnitPicker,
-} from "@hooks/useFacility";
+import { useOwnedUnitPicker, useFacilityWallet } from "@hooks/useFacility";
+
+const RECENT_ENTRIES = 5;
 
 interface OwnerDashboardLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
@@ -21,13 +20,17 @@ interface OwnerDashboardLogicParams {
 export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
   const { cuid, uid } = use(params);
   const queryClient = useQueryClient();
-  const { hasFeature } = useEntitlements();
+  const facilityAccess = useFacilityAccess();
   const picker = useOwnedUnitPicker(cuid);
   const unit = picker.selectedUnit;
-  const walletOn = hasFeature("facilityWallet") && !!unit?.facility.enabled;
+  const walletOn = facilityAccess.walletOn && !!unit?.facility.enabled;
 
-  const { data: account, isLoading: isAccountLoading } =
-    useOwnerFacilityAccount(cuid, picker.selectedPuid, 1, walletOn);
+  // The dashboard shows the latest few entries; the wallet page has the full ledger
+  const { data: account, isLoading: isAccountLoading } = useFacilityWallet(
+    cuid,
+    { puid: picker.selectedPuid },
+    { limit: RECENT_ENTRIES, enabled: walletOn }
+  );
 
   // The API only returns the owner's own payments, whatever uid is passed; oldest due first
   const nextBillFilters = {
@@ -60,7 +63,8 @@ export function useOwnerDashboardLogic({ params }: OwnerDashboardLogicParams) {
     uid,
     unit,
     account: walletOn ? account : undefined,
-    recentEntries: (walletOn ? account?.entries : undefined)?.slice(0, 5) ?? [],
+    recentEntries:
+      (walletOn ? account?.entries : undefined)?.slice(0, RECENT_ENTRIES) ?? [],
     nextBill,
     unitOptions: picker.unitOptions,
     selectedPuid: picker.selectedPuid,

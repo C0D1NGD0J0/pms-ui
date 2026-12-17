@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, use } from "react";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import type { FacilityWalletTarget } from "@interfaces/facility.interface";
 import {
-  useOwnerFacilityAccount,
-  useOwnerFacilitySummary,
-  useLeaseFacilityAccount,
-  useLeaseFacilitySummary,
+  useFacilityWalletSummary,
   useOwnedUnitPicker,
+  useFacilityWallet,
 } from "@hooks/useFacility";
 
 interface TenantFacilityLogicParams {
@@ -20,36 +20,34 @@ export function useTenantFacilityLogic({ params }: TenantFacilityLogicParams) {
   const { cuid, uid } = use(params);
   const [page, setPage] = useState(1);
   const { isUnitOwner } = useUnifiedPermissions();
+  const { walletOn } = useFacilityAccess();
 
   const { activeLease, isLoading: isLeaseLoading } = useTenantActiveLease(
     cuid,
     uid,
     !isUnitOwner
   );
-  const luid = activeLease?.luid ?? "";
-
   const unitPicker = useOwnedUnitPicker(cuid, isUnitOwner, () => setPage(1));
   const puid = unitPicker.selectedPuid;
-  const ownerHasWallet = !!unitPicker.selectedUnit?.facility.enabled;
 
-  const leaseAccount = useLeaseFacilityAccount(cuid, luid, page, !isUnitOwner);
-  const ownerAccount = useOwnerFacilityAccount(
-    cuid,
-    puid,
-    page,
-    isUnitOwner && ownerHasWallet
-  );
-  const account = isUnitOwner ? ownerAccount.data : leaseAccount.data;
+  const hasWallet =
+    walletOn &&
+    (isUnitOwner ? !!unitPicker.selectedUnit?.facility.enabled : !!activeLease);
+  const wallet: FacilityWalletTarget | null = isUnitOwner
+    ? { puid }
+    : activeLease
+      ? { luid: activeLease.luid }
+      : null;
 
-  const leaseSummary = useLeaseFacilitySummary(
+  const { data: account, isLoading: isAccountLoading } = useFacilityWallet(
     cuid,
-    luid,
-    !isUnitOwner && !!account?.enabled
+    wallet,
+    { page, enabled: hasWallet }
   );
-  const ownerSummary = useOwnerFacilitySummary(
+  const { data: summary } = useFacilityWalletSummary(
     cuid,
-    puid,
-    isUnitOwner && !!account?.enabled
+    wallet,
+    hasWallet && !!account?.enabled
   );
 
   return {
@@ -58,14 +56,14 @@ export function useTenantFacilityLogic({ params }: TenantFacilityLogicParams) {
     page,
     setPage,
     account,
-    summary: isUnitOwner ? ownerSummary.data : leaseSummary.data,
-    hasWallet: isUnitOwner ? ownerHasWallet : !!activeLease,
+    summary,
+    hasWallet,
     unitOptions: isUnitOwner ? unitPicker.unitOptions : [],
     selectedPuid: puid,
     changeUnit: unitPicker.selectUnit,
     isUnitOwner,
-    isLoading: isUnitOwner
-      ? unitPicker.isLoading || (ownerHasWallet && ownerAccount.isLoading)
-      : isLeaseLoading || (!!luid && leaseAccount.isLoading),
+    isLoading:
+      (isUnitOwner ? unitPicker.isLoading : isLeaseLoading) ||
+      (hasWallet && isAccountLoading),
   };
 }

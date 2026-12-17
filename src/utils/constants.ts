@@ -1,4 +1,5 @@
 import { PropertyTypeRule } from "@interfaces/property.interface";
+import type { FacilityWalletTarget } from "@interfaces/facility.interface";
 import {
   NestedQueryParams,
   PaginationQuery,
@@ -732,32 +733,55 @@ export const PAYMENT_QUERY_KEYS = {
   ],
 };
 
+// Every facility key starts with ["facility", cuid], so one prefix refreshes them all
+const facilityWalletId = (wallet: FacilityWalletTarget) =>
+  "luid" in wallet ? `lease:${wallet.luid}` : `owner:${wallet.puid}`;
+
 export const FACILITY_QUERY_KEYS = {
-  getClientSummary: (cuid: string) => [`/facility/${cuid}/summary`],
+  all: (cuid: string) => ["facility", cuid],
+  getClientSummary: (cuid: string) => ["facility", cuid, "summary"],
   getPropertySummary: (cuid: string, pid: string) => [
-    `/facility/${cuid}/properties/${pid}/summary`,
+    "facility",
+    cuid,
+    "properties",
+    pid,
+    "summary",
   ],
   getMeterSheet: (cuid: string, pid: string, itemKey: string) => [
-    `/facility/${cuid}/properties/${pid}/meters`,
+    "facility",
+    cuid,
+    "properties",
+    pid,
+    "meters",
     itemKey,
   ],
-  getLeaseAccount: (cuid: string, luid: string, page?: number) =>
-    page !== undefined
-      ? [`/facility/${cuid}/leases/${luid}/account`, page]
-      : [`/facility/${cuid}/leases/${luid}/account`],
-  getLeaseSummary: (cuid: string, luid: string) => [
-    `/facility/${cuid}/leases/${luid}/summary`,
+  getWalletAccount: (
+    cuid: string,
+    wallet: FacilityWalletTarget,
+    page?: number,
+    limit?: number
+  ) => [
+    "facility",
+    cuid,
+    "wallets",
+    facilityWalletId(wallet),
+    "account",
+    ...(page !== undefined ? [page, limit] : []),
   ],
-  getMyOwnedUnits: (cuid: string) => [`/facility/${cuid}/owners/mine`],
+  getWalletSummary: (cuid: string, wallet: FacilityWalletTarget) => [
+    "facility",
+    cuid,
+    "wallets",
+    facilityWalletId(wallet),
+    "summary",
+  ],
+  getMyOwnedUnits: (cuid: string) => ["facility", cuid, "owners", "mine"],
   getUnitOwner: (cuid: string, puid: string) => [
-    `/facility/${cuid}/units/${puid}/owner`,
-  ],
-  getOwnerAccount: (cuid: string, puid: string, page?: number) =>
-    page !== undefined
-      ? [`/facility/${cuid}/owners/${puid}/account`, page]
-      : [`/facility/${cuid}/owners/${puid}/account`],
-  getOwnerSummary: (cuid: string, puid: string) => [
-    `/facility/${cuid}/owners/${puid}/summary`,
+    "facility",
+    cuid,
+    "units",
+    puid,
+    "owner",
   ],
 };
 
