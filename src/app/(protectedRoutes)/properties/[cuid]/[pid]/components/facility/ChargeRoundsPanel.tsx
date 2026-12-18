@@ -1,13 +1,12 @@
 "use client";
 
 import React from "react";
-import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
-import { TableColumn, Table } from "@components/Table";
 import { useNotification } from "@hooks/useNotification";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { TableActionButton, TableColumn, Table } from "@components/Table";
 import type {
   FacilityChargeRound,
   FacilityItem,
@@ -108,24 +107,18 @@ export function ChargeRoundsPanel({
               <div className="flex-row gap-xs">
                 {/* Meter rounds are corrected by entering new readings */}
                 {!round.isMeterRound && (
-                  <button
-                    type="button"
-                    className="table-action-btn"
+                  <TableActionButton
+                    icon="bx-edit"
                     title={t("rounds.edit")}
                     onClick={() => onEdit(round)}
-                  >
-                    <Icon name="bx-edit" />
-                  </button>
+                  />
                 )}
-                <button
-                  type="button"
-                  className="table-action-btn"
+                <TableActionButton
+                  icon="bx-trash"
                   title={t("rounds.delete")}
                   onClick={() => handleDelete(round)}
                   disabled={isDeleting}
-                >
-                  <Icon name="bx-trash" />
-                </button>
+                />
               </div>
             ),
           },

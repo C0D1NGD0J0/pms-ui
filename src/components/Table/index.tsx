@@ -315,3 +315,5 @@ export function Table<T extends object>({
 Table.displayName = "Table";
 
 export type PaginationType = false | TablePaginationConfig;
+
+export { TableActionButton } from "./TableActionButton";

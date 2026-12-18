@@ -185,34 +185,6 @@
   gap: 6px;
 }
 
-// Table action buttons
-.table-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.table-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid themeColor('grey', 0.25);
-  border-radius: $base-border-radius;
-  background: transparent;
-  color: themeColor('grey', 0.7);
-  cursor: pointer;
-  transition: all $transition-fast;
-  font-size: 1rem;
-
-  &:hover {
-    background: themeColor('brand-ink', 0.08);
-    border-color: themeColor('brand-ink', 0.4);
-    color: themeColor('primary');
-  }
-}
-
 .payments-empty-state {
   display: flex;
   flex-direction: column;
