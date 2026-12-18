@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import React, { useEffect, useState } from "react";
 import { EmptyState } from "@components/EmptyState";
+import { TableColumn, Table } from "@components/Table";
 import { Button, Select } from "@components/FormElements";
 import { formatCurrency, formatDate } from "@utils/index";
 import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
@@ -31,6 +32,18 @@ interface PayoutsTabProps {
   cuid: string;
 }
 
+// A payout as the history endpoint returns it
+interface PayoutRow {
+  applicationFeeAmount?: number;
+  arrivalDate: string;
+  createdAt: string;
+  currency: string;
+  method?: string;
+  amount: number;
+  status: string;
+  id: string;
+}
+
 export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const t = useTranslations("payments");
   const { user } = useAuth();
@@ -41,6 +54,56 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const bankPayout = usePayoutAccount(cuid, isBankPayout && !!isConnected);
   const balance = usePayoutBalance(cuid, !isBankPayout);
   const history = usePayoutHistory(cuid, !isBankPayout);
+
+  const payoutColumns: TableColumn<PayoutRow>[] = [
+    {
+      title: "Date",
+      dataIndex: "createdAt",
+      render: (createdAt: string) =>
+        formatDate(createdAt, { displayFormat: "shortMonth" }),
+    },
+    {
+      title: "Amount",
+      dataIndex: "amount",
+      render: (amount: number, payout) => (
+        <>
+          {formatCurrency(amount, payout.currency.toUpperCase())}
+          {payout.method === "instant" && (
+            <>
+              <span className="payouts-tab__method">
+                {t("payouts.instantBadge")}
+              </span>
+              {!!payout.applicationFeeAmount && (
+                <div className="payouts-tab__fee">
+                  {t("payouts.instantFeePaid", {
+                    fee: formatCurrency(
+                      payout.applicationFeeAmount,
+                      payout.currency.toUpperCase()
+                    ),
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (status: string) => (
+        <span className={`payouts-tab__status payouts-tab__status--${status}`}>
+          {STATUS_LABEL[status] ?? status}
+        </span>
+      ),
+    },
+    {
+      title: "Arrival",
+      dataIndex: "arrivalDate",
+      render: (arrivalDate: string) =>
+        formatDate(arrivalDate, { displayFormat: "shortMonth" }),
+    },
+  ];
   const schedule = usePayoutSchedule(cuid, !isBankPayout);
   const instantPayout = useInstantPayout(cuid);
 
@@ -217,73 +280,21 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
           </div>
         ) : (
           <>
-            <div className="table-container">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Arrival</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {history.payouts.map((payout: any) => (
-                    <tr key={payout.id}>
-                      <td>
-                        {formatDate(payout.createdAt, {
-                          displayFormat: "shortMonth",
-                        })}
-                      </td>
-                      <td>
-                        {formatCurrency(
-                          payout.amount,
-                          payout.currency.toUpperCase()
-                        )}
-                        {payout.method === "instant" && (
-                          <>
-                            <span className="payouts-tab__method">
-                              {t("payouts.instantBadge")}
-                            </span>
-                            {!!payout.applicationFeeAmount && (
-                              <div className="payouts-tab__fee">
-                                {t("payouts.instantFeePaid", {
-                                  fee: formatCurrency(
-                                    payout.applicationFeeAmount,
-                                    payout.currency.toUpperCase()
-                                  ),
-                                })}
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </td>
-                      <td>
-                        <span
-                          className={`payouts-tab__status payouts-tab__status--${payout.status}`}
-                        >
-                          {STATUS_LABEL[payout.status] ?? payout.status}
-                        </span>
-                      </td>
-                      <td>
-                        {formatDate(payout.arrivalDate, {
-                          displayFormat: "shortMonth",
-                        })}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table<PayoutRow>
+              columns={payoutColumns}
+              dataSource={history.payouts}
+              rowKey="id"
+              pagination={false}
+            />
 
             {history.hasMore && (
-              <button
-                className="btn btn-outline payouts-tab__load-more"
+              <Button
+                label={t("payouts.loadMore")}
+                className="btn-outline payouts-tab__load-more"
                 onClick={history.loadMore}
-                disabled={history.isLoading}
-              >
-                {history.isLoading ? "Loading..." : t("payouts.loadMore")}
-              </button>
+                loading={history.isLoading}
+                loadingText="Loading..."
+              />
             )}
           </>
         )}

@@ -4,6 +4,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
+import { Button } from "@components/FormElements";
 import { useVendorPayoutActions } from "@vendorsPortal/dashboard/hooks/useVendorPayoutActions";
 
 interface VendorPayoutStepProps {
@@ -77,22 +78,19 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
           </div>
 
           <div className="btn-group">
-            <button
-              type="button"
-              className="btn btn-primary btn-full"
+            <Button
+              label="Set Up Payout Account"
+              className="btn-primary btn-full"
               onClick={() => initiateOnboarding()}
-              disabled={isInitiating}
-            >
-              {isInitiating ? "Redirecting..." : "Set Up Payout Account"}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-full"
+              loading={isInitiating}
+              loadingText="Redirecting..."
+            />
+            <Button
+              label="Skip for now"
+              className="btn-ghost btn-full"
               onClick={onDashboard}
               disabled={isInitiating}
-            >
-              Skip for now
-            </button>
+            />
           </div>
         </div>
       </div>

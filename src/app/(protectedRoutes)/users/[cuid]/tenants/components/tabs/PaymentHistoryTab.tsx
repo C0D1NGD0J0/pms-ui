@@ -4,6 +4,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
+import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 import { usePaymentsList } from "@hooks/usePaymentsList";
 import { formatCurrency, formatDate } from "@utils/index";
@@ -122,13 +123,12 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
       {filterOptions.length > 0 && (
         <div className="table-filter-row">
           {filterOptions.map((opt) => (
-            <button
+            <Button
               key={opt.value}
-              className={`btn btn-sm ${statusFilter === opt.value ? "btn-primary" : "btn-default"}`}
+              label={opt.label}
+              className={`btn-sm ${statusFilter === opt.value ? "btn-primary" : "btn-default"}`}
               onClick={() => handleFilterChange(opt.value)}
-            >
-              {opt.label}
-            </button>
+            />
           ))}
         </div>
       )}

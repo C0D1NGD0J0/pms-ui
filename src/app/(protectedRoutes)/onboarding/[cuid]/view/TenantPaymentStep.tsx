@@ -161,13 +161,11 @@ export function TenantPaymentStep({
                 type="button"
                 onClick={() => chargeFirstPayment()}
               />
-              <button
-                type="button"
-                className="btn btn-ghost btn-full"
+              <Button
+                label="Pay later"
+                className="btn-ghost btn-full"
                 onClick={onDashboard}
-              >
-                Pay later
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -283,13 +281,11 @@ export function TenantPaymentStep({
                 onClick={() => chargeFirstPayment()}
                 loading={isCharging}
               />
-              <button
-                type="button"
-                className="btn btn-ghost btn-full"
+              <Button
+                label="Go to Dashboard"
+                className="btn-ghost btn-full"
                 onClick={onDashboard}
-              >
-                Go to Dashboard
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -565,16 +561,14 @@ export function TenantPaymentStep({
               loading={isSettingUp}
               disabled={isSettingUp}
             />
-            <button
-              type="button"
-              className="btn btn-ghost btn-full"
+            <Button
+              label="Skip for now"
+              className="btn-ghost btn-full"
               onClick={() => {
                 if (user?.uid) bankSetupFlag.set(user.uid);
                 onDashboard();
               }}
-            >
-              Skip for now
-            </button>
+            />
           </div>
         </div>
       </div>
