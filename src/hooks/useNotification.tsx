@@ -1,6 +1,7 @@
 "use client";
-import { notification, message, Button } from "antd";
+import { notification, message } from "antd";
 import { EventTypes, events } from "@services/events";
+import { Button } from "@components/FormElements/Button";
 import { setNotificationBridge } from "@utils/errorHandler";
 import React, { createContext, useContext, useEffect } from "react";
 
@@ -69,23 +70,12 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const [api, contextHolder] = notification.useNotification();
   const [messageApi, messageContextHolder] = message.useMessage();
 
-  const notificationStyles = {
-    container: {
-      whiteSpace: "pre-line" as const,
-      borderRadius: "8px",
-      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-    },
-    message: {
-      fontWeight: 600,
-      fontSize: "16px",
-      marginBottom: "8px",
-    },
-    description: {
-      fontSize: "14px",
-      lineHeight: "1.5",
-      color: "rgba(0, 0, 0, 0.65)",
-    },
-  };
+  const toastTitle = (title: string) => (
+    <span className="app-toast__title">{title}</span>
+  );
+  const toastDescription = (description: string) => (
+    <span className="app-toast__description">{description}</span>
+  );
 
   const openNotification = (
     type: NotificationInstance,
@@ -98,37 +88,31 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       const actions = [
         <Button
           key="close"
-          type="primary"
-          size="small"
+          label={opts?.btnText ?? ""}
+          className="btn-sm btn-primary"
           onClick={() => api.destroy(key)}
-        >
-          {opts?.btnText}
-        </Button>,
+        />,
       ];
 
       api[type]({
-        message: <span style={notificationStyles.message}>{title}</span>,
+        message: toastTitle(title),
         placement: "topRight",
         actions,
         key,
         duration: 0,
-        style: notificationStyles.container,
+        className: "app-toast",
         onClick: opts.onClose,
-        description: (
-          <span style={notificationStyles.description}>{description}</span>
-        ),
+        description: toastDescription(description),
       });
       return;
     }
 
     api[type]({
       duration: opts?.duration || 4,
-      message: <span style={notificationStyles.message}>{title}</span>,
+      message: toastTitle(title),
       placement: "topRight",
-      description: (
-        <span style={notificationStyles.description}>{description}</span>
-      ),
-      style: notificationStyles.container,
+      description: toastDescription(description),
+      className: "app-toast",
     });
   };
 
@@ -176,30 +160,28 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const actions = [
-      <Button key="cancel" size="small" onClick={handleCancel}>
-        {cancelText}
-      </Button>,
+      <Button
+        key="cancel"
+        label={cancelText}
+        className="btn-sm btn-default"
+        onClick={handleCancel}
+      />,
       <Button
         key="confirm"
-        type="primary"
-        size="small"
-        danger={type === "error"}
+        label={confirmText}
+        className={`btn-sm ${type === "error" ? "btn-danger" : "btn-primary"}`}
         onClick={handleConfirm}
-      >
-        {confirmText}
-      </Button>,
+      />,
     ];
 
     api[type]({
-      message: <span style={notificationStyles.message}>{title}</span>,
-      description: (
-        <span style={notificationStyles.description}>{content}</span>
-      ),
+      message: toastTitle(title),
+      description: toastDescription(content),
       placement: "topRight",
       actions,
       key,
       duration: 0,
-      style: notificationStyles.container,
+      className: "app-toast",
     });
   };
 

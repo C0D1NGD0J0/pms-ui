@@ -21,6 +21,7 @@ export const Button: React.FC<ButtonProps> = ({
   icon,
   label,
   style,
+  title,
   onClick,
   disabled = false,
   children,
@@ -40,6 +41,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       type={type}
       style={style}
+      title={title}
       {...(formId && formId.trim() !== "" && { form: formId })}
       disabled={isDisabled}
       onClick={onClick}

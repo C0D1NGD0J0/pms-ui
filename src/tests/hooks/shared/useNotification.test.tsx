@@ -1,4 +1,5 @@
-import { renderHook, act } from "@testing-library/react";
+import { ReactElement } from "react";
+import { renderHook, render, screen, act } from "@testing-library/react";
 import { NotificationProvider, useNotification } from "@hooks/useNotification";
 
 // Create mock API functions
@@ -33,9 +34,6 @@ jest.mock("antd", () => ({
       <div key="message-holder" data-testid="message-holder" />,
     ],
   },
-  Button: ({ children, onClick }: any) => (
-    <button onClick={onClick}>{children}</button>
-  ),
 }));
 
 describe("useNotification", () => {
@@ -74,11 +72,7 @@ describe("useNotification", () => {
         expect.objectContaining({
           duration: 10,
           placement: "topRight",
-          style: expect.objectContaining({
-            whiteSpace: "pre-line",
-            borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-          }),
+          className: "app-toast",
         })
       );
     });
@@ -99,11 +93,7 @@ describe("useNotification", () => {
           placement: "topRight",
           duration: 0,
           onClick: onClose,
-          style: expect.objectContaining({
-            whiteSpace: "pre-line",
-            borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-          }),
+          className: "app-toast",
         })
       );
     });
@@ -143,11 +133,7 @@ describe("useNotification", () => {
         expect.objectContaining({
           placement: "topRight",
           duration: 0,
-          style: expect.objectContaining({
-            whiteSpace: "pre-line",
-            borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-          }),
+          className: "app-toast",
         })
       );
     });
@@ -166,6 +152,59 @@ describe("useNotification", () => {
       });
 
       expect(mockNotificationApi.error).toHaveBeenCalled();
+    });
+
+    // Renders the actions the hook handed to the notification engine
+    const renderActions = (api: jest.Mock) =>
+      render(<>{(api.mock.calls[0][0].actions as ReactElement[]) ?? []}</>);
+
+    it("uses the app's own buttons for confirm and cancel", () => {
+      const { result } = renderHook(() => useNotification(), { wrapper });
+      const onConfirm = jest.fn();
+      const onCancel = jest.fn();
+
+      act(() => {
+        result.current.confirm({
+          title: "Reload?",
+          message: "A new version is available",
+          confirmText: "Reload",
+          cancelText: "Later",
+          type: "info",
+          onConfirm,
+          onCancel,
+        });
+      });
+      renderActions(mockNotificationApi.info);
+
+      const confirmButton = screen.getByRole("button", { name: "Reload" });
+      const cancelButton = screen.getByRole("button", { name: "Later" });
+      expect(confirmButton).toHaveClass("btn btn-sm btn-primary");
+      expect(cancelButton).toHaveClass("btn btn-sm btn-default");
+
+      confirmButton.click();
+      cancelButton.click();
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(onCancel).toHaveBeenCalledTimes(1);
+      expect(mockNotificationApi.destroy).toHaveBeenCalledTimes(2);
+    });
+
+    it("marks the confirm button as dangerous for error prompts", () => {
+      const { result } = renderHook(() => useNotification(), { wrapper });
+
+      act(() => {
+        result.current.confirm({
+          title: "Delete Item",
+          message: "This cannot be undone",
+          confirmText: "Delete",
+          onConfirm: jest.fn(),
+          type: "error",
+        });
+      });
+      renderActions(mockNotificationApi.error);
+
+      expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(
+        "btn-danger"
+      );
     });
   });
 });
