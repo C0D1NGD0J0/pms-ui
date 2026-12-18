@@ -1,10 +1,10 @@
 "use client";
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { FormSection } from "@components/FormLayout";
 import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
-import { InvitationFormValues } from "@validations/invitation.validations";
 import {
   PanelsWrapper,
   PanelContent,
@@ -15,6 +15,10 @@ import {
   IInvitationTableData,
   IInvitationFormData,
 } from "@interfaces/invitation.interface";
+import {
+  InvitationFormValues,
+  OWNER_INVITE_ERRORS,
+} from "@validations/invitation.validations";
 import {
   FormInput,
   FormLabel,
@@ -90,6 +94,14 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
     handleMessageCountChange,
     handleShowInviteMessageToggle,
   } = formBase;
+  // Owner rules return translation keys; every other rule's message is already text
+  const tAll = useTranslations();
+  const ownerErrorKeys: string[] = Object.values(OWNER_INVITE_ERRORS);
+  const translatedIssues = sectionIssues.map((issue) =>
+    ownerErrorKeys.includes(issue.message)
+      ? { ...issue, message: tAll(issue.message) }
+      : issue
+  );
 
   // Restore invite message state when editing an existing invitation
   useEffect(() => {
@@ -430,7 +442,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                   activeTab === "review" &&
                   !isSubmitting &&
                   !invitationForm.isValid()
-                    ? sectionIssues
+                    ? translatedIssues
                     : []
                 }
                 onGoToSection={(tabId) => {

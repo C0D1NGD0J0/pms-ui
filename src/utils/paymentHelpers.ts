@@ -1,6 +1,7 @@
-import { getApiErrorMessage, getApiErrorCode } from "@utils/helpers";
+import { getApiErrorMessage, getApiErrorCode, humanize } from "@utils/helpers";
 import {
   PaymentRecordStatus,
+  PaymentMethodData,
   PaymentRefundInfo,
   PaymentErrorCode,
   PaymentRecord,
@@ -154,4 +155,34 @@ export const getManualPaymentError = (
   if (patternRule) return { ...patternRule };
 
   return apiMessage ? { apiMessage } : { messageKey: "manualErrors.generic" };
+};
+
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * Short label for a tenant's saved payment method, e.g. "Visa ···· 4081" or "Td ···· 6789".
+ * `card` labels the saved card; `bank` the bank account. Without a part, a Paystack account
+ * shows its saved card and everyone else their bank account.
+ */
+export const formatPaymentMethodLabel = (
+  method: PaymentMethodData,
+  part?: "card" | "bank"
+): string => {
+  const useCard =
+    part === "card" ||
+    (part === undefined &&
+      method.provider === "paystack" &&
+      !!method.card?.last4);
+  const name = useCard
+    ? method.card?.brand
+      ? capitalize(method.card.brand)
+      : "Card"
+    : method.bankName
+      ? capitalize(method.bankName)
+      : method.type
+        ? humanize(method.type)
+        : "Bank account";
+  const last4 = useCard ? method.card?.last4 : method.last4;
+  return last4 ? `${name} ···· ${last4}` : name;
 };

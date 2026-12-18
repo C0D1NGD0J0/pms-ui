@@ -15,14 +15,13 @@ import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ActivityTab } from "@leases/components/ActivityTab";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { FinancialTab } from "@leases/components/FinancialTab";
-import { FACILITY_CHARGE_DEPARTMENTS } from "@utils/permissions";
 import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useGetLeasePreview } from "@leases/hooks/useLeasePreview";
 import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
 import type { OffboardingStatus } from "@interfaces/offboarding.interface";
 import { useLeaseDocumentRows, useGetLeaseByLuid } from "@leases/hooks/index";
@@ -53,7 +52,6 @@ interface UseLeaseDetailLogicProps {
 export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
   const permissions = useUnifiedPermissions();
-  const { hasFeature } = useEntitlements();
   const tFacility = useTranslations("facility");
   useCurrentUser();
   const { luid, cuid } = use(params);
@@ -377,11 +375,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
 
   // Links from the property Facility tab and notifications open a tab with ?tab=
   const requestedTab = searchParams.get("tab") ?? undefined;
-  const canViewFacility =
-    hasFeature("facilityWallet") &&
-    (permissions.currentUser?.client?.facilityWalletEnabled ?? true) &&
-    (permissions.isManagerOrAbove ||
-      permissions.inDepartment(FACILITY_CHARGE_DEPARTMENTS));
+  const facilityAccess = useFacilityAccess();
+  const canViewFacility = facilityAccess.walletOn && facilityAccess.canCharge;
 
   const tabItems: TabItem[] = lease
     ? [

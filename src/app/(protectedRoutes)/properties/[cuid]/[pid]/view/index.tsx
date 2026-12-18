@@ -13,6 +13,7 @@ import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { ILease, IUnit } from "@interfaces/unit.interface";
 import { LEASE_STATUS_BADGE_MAP } from "@utils/statusMaps";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { PendingMediaItem } from "@store/pendingMedia.store";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/index";
@@ -159,10 +160,7 @@ export function PropertyDetailView({
       permission.inDepartment(["accounting", "operations", "management"]));
 
   const { hasFeature } = useEntitlements();
-  // Plan includes the wallet and the PM hasn't switched it off in account settings
-  const hasFacilityWallet =
-    hasFeature("facilityWallet") &&
-    (permission.currentUser?.client?.facilityWalletEnabled ?? true);
+  const { walletOn: hasFacilityWallet } = useFacilityAccess();
 
   const canEditProperty =
     permission.isManagerOrAbove ||

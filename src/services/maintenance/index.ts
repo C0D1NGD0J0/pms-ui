@@ -49,6 +49,7 @@ export interface RawMRListItem {
     phone?: string;
     email?: string;
   };
+  aiAnalysis?: MaintenanceListItem["aiAnalysis"];
 }
 
 export interface MaintenanceListResponse {
@@ -448,6 +449,7 @@ export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
     propertyAddress,
     vendorName,
     assignedTechnician: item.assignedTechnician,
+    aiAnalysis: item.aiAnalysis,
     invoice: item.invoice,
     createdAt: item.createdAt,
   };

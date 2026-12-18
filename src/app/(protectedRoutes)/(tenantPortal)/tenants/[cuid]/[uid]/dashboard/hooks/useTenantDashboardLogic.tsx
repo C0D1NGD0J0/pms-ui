@@ -7,13 +7,15 @@ import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useMemo, use } from "react";
 import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
+import { useFacilityWallet } from "@hooks/useFacility";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
-import { useLeaseFacilityAccount } from "@hooks/useFacility";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
+import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
-import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
@@ -34,19 +36,11 @@ export function useTenantDashboardLogic({
 
   const { tenant, isLoading: isLoadingTenant } = useGetClientTenant(cuid, uid);
 
-  const { data: leaseData, isLoading: isLoadingLeases } = useQuery({
-    enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
-      filter: { tenantId: uid },
-    }),
-    queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-  });
-
-  const leases: LeaseListItem[] = leaseData?.items ?? [];
-  const rawActiveLease = leases.find(
-    (l) => l.status === LeaseStatusEnum.ACTIVE
-  );
+  const {
+    leases,
+    activeLease,
+    isLoading: isLoadingLeases,
+  } = useTenantActiveLease(cuid, uid);
 
   // Find the most recent expired/terminated lease (for post-expiry UX)
   const mostRecentExpiredLease = useMemo(() => {
@@ -61,21 +55,18 @@ export function useTenantDashboardLogic({
     )[0];
   }, [leases]);
 
-  const activeLease = rawActiveLease ?? undefined;
-
   const metrics = tenant?.tenantMetrics;
 
-  // Facility wallet: the dashboard only warns when it's low or owing
+  // Facility wallet: the dashboard only warns when it's low or owing, so one entry is enough
   const { hasFeature } = useEntitlements();
-  const { data: facilityAccount } = useLeaseFacilityAccount(
+  const { walletOn } = useFacilityAccess();
+  const { data: facilityAccount } = useFacilityWallet(
     cuid,
-    activeLease?.luid ?? "",
-    1,
-    hasFeature("facilityWallet")
+    activeLease ? { luid: activeLease.luid } : null,
+    { limit: 1, enabled: walletOn }
   );
-  const facilityStatus = facilityAccount?.enabled
-    ? facilityAccount.status
-    : null;
+  const facilityStatus =
+    walletOn && facilityAccount?.enabled ? facilityAccount.status : null;
 
   const { data: activeLeaseDetail } = useQuery({
     enabled: !!activeLease?.luid,

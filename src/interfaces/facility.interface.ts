@@ -11,7 +11,7 @@ export type FacilityCategory =
 
 export type FacilityItemKind = "fixed" | "variable" | "metered";
 export type FacilityBillingFrequency = "quarterly" | "annual";
-export type FacilityEntryType = "topup" | "charge" | "adjustment" | "refund";
+type FacilityEntryType = "topup" | "charge" | "adjustment" | "refund";
 export type FacilityBalanceStatus = "healthy" | "low" | "owing";
 export type MeterScanWarning =
   | "unusually_high"
@@ -42,7 +42,7 @@ export interface PropertyFacilitySettingsPayload extends Omit<
   items: (Omit<FacilityItem, "key"> & { key?: string })[];
 }
 
-export interface FacilityMeterReading {
+interface FacilityMeterReading {
   aiSuggestedReading?: number | null;
   photo?: { key: string; url?: string };
   ratePerUnitInCents: number;
@@ -169,7 +169,7 @@ export interface FacilityOwnerBillingPayload {
 }
 
 /** Who a wallet belongs to: a tenant through their lease, or an outside unit owner. */
-export type FacilityAccountType = "lease" | "owner";
+type FacilityAccountType = "lease" | "owner";
 
 /**
  * Identifies one wallet in staff lists. `accountId` is what charges and readings send;

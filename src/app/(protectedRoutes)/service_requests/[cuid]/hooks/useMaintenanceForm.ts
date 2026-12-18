@@ -1,13 +1,12 @@
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
-import { propertyService } from "@services/property";
+import { useMutation } from "@tanstack/react-query";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
-import { propertyUnitService } from "@services/propertyUnit";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
+import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
@@ -38,47 +37,20 @@ export function useMaintenanceForm(cuid: string) {
 
   const selectedPropertyId = form.values.propertyId;
 
-  const { data: propertiesData, isLoading: isLoadingProperties } = useQuery({
-    queryKey: ["mr-properties", cuid],
-    queryFn: async () => {
-      const res = await propertyService.getClientProperties(cuid);
-      return res?.items || [];
-    },
-    enabled: !!cuid,
-    staleTime: 5 * 60 * 1000,
-  });
+  const {
+    properties,
+    propertyOptions,
+    unitOptions,
+    isLoadingProperties,
+    isLoadingUnits,
+  } = usePropertyUnitOptions(cuid, selectedPropertyId);
 
-  const { data: unitsData, isLoading: isLoadingUnits } = useQuery({
-    queryKey: ["mr-units", cuid, selectedPropertyId],
-    queryFn: async () => {
-      const res = await propertyUnitService.getPropertyUnits(
-        cuid,
-        selectedPropertyId
-      );
-      return res?.items || [];
-    },
-    enabled: !!cuid && !!selectedPropertyId,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const propertyOptions = (propertiesData ?? []).map((p) => ({
-    value: p.pid,
-    label: p.name,
-  }));
-
-  const selectedProperty = (propertiesData ?? []).find(
-    (p) => p.pid === selectedPropertyId
-  );
+  const selectedProperty = properties.find((p) => p.pid === selectedPropertyId);
 
   const showUnitField =
     !!selectedPropertyId &&
     !!selectedProperty &&
     selectedProperty.maxAllowedUnits > 1;
-
-  const unitOptions = (unitsData ?? []).map((u) => ({
-    value: u.puid,
-    label: u.unitNumber,
-  }));
 
   const mutation = useMutation({
     mutationFn: (args: {

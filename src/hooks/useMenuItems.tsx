@@ -6,6 +6,7 @@ import { useSSENotifications } from "@store/sseNotification.store";
 
 import { useEntitlements } from "./contexts";
 import { useCurrentUser } from "./useCurrentUser";
+import { useFacilityAccess } from "./useFacilityAccess";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
 
 const NOTIF_TYPE_TO_LABELS: Record<string, string[]> = {
@@ -64,9 +65,8 @@ export const useMenuItems = () => {
   // Unit owners use the tenant portal but only for their unit, bills and service requests
   const isPortalMember = permissions.isTenantPortalUser && !!uid && !!cuid;
   const isPortalTenant = permissions.isTenant && !!uid && !!cuid;
-  const facilityWalletOn =
-    hasFeature("facilityWallet") &&
-    (currentUser?.client?.facilityWalletEnabled ?? true);
+  const { walletOn: facilityWalletOn, isSwitchedOff: facilitySwitchedOff } =
+    useFacilityAccess();
   const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
   const menuSections: MenuSection[] = [
     {
@@ -245,7 +245,7 @@ export const useMenuItems = () => {
           visible: () =>
             !isPortalUser &&
             permissions.canAccess("facility") &&
-            (currentUser?.client?.facilityWalletEnabled ?? true),
+            !facilitySwitchedOff,
         },
       ],
     },

@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useEvent } from "@hooks/event/useEvent";
 import { expenseService } from "@services/expense";
 import { getApiErrorMessage } from "@utils/helpers";
 import { facilityService } from "@services/facility";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
-import { EventTypes } from "@services/events/eventSystem";
+import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import { CURRENT_USER_QUERY_KEY, FACILITY_QUERY_KEYS } from "@utils/constants";
 import { EXPENSE_QUERY_KEYS } from "@app/(protectedRoutes)/payments/[cuid]/hooks/useExpenses";
 import {
@@ -27,31 +25,14 @@ import type {
 } from "@interfaces/facility.interface";
 
 const invalidateFacilityQueries = (queryClient: QueryClient, cuid: string) =>
-  queryClient.invalidateQueries({
-    predicate: (query) =>
-      String(query.queryKey[0]).startsWith(`/facility/${cuid}/`),
-  });
+  queryClient.invalidateQueries({ queryKey: FACILITY_QUERY_KEYS.all(cuid) });
 
-// Each mounted facility query subscribes, so one event would otherwise refetch once per query
-const pendingRefreshes = new Set<string>();
-
-/** Every balance change on the server sends a `facility` SSE refresh. */
-const useFacilityLiveRefresh = (cuid: string) => {
-  const queryClient = useQueryClient();
-  useEvent(EventTypes.FACILITY_UPDATED, () => {
-    if (pendingRefreshes.has(cuid)) return;
-    pendingRefreshes.add(cuid);
-    queueMicrotask(() => {
-      pendingRefreshes.delete(cuid);
-      invalidateFacilityQueries(queryClient, cuid);
-    });
-  });
-};
+export const OWNED_UNIT_PARAM = "unit";
 
 // ── Queries ─────────────────────────────────────────────────────────────────
+// Live updates come from useFacilityLiveRefresh, mounted once at the app root.
 
 export function useClientFacility(cuid: string, enabled = true) {
-  useFacilityLiveRefresh(cuid);
   return useQuery({
     queryKey: FACILITY_QUERY_KEYS.getClientSummary(cuid),
     queryFn: async () => (await facilityService.getClientSummary(cuid)).data,
@@ -60,7 +41,6 @@ export function useClientFacility(cuid: string, enabled = true) {
 }
 
 export function usePropertyFacility(cuid: string, pid: string, enabled = true) {
-  useFacilityLiveRefresh(cuid);
   return useQuery({
     queryKey: FACILITY_QUERY_KEYS.getPropertySummary(cuid, pid),
     queryFn: async () =>
@@ -69,37 +49,45 @@ export function usePropertyFacility(cuid: string, pid: string, enabled = true) {
   });
 }
 
-export function useLeaseFacilityAccount(
+// A page still waiting for its lease or unit queries no wallet
+const NO_WALLET: FacilityWalletTarget = { luid: "" };
+const hasWalletId = (wallet: FacilityWalletTarget) =>
+  "luid" in wallet ? !!wallet.luid : !!wallet.puid;
+
+/**
+ * One wallet's balance and a page of its ledger: a lease wallet ({ luid }) or an outside
+ * owner's ({ puid }). Pages that only show the balance ask for a single entry.
+ */
+export function useFacilityWallet(
   cuid: string,
-  luid: string,
-  page = 1,
-  enabled = true
+  wallet: FacilityWalletTarget | null,
+  { page = 1, limit = 20, enabled = true } = {}
 ) {
-  useFacilityLiveRefresh(cuid);
+  const target = wallet ?? NO_WALLET;
   return useQuery({
-    queryKey: FACILITY_QUERY_KEYS.getLeaseAccount(cuid, luid, page),
+    queryKey: FACILITY_QUERY_KEYS.getWalletAccount(cuid, target, page, limit),
     queryFn: async () =>
-      (await facilityService.getLeaseAccount(cuid, luid, page)).data,
-    enabled: !!cuid && !!luid && enabled,
+      (await facilityService.getWalletAccount(cuid, target, page, limit)).data,
+    enabled: !!cuid && hasWalletId(target) && enabled,
   });
 }
 
-export function useLeaseFacilitySummary(
+export function useFacilityWalletSummary(
   cuid: string,
-  luid: string,
+  wallet: FacilityWalletTarget | null,
   enabled = true
 ) {
+  const target = wallet ?? NO_WALLET;
   return useQuery({
-    queryKey: FACILITY_QUERY_KEYS.getLeaseSummary(cuid, luid),
+    queryKey: FACILITY_QUERY_KEYS.getWalletSummary(cuid, target),
     queryFn: async () =>
-      (await facilityService.getLeaseSummary(cuid, luid)).data,
-    enabled: !!cuid && !!luid && enabled,
+      (await facilityService.getWalletSummary(cuid, target)).data,
+    enabled: !!cuid && hasWalletId(target) && enabled,
   });
 }
 
 /** The logged-in unit owner's units (property details + wallet balance). */
 export function useMyOwnedUnits(cuid: string, enabled = true) {
-  useFacilityLiveRefresh(cuid);
   return useQuery({
     queryKey: FACILITY_QUERY_KEYS.getMyOwnedUnits(cuid),
     queryFn: async () => (await facilityService.getMyOwnedUnits(cuid)).data,
@@ -109,7 +97,8 @@ export function useMyOwnedUnits(cuid: string, enabled = true) {
 
 /**
  * Which of the owner's units the page is showing. Most owners have one unit; with several,
- * pages show a unit picker built from `unitOptions`.
+ * pages show a unit picker built from `unitOptions`. The pick is kept in the URL (`?unit=`),
+ * so it survives moving between owner pages and reloads.
  */
 export function useOwnedUnitPicker(
   cuid: string,
@@ -117,13 +106,18 @@ export function useOwnedUnitPicker(
   // Paged callers reset their page here, so switching units never shows a stale page
   onUnitChange?: () => void
 ) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { data: units = [], isLoading } = useMyOwnedUnits(cuid, enabled);
-  const [chosenPuid, setChosenPuid] = useState("");
+  const chosenPuid = searchParams?.get(OWNED_UNIT_PARAM) ?? "";
   const selectedUnit =
     units.find((unit) => unit.puid === chosenPuid) ?? units[0];
 
   const selectUnit = (puid: string) => {
-    setChosenPuid(puid);
+    const params = new URLSearchParams(searchParams?.toString());
+    params.set(OWNED_UNIT_PARAM, puid);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     onUnitChange?.();
   };
 
@@ -138,34 +132,6 @@ export function useOwnedUnitPicker(
       label: [unit.property.name, unit.unitNumber].filter(Boolean).join(" · "),
     })),
   };
-}
-
-export function useOwnerFacilityAccount(
-  cuid: string,
-  puid: string,
-  page = 1,
-  enabled = true
-) {
-  useFacilityLiveRefresh(cuid);
-  return useQuery({
-    queryKey: FACILITY_QUERY_KEYS.getOwnerAccount(cuid, puid, page),
-    queryFn: async () =>
-      (await facilityService.getOwnerAccount(cuid, puid, page)).data,
-    enabled: !!cuid && !!puid && enabled,
-  });
-}
-
-export function useOwnerFacilitySummary(
-  cuid: string,
-  puid: string,
-  enabled = true
-) {
-  return useQuery({
-    queryKey: FACILITY_QUERY_KEYS.getOwnerSummary(cuid, puid),
-    queryFn: async () =>
-      (await facilityService.getOwnerSummary(cuid, puid)).data,
-    enabled: !!cuid && !!puid && enabled,
-  });
 }
 
 export function useFacilityChargeRounds(
@@ -216,7 +182,9 @@ const useFacilityMutation = <TInput, TResult>(
     success: string | ((result: TResult) => string);
     failure: string;
   },
-  onSuccess?: (result: TResult) => void
+  onSuccess?: (result: TResult) => void,
+  // The server's FACILITY_UPDATED refresh reaches everyone who can run it, so no refetch here
+  refreshedLive = false
 ) => {
   const t = useTranslations("facility");
   const queryClient = useQueryClient();
@@ -225,7 +193,7 @@ const useFacilityMutation = <TInput, TResult>(
   return useMutation({
     mutationFn,
     onSuccess: (result) => {
-      invalidateFacilityQueries(queryClient, cuid);
+      if (!refreshedLive) invalidateFacilityQueries(queryClient, cuid);
       openNotification(
         "success",
         t("notifications.savedTitle"),
@@ -345,7 +313,9 @@ export function useAdjustFacilityBalance(
       success: t("notifications.adjustmentSaved"),
       failure: t("notifications.adjustmentFailed"),
     },
-    onSuccess
+    onSuccess,
+    // Only managers adjust, and every manager gets the wallet's live refresh
+    true
   );
 }
 
@@ -397,7 +367,6 @@ export function useScanFacilityMeter(cuid: string, pid: string) {
 
 /** The unit's owner and billing settings; works before billing is switched on. */
 export function useUnitOwner(cuid: string, puid: string, enabled = true) {
-  useFacilityLiveRefresh(cuid);
   return useQuery({
     queryKey: FACILITY_QUERY_KEYS.getUnitOwner(cuid, puid),
     queryFn: async () => (await facilityService.getUnitOwner(cuid, puid)).data,

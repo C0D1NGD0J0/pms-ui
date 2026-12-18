@@ -2650,7 +2650,23 @@
       "resent": "Invitation renvoyée avec succès",
       "resendFailed": "Impossible de renvoyer l'invitation",
       "revoked": "Invitation révoquée avec succès",
-      "revokeFailed": "Impossible de révoquer l'invitation"
+      "revokeFailed": "Impossible de révoquer l'invitation",
+      "owner": {
+        "title": "Lot détenu",
+        "description": "Le lot que ce propriétaire possède dans un immeuble que vous gérez",
+        "property": "Propriété",
+        "unit": "Lot",
+        "loadingProperties": "Chargement des propriétés…",
+        "selectProperty": "Choisir une propriété",
+        "loadingUnits": "Chargement des lots…",
+        "selectUnit": "Choisir un lot",
+        "addMissingUnit": "Lot absent ? Ajoutez-le à la propriété",
+        "enableBilling": "Facturer à ce propriétaire les charges communes dès qu'il accepte",
+        "errors": {
+          "propertyRequired": "Choisissez la propriété où se trouve le lot du propriétaire",
+          "unitRequired": "Choisissez le lot que possède ce propriétaire"
+        }
+      }
     }
   },
   "notificationPreferences": {
@@ -2961,7 +2977,6 @@
       "unitBalances": "Soldes par logement",
       "noUnits": "Aucun bail n'a encore activé le portefeuille de charges.",
       "unit": "Logement",
-      "tenant": "Locataire",
       "balance": "Solde",
       "status": "Statut",
       "viewLease": "Voir le bail",
@@ -3006,7 +3021,6 @@
       "descriptionPlaceholder": "ex. Diesel, 200 litres",
       "total": "Total à répartir",
       "splitTotal": "Répartir également",
-      "sameAmount": "Même montant pour tous",
       "applyToAll": "Appliquer à tous",
       "amount": "Montant",
       "summary": "{count} logements débités · {total} au total",

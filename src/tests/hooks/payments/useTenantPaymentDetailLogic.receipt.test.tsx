@@ -32,8 +32,7 @@ jest.mock("@hooks/event/useEvent", () => ({
 }));
 
 jest.mock("@hooks/useCardPayment", () => ({
-  CARD_RETURN_PARAMS: [],
-  useConfirmCardReturn: () => ({ confirmCardReturn: jest.fn() }),
+  useCardReturnHandler: jest.fn(),
   useCardPayment: () => ({
     isRedirecting: false,
     isPaying: false,
@@ -71,9 +70,8 @@ const params = Object.assign(Promise.resolve(routeParams), {
   value: routeParams,
 });
 
-const SIGNAL_WAIT_MS = 30_000;
 const POLL_INTERVAL_MS = 3_000;
-const POLL_ATTEMPTS = 10;
+const POLL_ATTEMPTS = 20;
 const RECEIPT_URL = "https://s3.example/receipt.pdf";
 
 const renderLogic = async () => {
@@ -107,27 +105,33 @@ describe("useTenantPaymentDetailLogic — receipt download", () => {
 
     await act(async () => result.current.handleDownloadReceipt());
 
+    await waitFor(() =>
+      expect(result.current.isDownloadingReceipt).toBe(false)
+    );
+    expect(mockGetReceipt).toHaveBeenCalledTimes(1);
     expect(mockGetReceipt).toHaveBeenCalledWith("C1", "PYT1");
     expect(mockOpenNotification).not.toHaveBeenCalled();
-    expect(result.current.isDownloadingReceipt).toBe(false);
   });
 
-  it("waits for the worker's signal when the receipt is queued", async () => {
+  it("fetches again as soon as the worker signals the receipt is ready", async () => {
     mockGetReceipt
       .mockResolvedValueOnce({ status: "queued" })
       .mockResolvedValueOnce({ status: "ready", url: RECEIPT_URL });
     const { result } = await renderLogic();
 
     await act(async () => result.current.handleDownloadReceipt());
+    await waitFor(() => expect(mockGetReceipt).toHaveBeenCalledTimes(1));
     expect(result.current.isDownloadingReceipt).toBe(true);
 
     await act(async () =>
       paymentUpdatedHandler({ resourceUId: "PYT1", action: "document-ready" })
     );
 
+    await waitFor(() =>
+      expect(result.current.isDownloadingReceipt).toBe(false)
+    );
     expect(mockGetReceipt).toHaveBeenCalledTimes(2);
     expect(mockOpenNotification).not.toHaveBeenCalled();
-    expect(result.current.isDownloadingReceipt).toBe(false);
   });
 
   it("stops waiting and reports an error when the worker signals failure", async () => {
@@ -135,6 +139,7 @@ describe("useTenantPaymentDetailLogic — receipt download", () => {
     const { result } = await renderLogic();
 
     await act(async () => result.current.handleDownloadReceipt());
+    await waitFor(() => expect(mockGetReceipt).toHaveBeenCalledTimes(1));
     await act(async () =>
       paymentUpdatedHandler({ resourceUId: "PYT1", action: "document-failed" })
     );
@@ -153,34 +158,31 @@ describe("useTenantPaymentDetailLogic — receipt download", () => {
     const { result } = await renderLogic();
 
     await act(async () => result.current.handleDownloadReceipt());
+    await waitFor(() => expect(mockGetReceipt).toHaveBeenCalledTimes(1));
     await act(async () => paymentUpdatedHandler({ resourceUId: "OTHER" }));
 
     expect(mockGetReceipt).toHaveBeenCalledTimes(1);
     expect(result.current.isDownloadingReceipt).toBe(true);
   });
 
-  it("polls when no signal arrives, then gives up", async () => {
+  it("polls while the receipt is queued, then gives up", async () => {
     mockGetReceipt.mockResolvedValue({ status: "queued" });
     const { result } = await renderLogic();
     jest.useFakeTimers();
 
     await act(async () => result.current.handleDownloadReceipt());
-    await act(async () => {
-      jest.advanceTimersByTime(SIGNAL_WAIT_MS);
-    });
-    expect(mockGetReceipt).toHaveBeenCalledTimes(2);
+    expect(mockGetReceipt).toHaveBeenCalledTimes(1);
 
     for (let attempt = 1; attempt < POLL_ATTEMPTS; attempt++) {
       await act(async () => {
         jest.advanceTimersByTime(POLL_INTERVAL_MS);
       });
     }
-    expect(mockGetReceipt).toHaveBeenCalledTimes(1 + POLL_ATTEMPTS);
 
-    await act(async () => {
-      jest.advanceTimersByTime(POLL_INTERVAL_MS);
-    });
-    expect(result.current.isDownloadingReceipt).toBe(false);
+    await waitFor(() =>
+      expect(result.current.isDownloadingReceipt).toBe(false)
+    );
+    expect(mockGetReceipt).toHaveBeenCalledTimes(POLL_ATTEMPTS);
     expect(mockOpenNotification).toHaveBeenCalledWith(
       "error",
       "failedTitle",
@@ -188,28 +190,24 @@ describe("useTenantPaymentDetailLogic — receipt download", () => {
     );
   });
 
-  it("sends one request when a poll and the signal land together", async () => {
-    mockGetReceipt.mockResolvedValueOnce({ status: "queued" });
-    const { result } = await renderLogic();
-    jest.useFakeTimers();
-
-    await act(async () => result.current.handleDownloadReceipt());
-
+  it("lets a poll already in flight answer the signal", async () => {
     let resolvePending: (value: unknown) => void = () => undefined;
     mockGetReceipt.mockImplementation(
       () => new Promise((resolve) => (resolvePending = resolve))
     );
+    const { result } = await renderLogic();
 
-    await act(async () => {
-      jest.advanceTimersByTime(SIGNAL_WAIT_MS);
-      paymentUpdatedHandler({ resourceUId: "PYT1" });
-    });
-    expect(mockGetReceipt).toHaveBeenCalledTimes(2);
+    await act(async () => result.current.handleDownloadReceipt());
+    await act(async () => paymentUpdatedHandler({ resourceUId: "PYT1" }));
+    expect(mockGetReceipt).toHaveBeenCalledTimes(1);
 
     await act(async () =>
       resolvePending({ status: "ready", url: RECEIPT_URL })
     );
+    await waitFor(() =>
+      expect(result.current.isDownloadingReceipt).toBe(false)
+    );
+    expect(mockGetReceipt).toHaveBeenCalledTimes(1);
     expect(mockOpenNotification).not.toHaveBeenCalled();
-    expect(result.current.isDownloadingReceipt).toBe(false);
   });
 });

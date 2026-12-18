@@ -4,9 +4,32 @@ import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useTenantMaintenanceForm } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/service-requests/hooks/useTenantMaintenanceForm";
 
-jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
-}));
+// The picked unit lives in the URL (?unit=), so replace() has to update what the hook reads
+let mockQuery = "";
+const mockQueryListeners = new Set<() => void>();
+jest.mock("next/navigation", () => {
+  const { useSyncExternalStore } = jest.requireActual("react");
+  return {
+    useRouter: () => ({
+      push: jest.fn(),
+      replace: (href: string) => {
+        mockQuery = href.split("?")[1] ?? "";
+        mockQueryListeners.forEach((listener) => listener());
+      },
+    }),
+    usePathname: () => "/tenants/CUID1/OWNER1/service-requests/new",
+    useSearchParams: () =>
+      new URLSearchParams(
+        useSyncExternalStore(
+          (listener: () => void) => {
+            mockQueryListeners.add(listener);
+            return () => mockQueryListeners.delete(listener);
+          },
+          () => mockQuery
+        )
+      ),
+  };
+});
 jest.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }));
@@ -44,6 +67,7 @@ describe("owner new service request — unit picker", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockQuery = "";
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -76,6 +100,7 @@ describe("owner new service request — unit picker", () => {
     );
     expect(result.current.form.values.propertyId).toBe("PID2");
     expect(result.current.activeLease?.unitNumber).toBe("4C");
+    expect(mockQuery).toBe("unit=PUID2");
   });
 
   it("uses the only unit without asking when the owner has one", async () => {

@@ -2,15 +2,12 @@ import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
-import { Loading } from "@components/Loading";
 import { ListItem } from "@components/ListItem";
 import { formatDate } from "@utils/dateFormatter";
-import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
-import { EmptyState } from "@components/EmptyState";
-import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import type { PaymentListItem } from "@interfaces/payment.interface";
+import { FacilityBalanceCard, OwnerUnitPage } from "@components/Facility";
 import {
   PanelsWrapper,
   PanelContent,
@@ -19,13 +16,14 @@ import {
 } from "@components/Panel";
 import type {
   FacilityOwnerAccount,
+  FacilityLeaseAccount,
   FacilityLedgerEntry,
   OwnedUnit,
 } from "@interfaces/facility.interface";
 
 interface OwnerDashboardViewProps {
   unitOptions: { value: string; label: string }[];
-  account: FacilityOwnerAccount | undefined;
+  account: FacilityLeaseAccount | FacilityOwnerAccount | undefined;
   nextBill: PaymentListItem | undefined;
   recentEntries: FacilityLedgerEntry[];
   changeUnit: (puid: string) => void;
@@ -49,78 +47,39 @@ export function OwnerDashboardView({
   uid,
 }: OwnerDashboardViewProps) {
   const t = useTranslations("ownerPortal.dashboard");
-  const tFacility = useTranslations("facility");
   const portal = `/tenants/${cuid}/${uid}`;
   const unitLabel = unit
     ? [unit.property.name, unit.unitNumber].filter(Boolean).join(" · ")
     : "";
 
-  const header = (
-    <>
-      <PageHeader
-        title={t("title")}
-        subtitle={unitLabel ? t("subtitle", { unit: unitLabel }) : undefined}
-        withBreadcrumb={false}
-      />
-      {unitOptions.length > 1 && (
-        <Select
-          id="owned-unit"
-          name="ownedUnit"
-          options={unitOptions}
-          value={selectedPuid}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            changeUnit(e.target.value)
-          }
-        />
-      )}
-    </>
-  );
-
-  if (isLoading) {
-    return (
-      <div className="page">
-        {header}
-        <Loading size="regular" />
-      </div>
-    );
-  }
-
-  if (!unit) {
-    return (
-      <div className="page">
-        {header}
-        <div className="page-content">
-          <EmptyState
-            icon={{ name: "bx-building-house", variant: "boxicon" }}
-            title={t("noUnitTitle")}
-            description={t("noUnitDescription")}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  const currency = account?.currency ?? unit.facility.currency ?? "USD";
-  const manager = unit.property.manager;
+  const currency = account?.currency ?? unit?.facility.currency ?? "USD";
+  const manager = unit?.property.manager;
+  // Keeps the picked unit when moving to another owner page
+  const unitQuery = unitOptions.length > 1 ? `?unit=${selectedPuid}` : "";
 
   return (
-    <div className="page">
-      {header}
+    <OwnerUnitPage
+      title={t("title")}
+      subtitle={unitLabel ? t("subtitle", { unit: unitLabel }) : undefined}
+      unitOptions={unitOptions}
+      selectedPuid={selectedPuid}
+      changeUnit={changeUnit}
+      isLoading={isLoading}
+      isEmpty={!unit}
+      empty={{
+        icon: "bx-building-house",
+        title: t("noUnitTitle"),
+        description: t("noUnitDescription"),
+      }}
+    >
       <div className="page-content">
         <CardGrid cols={3}>
           {account && (
-            <Card
+            <FacilityBalanceCard
               label={t("wallet")}
-              value={formatCurrency(account.balanceInCents, currency)}
-              subText={tFacility(`status.${account.status}`)}
-              icon={<Icon name="bx-wallet" />}
-              color={
-                account.status === "owing"
-                  ? "danger"
-                  : account.status === "low"
-                    ? "warning"
-                    : "success"
-              }
+              balanceInCents={account.balanceInCents}
+              status={account.status}
+              currency={currency}
             />
           )}
           <Card
@@ -157,7 +116,7 @@ export function OwnerDashboardView({
             </Link>
           )}
           <Link
-            href={`${portal}/service-requests/new`}
+            href={`${portal}/service-requests/new${unitQuery}`}
             className="btn btn-default"
           >
             <Icon name="bx-wrench" /> {t("reportIssue")}
@@ -170,7 +129,9 @@ export function OwnerDashboardView({
               <PanelHeader
                 header={{ title: t("recentActivity") }}
                 customFilters={
-                  <Link href={`${portal}/facility`}>{t("viewWallet")}</Link>
+                  <Link href={`${portal}/facility${unitQuery}`}>
+                    {t("viewWallet")}
+                  </Link>
                 }
               />
               <PanelContent>
@@ -217,6 +178,6 @@ export function OwnerDashboardView({
           )}
         </PanelsWrapper>
       </div>
-    </div>
+    </OwnerUnitPage>
   );
 }

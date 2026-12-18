@@ -3,8 +3,8 @@ import { useAuth } from "@store/auth.store";
 import { useEntitlements } from "@hooks/contexts";
 import { detectSubscriptionCurrency } from "@utils/currencyMapper";
 import { ISubscriptionPlan } from "@interfaces/subscription.interface";
+import { useGetSubscriptionPlans } from "@hooks/useGetSubscriptionPlans";
 import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
-import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import { useGetClientDetails } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/useGetClientDetails";
 
 export function useOnboarding() {
