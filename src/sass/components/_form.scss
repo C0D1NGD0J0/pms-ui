@@ -64,14 +64,56 @@
   background-color: themeColor("white", 1);
 }
 
-// Field hint/description text
+// Field hint/description text: hidden until its own field is hovered or in use
+// (focus-within covers touch and keyboard, which never hover). It fades rather than
+// toggling display, which can't animate; visibility keeps the hidden hint unclickable
+// and out of the accessibility tree.
 .field-hint {
   display: block;
   margin-top: $space-xs;
   // 1rem is 10px here, so 0.75rem rendered ~7.5px — use the small-text token
   font-size: $fs-sm;
   line-height: 1.5;
-  color: themeColor("danger", 0.7);
+  text-transform: lowercase;
+  font-weight: $fw-bold;
+  color: themeColor("danger", 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.4rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: none;
+  }
+}
+
+// Inside a field the hint floats just below it, over the next row, so it takes no
+// space shown or hidden. It ignores the pointer so the field beneath stays clickable.
+.form-field .field-hint {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  margin-top: 0;
+  padding: $space-xs $space-sm;
+  background-color: themeColor("card-bg");
+  border-radius: $border-radius-md;
+  box-shadow: 0 0.2rem 0.6rem themeColor("black", 0.12);
+  pointer-events: none;
+}
+
+.form-field:hover .field-hint,
+.form-field:focus-within .field-hint,
+// Section notes and form errors that belong to no single field always show
+.field-hint--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
 }
 
 // Form label

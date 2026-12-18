@@ -401,8 +401,14 @@ export function MeterReadingsModal({
                 pagination={false}
                 emptyText={t("charge.noUnits")}
               />
-              <span className="field-hint">{t("readings.help")}</span>
-              {formError && <span className="field-hint">{formError}</span>}
+              <span className="field-hint field-hint--visible">
+                {t("readings.help")}
+              </span>
+              {formError && (
+                <span className="field-hint field-hint--visible">
+                  {formError}
+                </span>
+              )}
             </>
           )}
         </form>
