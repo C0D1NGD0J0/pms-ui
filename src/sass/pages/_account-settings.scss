@@ -695,6 +695,15 @@
 }
 
 // --- Plan Hero ---
+// Payment account is active: success gradient in place of the brand one
+.plan-hero.plan-hero--active {
+  background: linear-gradient(
+    135deg,
+    themeColor("success") 0%,
+    color-mix(in srgb, themeColor("success") 80%, themeColor("black")) 100%
+  );
+}
+
 .plan-hero {
   background: linear-gradient(
     135deg,

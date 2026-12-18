@@ -613,21 +613,12 @@ export function InspectionDetailView({
           />
           <ModalContent>
             {inspection.aiAnalysis?.overallSummary && (
-              <div style={{ marginBottom: "1.5rem" }}>
+              <div className="inspection-ai-summary">
                 <FormLabel
                   htmlFor="ai-summary-ref"
                   label="AI Analysis Summary"
                 />
-                <p
-                  style={{
-                    lineHeight: 1.8,
-                    padding: "1rem 1.2rem",
-                    background: "hsla(194, 66%, 24%, 0.06)",
-                    borderRadius: "0.5rem",
-                    fontSize: "1.3rem",
-                    color: "hsla(194, 66%, 24%, 0.85)",
-                  }}
-                >
+                <p className="inspection-ai-summary__text">
                   {inspection.aiAnalysis.overallSummary}
                 </p>
               </div>

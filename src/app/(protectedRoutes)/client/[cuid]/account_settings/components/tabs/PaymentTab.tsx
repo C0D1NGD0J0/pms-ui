@@ -489,13 +489,8 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Your payment account is active and ready"
         >
-          {/* Hero — plan-hero with green gradient override */}
-          <div
-            className="plan-hero"
-            style={{
-              background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
-            }}
-          >
+          {/* Hero — plan-hero with the green "active" gradient */}
+          <div className="plan-hero plan-hero--active">
             <div className="plan-hero__icon">
               <Icon name="bx-check-shield" />
             </div>
