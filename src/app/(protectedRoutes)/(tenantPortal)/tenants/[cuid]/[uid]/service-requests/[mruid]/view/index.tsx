@@ -798,14 +798,12 @@ export function TenantSRDetailView({
                   withHeader
                   headerTitle="Communication Notes"
                   customFilters={
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm tsr-add-note-btn"
+                    <Button
+                      label="Add Note"
+                      className="btn-primary btn-sm tsr-add-note-btn"
+                      icon={<Icon name="bx-plus" />}
                       onClick={() => setShowAddNoteModal(true)}
-                    >
-                      <Icon name="bx-plus" />
-                      Add Note
-                    </button>
+                    />
                   }
                   emptyText="No notes yet — use notes to communicate with your property manager or vendor."
                   pagination={false}

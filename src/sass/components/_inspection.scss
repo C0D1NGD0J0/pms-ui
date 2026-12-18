@@ -1240,3 +1240,17 @@
     color: themeColor("primary");
   }
 }
+
+// AI summary shown above the inspection review form
+.inspection-ai-summary {
+  margin-bottom: $space-lg;
+
+  &__text {
+    line-height: 1.8;
+    padding: $space-md 1.2rem;
+    background: themeColor("brand-ink", 0.06);
+    border-radius: $base-border-radius;
+    font-size: 1.3rem;
+    color: themeColor("brand-ink", 0.85);
+  }
+}

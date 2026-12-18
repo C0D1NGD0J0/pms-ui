@@ -1,0 +1,20 @@
+@use "../abstract/index" as *;
+
+// Toasts and confirm prompts from useNotification (antd notification engine)
+.app-toast {
+  white-space: pre-line;
+  border-radius: $border-radius-lg;
+  box-shadow: 0 0.4rem 1.2rem themeColor("black", 0.15);
+
+  &__title {
+    font-weight: $fw-bold;
+    font-size: $fs-md;
+    margin-bottom: $space-sm;
+  }
+
+  &__description {
+    font-size: $fs-base;
+    line-height: 1.5;
+    color: themeColor("primary", 0.65);
+  }
+}

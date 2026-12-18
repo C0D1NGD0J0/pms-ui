@@ -29,6 +29,7 @@ import {
   FormInput,
   FormLabel,
   TextArea,
+  Checkbox,
   Button,
 } from "@components/FormElements";
 
@@ -580,22 +581,14 @@ export function PaymentDetailView({
                       />
                     </FormField>
                     <FormField>
-                      <div
-                        className="flex-row gap-sm"
-                        style={{ alignItems: "center" }}
-                      >
-                        <input
-                          id="isManualRelease"
-                          type="checkbox"
-                          checked={isManualRelease}
-                          onChange={(e) => setIsManualRelease(e.target.checked)}
-                          disabled={isReleasingDeposit}
-                        />
-                        <FormLabel
-                          htmlFor="isManualRelease"
-                          label="Refund was processed outside the app (cash, bank transfer, etc.)"
-                        />
-                      </div>
+                      <Checkbox
+                        id="isManualRelease"
+                        name="isManualRelease"
+                        checked={isManualRelease}
+                        onChange={(e) => setIsManualRelease(e.target.checked)}
+                        disabled={isReleasingDeposit}
+                        label="Refund was processed outside the app (cash, bank transfer, etc.)"
+                      />
                       {isManualRelease && (
                         <p className="form-help-text">
                           No online transaction will be created. This records

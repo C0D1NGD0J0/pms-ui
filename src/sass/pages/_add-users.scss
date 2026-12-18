@@ -151,3 +151,9 @@
     }
   }
 }
+
+// "120/500 characters" under the invitation message
+.add-users__char-count {
+  color: themeColor("grey");
+  font-size: $fs-sm;
+}

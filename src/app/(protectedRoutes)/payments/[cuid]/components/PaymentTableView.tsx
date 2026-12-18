@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
-import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
 import { renderTruncatedText } from "@src/components/Utils";
 import { isPartiallyRefunded } from "@utils/paymentHelpers";
+import { TableActionButton, TableColumn, Table } from "@components/Table";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
@@ -276,24 +276,20 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         key: "actions",
         render: (_: string, record: PaymentListItem) => (
           <div className="table-actions">
-            <button
-              className="table-action-btn"
+            <TableActionButton
+              icon="bx-show"
               title="View payment"
               onClick={(e) => {
                 e.stopPropagation();
                 handleView(record);
               }}
-            >
-              <Icon name="bx-show" />
-            </button>
+            />
             {record.status === PaymentRecordStatus.PENDING && (
-              <button
-                className="table-action-btn"
+              <TableActionButton
+                icon="bx-envelope"
                 title="Send payment reminder"
                 onClick={(e) => e.stopPropagation()}
-              >
-                <Icon name="bx-envelope" />
-              </button>
+              />
             )}
           </div>
         ),

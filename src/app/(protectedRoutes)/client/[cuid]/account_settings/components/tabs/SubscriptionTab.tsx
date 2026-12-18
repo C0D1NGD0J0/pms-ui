@@ -15,9 +15,16 @@ import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useGetSubscriptionPlans } from "@hooks/useGetSubscriptionPlans";
-import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
+import {
+  FormLabel,
+  FormInput,
+  Checkbox,
+  Button,
+  Select,
+  Modal,
+} from "@components/FormElements";
 import {
   detectSubscriptionCurrency,
   centsToDollarAmount,
@@ -732,10 +739,13 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       >
         <div className="settings-card__body">
           <div className="manage-seats__field">
-            <label className="form-label">
-              How many seats to {seatAction === "purchase" ? "add" : "remove"}?
-            </label>
-            <input
+            <FormLabel
+              htmlFor="seatsToAdd"
+              label={`How many seats to ${seatAction === "purchase" ? "add" : "remove"}?`}
+            />
+            <FormInput
+              id="seatsToAdd"
+              name="seatsToAdd"
               type="number"
               min={1}
               max={
@@ -752,7 +762,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                     : seatDetails?.maxCanRemove || 1;
                 setSeatsToAdd(Math.max(1, Math.min(max, value)));
               }}
-              className="form-input"
             />
             <p className="section__subtitle manage-seats__hint">
               {seatAction === "purchase"

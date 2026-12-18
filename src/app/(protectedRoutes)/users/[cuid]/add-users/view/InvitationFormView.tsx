@@ -283,7 +283,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                     }}
                     maxLength={500}
                   />
-                  <small style={{ color: "#7d8da1", fontSize: "12px" }}>
+                  <small className="add-users__char-count">
                     {messageCount}/500 characters
                   </small>
                 </FormField>

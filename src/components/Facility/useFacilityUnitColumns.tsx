@@ -3,10 +3,10 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
-import { TableColumn } from "@components/Table";
 import { facilityWalletHref } from "@utils/helpers";
 import { formatCurrency } from "@utils/currencyMapper";
 import { FACILITY_BALANCE_BADGE_MAP } from "@utils/statusMaps";
+import { TableActionButton, TableColumn } from "@components/Table";
 import type {
   FacilityBalanceStatus,
   FacilityUnitBalance,
@@ -63,15 +63,12 @@ export function useFacilityUnitColumns<Row extends FacilityUnitBalance>(
         return (
           <div className="flex-row gap-xs">
             {remind && row.status !== "healthy" && (
-              <button
-                type="button"
-                className="table-action-btn"
+              <TableActionButton
+                icon={reminded ? "bx-check" : "bx-bell"}
                 title={reminded ? t("property.reminded") : t("property.remind")}
                 onClick={() => remind.onRemind(row)}
                 disabled={reminded || remind.isPending}
-              >
-                <Icon name={reminded ? "bx-check" : "bx-bell"} />
-              </button>
+              />
             )}
             {href && (
               <Link

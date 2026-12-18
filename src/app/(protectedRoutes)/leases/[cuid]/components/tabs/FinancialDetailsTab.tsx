@@ -627,7 +627,9 @@ export const FinancialDetailsTab = ({
             />
           </div>
           {facilityItems.length === 0 && (
-            <span className="field-hint">{tFacility("leaseForm.noItems")}</span>
+            <span className="field-hint field-hint--visible">
+              {tFacility("leaseForm.noItems")}
+            </span>
           )}
 
           {facility?.enabled && (

@@ -10,8 +10,8 @@ import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import type { ExpenseItem } from "@src/interfaces";
 import { EmptyState } from "@components/EmptyState";
-import { TableColumn, Table } from "@components/Table";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
+import { TableActionButton, TableColumn, Table } from "@components/Table";
 import {
   PanelsWrapper,
   PanelContent,
@@ -122,16 +122,14 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       dataIndex: "expuid",
       key: "actions",
       render: (_: string, record: ExpenseItem) => (
-        <button
-          className="table-action-btn"
+        <TableActionButton
+          icon="bx-chevron-right"
           title="View expense"
           onClick={(e) => {
             e.stopPropagation();
             router.push(`/payments/${cuid}/expenses/${record.expuid}`);
           }}
-        >
-          <Icon name="bx-chevron-right" />
-        </button>
+        />
       ),
     },
   ];

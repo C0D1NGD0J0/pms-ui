@@ -5,6 +5,7 @@ import { useEffect, Suspense } from "react";
 import { Loading } from "@components/Loading";
 import { EventTypes } from "@services/events";
 import { Skeleton } from "@components/Skeleton";
+import { Button } from "@components/FormElements";
 import { useEntitlements } from "@hooks/contexts";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useIdleDetector, usePublish } from "@hooks/index";
@@ -173,12 +174,11 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
         size="fullscreen"
         description="User inactivity detected"
         customBtn={
-          <button
-            className="btn btn-rounded btn-sm btn-primary"
+          <Button
+            label="resume session"
+            className="btn-rounded btn-sm btn-primary"
             onClick={() => refreshUser()}
-          >
-            resume session
-          </button>
+          />
         }
       />
     );

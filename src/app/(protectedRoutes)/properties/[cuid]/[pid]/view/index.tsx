@@ -427,9 +427,11 @@ export function PropertyDetailView({
             Property has pending changes from{" "}
             {data.property?.pendingChanges?.displayName || "Unknown User"}
           </p>
-          <button onClick={handleViewChanges} className="btn btn-sm">
-            View Changes
-          </button>
+          <Button
+            label="View Changes"
+            className="btn-sm"
+            onClick={handleViewChanges}
+          />
         </div>
       )}
 

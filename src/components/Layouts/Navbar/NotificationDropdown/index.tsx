@@ -176,7 +176,7 @@ const NotificationDropdown = ({
         <div className="navbar-notification-dropdown__error">
           <Icon name="bx-error-circle" />
           <span>Connection lost.</span>
-          <button onClick={reconnect}>Retry</button>
+          <Button label="Retry" onClick={reconnect} />
         </div>
       )}
 

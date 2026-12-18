@@ -334,7 +334,9 @@ export function ChargeUnitsModal({
             emptyText={t("charge.noUnits")}
           />
           {form.errors.amounts && (
-            <span className="field-hint">{form.errors.amounts as string}</span>
+            <span className="field-hint field-hint--visible">
+              {form.errors.amounts as string}
+            </span>
           )}
         </form>
       </Modal.Content>

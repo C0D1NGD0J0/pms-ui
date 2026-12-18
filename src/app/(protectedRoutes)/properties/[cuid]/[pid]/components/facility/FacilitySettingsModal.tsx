@@ -204,9 +204,13 @@ export function FacilitySettingsModal({
               disabled={isPending}
             />
           </div>
-          <span className="field-hint">{t("settings.kindHelp")}</span>
+          <span className="field-hint field-hint--visible">
+            {t("settings.kindHelp")}
+          </span>
           {form.errors.items && (
-            <span className="field-hint">{t(form.errors.items as string)}</span>
+            <span className="field-hint field-hint--visible">
+              {t(form.errors.items as string)}
+            </span>
           )}
 
           {form.values.items.map((item, index) => (
@@ -368,7 +372,9 @@ export function FacilitySettingsModal({
             </div>
           ))}
 
-          <span className="field-hint">{t("settings.appliesNextPeriod")}</span>
+          <span className="field-hint field-hint--visible">
+            {t("settings.appliesNextPeriod")}
+          </span>
         </form>
       </Modal.Content>
       <Modal.Footer>
