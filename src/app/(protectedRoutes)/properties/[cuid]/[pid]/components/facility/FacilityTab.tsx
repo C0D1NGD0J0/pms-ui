@@ -9,15 +9,21 @@ import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
-import { usePropertyFacility } from "@hooks/useFacility";
 import { useFacilityAccess } from "@hooks/useFacilityAccess";
-import type { FacilityUnitBalance } from "@interfaces/facility.interface";
+import {
+  useSendFacilityReminder,
+  usePropertyFacility,
+} from "@hooks/useFacility";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import type {
+  FacilityUnitBalance,
+  FacilityChargeRound,
+} from "@interfaces/facility.interface";
 import {
   useFacilityUnitColumns,
   FacilitySpendingDonut,
@@ -25,6 +31,7 @@ import {
 } from "@components/Facility";
 
 import { ChargeUnitsModal } from "./ChargeUnitsModal";
+import { ChargeRoundsPanel } from "./ChargeRoundsPanel";
 import { MeterReadingsModal } from "./MeterReadingsModal";
 import { FacilitySettingsModal } from "./FacilitySettingsModal";
 
@@ -40,6 +47,30 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
   const [openModal, setOpenModal] = useState<OpenModal>(null);
   const { data, isLoading } = usePropertyFacility(cuid, pid);
   const { canEditSettings, canCharge } = useFacilityAccess();
+  const [editingRound, setEditingRound] = useState<FacilityChargeRound | null>(
+    null
+  );
+  const [remindedIds, setRemindedIds] = useState<string[]>([]);
+  const { mutate: sendReminder, isPending: isReminding } =
+    useSendFacilityReminder(cuid);
+
+  const closeModal = () => {
+    setOpenModal(null);
+    setEditingRound(null);
+  };
+
+  const openRoundEditor = (round: FacilityChargeRound) => {
+    setEditingRound(round);
+    setOpenModal("charge");
+  };
+
+  const remind = (accountId: string) =>
+    sendReminder(
+      { pid, accountId },
+      {
+        onSuccess: () => setRemindedIds((ids) => [...ids, accountId]),
+      }
+    );
 
   const currency = data?.currency ?? "USD";
   const items = data?.settings?.items ?? [];
@@ -49,7 +80,14 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
   const walletColumns = useFacilityUnitColumns<FacilityUnitBalance>(
     cuid,
     currency,
-    () => pid
+    () => pid,
+    canCharge
+      ? {
+          onRemind: (row) => remind(row.accountId),
+          remindedIds,
+          isPending: isReminding,
+        }
+      : undefined
   );
 
   const columns: TableColumn<FacilityUnitBalance>[] = [
@@ -86,16 +124,17 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
         pid={pid}
         settings={data?.settings ?? null}
         isOpen={openModal === "settings"}
-        onClose={() => setOpenModal(null)}
+        onClose={closeModal}
       />
       <ChargeUnitsModal
+        editingRound={editingRound}
         cuid={cuid}
         pid={pid}
         items={items}
         units={units}
         currency={currency}
         isOpen={openModal === "charge"}
-        onClose={() => setOpenModal(null)}
+        onClose={closeModal}
       />
       <MeterReadingsModal
         cuid={cuid}
@@ -103,7 +142,7 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
         items={items}
         currency={currency}
         isOpen={openModal === "readings"}
-        onClose={() => setOpenModal(null)}
+        onClose={closeModal}
       />
     </>
   );
@@ -236,6 +275,15 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
           </Panel>
         </PanelsWrapper>
       </div>
+
+      <ChargeRoundsPanel
+        cuid={cuid}
+        pid={pid}
+        items={items}
+        currency={currency}
+        canEdit={canEditSettings}
+        onEdit={openRoundEditor}
+      />
     </>
   );
 }

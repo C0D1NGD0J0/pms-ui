@@ -3,13 +3,16 @@
 import { useForm } from "@mantine/form";
 import { useTranslations } from "next-intl";
 import { TableColumn, Table } from "@components/Table";
-import { useChargeFacilityUnits } from "@hooks/useFacility";
 import React, { ChangeEvent, useEffect, useState } from "react";
-import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
-import type {
-  FacilityUnitBalance,
-  FacilityItem,
-} from "@interfaces/facility.interface";
+import {
+  useSaveFacilityChargeRound,
+  usePropertyExpenses,
+} from "@hooks/useFacility";
+import {
+  centsToDollarAmount,
+  dollarsToCents,
+  formatCurrency,
+} from "@utils/currencyMapper";
 import {
   FormField,
   FormInput,
@@ -18,8 +21,15 @@ import {
   Select,
   Modal,
 } from "@components/FormElements";
+import type {
+  FacilityUnitBalance,
+  FacilityChargeRound,
+  FacilityItem,
+} from "@interfaces/facility.interface";
 
 interface ChargeUnitsModalProps {
+  // Set when correcting a past round: the form opens filled in and saving replaces it
+  editingRound?: FacilityChargeRound | null;
   units: FacilityUnitBalance[];
   items: FacilityItem[];
   onClose: () => void;
@@ -34,15 +44,30 @@ interface ChargeFormValues {
   amounts: Record<string, string>;
   description: string;
   itemKey: string;
+  expuid: string;
 }
 
 const initialValues: ChargeFormValues = {
   amounts: {},
   description: "",
   itemKey: "",
+  expuid: "",
 };
 
+const valuesFromRound = (round: FacilityChargeRound): ChargeFormValues => ({
+  amounts: Object.fromEntries(
+    round.charges.map((charge) => [
+      charge.accountId,
+      centsToDollarAmount(charge.amountInCents).toFixed(2),
+    ])
+  ),
+  description: round.description,
+  itemKey: round.itemKey,
+  expuid: round.expuid ?? "",
+});
+
 export function ChargeUnitsModal({
+  editingRound,
   currency,
   isOpen,
   onClose,
@@ -66,19 +91,42 @@ export function ChargeUnitsModal({
     },
   });
 
-  const { mutate: saveCharges, isPending } = useChargeFacilityUnits(
+  const { mutate: saveCharges, isPending } = useSaveFacilityChargeRound(
     cuid,
     pid,
     onClose
   );
+  const { data: expenses = [] } = usePropertyExpenses(cuid, pid, isOpen);
 
   useEffect(() => {
     if (isOpen) {
-      form.setValues(initialValues);
+      form.setValues(
+        editingRound ? valuesFromRound(editingRound) : initialValues
+      );
       form.clearErrors();
       setHelperAmount("");
     }
+    // Reload only when the window opens, so typing isn't overwritten
   }, [isOpen]);
+
+  const linkedExpense = expenses.find(
+    (expense) => expense.expuid === form.values.expuid
+  );
+  const expenseOptions = expenses.map((expense) => ({
+    label: `${expense.description} · ${formatCurrency(expense.amount, expense.currency)}`,
+    value: expense.expuid,
+  }));
+
+  // Linking an expense pre-fills the total to split and, if empty, the description
+  const handleExpenseChange = (expuid: string) => {
+    form.setFieldValue("expuid", expuid);
+    const expense = expenses.find((item) => item.expuid === expuid);
+    if (!expense) return;
+    setHelperAmount(centsToDollarAmount(expense.amount).toFixed(2));
+    if (!form.values.description.trim()) {
+      form.setFieldValue("description", expense.description);
+    }
+  };
 
   // Metered items are charged from meter readings, not typed amounts
   const itemOptions = items
@@ -124,6 +172,8 @@ export function ChargeUnitsModal({
     e.preventDefault();
     if (form.validate().hasErrors) return;
     saveCharges({
+      ...(editingRound ? { batchId: editingRound.batchId } : {}),
+      ...(form.values.expuid ? { expuid: form.values.expuid } : {}),
       itemKey: form.values.itemKey,
       description: form.values.description.trim(),
       charges,
@@ -170,7 +220,10 @@ export function ChargeUnitsModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="large" destroyOnHidden>
-      <Modal.Header title={t("charge.title")} onClose={onClose} />
+      <Modal.Header
+        title={editingRound ? t("charge.editTitle") : t("charge.title")}
+        onClose={onClose}
+      />
       <Modal.Content>
         <form
           id="facility-charge-form"
@@ -223,6 +276,25 @@ export function ChargeUnitsModal({
           </div>
 
           <FormField error={{ msg: "", touched: false }}>
+            <FormLabel htmlFor="expuid" label={t("charge.expense")} />
+            <Select
+              id="expuid"
+              name="expuid"
+              value={form.values.expuid}
+              placeholder={t("charge.expensePlaceholder")}
+              options={[
+                { label: t("charge.noExpense"), value: "" },
+                ...expenseOptions,
+              ]}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                handleExpenseChange(e.target.value)
+              }
+              disabled={isPending}
+            />
+            <span className="field-hint">{t("charge.expenseHelp")}</span>
+          </FormField>
+
+          <FormField error={{ msg: "", touched: false }}>
             <FormLabel htmlFor="helperAmount" label={t("charge.total")} />
             <div className="flex-row gap-sm align-center">
               <FormInput
@@ -268,10 +340,19 @@ export function ChargeUnitsModal({
       </Modal.Content>
       <Modal.Footer>
         <span className="text-muted">
-          {t("charge.summary", {
-            count: charges.length,
-            total: formatCurrency(totalInCents, currency),
-          })}
+          {linkedExpense
+            ? t("charge.summaryWithExpense", {
+                count: charges.length,
+                total: formatCurrency(totalInCents, currency),
+                expense: formatCurrency(
+                  linkedExpense.amount,
+                  linkedExpense.currency
+                ),
+              })
+            : t("charge.summary", {
+                count: charges.length,
+                total: formatCurrency(totalInCents, currency),
+              })}
         </span>
         <Button
           label={t("actions.cancel")}

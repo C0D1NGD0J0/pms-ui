@@ -381,9 +381,10 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
 export const PROPERTY_EDIT_DEPARTMENTS = ["management", "operations"];
 
 /**
- * Matches the API facility grants. Charging units and entering meter readings follows the
- * facility tab (TAB_DEPARTMENT_ACCESS.facility); changing a property's facility list is
- * accounting and management only. Adjusting a wallet or settling stays with managers and above.
+ * Matches the API facility grants. Charging units, entering meter readings and sending
+ * top-up reminders follows the facility tab (TAB_DEPARTMENT_ACCESS.facility); changing a
+ * property's facility list and correcting or removing a charge round is accounting and
+ * management only. Adjusting a wallet or settling stays with managers and above.
  */
 export const FACILITY_SETTINGS_DEPARTMENTS = ["accounting", "management"];
 

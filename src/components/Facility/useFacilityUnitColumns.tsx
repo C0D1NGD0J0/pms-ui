@@ -12,14 +12,23 @@ import type {
   FacilityUnitBalance,
 } from "@interfaces/facility.interface";
 
+export interface FacilityRemindAction<Row> {
+  onRemind: (row: Row) => void;
+  // Wallets reminded this visit, so a second click can't send a duplicate push
+  remindedIds: string[];
+  isPending: boolean;
+}
+
 /**
  * Balance, status and "open wallet" columns for staff tables of unit wallets. A lease wallet
- * links to the lease, an owner's wallet to the unit page.
+ * links to the lease, an owner's wallet to the unit page. With `remind`, wallets that aren't
+ * healthy also get a top-up reminder bell.
  */
 export function useFacilityUnitColumns<Row extends FacilityUnitBalance>(
   cuid: string,
   currency: string,
-  pidFor: (row: Row) => string
+  pidFor: (row: Row) => string,
+  remind?: FacilityRemindAction<Row>
 ): TableColumn<Row>[] {
   const t = useTranslations("facility");
 
@@ -48,21 +57,37 @@ export function useFacilityUnitColumns<Row extends FacilityUnitBalance>(
       title: "",
       dataIndex: "accountId",
       key: "actions",
-      render: (_accountId: string, row) => {
+      render: (accountId: string, row) => {
         const href = facilityWalletHref(cuid, pidFor(row), row);
-        return href ? (
-          <Link
-            href={href}
-            className="table-action-btn"
-            title={
-              row.accountType === "owner"
-                ? t("property.viewUnit")
-                : t("property.viewLease")
-            }
-          >
-            <Icon name="bx-chevron-right" />
-          </Link>
-        ) : null;
+        const reminded = !!remind?.remindedIds.includes(accountId);
+        return (
+          <div className="flex-row gap-xs">
+            {remind && row.status !== "healthy" && (
+              <button
+                type="button"
+                className="table-action-btn"
+                title={reminded ? t("property.reminded") : t("property.remind")}
+                onClick={() => remind.onRemind(row)}
+                disabled={reminded || remind.isPending}
+              >
+                <Icon name={reminded ? "bx-check" : "bx-bell"} />
+              </button>
+            )}
+            {href && (
+              <Link
+                href={href}
+                className="table-action-btn"
+                title={
+                  row.accountType === "owner"
+                    ? t("property.viewUnit")
+                    : t("property.viewLease")
+                }
+              >
+                <Icon name="bx-chevron-right" />
+              </Link>
+            )}
+          </div>
+        );
       },
     },
   ];

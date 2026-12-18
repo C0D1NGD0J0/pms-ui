@@ -13,6 +13,7 @@ import {
   FacilityLeaseAccount,
   FacilityLeaseSummary,
   FacilitySettleResult,
+  FacilityChargeRound,
   FacilityMeterSheet,
   FacilityUnitOwner,
   OwnedUnit,
@@ -60,6 +61,46 @@ class FacilityService {
         formId: "facility-charge-units",
       } as any
     );
+  }
+
+  async listChargeRounds(
+    cuid: string,
+    pid: string
+  ): ApiResponse<FacilityChargeRound[]> {
+    return axios.get(`${this.baseUrl}/${cuid}/properties/${pid}/charges`);
+  }
+
+  async replaceChargeRound(
+    cuid: string,
+    pid: string,
+    batchId: string,
+    data: FacilityUnitChargesPayload
+  ): ApiResponse<{ batchId: string; count: number }> {
+    return axios.put(
+      `${this.baseUrl}/${cuid}/properties/${pid}/charges/${batchId}`,
+      data,
+      { formId: "facility-charge-units" } as any
+    );
+  }
+
+  async deleteChargeRound(
+    cuid: string,
+    pid: string,
+    batchId: string
+  ): ApiResponse<void> {
+    return axios.delete(
+      `${this.baseUrl}/${cuid}/properties/${pid}/charges/${batchId}`
+    );
+  }
+
+  async sendTopUpReminder(
+    cuid: string,
+    pid: string,
+    accountId: string
+  ): ApiResponse<{ sent: boolean }> {
+    return axios.post(`${this.baseUrl}/${cuid}/properties/${pid}/reminders`, {
+      accountId,
+    });
   }
 
   async getMeterSheet(

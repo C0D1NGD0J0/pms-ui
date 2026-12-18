@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { expenseService } from "@services/expense";
 import { getApiErrorMessage } from "@utils/helpers";
 import { facilityService } from "@services/facility";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import { CURRENT_USER_QUERY_KEY, FACILITY_QUERY_KEYS } from "@utils/constants";
+import { EXPENSE_QUERY_KEYS } from "@app/(protectedRoutes)/payments/[cuid]/hooks/useExpenses";
 import {
   useQueryClient,
   QueryClient,
@@ -132,6 +134,30 @@ export function useOwnedUnitPicker(
   };
 }
 
+export function useFacilityChargeRounds(
+  cuid: string,
+  pid: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: FACILITY_QUERY_KEYS.getChargeRounds(cuid, pid),
+    queryFn: async () =>
+      (await facilityService.listChargeRounds(cuid, pid)).data,
+    enabled: !!cuid && !!pid && enabled,
+  });
+}
+
+/** A property's recent expenses, to link a charge round to the cost it passes on. */
+export function usePropertyExpenses(cuid: string, pid: string, enabled = true) {
+  const filters = { pid, limit: 50 };
+  return useQuery({
+    queryKey: EXPENSE_QUERY_KEYS.list(cuid, filters),
+    queryFn: async () =>
+      (await expenseService.listExpenses(cuid, filters)).data?.items ?? [],
+    enabled: !!cuid && !!pid && enabled,
+  });
+}
+
 export function useFacilityMeterSheet(
   cuid: string,
   pid: string,
@@ -205,7 +231,8 @@ export function useUpdateFacilitySettings(
   );
 }
 
-export function useChargeFacilityUnits(
+/** Saves a new charge round, or replaces one being edited (same batchId). */
+export function useSaveFacilityChargeRound(
   cuid: string,
   pid: string,
   onSuccess?: () => void
@@ -213,13 +240,44 @@ export function useChargeFacilityUnits(
   const t = useTranslations("facility");
   return useFacilityMutation(
     cuid,
-    (data: FacilityUnitChargesPayload) =>
-      facilityService.chargeUnits(cuid, pid, data),
+    ({
+      batchId,
+      ...data
+    }: FacilityUnitChargesPayload & { batchId?: string }) =>
+      batchId
+        ? facilityService.replaceChargeRound(cuid, pid, batchId, data)
+        : facilityService.chargeUnits(cuid, pid, data),
     {
       success: t("notifications.chargesSaved"),
       failure: t("notifications.chargesFailed"),
     },
     onSuccess
+  );
+}
+
+export function useDeleteFacilityChargeRound(cuid: string, pid: string) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    (batchId: string) => facilityService.deleteChargeRound(cuid, pid, batchId),
+    {
+      success: t("notifications.roundDeleted"),
+      failure: t("notifications.roundDeleteFailed"),
+    }
+  );
+}
+
+/** Nudges one tenant or owner to top up; the property is passed per wallet. */
+export function useSendFacilityReminder(cuid: string) {
+  const t = useTranslations("facility");
+  return useFacilityMutation(
+    cuid,
+    ({ pid, accountId }: { pid: string; accountId: string }) =>
+      facilityService.sendTopUpReminder(cuid, pid, accountId),
+    {
+      success: t("notifications.reminderSent"),
+      failure: t("notifications.reminderFailed"),
+    }
   );
 }
 

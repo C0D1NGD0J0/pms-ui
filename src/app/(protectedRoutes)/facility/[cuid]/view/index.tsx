@@ -34,6 +34,9 @@ import type {
 import type { FacilityPageModal } from "../hooks";
 
 interface FacilityViewProps {
+  remind: (pid: string, accountId: string) => void;
+  remindedIds: string[];
+  isReminding: boolean;
   openForProperty: (pid: string, modal: FacilityPageModal) => void;
   selectedProperty: FacilityPropertySummary | undefined;
   summary: FacilityClientSummary | undefined;
@@ -48,6 +51,9 @@ interface FacilityViewProps {
 }
 
 export function FacilityView({
+  remindedIds,
+  isReminding,
+  remind,
   selectedProperty,
   openForProperty,
   selectedPid,
@@ -66,7 +72,14 @@ export function FacilityView({
   const walletColumns = useFacilityUnitColumns<FacilityAttentionUnit>(
     cuid,
     currency,
-    (unit) => unit.pid
+    (unit) => unit.pid,
+    canCharge
+      ? {
+          onRemind: (unit) => remind(unit.pid, unit.accountId),
+          remindedIds,
+          isPending: isReminding,
+        }
+      : undefined
   );
 
   const attentionColumns: TableColumn<FacilityAttentionUnit>[] = [

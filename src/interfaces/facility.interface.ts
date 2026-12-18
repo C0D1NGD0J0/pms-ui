@@ -234,7 +234,20 @@ export interface FacilityMeterSheet {
 export interface FacilityUnitChargesPayload {
   charges: { accountId: string; amountInCents: number }[];
   description: string;
-  expenseId?: string;
+  // The expense this round passes on to the wallets (its public id)
+  expuid?: string;
+  itemKey: string;
+}
+
+/** A charge round staff entered on a property (typed amounts or a meter round). */
+export interface FacilityChargeRound {
+  charges: { accountId: string; amountInCents: number }[];
+  expuid: string | null;
+  totalInCents: number;
+  isMeterRound: boolean;
+  description: string;
+  createdAt: string;
+  batchId: string;
   itemKey: string;
 }
 
