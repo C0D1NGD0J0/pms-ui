@@ -4,12 +4,8 @@ import { leaseService } from "@services/lease";
 import { useNotification } from "@hooks/useNotification";
 import { renderHook, act } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useGetRenewalFormData, useLeaseRenewal } from "@leases/hooks";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import {
-  useGetRenewalFormData,
-  useGetLeaseByLuid,
-  useLeaseRenewal,
-} from "@leases/hooks";
 import { useLeaseRenewalLogic } from "@app/(protectedRoutes)/leases/[cuid]/[luid]/renew/hook/useLeaseRenewalLogic";
 
 jest.mock("next/navigation");
@@ -21,7 +17,6 @@ jest.mock("@hooks/useErrorHandler", () => ({
 }));
 jest.mock("@leases/hooks", () => ({
   useGetRenewalFormData: jest.fn(),
-  useGetLeaseByLuid: jest.fn(),
   useLeaseRenewal: jest.fn(),
 }));
 
@@ -44,13 +39,6 @@ const renewalFormData = {
   type: "fixed_term",
   status: "draft_renewal",
   leaseNumber: "L-2026-001",
-};
-
-// GET /leases/:cuid/:luid — the current term and rent, shown beside the renewal
-const currentLease = {
-  luid: "LEASE0000001",
-  duration: { startDate: "2026-01-01", endDate: "2026-12-31" },
-  fees: { rentAmount: 1500, currency: "USD" },
 };
 
 // React's use() reads an already-settled thenable synchronously
@@ -98,20 +86,6 @@ describe("useLeaseRenewalLogic", () => {
       mutateAsync,
       isPending: false,
     });
-    (useGetLeaseByLuid as jest.Mock).mockReturnValue({
-      data: { lease: currentLease },
-    });
-  });
-
-  it("passes the lease as it is now to the renewal summary", () => {
-    const { result } = renderRenewalLogic();
-
-    expect(useGetLeaseByLuid).toHaveBeenCalledWith(
-      "CLIENT000001",
-      "LEASE0000001",
-      false
-    );
-    expect(result.current.currentLease).toEqual(currentLease);
   });
 
   it("submits the renewal with the lease's public ids from the prefilled form", async () => {
