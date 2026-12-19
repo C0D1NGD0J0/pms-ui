@@ -9,17 +9,21 @@ import { Button, Form } from "@components/FormElements";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { AccordionContainer } from "@components/Accordion";
 import { UseFormReturnType, useForm } from "@mantine/form";
-import { dollarsToCents, formatCurrency } from "@utils/index";
-import { LeaseFormValues } from "@interfaces/lease.interface";
 import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { useFormChangeHandler } from "@hooks/useFormChangeHandler";
 import { leaseRenewalSchema } from "@validations/lease.validations";
 import type { LeaseRentGuideline } from "@interfaces/lease.interface";
+import { LeaseDetailData, LeaseFormValues } from "@interfaces/lease.interface";
 import { useAutoAdjustmentsConfirm } from "@leases/hooks/useAutoAdjustmentsConfirm";
 import {
   ComplianceDrawerTrigger,
   ComplianceDrawer,
 } from "@components/Compliance";
+import {
+  centsToDollarAmount,
+  dollarsToCents,
+  formatCurrency,
+} from "@utils/index";
 import {
   AutoAdjustmentsConfirmModal,
   ScheduleRenewalModal,
@@ -33,6 +37,8 @@ interface LeaseRenewalViewProps {
   cuid: string;
   luid: string;
   renewalInitialValues: LeaseFormValues;
+  // The lease being renewed (amounts in cents); null until it loads
+  currentLease: LeaseDetailData | null;
   isSubmitting: boolean;
   // An existing draft renewal is reviewed read-only and approved for signature
   isDraftRenewal: boolean;
@@ -52,6 +58,7 @@ const RENEWAL_SECTION_FIELDS: Record<string, string[]> = {
 export function LeaseRenewalView({
   cuid,
   renewalInitialValues,
+  currentLease,
   isSubmitting,
   isDraftRenewal,
   rentGuideline,
@@ -197,14 +204,30 @@ export function LeaseRenewalView({
   );
 
   // Memoize props to prevent unnecessary re-renders of RenewalSummaryCard
+  // "Current" is the lease as it is now; the form holds the proposed renewal
+  const currentLeaseSummary = React.useMemo(
+    () => ({
+      ...renewalInitialValues,
+      ...(currentLease && {
+        duration: currentLease.duration,
+        fees: {
+          ...renewalInitialValues.fees,
+          rentAmount: centsToDollarAmount(currentLease.fees.rentAmount),
+        },
+      }),
+    }),
+    [renewalInitialValues, currentLease]
+  );
+
   const renewalSummaryProps = React.useMemo(
     () => ({
-      renewalLease: renewalForm.values as any,
+      renewalLease: currentLeaseSummary as any,
       newRent: renewalForm.values.fees?.rentAmount,
       newStartDate: renewalForm.values.duration?.startDate as string,
       newEndDate: renewalForm.values.duration?.endDate as string,
     }),
     [
+      currentLeaseSummary,
       renewalForm.values.fees?.rentAmount,
       renewalForm.values.duration?.startDate,
       renewalForm.values.duration?.endDate,

@@ -10,7 +10,11 @@ import { LeaseFormValues } from "@interfaces/lease.interface";
 import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { useGetRenewalFormData, useLeaseRenewal } from "@leases/hooks";
+import {
+  useGetRenewalFormData,
+  useGetLeaseByLuid,
+  useLeaseRenewal,
+} from "@leases/hooks";
 import {
   buildLeaseRenewalPayload,
   LeaseValidationResult,
@@ -38,6 +42,9 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
     isLoading: isLoadingRenewal,
     isError: isRenewalError,
   } = useGetRenewalFormData(cuid, luid);
+
+  // The lease as it is now, for the "current" side of the renewal summary
+  const { data: currentLeaseResponse } = useGetLeaseByLuid(cuid, luid, false);
 
   const renewalMutation = useLeaseRenewal(cuid, luid);
 
@@ -116,6 +123,7 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
     cuid,
     luid,
     renewalInitialValues,
+    currentLease: currentLeaseResponse?.lease ?? null,
     isLoadingLease: isLoadingRenewal,
     isLeaseError: isRenewalError,
     isSubmitting: renewalMutation.isPending || approveRenewalMutation.isPending,
