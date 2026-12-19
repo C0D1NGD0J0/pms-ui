@@ -11,6 +11,10 @@ interface BillingDetailsCardProps {
   extraSeatsCost: string;
   extraSeatsCount: number;
   totalMonthly: string;
+  manualRecords?: {
+    usedLabel: string;
+    projectedOverage: string | null;
+  };
   onSync: () => void;
   isSyncing?: boolean;
 }
@@ -39,6 +43,7 @@ export function BillingDetailsCard({
   extraSeatsCost,
   extraSeatsCount,
   totalMonthly,
+  manualRecords,
   onSync,
   isSyncing = false,
 }: BillingDetailsCardProps) {
@@ -82,6 +87,18 @@ export function BillingDetailsCard({
           <span className="label">Total Monthly</span>
           <span className="value">{totalMonthly}</span>
         </div>
+        {manualRecords && (
+          <div className="kv-row">
+            <span className="label">Manual Records</span>
+            <span className="value">{manualRecords.usedLabel}</span>
+          </div>
+        )}
+        {manualRecords?.projectedOverage && (
+          <div className="kv-row">
+            <span className="label">Projected Overage</span>
+            <span className="value">{manualRecords.projectedOverage}</span>
+          </div>
+        )}
       </div>
       <div className="settings-card__footer">
         <Button
