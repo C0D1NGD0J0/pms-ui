@@ -49,6 +49,21 @@ describe("SendPaymentProofModal", () => {
     expect(screen.getByText("Please attach your receipt.")).toBeInTheDocument();
   });
 
+  it("asks for the receipt only after a submit attempt, until one is attached", () => {
+    render(<SendPaymentProofModal {...defaultProps} />);
+    expect(screen.queryByText("Please attach your receipt.")).toBeNull();
+
+    fireEvent.click(screen.getByText("Send proof"));
+    expect(screen.getByText("Please attach your receipt.")).toBeInTheDocument();
+
+    fireEvent.change(document.querySelector('input[type="file"]')!, {
+      target: {
+        files: [new File(["%PDF"], "receipt.pdf", { type: "application/pdf" })],
+      },
+    });
+    expect(screen.queryByText("Please attach your receipt.")).toBeNull();
+  });
+
   it("sends the details and the receipt once everything is filled in", () => {
     render(<SendPaymentProofModal {...defaultProps} />);
     const receipt = new File(["%PDF"], "receipt.pdf", {
