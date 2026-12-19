@@ -135,8 +135,8 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
                   <strong>What happens next?</strong>
                 </p>
                 <p className="mb-0">
-                  The renewal will be saved as <strong>draft_renewal</strong>{" "}
-                  status. Our automated system will send it to the tenant{" "}
+                  The renewal will be saved as a <strong>draft</strong>. Our
+                  automated system will send it to the tenant{" "}
                   {daysBeforeExpiry} days before the new lease starts for
                   electronic signature.
                 </p>

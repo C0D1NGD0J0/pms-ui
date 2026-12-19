@@ -393,7 +393,7 @@ export function LeaseRenewalView({
         isOpen={showScheduleModal}
         onClose={handleCancelSchedule}
         onConfirm={handleConfirmSchedule}
-        renewalLease={renewalInitialValues as any}
+        renewalLease={currentLeaseSummary as any}
         newStartDate={renewalForm.values.duration?.startDate as string}
         newEndDate={renewalForm.values.duration?.endDate as string}
         isLoading={isSubmitting}
