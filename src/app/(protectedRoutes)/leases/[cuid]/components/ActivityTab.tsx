@@ -14,8 +14,18 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ activities }) => {
         return "bx-file-blank";
       case "updated":
         return "bx-edit";
+      case "approved":
+        return "bx-badge-check";
+      case "rejected":
+        return "bx-x-circle";
+      case "sent":
+        return "bx-send";
       case "signed":
         return "bx-check-circle";
+      case "activated":
+        return "bx-play-circle";
+      case "terminated":
+        return "bx-stop-circle";
       case "payment":
         return "bx-dollar-circle";
       case "maintenance":
