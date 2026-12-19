@@ -1,4 +1,5 @@
 import {
+  formatCompactCurrency,
   CURRENCY_DICTIONARY,
   centsToDollarAmount,
   getCurrencyInfo,
@@ -106,6 +107,15 @@ describe("currencyMapper", () => {
     it("converts cents to a dollar number for form fields", () => {
       expect(centsToDollarAmount(180050)).toBe(1800.5);
       expect(centsToDollarAmount(0)).toBe(0);
+    });
+  });
+
+  describe("formatCompactCurrency", () => {
+    it("shortens amounts for chart axes, keeping the currency symbol", () => {
+      expect(formatCompactCurrency(2000000, "CAD")).toBe("C$20K");
+      expect(formatCompactCurrency(150000000, "NGN")).toBe("₦1.5M");
+      expect(formatCompactCurrency(50000, "USD")).toBe("$500");
+      expect(formatCompactCurrency(-250000, "USD")).toBe("-$2.5K");
     });
   });
 });

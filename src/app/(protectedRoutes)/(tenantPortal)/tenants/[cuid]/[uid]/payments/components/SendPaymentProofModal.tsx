@@ -106,8 +106,9 @@ export const SendPaymentProofModal: React.FC<SendPaymentProofModalProps> = ({
 
           <FormField
             error={{
-              msg: t("receiptRequired"),
-              touched: receiptTouched && !receipt,
+              // FormField shows any message it's given, so only pass one after a submit attempt
+              msg: receiptTouched && !receipt ? t("receiptRequired") : "",
+              touched: receiptTouched,
             }}
           >
             <FormLabel htmlFor="receipt" label={t("fields.receipt")} required />

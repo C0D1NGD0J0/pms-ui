@@ -315,9 +315,10 @@
     margin-bottom: $space-sm;
   }
 
-  // Primary action row (Cancel + Confirm)
+  // Primary action row (Cancel + Confirm) — full width so it lines up with the link below
   &__actions-primary {
     display: flex;
+    width: 100%;
     gap: $space-sm;
 
     .btn {
