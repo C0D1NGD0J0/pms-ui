@@ -65,7 +65,8 @@ export const Sidebar = () => {
       saveThemeMutation.mutate(newTheme);
     }
   };
-  const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
+  const { menuSections, getResolvedPath, labelsWithUnread, featuresLoading } =
+    useMenuItems();
   const sidebarRef = React.useRef<HTMLElement>(null);
   const pathname = usePathname();
 
@@ -196,7 +197,7 @@ export const Sidebar = () => {
           {mainMenuSection?.items.map((item) => {
             const resolvedPath = getResolvedPath(item.path);
 
-            if (item.locked) {
+            if (item.locked && !featuresLoading) {
               return (
                 <li
                   key={typeof item.path === "string" ? item.path : item.label}

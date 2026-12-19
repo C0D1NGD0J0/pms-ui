@@ -5,6 +5,17 @@ import type { DocumentData } from "@components/UserDetail";
 import { getVisibleLeaseDocuments } from "@utils/leaseHelpers";
 import type { LeaseDocumentItem } from "@interfaces/lease.interface";
 
+// "application/pdf" → "PDF"; Word's long vendor types → "DOCX"
+const fileKind = (mimeType = "") => {
+  if (
+    mimeType.includes("wordprocessingml") ||
+    mimeType === "application/msword"
+  )
+    return "DOCX";
+  const subtype = mimeType.split("/").pop() || "";
+  return subtype.length && subtype.length <= 5 ? subtype.toUpperCase() : "File";
+};
+
 /** Rows for the shared DocumentsTab: current versions only, signed lease first. */
 export function useLeaseDocumentRows(
   documents: LeaseDocumentItem[] = []
@@ -21,7 +32,7 @@ export function useLeaseDocumentRows(
               .replace(/_/g, " ")
               .replace(/\b\w/g, (l) => l.toUpperCase()),
         type: doc.documentType,
-        subtitle: `${doc.mimeType} • ${(doc.size / 1024).toFixed(0)} KB • ${t(
+        subtitle: `${fileKind(doc.mimeType)} • ${(doc.size / 1024).toFixed(0)} KB • ${t(
           "uploaded",
           { date: formatDate(doc.uploadedAt, { displayFormat: "shortMonth" }) }
         )}`,

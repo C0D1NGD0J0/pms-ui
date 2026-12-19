@@ -39,7 +39,7 @@ export interface MenuSection {
 export const useMenuItems = () => {
   const { user: currentUser } = useCurrentUser();
   const permissions = useUnifiedPermissions();
-  const { hasFeature } = useEntitlements();
+  const { hasFeature, entitlementsLoading } = useEntitlements();
   const { notifications, announcements } = useSSENotifications();
 
   const labelsWithUnread = useMemo(() => {
@@ -356,5 +356,7 @@ export const useMenuItems = () => {
     isItemVisible,
     labelsWithUnread,
     currentUser,
+    // Every feature reads as locked until the plan loads; don't draw locks before then
+    featuresLoading: entitlementsLoading,
   };
 };

@@ -46,6 +46,14 @@ describe("Lease documents list (tenant portal and PM lease page)", () => {
     expect(screen.getAllByText(/Uploaded Jan 5, 2026/)).toHaveLength(3);
   });
 
+  it("shows readable types and file kinds, not raw codes", () => {
+    render(<LeaseDocuments documents={[doc("signed_lease")]} />);
+
+    expect(screen.getByText("signed lease")).toBeInTheDocument();
+    expect(screen.queryByText(/signed_lease/)).toBeNull();
+    expect(screen.getByText(/^PDF • 4 KB/)).toBeInTheDocument();
+  });
+
   it("opens the document's signed url", () => {
     const open = jest.spyOn(window, "open").mockImplementation(() => null);
     render(<LeaseDocuments documents={[doc("signed_lease")]} />);
