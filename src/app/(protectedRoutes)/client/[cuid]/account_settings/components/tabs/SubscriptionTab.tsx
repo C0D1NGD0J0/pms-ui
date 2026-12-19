@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { leaseService } from "@services/lease";
@@ -400,6 +401,47 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const extraSeatsCostCents = seatDetails
     ? seatDetails.additionalSeats * seatDetails.pricePerSeatCents
     : 0;
+
+  // Offline payments PMs record count toward the plan's manual record allowance;
+  // payments tenants make online never do.
+  const manualRecordUsage = (usageData as any)?.manualRecords as
+    | {
+        countThisPeriod: number;
+        quota: number;
+        remaining: number | null;
+        overageFeeCents: number;
+        overageCount: number;
+        projectedOverageCents: number;
+      }
+    | undefined;
+  const isFreePlan = subscription.planName === "essential";
+  const manualRecordPeriodLabel = isFreePlan
+    ? "this month"
+    : "this billing period";
+  const projectedOverage =
+    manualRecordUsage && manualRecordUsage.projectedOverageCents > 0
+      ? formatCurrency(manualRecordUsage.projectedOverageCents, currency)
+      : null;
+  const isNearManualRecordLimit =
+    !!manualRecordUsage &&
+    manualRecordUsage.remaining !== null &&
+    manualRecordUsage.remaining <=
+      Math.max(1, Math.ceil(manualRecordUsage.quota * 0.2));
+  const showManualRecordPrompt =
+    !!manualRecordUsage &&
+    (manualRecordUsage.overageCount > 0 || isNearManualRecordLimit);
+
+  const getManualRecordPromptText = () => {
+    if (!manualRecordUsage) return "";
+    const used = `You've recorded ${manualRecordUsage.countThisPeriod} of ${manualRecordUsage.quota} included offline payments ${manualRecordPeriodLabel}.`;
+    if (isFreePlan) {
+      return `${used} Once you reach the limit, upgrade your plan or have tenants pay online — online payments don't count toward it.`;
+    }
+    if (manualRecordUsage.overageCount > 0) {
+      return `${used} Each extra record costs ${formatCurrency(manualRecordUsage.overageFeeCents, currency)}, adding ${projectedOverage} to your next bill. Payments tenants make online don't count toward this.`;
+    }
+    return `${used} Extra records cost ${formatCurrency(manualRecordUsage.overageFeeCents, currency)} each. Payments tenants make online don't count toward this.`;
+  };
   return (
     <>
       <StatusBanner
@@ -457,6 +499,29 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         onPurchaseSeats={handlePurchaseSeatsClick}
       />
 
+      {showManualRecordPrompt && (
+        <Banner
+          type={manualRecordUsage?.overageCount ? "warning" : "info"}
+          icon="bx-receipt"
+          title={
+            manualRecordUsage?.overageCount
+              ? "You're over your included offline payment records"
+              : "You're close to your included offline payment records"
+          }
+          description={getManualRecordPromptText()}
+          actions={[
+            {
+              label: "Set up online payments",
+              variant: "primary",
+              onClick: () =>
+                router.push(
+                  `/client/${clientInfo.cuid}/account_settings?activeTab=payment`
+                ),
+            },
+          ]}
+        />
+      )}
+
       <div className="section">
         <div className="section__header">
           <div>
@@ -494,6 +559,17 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               subscription.totalMonthlyPrice || 0,
               currency
             )}
+            manualRecords={
+              manualRecordUsage
+                ? {
+                    usedLabel:
+                      manualRecordUsage.quota === -1
+                        ? `${manualRecordUsage.countThisPeriod} (unlimited)`
+                        : `${manualRecordUsage.countThisPeriod} of ${manualRecordUsage.quota} ${manualRecordPeriodLabel}`,
+                    projectedOverage,
+                  }
+                : undefined
+            }
             onSync={() => syncFromStripe(clientInfo.cuid)}
             isSyncing={isSyncing}
           />

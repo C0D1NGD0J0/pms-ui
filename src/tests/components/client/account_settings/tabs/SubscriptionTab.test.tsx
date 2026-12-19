@@ -1,11 +1,13 @@
 import "@testing-library/jest-dom";
+import { useRouter } from "next/navigation";
 import { IClient } from "@interfaces/client.interface";
 import { NotificationProvider } from "@hooks/useNotification";
-import { waitFor, render, screen } from "@testing-library/react";
+import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useGetSubscriptionPlans } from "@hooks/useGetSubscriptionPlans";
+import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 import { SubscriptionTab } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/SubscriptionTab";
 
 jest.mock("next/navigation", () => ({
@@ -499,6 +501,92 @@ describe("SubscriptionTab", () => {
         // Reactivate appears in StatusBanner when inactive
         expect(screen.getByText("Reactivate Now")).toBeInTheDocument();
       });
+    });
+  });
+  describe("Manual record allowance", () => {
+    const seatInfo = {
+      includedSeats: 10,
+      additionalSeats: 0,
+      totalAllowed: 10,
+      additionalSeatPriceCents: 800,
+      maxAdditionalSeats: 50,
+      availableForPurchase: 50,
+    };
+    const withManualRecords = (manualRecords: Record<string, unknown>) =>
+      (useEntitlementsUsage as jest.Mock).mockReturnValue({
+        data: { seatInfo, manualRecords },
+      });
+
+    beforeEach(() => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        createMockPermissions({
+          isSuperAdmin: true,
+          isAdmin: true,
+          currentRole: 6,
+        })
+      );
+      mockUseGetSubscriptionPlans.mockReturnValue({
+        data: mockPlansData,
+        totalCount: 2,
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: jest.fn(),
+      });
+    });
+
+    it("shows the projected overage and an online payments prompt when over the allowance", async () => {
+      const push = jest.fn();
+      (useRouter as jest.Mock).mockReturnValue({
+        push,
+        replace: jest.fn(),
+        back: jest.fn(),
+      });
+      withManualRecords({
+        countThisPeriod: 32,
+        quota: 30,
+        remaining: 0,
+        overageFeeCents: 95,
+        overageCount: 2,
+        projectedOverageCents: 190,
+      });
+
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
+
+      await waitFor(() => {
+        expect(
+          screen.getByText("You're over your included offline payment records")
+        ).toBeInTheDocument();
+      });
+      expect(screen.getByText("Projected Overage")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("Set up online payments"));
+      expect(push).toHaveBeenCalledWith(
+        "/client/TEST123/account_settings?activeTab=payment"
+      );
+    });
+
+    it("shows usage without a prompt when well within the allowance", async () => {
+      withManualRecords({
+        countThisPeriod: 4,
+        quota: 30,
+        remaining: 26,
+        overageFeeCents: 95,
+        overageCount: 0,
+        projectedOverageCents: 0,
+      });
+
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
+
+      await waitFor(() => {
+        expect(
+          screen.getByText("4 of 30 this billing period")
+        ).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText("Set up online payments")
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Projected Overage")).not.toBeInTheDocument();
     });
   });
 });
