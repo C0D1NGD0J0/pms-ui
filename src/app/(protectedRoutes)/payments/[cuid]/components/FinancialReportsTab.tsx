@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { expenseService } from "@services/expense";
 import { EmptyState } from "@components/EmptyState";
 import { usePaymentsList } from "@hooks/usePaymentsList";
-import { startOfYear, subMonths, format } from "date-fns";
+import { startOfYear, subMonths, format, parse } from "date-fns";
 import type { ExpenseItem } from "@interfaces/expense.interface";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
@@ -15,6 +15,7 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  formatCompactCurrency,
   calcPaymentAmount,
   calcProfitMargin,
   formatCurrency,
@@ -40,6 +41,11 @@ const INCOME_TYPES = new Set([
   "maintenance",
   "security_deposit",
 ]);
+
+// What was kept of a paid charge: partial refunds leave it paid, so take them off
+const netPaidAmount = (payment: any) =>
+  calcPaymentAmount(payment.baseAmount, payment.processingFee) -
+  (payment.refundAmount || 0);
 
 export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   cuid,
@@ -91,14 +97,13 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         "yyyy-MM"
       );
       if (!monthMap[key]) return;
-      const amount = calcPaymentAmount(
-        payment.baseAmount,
-        payment.processingFee
-      );
       if (INCOME_TYPES.has(payment.paymentType)) {
-        monthMap[key].income += amount;
+        monthMap[key].income += netPaidAmount(payment);
       } else if (payment.paymentType === "deposit_refund") {
-        monthMap[key].expenses += amount;
+        monthMap[key].expenses += calcPaymentAmount(
+          payment.baseAmount,
+          payment.processingFee
+        );
       }
     });
 
@@ -110,7 +115,9 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     return Object.keys(monthMap)
       .sort()
       .map((key) => ({
-        name: format(new Date(key + "-01"), "MMM"),
+        // Parsed in local time: new Date("2026-12-01") is UTC midnight, which is still
+        // November west of UTC and labelled every month one early
+        name: format(parse(key, "yyyy-MM", new Date()), "MMM"),
         // The chart shows plain numbers: plot whole currency units, not cents
         income: Math.round(monthMap[key].income / 100),
         expenses: Math.round(monthMap[key].expenses / 100),
@@ -191,14 +198,19 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
 
     payments.forEach((payment: any) => {
       if (payment.status !== "paid") return;
-      const amount = calcPaymentAmount(
-        payment.baseAmount,
-        payment.processingFee
+      // Year to date, like the expenses query
+      const paidOn = format(
+        new Date(payment.paidAt || payment.dueDate),
+        "yyyy-MM-dd"
       );
+      if (paidOn < ytdFrom) return;
       if (INCOME_TYPES.has(payment.paymentType)) {
-        totalIncome += amount;
+        totalIncome += netPaidAmount(payment);
       } else if (payment.paymentType === "deposit_refund") {
-        totalExpenses += amount;
+        totalExpenses += calcPaymentAmount(
+          payment.baseAmount,
+          payment.processingFee
+        );
       }
     });
 
@@ -237,7 +249,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         variant: "info",
       },
     ];
-  }, [payments, expenses, t]);
+  }, [payments, expenses, ytdFrom, t]);
 
   // Platform fee breakdown (super admin / finance only)
   // Fee summary for super admins / finance — shows what was deducted
@@ -330,6 +342,9 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                     xAxisKey: "name",
                     showDots: true,
                     smooth: true,
+                    // Points are whole currency units
+                    valueFormatter: (value: number) =>
+                      formatCompactCurrency(value * 100, currency),
                   },
                 }}
               />

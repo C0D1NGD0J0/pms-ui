@@ -105,6 +105,20 @@ export const formatCurrency = (
   return `${cents < 0 ? "-" : ""}${currencyInfo.symbol}${amount}`;
 };
 
+/** Short form for chart axes: C$20K, ₦1.5M. */
+export const formatCompactCurrency = (
+  amountInCents: number,
+  currencyCode: string = "USD"
+): string => {
+  const cents = Number(amountInCents);
+  if (isNaN(cents)) return "";
+  const amount = (Math.abs(cents) / 100).toLocaleString("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
+  return `${cents < 0 ? "-" : ""}${getCurrencyInfo(currencyCode).symbol}${amount}`;
+};
+
 /**
  * Roughly how many units of each currency make one US dollar — mirrors the API's
  * currency.utils. Only used to scale sanity limits, never to convert amounts.

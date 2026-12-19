@@ -53,6 +53,7 @@ interface ChartContainerProps {
       xAxisKey?: string;
       showDots?: boolean;
       smooth?: boolean;
+      valueFormatter?: (value: number) => string;
     };
   };
 
@@ -130,6 +131,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
             xAxisKey: lineChartProps.xAxisKey,
             showDots: lineChartProps.showDots,
             smooth: lineChartProps.smooth,
+            valueFormatter: lineChartProps.valueFormatter,
           }),
         };
         return <LineChartComponent {...lineProps} />;
