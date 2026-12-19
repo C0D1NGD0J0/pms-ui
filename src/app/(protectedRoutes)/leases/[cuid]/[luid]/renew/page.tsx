@@ -20,6 +20,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
     cuid,
     luid,
     renewalInitialValues,
+    currentLease,
     isLoadingLease,
     isLeaseError,
     isSubmitting,
@@ -120,6 +121,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
       handleCreateRenewal={handleCreateRenewal}
       handleApproveRenewal={handleApproveRenewal}
       renewalInitialValues={renewalInitialValues}
+      currentLease={currentLease}
     />
   );
 }

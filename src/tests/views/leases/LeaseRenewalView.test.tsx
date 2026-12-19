@@ -11,7 +11,12 @@ jest.mock("@leases/components", () => ({
   LeaseTermsTab: () => <input aria-label="lease-terms-field" />,
   FinancialDetailsTab: () => <input aria-label="financial-field" />,
   AdditionalTermsTab: () => <input aria-label="additional-field" />,
-  RenewalSummaryCard: () => <div>summary</div>,
+  RenewalSummaryCard: ({ renewalLease, newStartDate }: any) => (
+    <div>
+      summary: current {renewalLease.duration.startDate} at{" "}
+      {renewalLease.fees.rentAmount}, new {newStartDate}
+    </div>
+  ),
   ScheduleRenewalModal: () => null,
   AutoAdjustmentsConfirmModal: () => null,
 }));
@@ -39,7 +44,8 @@ const renewalInitialValues = {
 
 const renderView = (
   isDraftRenewal: boolean,
-  initialValues = renewalInitialValues
+  initialValues = renewalInitialValues,
+  currentLease: any = null
 ) => {
   const handlers = {
     handleCreateRenewal: jest.fn(),
@@ -51,6 +57,7 @@ const renderView = (
       cuid="CLIENT000001"
       luid="LEASE0000001"
       renewalInitialValues={initialValues}
+      currentLease={currentLease}
       isSubmitting={false}
       isDraftRenewal={isDraftRenewal}
       {...handlers}
@@ -60,6 +67,17 @@ const renderView = (
 };
 
 describe("LeaseRenewalView", () => {
+  it("summarises the lease as it is now against the proposed renewal", () => {
+    renderView(false, renewalInitialValues, {
+      duration: { startDate: "2026-01-01", endDate: "2026-12-31" },
+      fees: { rentAmount: 150000 },
+    });
+
+    expect(
+      screen.getByText(/summary: current 2026-01-01 at 1500, new 2027-01-01/)
+    ).toBeInTheDocument();
+  });
+
   it("reviews a draft renewal read-only with an Approve action", () => {
     const { handleApproveRenewal, handleCancel } = renderView(true);
 
