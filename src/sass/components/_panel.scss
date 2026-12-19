@@ -424,8 +424,6 @@ $panel-search-text-inset: 3.2rem;
   @include breakpoint($bp-sm, max) {
     width: 100%;
     max-height: 90vh;
-    border-radius: $border-radius-lg $border-radius-lg 0 0;
-    animation: modal-slide-up var(--motion-modal-duration) ease-out;
   }
 }
 

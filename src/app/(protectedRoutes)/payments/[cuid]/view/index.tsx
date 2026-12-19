@@ -162,11 +162,7 @@ export function PaymentsView({
             value={formatCurrency(stats?.collected || 0, currency)}
             icon={<Icon name="bx-check-circle" />}
             color="success"
-            trend={{
-              value: `${Math.round(stats?.collectionRate || 0)}%`,
-              direction: "neutral",
-              period: t("stats.collectionRate"),
-            }}
+            description={`${Math.round(stats?.collectionRate || 0)}% ${t("stats.collectionRate")}`}
           />
           <Card
             label={t("stats.pending")}

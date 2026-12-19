@@ -64,6 +64,7 @@ interface LineChartProps extends ChartProps {
   showDots?: boolean;
   smooth?: boolean;
   margin?: { top?: number; right?: number; bottom?: number; left?: number };
+  valueFormatter?: (value: number) => string;
 }
 
 const DEFAULT_COLORS = {
@@ -252,12 +253,13 @@ export const LineChartComponent = ({
   smooth = false,
   margin = { top: 10, right: 10, bottom: 20, left: 20 },
   showLegend = true,
+  valueFormatter,
 }: LineChartProps) => {
   return (
     <ResponsiveContainer width={width} height={height}>
       <LineChart data={data} margin={margin}>
         <XAxis dataKey={xAxisKey} />
-        <YAxis />
+        <YAxis tickFormatter={valueFormatter} />
         {showGrid && <CartesianGrid strokeDasharray="3 3" opacity={0.2} />}
         <Tooltip content={<CustomTooltip />} />
         {showLegend && (
