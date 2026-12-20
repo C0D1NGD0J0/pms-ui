@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { useLogout } from "@hooks/useLogout";
 import { useShellMode } from "@hooks/useShellMode";
@@ -18,6 +19,7 @@ const FALLBACK_AVATAR = "/assets/imgs/avatar.png";
 
 export const AppShellTopBar: React.FC = () => {
   const logout = useLogout();
+  const t = useTranslations("nav");
   const { user, isLoggedIn } = useAuth();
   const { setShellMode } = useShellMode();
   const { isVendor, isTenantPortalUser } = useUnifiedPermissions();
@@ -195,7 +197,7 @@ export const AppShellTopBar: React.FC = () => {
             <li>
               <Link href={profileHref} onClick={() => setIsUserOpen(false)}>
                 <Icon name="bx-user" />
-                Profile
+                {t("profile")}
               </Link>
             </li>
             <li className="hide-on-mobile">
@@ -208,13 +210,13 @@ export const AppShellTopBar: React.FC = () => {
                 }}
               >
                 <Icon name="bx-desktop" />
-                Switch to Web View
+                {t("switchToWebView")}
               </Link>
             </li>
             <li>
               <Link href="/#" className="user-avatar__logout" onClick={logout}>
                 <Icon name="bx-log-out" />
-                Logout
+                {t("logout")}
               </Link>
             </li>
           </ul>

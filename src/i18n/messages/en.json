@@ -482,7 +482,21 @@
     "goodAfternoon": "Good Afternoon",
     "goodEvening": "Good Evening",
     "goodNight": "Good Night",
-    "more": "More"
+    "more": "More",
+    "moreOptions": "More options",
+    "installApp": "Install App",
+    "switchToWebView": "Switch to Web View",
+    "tabs": {
+      "dashboard": "Home",
+      "leases": "Lease",
+      "myUnit": "My Unit",
+      "serviceRequests": "Repairs",
+      "payments": "Payments",
+      "guestPasses": "Guests",
+      "jobs": "Jobs",
+      "earnings": "Earnings",
+      "inspections": "Inspections"
+    }
   },
   "breadcrumb": {
     "home": "Home",

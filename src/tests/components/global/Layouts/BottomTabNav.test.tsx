@@ -80,9 +80,9 @@ describe("BottomTabNav Component", () => {
   it("renders first 4 menu items as tabs", () => {
     render(<BottomTabNav />, { withAuth: false });
 
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Leases")).toBeInTheDocument();
-    expect(screen.getByText("Service Requests")).toBeInTheDocument();
+    expect(screen.getByText("Home")).toBeInTheDocument();
+    expect(screen.getByText("Lease")).toBeInTheDocument();
+    expect(screen.getByText("Repairs")).toBeInTheDocument();
     expect(screen.getByText("Payments")).toBeInTheDocument();
   });
 
@@ -113,7 +113,7 @@ describe("BottomTabNav Component", () => {
 
     render(<BottomTabNav />, { withAuth: false });
 
-    const homeLink = screen.getByText("Dashboard").closest("a");
+    const homeLink = screen.getByText("Home").closest("a");
     expect(homeLink?.className).toContain("bottom-tab-nav__item--active");
   });
 
@@ -122,8 +122,59 @@ describe("BottomTabNav Component", () => {
 
     render(<BottomTabNav />, { withAuth: false });
 
-    const leasesLink = screen.getByText("Leases").closest("a");
+    const leasesLink = screen.getByText("Lease").closest("a");
     expect(leasesLink?.className).not.toContain("bottom-tab-nav__item--active");
+  });
+
+  it("moves items flagged inMoreMenu out of the tab bar so later items take their tab", () => {
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue({
+      menuSections: [
+        {
+          type: "main",
+          items: [
+            {
+              path: "/dashboard",
+              icon: "bx bxs-dashboard",
+              label: "dashboard",
+            },
+            { path: "/my-unit", icon: "bx bx-building-house", label: "myUnit" },
+            {
+              path: "/service-requests",
+              icon: "bx bx-wrench",
+              label: "serviceRequests",
+              inMoreMenu: true,
+            },
+            { path: "/payments", icon: "bx bx-wallet", label: "payments" },
+            {
+              path: "/facility",
+              icon: "bx bx-droplet",
+              label: "serviceCharge",
+            },
+          ],
+        },
+      ],
+      getResolvedPath: jest.fn((path: string) => path),
+      labelsWithUnread: new Set(),
+    });
+
+    render(<BottomTabNav />, { withAuth: false });
+
+    const nav = screen.getByRole("navigation");
+    const tabHrefs = Array.from(nav.querySelectorAll("a")).map((link) =>
+      link.getAttribute("href")
+    );
+    expect(tabHrefs).toEqual([
+      "/dashboard",
+      "/my-unit",
+      "/payments",
+      "/facility",
+    ]);
+
+    fireEvent.click(screen.getByLabelText("More options"));
+    const sheetLinks = Array.from(
+      screen.getByRole("dialog").querySelectorAll("a")
+    ).map((link) => link.getAttribute("href"));
+    expect(sheetLinks).toEqual(["/service-requests"]);
   });
 
   it("opens bottom sheet when More clicked", () => {

@@ -481,7 +481,21 @@
     "goodEvening": "Bonsoir",
     "goodNight": "Bonne nuit",
     "more": "Plus",
-    "inspections": "Inspections"
+    "moreOptions": "Plus d’options",
+    "installApp": "Installer l’application",
+    "switchToWebView": "Passer à la version web",
+    "inspections": "Inspections",
+    "tabs": {
+      "dashboard": "Accueil",
+      "leases": "Bail",
+      "myUnit": "Logement",
+      "serviceRequests": "Réparations",
+      "payments": "Paiements",
+      "guestPasses": "Invités",
+      "jobs": "Travaux",
+      "earnings": "Revenus",
+      "inspections": "Inspections"
+    }
   },
   "breadcrumb": {
     "home": "Accueil",

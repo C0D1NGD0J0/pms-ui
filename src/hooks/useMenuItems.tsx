@@ -26,6 +26,8 @@ export interface MenuItem {
   onClick?: (e: React.MouseEvent) => void;
   locked?: boolean;
   tourId?: string;
+  // App shell only: keep the item under "More" so later items can take its bottom tab
+  inMoreMenu?: boolean;
 }
 
 export interface MenuSection {
@@ -97,6 +99,8 @@ export const useMenuItems = () => {
           label: "serviceRequests",
           tourId: "nav-service-requests",
           visible: () => isPortalMember,
+          // Owners mostly come for their service charge, so it gets this tab instead
+          inMoreMenu: permissions.isUnitOwner && facilityWalletOn,
         },
         {
           path: `/tenants/${cuid}/${uid}/payments`,

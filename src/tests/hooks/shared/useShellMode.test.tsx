@@ -26,7 +26,7 @@ jest.mock("@hooks/useCurrentUser", () => ({
 }));
 
 const mockUseUnifiedPermissions = jest.fn(() => ({
-  isTenant: true,
+  isTenantPortalUser: true,
   isVendor: false,
 }));
 
@@ -70,7 +70,7 @@ describe("useShellMode", () => {
     mockStorageGet.mockReturnValue(null);
     mockUseCurrentUser.mockReturnValue({ user: { uid: "user-123" } });
     mockUseUnifiedPermissions.mockReturnValue({
-      isTenant: true,
+      isTenantPortalUser: true,
       isVendor: false,
     });
     setDesktop();
@@ -110,7 +110,7 @@ describe("useShellMode", () => {
   it("returns isAppShell false on mobile for a staff user", () => {
     setMobile();
     mockUseUnifiedPermissions.mockReturnValue({
-      isTenant: false,
+      isTenantPortalUser: false,
       isVendor: false,
     });
 
@@ -199,13 +199,26 @@ describe("useShellMode", () => {
   describe("isPortalUser", () => {
     it("is true when user is a vendor", () => {
       mockUseUnifiedPermissions.mockReturnValue({
-        isTenant: false,
+        isTenantPortalUser: false,
         isVendor: true,
       });
 
       const { result } = renderHook(() => useShellMode());
 
       expect(result.current.isPortalUser).toBe(true);
+    });
+
+    it("gives a unit owner the app shell on mobile", () => {
+      setMobile();
+      mockUseUnifiedPermissions.mockReturnValue({
+        isTenantPortalUser: true,
+        isVendor: false,
+      });
+
+      const { result } = renderHook(() => useShellMode());
+
+      expect(result.current.isPortalUser).toBe(true);
+      expect(result.current.isAppShell).toBe(true);
     });
   });
 

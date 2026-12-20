@@ -21,8 +21,9 @@ function isMobileDevice(): boolean {
 
 export function useShellMode() {
   const { user } = useCurrentUser();
-  const { isTenant, isVendor } = useUnifiedPermissions();
-  const isPortalUser = isTenant || isVendor;
+  const { isTenantPortalUser, isVendor } = useUnifiedPermissions();
+  // Unit owners share the tenant portal, so they get the app shell too
+  const isPortalUser = isTenantPortalUser || isVendor;
   const uid = user?.uid;
 
   // Default based on device type — synchronous, no API wait
