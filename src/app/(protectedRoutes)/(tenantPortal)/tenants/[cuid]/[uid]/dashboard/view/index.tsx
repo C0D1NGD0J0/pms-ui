@@ -425,57 +425,58 @@ export function TenantDashboardView({
               firstActionablePayment.status === PaymentRecordStatus.OVERDUE
                 ? firstActionablePayment.paymentType ===
                   PaymentRecordType.MAINTENANCE
-                  ? "Repair Charge Overdue"
+                  ? t("repairChargeOverdue")
                   : t("rentOverdue")
                 : firstActionablePayment.paymentType ===
                     PaymentRecordType.MAINTENANCE
-                  ? "Repair Charge Due"
+                  ? t("repairChargeDue")
                   : t("paymentDue")
             }
             description={
               <>
-                {"You have a payment of "}
-                <strong>
-                  {formatCurrency(
+                {t.rich(
+                  firstActionablePayment.status === PaymentRecordStatus.OVERDUE
+                    ? "paymentOverdueDesc"
+                    : "paymentDueDesc",
+                  {
                     // What the tenant will actually pay: rent plus any bank fee
-                    firstActionablePayment.baseAmount +
-                      (firstActionablePayment.tenantFee ?? 0),
-                    activeLease?.currency
-                  )}
-                </strong>{" "}
-                {firstActionablePayment.status === PaymentRecordStatus.OVERDUE
-                  ? "that was due on "
-                  : "due on "}
-                {formatDate(firstActionablePayment.dueDate, {
-                  displayFormat: "shortMonth",
-                })}
-                {firstActionablePayment.status === PaymentRecordStatus.OVERDUE
-                  ? " and has not been paid."
-                  : "."}
+                    amount: formatCurrency(
+                      firstActionablePayment.baseAmount +
+                        (firstActionablePayment.tenantFee ?? 0),
+                      activeLease?.currency
+                    ),
+                    date: formatDate(firstActionablePayment.dueDate, {
+                      displayFormat: "shortMonth",
+                    }),
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  }
+                )}
                 {firstActionablePayment.lineItems &&
-                  firstActionablePayment.lineItems.length > 0 && (
-                    <>
-                      {" "}
-                      Includes:{" "}
-                      {firstActionablePayment.lineItems
-                        .map((item) => item.description)
-                        .join(", ")}
-                      .
-                    </>
-                  )}
+                  firstActionablePayment.lineItems.length > 0 &&
+                  ` ${t("paymentIncludes", {
+                    items: firstActionablePayment.lineItems
+                      .map((item) => item.description)
+                      .join(", "),
+                  })}`}
                 {firstActionablePayment.failure?.reason && (
                   <>
                     {" "}
-                    <strong>Note:</strong>{" "}
-                    {firstActionablePayment.failure.reason}
+                    {t.rich("paymentNote", {
+                      reason: firstActionablePayment.failure.reason,
+                      strong: (chunks) => <strong>{chunks}</strong>,
+                    })}
                   </>
                 )}
                 {!firstActionablePayment.failure?.reason &&
-                  (isPaystack
-                    ? ` ${paymentMethod?.hasPaymentMethod ? t("payNowSavedCard") : t("payByCardSavesCard")}`
-                    : paymentMethod?.hasPaymentMethod
-                      ? " Click Pay Now to initiate payment from your linked bank account."
-                      : " Set up your bank account to enable online payments.")}
+                  ` ${
+                    isPaystack
+                      ? paymentMethod?.hasPaymentMethod
+                        ? t("payNowSavedCard")
+                        : t("payByCardSavesCard")
+                      : paymentMethod?.hasPaymentMethod
+                        ? t("payNowLinkedBank")
+                        : t("setUpBankForOnlinePayments")
+                  }`}
               </>
             }
             actions={[

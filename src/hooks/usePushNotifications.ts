@@ -10,7 +10,7 @@ const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
 export function vapidKeyToBytes(base64UrlKey: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64UrlKey.length % 4)) % 4);
   const base64 = (base64UrlKey + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const binary = window.atob(base64);
+  const binary = atob(base64);
   const bytes = new Uint8Array(new ArrayBuffer(binary.length));
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;

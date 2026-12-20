@@ -41,9 +41,16 @@ export const BottomTabNav: React.FC = () => {
     return items;
   }, [menuSections]);
 
-  const tabCandidates = allItems.filter((item) => !item.inMoreMenu);
-  const primaryTabs = tabCandidates.slice(0, MAX_PRIMARY_TABS);
-  const overflowItems = allItems.filter((item) => !primaryTabs.includes(item));
+  const { primaryTabs, overflowItems } = useMemo(() => {
+    const tabs = allItems
+      .filter((item) => !item.inMoreMenu)
+      .slice(0, MAX_PRIMARY_TABS);
+    const tabSet = new Set(tabs);
+    return {
+      primaryTabs: tabs,
+      overflowItems: allItems.filter((item) => !tabSet.has(item)),
+    };
+  }, [allItems]);
 
   const isTabActive = (item: MenuItem): boolean => {
     const resolved = getResolvedPath(item.path);
