@@ -425,11 +425,11 @@ export function TenantDashboardView({
               firstActionablePayment.status === PaymentRecordStatus.OVERDUE
                 ? firstActionablePayment.paymentType ===
                   PaymentRecordType.MAINTENANCE
-                  ? "Service Charge Overdue"
+                  ? "Repair Charge Overdue"
                   : t("rentOverdue")
                 : firstActionablePayment.paymentType ===
                     PaymentRecordType.MAINTENANCE
-                  ? "Service Charge Due"
+                  ? "Repair Charge Due"
                   : t("paymentDue")
             }
             description={
@@ -437,7 +437,9 @@ export function TenantDashboardView({
                 {"You have a payment of "}
                 <strong>
                   {formatCurrency(
-                    firstActionablePayment.baseAmount,
+                    // What the tenant will actually pay: rent plus any bank fee
+                    firstActionablePayment.baseAmount +
+                      (firstActionablePayment.tenantFee ?? 0),
                     activeLease?.currency
                   )}
                 </strong>{" "}
