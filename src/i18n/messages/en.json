@@ -477,7 +477,12 @@
     },
     "facility": "Service charges",
     "serviceCharge": "Service charge",
-    "myUnit": "My unit"
+    "myUnit": "My unit",
+    "goodMorning": "Good Morning",
+    "goodAfternoon": "Good Afternoon",
+    "goodEvening": "Good Evening",
+    "goodNight": "Good Night",
+    "more": "More"
   },
   "breadcrumb": {
     "home": "Home",
@@ -1823,7 +1828,10 @@
       "payByCardForAutopay": "Pay your first charge by card to turn on automatic payments.",
       "payNowSavedCard": "Click Pay Now to charge your saved card.",
       "payByCardSavesCard": "Pay it by card — the card is then saved for automatic payments.",
-      "payByCard": "Pay by card"
+      "payByCard": "Pay by card",
+      "allTime": "All time",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "viewInspections": "View Inspections"
     },
     "payments": {
       "title": "My Payments",

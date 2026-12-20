@@ -475,7 +475,13 @@
     },
     "facility": "Charges communes",
     "serviceCharge": "Charges communes",
-    "myUnit": "Mon logement"
+    "myUnit": "Mon logement",
+    "goodMorning": "Bonjour",
+    "goodAfternoon": "Bon après-midi",
+    "goodEvening": "Bonsoir",
+    "goodNight": "Bonne nuit",
+    "more": "Plus",
+    "inspections": "Inspections"
   },
   "breadcrumb": {
     "home": "Accueil",
@@ -1579,7 +1585,10 @@
       "payByCardForAutopay": "Payez votre premier montant par carte pour activer les paiements automatiques.",
       "payNowSavedCard": "Cliquez sur Payer maintenant pour débiter votre carte enregistrée.",
       "payByCardSavesCard": "Payez par carte — la carte sera ensuite enregistrée pour les paiements automatiques.",
-      "payByCard": "Payer par carte"
+      "payByCard": "Payer par carte",
+      "allTime": "Depuis le début",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "viewInspections": "Voir les inspections"
     },
     "payments": {
       "title": "Mes paiements",

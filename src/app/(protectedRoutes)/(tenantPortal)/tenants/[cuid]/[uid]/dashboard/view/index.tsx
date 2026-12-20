@@ -279,7 +279,7 @@ export function TenantDashboardView({
             )}
             color={(metrics?.totalRentPaid ?? 0) > 0 ? "success" : "primary"}
             icon={<Icon name="bx-dollar-circle" />}
-            trend={{ value: "All time", direction: "up" }}
+            trend={{ value: t("allTime"), direction: "up" }}
             tooltip="Total amount paid across all rent payments on this tenancy."
           />
           <Card
@@ -298,7 +298,7 @@ export function TenantDashboardView({
           />
           <Card
             label={t("avgPaymentDelay")}
-            value={`${metrics?.averagePaymentDelay || 0} days`}
+            value={t("days", { count: metrics?.averagePaymentDelay || 0 })}
             color={
               (metrics?.averagePaymentDelay ?? 0) === 0
                 ? "success"
@@ -321,7 +321,7 @@ export function TenantDashboardView({
                   : "danger"
             }
             icon={<Icon name="bx-wrench" />}
-            trend={{ value: "All time", direction: "neutral" }}
+            trend={{ value: t("allTime"), direction: "neutral" }}
             tooltip="Total number of maintenance and service requests submitted for this tenancy."
           />
         </CardGrid>
@@ -344,7 +344,7 @@ export function TenantDashboardView({
             )}
           {hasInspections && (
             <Button
-              label="View Inspections"
+              label={t("viewInspections")}
               icon={<Icon name="bx-search-alt" />}
               className="btn-warning"
               onClick={() => router.push(`/tenants/${cuid}/${uid}/inspections`)}

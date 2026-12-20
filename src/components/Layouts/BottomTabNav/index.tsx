@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import React, { useState, useMemo } from "react";
@@ -22,6 +23,7 @@ export const BottomTabNav: React.FC = () => {
   const logout = useLogout();
   const { setShellMode } = useShellMode();
   const { canInstall, promptInstall } = usePWAInstall();
+  const t = useTranslations("nav");
   const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -67,7 +69,7 @@ export const BottomTabNav: React.FC = () => {
                 <Icon name={tabIcon(item)} />
                 {hasUnread && <span className="bottom-tab-nav__badge" />}
               </span>
-              <span className="bottom-tab-nav__label">{item.label}</span>
+              <span className="bottom-tab-nav__label">{t(item.label)}</span>
             </Link>
           );
         })}
@@ -81,7 +83,7 @@ export const BottomTabNav: React.FC = () => {
           <span className="bottom-tab-nav__icon-wrapper">
             <Icon name="bx-dots-horizontal-rounded" />
           </span>
-          <span className="bottom-tab-nav__label">More</span>
+          <span className="bottom-tab-nav__label">{t("more")}</span>
         </button>
       </nav>
 
@@ -103,7 +105,7 @@ export const BottomTabNav: React.FC = () => {
                   onClick={() => setIsMoreOpen(false)}
                 >
                   <Icon name={tabIcon(item)} />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                 </Link>
               </li>
             );

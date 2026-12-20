@@ -35,12 +35,16 @@ const mockMenuSections = [
   {
     type: "main",
     items: [
-      { path: "/dashboard", icon: "bx bxs-dashboard", label: "Dashboard" },
-      { path: "/lease", icon: "bx bx-book-open", label: "Leases" },
-      { path: "/service-requests", icon: "bx bx-wrench", label: "Requests" },
-      { path: "/payments", icon: "bx bx-credit-card", label: "Payments" },
-      { path: "/guest-requests", icon: "bx bx-id-card", label: "Guests" },
-      { path: "/messages", icon: "bx bx-envelope", label: "Messages" },
+      { path: "/dashboard", icon: "bx bxs-dashboard", label: "dashboard" },
+      { path: "/lease", icon: "bx bx-book-open", label: "leases" },
+      {
+        path: "/service-requests",
+        icon: "bx bx-wrench",
+        label: "serviceRequests",
+      },
+      { path: "/payments", icon: "bx bx-credit-card", label: "payments" },
+      { path: "/guest-requests", icon: "bx bx-id-card", label: "guestPasses" },
+      { path: "/messages", icon: "bx bx-envelope", label: "messages" },
     ],
   },
 ];
@@ -78,7 +82,7 @@ describe("BottomTabNav Component", () => {
 
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Leases")).toBeInTheDocument();
-    expect(screen.getByText("Requests")).toBeInTheDocument();
+    expect(screen.getByText("Service Requests")).toBeInTheDocument();
     expect(screen.getByText("Payments")).toBeInTheDocument();
   });
 
@@ -98,7 +102,7 @@ describe("BottomTabNav Component", () => {
         {
           type: "main",
           items: [
-            { path: "/", icon: "bx bxs-dashboard", label: "Home" },
+            { path: "/", icon: "bx bxs-dashboard", label: "dashboard" },
             ...mockMenuSections[0].items.slice(1),
           ],
         },
@@ -109,7 +113,7 @@ describe("BottomTabNav Component", () => {
 
     render(<BottomTabNav />, { withAuth: false });
 
-    const homeLink = screen.getByText("Home").closest("a");
+    const homeLink = screen.getByText("Dashboard").closest("a");
     expect(homeLink?.className).toContain("bottom-tab-nav__item--active");
   });
 
@@ -133,7 +137,7 @@ describe("BottomTabNav Component", () => {
 
     // Bottom sheet should now be visible with overflow items
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Guests")).toBeInTheDocument();
+    expect(screen.getByText("Guest Passes")).toBeInTheDocument();
     expect(screen.getByText("Messages")).toBeInTheDocument();
   });
 
