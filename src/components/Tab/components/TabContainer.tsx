@@ -55,7 +55,9 @@ export const TabContainer: React.FC<TabsProps> = ({
         return saved;
       }
     }
-    return defaultTab || currentValidTabs[0] || "";
+    // A tab the parent already asked for wins: starting on defaultTab and reporting it
+    // through onChange would undo the request (e.g. an invite opened as ?role=owner)
+    return requestedTab || defaultTab || currentValidTabs[0] || "";
   });
 
   useEffect(() => {
