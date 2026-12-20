@@ -569,6 +569,7 @@ export function ServiceRequestDetailView({
         request.workOrder?.status === "pending_review" && (
           <div className="flex-row">
             <SRWorkOrderReadOnly
+              currency={request.currency ?? undefined}
               workOrder={request.workOrder}
               canReview={permissions.isManagerOrAbove}
               onApprove={() => reviewWorkOrder({ action: "approve" })}
@@ -716,7 +717,10 @@ export function ServiceRequestDetailView({
                       <div className="info-row">
                         <span className="info-label">Estimated Budget</span>
                         <span className="info-value info-value--highlight">
-                          {formatCurrency(request.estimatedCost)}
+                          {formatCurrency(
+                            request.estimatedCost,
+                            request.currency ?? undefined
+                          )}
                         </span>
                       </div>
                     )}
@@ -766,6 +770,7 @@ export function ServiceRequestDetailView({
         <div className="flex-row">
           <PanelsWrapper>
             <SRCompletionNotes
+              currency={request.currency ?? undefined}
               notes={request.completionNotes!}
               actualCost={request.actualCost}
             />
@@ -822,6 +827,7 @@ export function ServiceRequestDetailView({
   ) : selectedWorkOrder ? (
     <div className="flex-row">
       <SRWorkOrderReadOnly
+        currency={request.currency ?? undefined}
         workOrder={selectedWorkOrder}
         onClose={() => setSelectedWorkOrder(null)}
         canReview={

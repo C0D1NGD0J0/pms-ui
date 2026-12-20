@@ -17,12 +17,14 @@ const fmtDate = (d?: string | null) =>
 export interface SRCompletionNotesProps {
   notes: MRCompletionNote[];
   actualCost?: number;
+  currency?: string;
   userRole?: UserRole;
 }
 
 export function SRCompletionNotes({
   notes,
   actualCost,
+  currency,
   userRole,
 }: SRCompletionNotesProps) {
   const isPMRole =
@@ -51,7 +53,7 @@ export function SRCompletionNotes({
                 <div className="info-row">
                   <span className="info-label">Actual Cost</span>
                   <span className="info-value info-value--highlight">
-                    {formatCurrency(actualCost)}
+                    {formatCurrency(actualCost, currency)}
                   </span>
                 </div>
               </div>
