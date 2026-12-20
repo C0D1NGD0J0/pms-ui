@@ -215,7 +215,7 @@ export function getPropertyTitle(inspection: IInspection): string {
 
 export function getUnitNumber(inspection: IInspection): string {
   if (typeof inspection.leaseId === "object") {
-    return inspection.leaseId.propertyUnitId?.unitNumber || "—";
+    return inspection.leaseId.propertyUnitInfo?.unitNumber || "—";
   }
   return "—";
 }

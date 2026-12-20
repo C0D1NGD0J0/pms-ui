@@ -221,14 +221,21 @@
 
 .notification-header-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   margin-bottom: 2rem;
 }
 
 .bulk-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+
+  .btn {
+    white-space: nowrap;
+  }
 }
 
 .notification-counter {

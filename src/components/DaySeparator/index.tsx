@@ -1,6 +1,6 @@
 "use client";
 import React, { useMemo } from "react";
-import { isYesterday, isThisWeek, isToday, format } from "date-fns";
+import { isYesterday, isThisWeek, parseISO, isToday, format } from "date-fns";
 
 interface DaySeparatorProps {
   date: Date | string;
@@ -8,7 +8,9 @@ interface DaySeparatorProps {
 
 const DaySeparator = ({ date }: DaySeparatorProps) => {
   const displayText = useMemo(() => {
-    const targetDate = new Date(date);
+    // A "yyyy-MM-dd" day key is a local calendar day; new Date() would read it as
+    // UTC midnight, which is the previous day west of UTC
+    const targetDate = typeof date === "string" ? parseISO(date) : date;
 
     if (isToday(targetDate)) return "Today";
     if (isYesterday(targetDate)) return "Yesterday";

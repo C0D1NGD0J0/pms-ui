@@ -113,7 +113,7 @@ export function NotificationsView({
         <>
           {groupedNotifications.map(([dateKey, dayNotifications]) => (
             <React.Fragment key={dateKey}>
-              <DaySeparator date={new Date(dateKey)} />
+              <DaySeparator date={dateKey} />
 
               <div className="notifications-container">
                 {dayNotifications.map((notification) => (

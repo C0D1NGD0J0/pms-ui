@@ -401,7 +401,7 @@ function CreateGuestPassModal({
 
         <ModalContent className="resource-form user-modal-content">
           <FormSection title="Visitor">
-            <div className="form-fields">
+            <div className="form-row-2">
               <FormField
                 error={{
                   msg: form.errors.visitorName as string,
@@ -449,7 +449,7 @@ function CreateGuestPassModal({
             title="Delivery"
             description="How the visitor receives the access code"
           >
-            <div className="form-fields">
+            <div className="form-row-2">
               <FormField
                 error={{
                   msg: form.errors.sendViaSms as string,

@@ -3197,7 +3197,7 @@
     },
     "property": {
       "notSetUpTitle": "Service charges not set up",
-      "notSetUpDescription": "Add the services this building charges for, like diesel, security and water. Then switch the service charge wallet on for each lease.",
+      "notSetUpDescription": "Add the services this building charges for, like cleaning, snow removal and water. Then switch the service charge wallet on for each lease.",
       "notSetUpReadOnly": "A manager hasn't set up service charges for this property yet.",
       "setUp": "Set up service charges",
       "collected": "Collected",
@@ -3230,7 +3230,7 @@
       "items": "Services",
       "addItem": "Add service",
       "name": "Name",
-      "namePlaceholder": "e.g. Generator diesel",
+      "namePlaceholder": "e.g. Hallway cleaning",
       "category": "Category",
       "kind": "Type",
       "amount": "Amount per period",
@@ -3254,7 +3254,7 @@
       "item": "Service",
       "itemPlaceholder": "Select service",
       "description": "Description",
-      "descriptionPlaceholder": "e.g. Diesel, 200 litres",
+      "descriptionPlaceholder": "e.g. Snow removal, January storm",
       "total": "Total to split",
       "splitTotal": "Split equally",
       "applyToAll": "Apply to all",
@@ -3272,7 +3272,7 @@
       "expense": "Linked expense (optional)",
       "expensePlaceholder": "Select an expense",
       "noExpense": "No linked expense",
-      "expenseHelp": "Pick the expense this round passes on, like a diesel purchase. Its amount fills the total to split.",
+      "expenseHelp": "Pick the expense this round passes on, like a snow removal bill. Its amount fills the total to split.",
       "summaryWithExpense": "{count} units charged · {total} of the {expense} expense"
     },
     "readings": {
@@ -3355,7 +3355,7 @@
         "debit": "Take from wallet",
         "amount": "Amount",
         "reason": "Reason",
-        "reasonPlaceholder": "e.g. Diesel overcharge in March corrected",
+        "reasonPlaceholder": "e.g. Cleaning overcharge in March corrected",
         "help": "The tenant sees this reason in their wallet activity.",
         "submit": "Save adjustment",
         "amountInvalid": "Enter an amount above 0",
@@ -3366,7 +3366,7 @@
     },
     "leaseForm": {
       "title": "Service charge wallet",
-      "description": "Bill this tenant's service charge (diesel, security, water) from a prepaid wallet, separate from rent.",
+      "description": "Bill this tenant's service charge (cleaning, security, water) from a prepaid wallet, separate from rent.",
       "noItems": "Set up service charges on this property first, in its Service charges tab.",
       "overrideHint": "Leave empty to use the property's amount."
     },
@@ -3377,7 +3377,7 @@
       "offDescription": "Your lease doesn't use a service charge wallet. Any service costs are covered in your rent.",
       "lowTitle": "Your service charge wallet is running low",
       "owingTitle": "Your service charge wallet is overdrawn",
-      "topUpHint": "Pay your next service charge top-up from Payments to keep diesel, security and water running.",
+      "topUpHint": "Pay your next service charge top-up from Payments to keep your building's services running.",
       "viewWallet": "View wallet",
       "payTopUp": "Pay top-up",
       "billedSeparately": "{frequency}, billed separately from rent",

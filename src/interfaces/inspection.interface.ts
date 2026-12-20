@@ -115,7 +115,8 @@ export interface IInspection {
     | string
     | {
         _id: string;
-        propertyUnitId?: { _id: string; unitNumber: string };
+        // Populated virtual from the API (inspectionDAO LEASE_POPULATE)
+        propertyUnitInfo?: { _id: string; unitNumber: string };
       };
   propertyId:
     | string
