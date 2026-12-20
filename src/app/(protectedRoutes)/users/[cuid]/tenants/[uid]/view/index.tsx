@@ -187,7 +187,10 @@ export function TenantDetailView({
     [isActive ? "Tenant Since" : "Registered"]: formatDate(tenant.joinedDate, {
       displayFormat: "full",
     }),
-    "Total Rent Paid": formatCurrency(tenant.tenantMetrics?.totalRentPaid || 0),
+    "Total Rent Paid": formatCurrency(
+      tenant.tenantMetrics?.totalRentPaid || 0,
+      tenant.tenantMetrics?.currency
+    ),
     "On-Time Rate": `${tenant.tenantMetrics?.onTimePaymentRate || 0}%`,
     "Avg Payment Delay": `${
       tenant.tenantMetrics?.averagePaymentDelay || 0

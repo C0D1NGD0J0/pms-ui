@@ -180,7 +180,13 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const tenantInfo = activeLease?.tenantId;
   const tenantName =
     tenantInfo && typeof tenantInfo === "object"
-      ? [tenantInfo.personalInfo?.firstName, tenantInfo.personalInfo?.lastName]
+      ? [
+          // Names come from the tenant's profile (populated by the unit endpoint)
+          tenantInfo.profile?.personalInfo?.firstName ??
+            tenantInfo.personalInfo?.firstName,
+          tenantInfo.profile?.personalInfo?.lastName ??
+            tenantInfo.personalInfo?.lastName,
+        ]
           .filter(Boolean)
           .join(" ") ||
         tenantInfo.email ||

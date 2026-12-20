@@ -43,7 +43,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       ? leaseTenant
       : null;
   const tenantName = activeTenant
-    ? `${activeTenant.personalInfo?.firstName || ""} ${activeTenant.personalInfo?.lastName || ""}`.trim() ||
+    ? `${activeTenant.profile?.personalInfo?.firstName ?? activeTenant.personalInfo?.firstName ?? ""} ${activeTenant.profile?.personalInfo?.lastName ?? activeTenant.personalInfo?.lastName ?? ""}`.trim() ||
       activeTenant.userId
     : null;
 
