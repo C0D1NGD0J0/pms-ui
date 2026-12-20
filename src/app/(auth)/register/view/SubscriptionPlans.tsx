@@ -190,7 +190,7 @@ export default function SubscriptionPlans({
               </h2>
               <p className="enterprise-cta__description">
                 Both plans include full property management tools. Enterprise
-                adds unlimited properties, white-label branding, custom lease
+                adds unlimited properties, custom branding, custom lease
                 templates, and a dedicated account manager.
               </p>
               <a
