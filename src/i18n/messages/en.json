@@ -1289,6 +1289,8 @@
       "baseRent": "Base Rent",
       "commencementDate": "Commencement date",
       "expirationDate": "Expiration date",
+      "terminated": "Terminated",
+      "terminatedSub": "Ended early",
       "propertyInfo": "Property Information",
       "primaryTenant": "Primary Tenant",
       "additionalOccupants": "Additional Occupants",
@@ -3201,7 +3203,8 @@
     "status": {
       "healthy": "Healthy",
       "low": "Low",
-      "owing": "Owing"
+      "owing": "Owing",
+      "settled": "Settled"
     },
     "entryTypes": {
       "topup": "Top-up",
@@ -3314,6 +3317,8 @@
       "noReading": "No reading yet",
       "summary": "{ready} of {total} ready · {amount} to charge",
       "help": "AI only suggests. Nothing is charged until you save. Photos are kept as proof.",
+      "loadError": "Couldn't load this meter's units. Try again, or check the meter in Service charge settings.",
+      "noUnits": "No units on the wallet use this meter yet.",
       "submit": "Save & charge",
       "noMetered": "This property has no metered services. Add one in Service charge settings.",
       "aiSuggested": "AI suggested · {confidence}%",

@@ -17,6 +17,8 @@ interface FacilityBalanceCardProps {
   // Staff pages show the status as a badge; residents get plain text
   showBadge?: boolean;
   label?: string;
+  /** Extra line under the badge, e.g. when a closed wallet was settled */
+  note?: string;
 }
 
 export function FacilityBalanceCard({
@@ -25,6 +27,7 @@ export function FacilityBalanceCard({
   currency,
   status,
   label,
+  note,
 }: FacilityBalanceCardProps) {
   const t = useTranslations("facility");
   const statusLabel = t(`status.${status}`);
@@ -33,7 +36,7 @@ export function FacilityBalanceCard({
     <Card
       label={label ?? t("lease.balance")}
       value={formatCurrency(balanceInCents, currency)}
-      subText={showBadge ? undefined : statusLabel}
+      subText={showBadge ? note : (note ?? statusLabel)}
       description={
         showBadge ? (
           <StatusBadge status={FACILITY_BALANCE_BADGE_MAP[status]}>

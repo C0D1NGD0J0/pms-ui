@@ -1072,6 +1072,8 @@
       "baseRent": "Loyer de base",
       "commencementDate": "Date de commencement",
       "expirationDate": "Date d'expiration",
+      "terminated": "Résilié",
+      "terminatedSub": "Terminé avant terme",
       "propertyInfo": "Informations sur la propriété",
       "primaryTenant": "Locataire principal",
       "additionalOccupants": "Occupants supplémentaires",
@@ -2966,7 +2968,8 @@
     "status": {
       "healthy": "Suffisant",
       "low": "Bas",
-      "owing": "Dû"
+      "owing": "Dû",
+      "settled": "Soldé"
     },
     "entryTypes": {
       "topup": "Recharge",
@@ -3079,6 +3082,8 @@
       "noReading": "Aucun relevé",
       "summary": "{ready} sur {total} prêts · {amount} à débiter",
       "help": "L'IA ne fait que suggérer. Rien n'est débité avant l'enregistrement. Les photos sont conservées comme preuve.",
+      "loadError": "Impossible de charger les logements de ce compteur. Réessayez ou vérifiez le compteur dans les paramètres des charges.",
+      "noUnits": "Aucun logement du portefeuille n'utilise encore ce compteur.",
       "submit": "Enregistrer et débiter",
       "noMetered": "Cette propriété n'a aucun service au compteur. Ajoutez-en un dans les paramètres des charges.",
       "aiSuggested": "Suggéré par l'IA · {confidence} %",

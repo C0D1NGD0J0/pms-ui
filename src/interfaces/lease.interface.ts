@@ -96,6 +96,9 @@ export interface LeaseDuration {
   startDate: Date | string;
   endDate: Date | string;
   moveInDate?: Date | string;
+  /** Set when the lease ended early */
+  terminationDate?: Date | string;
+  moveOutDate?: Date | string;
 }
 
 export interface CoTenant {
@@ -669,6 +672,9 @@ export interface LeaseTimeline {
   daysElapsed: number;
   isActive: boolean;
   isExpiringSoon: boolean;
+  /** Ended early: the lease ends on terminationDate, not endDate */
+  isTerminated?: boolean;
+  terminationDate?: string;
   progress: number;
 }
 

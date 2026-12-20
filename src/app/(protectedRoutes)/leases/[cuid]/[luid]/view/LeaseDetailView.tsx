@@ -343,7 +343,13 @@ export function LeaseDetailView({
       {lease && lease.duration?.startDate && lease.fees && (
         <LeaseOverviewCards
           startDate={lease.duration.startDate.toLocaleString()}
-          endDate={lease.duration.endDate?.toLocaleString() || "N/A"}
+          endDate={
+            (isTerminatedStatus && lease.duration.terminationDate
+              ? lease.duration.terminationDate
+              : lease.duration.endDate
+            )?.toLocaleString() || "N/A"
+          }
+          isTerminated={isTerminatedStatus}
           rentAmount={lease.fees.rentAmount}
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}

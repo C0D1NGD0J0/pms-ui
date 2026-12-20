@@ -72,11 +72,11 @@ export function MeterReadingsModal({
   const scanTargetRef = useRef<string | null>(null);
 
   const selectedItem = meteredItems.find((item) => item.key === itemKey);
-  const { data: sheet, isLoading: isSheetLoading } = useFacilityMeterSheet(
-    cuid,
-    pid,
-    isOpen ? itemKey : ""
-  );
+  const {
+    data: sheet,
+    isLoading: isSheetLoading,
+    isError: isSheetError,
+  } = useFacilityMeterSheet(cuid, pid, isOpen ? itemKey : "");
   const { mutateAsync: scanMeter } = useScanFacilityMeter(cuid, pid);
   const { mutate: saveReadings, isPending } = useRecordFacilityMeterReadings(
     cuid,
@@ -399,7 +399,10 @@ export function MeterReadingsModal({
                 rowKey="accountId"
                 loading={isSheetLoading}
                 pagination={false}
-                emptyText={t("charge.noUnits")}
+                // A failed load is not the same as no units on the meter
+                emptyText={
+                  isSheetError ? t("readings.loadError") : t("readings.noUnits")
+                }
               />
               <span className="field-hint field-hint--visible">
                 {t("readings.help")}

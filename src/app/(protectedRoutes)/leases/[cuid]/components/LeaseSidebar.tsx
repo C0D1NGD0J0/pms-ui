@@ -32,9 +32,15 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
 }) => {
   const today = new Date();
   const startDate = new Date(timeline.startDate);
-  const endDate = timeline.endDate ? new Date(timeline.endDate) : null;
+  const isTerminated = Boolean(timeline.isTerminated);
+  const effectiveEnd =
+    isTerminated && timeline.terminationDate
+      ? timeline.terminationDate
+      : timeline.endDate;
+  const endDate = effectiveEnd ? new Date(effectiveEnd) : null;
   const moveInDate = timeline.moveInDate ? new Date(timeline.moveInDate) : null;
-  const renewalNoticeDate = endDate ? new Date(endDate) : null;
+  // No renewal decision on a lease that already ended early
+  const renewalNoticeDate = endDate && !isTerminated ? new Date(endDate) : null;
   if (renewalNoticeDate) {
     renewalNoticeDate.setDate(endDate!.getDate() - renewalNoticeDays);
   }
@@ -56,12 +62,16 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       ? [
           {
             date: formatDate(endDate, { displayFormat: "shortMonth" }),
-            title: timeline.isExpiringSoon
-              ? "Lease Ending Soon"
-              : "Lease End Date",
-            desc: timeline.isActive
-              ? `${timeline.daysRemaining} days remaining`
-              : "End of lease term",
+            title: isTerminated
+              ? "Lease Terminated"
+              : timeline.isExpiringSoon
+                ? "Lease Ending Soon"
+                : "Lease End Date",
+            desc: isTerminated
+              ? "Ended early"
+              : timeline.isActive
+                ? `${timeline.daysRemaining} days remaining`
+                : "End of lease term",
             completed: leaseWasActivated && today >= endDate,
           },
           ...(renewalNoticeDate
