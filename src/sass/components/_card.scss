@@ -312,12 +312,13 @@
 
     // Icon containers — boost contrast on dark backgrounds
     &__icon-container {
-      &--primary  { background: hslaGen($primary-color, 0.2);    i { color: hslaGen($primary-color); } }
+      // brand-ink is the lightened brand hue in dark mode; $primary-color is too dark on navy
+      &--primary  { background: themeColor('brand-ink', 0.16);  i { color: themeColor('brand-ink'); } }
       &--success  { background: hslaGen($success-color, 0.18);   i { color: hslaGen($success-color); } }
       &--warning  { background: hslaGen($warning-color, 0.22);   i { color: hslaGen($warning-color); } }
       &--danger   { background: hslaGen($danger-color, 0.15);    i { color: hslaGen($danger-color); } }
       &--revenue  { background: hslaGen($secondary-color, 0.2);  i { color: hslaGen($secondary-color); } }
-      &--info     { background: hslaGen($primary-color, 0.2);    i { color: hslaGen($primary-color); } }
+      &--info     { background: themeColor('brand-ink', 0.16);  i { color: themeColor('brand-ink'); } }
     }
   }
 

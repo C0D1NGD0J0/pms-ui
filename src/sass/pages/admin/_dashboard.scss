@@ -12,6 +12,18 @@
     gap: 1rem;
     grid-template-columns: repeat(4, 1fr);
 
+    // The key-metric row has 5–7 cards depending on the plan; a 4-column grid left
+    // gaps, so cards share each row and the last row's cards widen to fill it
+    &:not(.dashboard-insights--3col) {
+      display: flex;
+      flex-wrap: wrap;
+
+      > * {
+        flex: 1 1 calc(25% - 1rem);
+        min-width: min(22rem, 100%);
+      }
+    }
+
     &--3col {
       grid-template-columns: repeat(3, 1fr);
     }

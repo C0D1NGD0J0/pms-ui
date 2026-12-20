@@ -93,6 +93,36 @@ describe("Sidebar Component", () => {
     expect(usersItem).not.toHaveClass("open-dd");
   });
 
+  it("draws plan locks only once the plan has loaded", () => {
+    const withLockedReports = [
+      {
+        type: "main",
+        items: [
+          {
+            path: "/reports",
+            icon: "bx bx-bar-chart",
+            label: "reports",
+            locked: true,
+          },
+        ],
+      },
+    ];
+    const menu = (featuresLoading: boolean) => ({
+      menuSections: withLockedReports,
+      getResolvedPath: jest.fn((path) => path),
+      labelsWithUnread: new Set<string>(),
+      featuresLoading,
+    });
+
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue(menu(true));
+    const { container, rerender } = render(<Sidebar />);
+    expect(container.querySelector(".sidebar__lock-icon")).toBeNull();
+
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue(menu(false));
+    rerender(<Sidebar />);
+    expect(container.querySelector(".sidebar__lock-icon")).not.toBeNull();
+  });
+
   it("does not highlight the Users section elsewhere", () => {
     render(<Sidebar />);
 

@@ -271,7 +271,9 @@ export function useDashboardLogic(cuid: string) {
     {
       id: "pending-payments",
       label: t("cards.pendingPayments"),
-      value: stats ? formatCurrency(pendingAmount) : "—",
+      value: stats
+        ? formatCurrency(pendingAmount, stats.primaryCurrency || "USD")
+        : "—",
       icon: <Icon name="bx-time-five" />,
       subText: stats
         ? t("sub.onTimeRate", {

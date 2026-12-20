@@ -82,7 +82,10 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     {
       title: "Type",
       dataIndex: "type",
-      render: (type: string) => <span className="text-capitalize">{type}</span>,
+      // Stored types are snake_case ("signed_lease")
+      render: (type: string) => (
+        <span className="text-capitalize">{type.replace(/_/g, " ")}</span>
+      ),
     },
     {
       title: "Status",
