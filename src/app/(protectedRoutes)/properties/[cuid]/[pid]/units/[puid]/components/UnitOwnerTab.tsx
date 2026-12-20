@@ -42,6 +42,19 @@ import {
   ownerBillingSchema,
 } from "@validations/facility.validations";
 
+// Opens the invite form as an Owner invite for this person, not a blank form
+const ownerInviteHref = (
+  cuid: string,
+  owner: { name?: string | null; email?: string | null }
+) => {
+  const [firstName, ...rest] = (owner.name ?? "").trim().split(/\s+/);
+  const params = new URLSearchParams({ role: "owner" });
+  if (owner.email) params.set("email", owner.email);
+  if (firstName) params.set("firstName", firstName);
+  if (rest.length) params.set("lastName", rest.join(" "));
+  return `/users/${cuid}/add-users?${params.toString()}`;
+};
+
 interface UnitOwnerTabProps {
   // Managers and above change billing and adjust or settle the wallet
   canManage: boolean;
@@ -187,7 +200,7 @@ export function UnitOwnerTab({
           </div>
           {!owner.linked && canManage && (
             <Link
-              href={`/users/${cuid}/add-users`}
+              href={ownerInviteHref(cuid, owner)}
               className="btn btn-default btn-sm"
             >
               <Icon name="bx-envelope" /> {t("owner.inviteOwner")}
