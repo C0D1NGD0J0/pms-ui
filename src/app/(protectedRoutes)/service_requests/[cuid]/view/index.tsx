@@ -144,7 +144,7 @@ export function ServiceRequestsView({
         dataIndex: "title",
         render: (value: string) => (
           <span className="sr-title-cell">
-            {renderTruncatedText(value, "260px")}
+            {renderTruncatedText(value, "320px")}
           </span>
         ),
       },
