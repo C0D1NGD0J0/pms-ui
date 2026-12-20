@@ -22,7 +22,10 @@ jest.mock("@store/auth.store", () => ({
 const MOCK_VAPID_KEY = "BNx8v-test-vapid-public-key";
 process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = MOCK_VAPID_KEY;
 
-import { usePushNotifications } from "@hooks/usePushNotifications";
+import {
+  usePushNotifications,
+  vapidKeyToBytes,
+} from "@hooks/usePushNotifications";
 
 // Browser API mocks
 const mockSubscription = {
@@ -42,6 +45,17 @@ const mockPushManager = {
 const mockRegistration = {
   pushManager: mockPushManager,
 };
+
+describe("vapidKeyToBytes", () => {
+  it("decodes base64url (with - and _, no padding) to bytes", () => {
+    // 0xfb 0xff 0xbf encodes to "-_-_" in base64url
+    expect(Array.from(vapidKeyToBytes("-_-_"))).toEqual([0xfb, 0xff, 0xbf]);
+  });
+
+  it("restores missing padding", () => {
+    expect(Array.from(vapidKeyToBytes("AQI"))).toEqual([1, 2]);
+  });
+});
 
 describe("usePushNotifications", () => {
   beforeEach(() => {
@@ -113,6 +127,17 @@ describe("usePushNotifications", () => {
       mockSubscription.toJSON()
     );
     expect(result.current.isSubscribed).toBe(true);
+  });
+
+  it("should pass the VAPID key to the browser as raw bytes", async () => {
+    const { result } = renderHook(() => usePushNotifications());
+
+    await act(async () => {
+      await result.current.subscribe();
+    });
+
+    const [{ applicationServerKey }] = mockPushManager.subscribe.mock.calls[0];
+    expect(applicationServerKey).toBeInstanceOf(Uint8Array);
   });
 
   it("should not subscribe when permission denied", async () => {
