@@ -404,9 +404,8 @@ export function MeterReadingsModal({
                   isSheetError ? t("readings.loadError") : t("readings.noUnits")
                 }
               />
-              <span className="field-hint field-hint--visible">
-                {t("readings.help")}
-              </span>
+              {/* Guidance, not a validation message: plain muted text */}
+              <span className="text-muted">{t("readings.help")}</span>
               {formError && (
                 <span className="field-hint field-hint--visible">
                   {formError}

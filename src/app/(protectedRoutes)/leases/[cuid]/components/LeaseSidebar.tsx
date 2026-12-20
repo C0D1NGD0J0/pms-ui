@@ -108,7 +108,9 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       date: formatDate(startDate, { displayFormat: "shortMonth" }),
       title: "Lease Start Date",
       desc: leaseWasActivated
-        ? "Lease is active"
+        ? leaseStatus === LeaseStatusEnum.ACTIVE
+          ? "Lease is active"
+          : "Lease started"
         : today >= startDate
           ? "Awaiting activation"
           : "Scheduled start date",
