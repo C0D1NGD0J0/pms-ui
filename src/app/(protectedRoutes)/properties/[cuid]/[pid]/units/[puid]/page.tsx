@@ -163,10 +163,13 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
     unit.currentLease && typeof unit.currentLease === "object"
       ? (unit.currentLease as any)
       : null;
+  // "Inactive" only for a unit taken off the market; a vacant unit isn't inactive
   const profileStatus =
     activeLease?.status === "active" || unit.status === "occupied"
-      ? "active"
-      : "inactive";
+      ? ("active" as const)
+      : unit.status === "inactive"
+        ? ("inactive" as const)
+        : undefined;
 
   const isOccupied = activeLease?.status === "active";
   const occupancyLabel = isOccupied
@@ -277,7 +280,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
             onClick: () => router.push(`/properties/${cuid}/${pid}`),
           }}
           secondaryAction={{
-            isVisible: !hideFinancials,
+            isVisible: !hideFinancials && !!activeLease,
             label: "View Lease",
             icon: <Icon name="bx-file-blank" />,
             onClick: () => setActiveTab("lease"),

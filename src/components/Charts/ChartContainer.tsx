@@ -36,6 +36,11 @@ interface ChartContainerProps {
       outerRadius?: number | string;
       showTotal?: boolean;
       showTooltip?: boolean;
+      tooltipFormatter?: (point: {
+        name: string;
+        value: number;
+        [key: string]: any;
+      }) => string;
     };
 
     // Bar chart props
