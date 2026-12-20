@@ -132,7 +132,9 @@ export function useScheduleForm(isOpen = false) {
       property: lease.propertyAddress || lease.property?.name || "",
       unit: lease.unitNumber || "",
       tenant: lease.tenant?.fullName || "",
-      depositAmount: lease.fees?.securityDeposit || 0,
+      // The lease list returns the deposit flat, in cents
+      depositAmount: lease.securityDeposit ?? lease.fees?.securityDeposit ?? 0,
+      currency: lease.currency,
       endDate: lease.endDate || null,
       startDate: lease.startDate || null,
       gracePeriodDays: (lease as any).expiryGracePeriodDays ?? 3,
