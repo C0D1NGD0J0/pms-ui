@@ -131,6 +131,8 @@ export interface FacilitySpendSummary {
   spentByCategory: Partial<Record<FacilityCategory, number>>;
   toppedUpInCents: number;
   spentInCents: number;
+  /** Sum of every ledger entry: refunds and adjustments included */
+  heldInCents?: number;
 }
 
 export interface FacilityLeaseSummary extends FacilitySpendSummary {

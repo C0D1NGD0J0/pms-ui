@@ -176,6 +176,7 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
 
   const toppedUp = data?.toppedUpInCents ?? 0;
   const spent = data?.spentInCents ?? 0;
+  const held = data?.heldInCents ?? toppedUp - spent;
 
   return (
     <>
@@ -225,7 +226,7 @@ export function FacilityTab({ cuid, pid }: FacilityTabProps) {
         />
         <Card
           label={t("property.net")}
-          value={formatCurrency(toppedUp - spent, currency)}
+          value={formatCurrency(held, currency)}
           subText={t("property.netSub")}
           icon={<Icon name="bx-wallet" />}
           color="info"

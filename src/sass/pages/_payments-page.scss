@@ -158,9 +158,15 @@
   font-size: $fs-base;
   color: themeColor('success');
 
-  &--refunded {
+  &--refunded,
+  &--negative {
     color: themeColor('danger');
   }
+}
+
+// A balance below zero on its own (no .payment-amount weight)
+.payment-amount--negative {
+  color: themeColor('danger');
 }
 
 // ── Property-grouped table (matches SR page pattern) ──────────────────────────

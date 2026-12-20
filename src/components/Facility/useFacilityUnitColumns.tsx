@@ -38,7 +38,9 @@ export function useFacilityUnitColumns<Row extends FacilityUnitBalance>(
       dataIndex: "balanceInCents",
       key: "balanceInCents",
       render: (balance: number) => (
-        <span className="payment-amount">
+        <span
+          className={`payment-amount${balance < 0 ? " payment-amount--negative" : ""}`}
+        >
           {formatCurrency(balance, currency)}
         </span>
       ),
