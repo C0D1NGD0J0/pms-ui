@@ -99,7 +99,7 @@ export const useMenuItems = () => {
           label: "serviceRequests",
           tourId: "nav-service-requests",
           visible: () => isPortalMember,
-          // Owners mostly come for their service charge, so it gets this tab instead
+          // Owners mostly come for their facility wallet, so it gets this tab instead
           inMoreMenu: permissions.isUnitOwner && facilityWalletOn,
         },
         {

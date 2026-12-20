@@ -30,7 +30,7 @@
   },
   "facility": {
     "property": {
-      "notSetUpDescription": "Add the services this building charges for, like diesel, security and water. Then switch the service charge wallet on for each lease."
+      "notSetUpDescription": "Add the services this building charges for, like diesel, security and water. Then switch the facility wallet on for each lease."
     },
     "settings": {
       "namePlaceholder": "e.g. Generator diesel"
@@ -45,10 +45,10 @@
       }
     },
     "leaseForm": {
-      "description": "Bill this tenant's service charge (diesel, security, water) from a prepaid wallet, separate from rent."
+      "description": "Bill this tenant's facility fees (diesel, security, water) from a prepaid wallet, separate from rent."
     },
     "tenant": {
-      "topUpHint": "Pay your next service charge top-up from Payments to keep diesel, security and water running."
+      "topUpHint": "Pay your next facility top-up from Payments to keep diesel, security and water running."
     }
   }
 }

@@ -246,7 +246,7 @@
         "reportingAnalytics": "Reports",
         "vendorManagement": "Vendor management",
         "guestPassService": "Guest passes",
-        "facilityWallet": "Service charges",
+        "facilityWallet": "Facility Management",
         "expenseTracking": "Expense tracking"
       }
     }
@@ -475,8 +475,8 @@
       "locationHint": "Include the country. It sets the new account's currency and how rent is collected.",
       "accountCountry": "The new account will be set up for {country}, in {currency}."
     },
-    "facility": "Service charges",
-    "serviceCharge": "Service charge",
+    "facility": "Facility Management",
+    "serviceCharge": "Facility wallet",
     "myUnit": "My unit",
     "goodMorning": "Good Morning",
     "goodAfternoon": "Good Afternoon",
@@ -3179,7 +3179,7 @@
     }
   },
   "facility": {
-    "title": "Service charges",
+    "title": "Facility Management",
     "categories": {
       "maintenance": "Maintenance",
       "cleaning": "Cleaning",
@@ -3213,7 +3213,7 @@
       "refund": "Refund"
     },
     "actions": {
-      "settings": "Service charge settings",
+      "settings": "Facility settings",
       "chargeUnits": "Charge units",
       "enterReadings": "Enter readings",
       "cancel": "Cancel",
@@ -3221,10 +3221,10 @@
       "saving": "Saving..."
     },
     "property": {
-      "notSetUpTitle": "Service charges not set up",
-      "notSetUpDescription": "Add the services this building charges for, like cleaning, snow removal and water. Then switch the service charge wallet on for each lease.",
-      "notSetUpReadOnly": "A manager hasn't set up service charges for this property yet.",
-      "setUp": "Set up service charges",
+      "notSetUpTitle": "Facility Management not set up",
+      "notSetUpDescription": "Add the services this building charges for, like cleaning, snow removal and water. Then switch the facility wallet on for each lease.",
+      "notSetUpReadOnly": "A manager hasn't set up Facility Management for this property yet.",
+      "setUp": "Set up Facility Management",
       "collected": "Collected",
       "collectedSub": "Top-ups paid by tenants",
       "spent": "Spent",
@@ -3236,7 +3236,7 @@
       "spendingByCategory": "Spending by service",
       "noSpending": "No charges yet.",
       "unitBalances": "Unit balances",
-      "noUnits": "No leases have the service charge wallet switched on yet.",
+      "noUnits": "No leases have the facility wallet switched on yet.",
       "unit": "Unit",
       "balance": "Balance",
       "status": "Status",
@@ -3248,7 +3248,7 @@
       "reminded": "Reminder sent"
     },
     "settings": {
-      "title": "Service charge settings",
+      "title": "Facility settings",
       "billingFrequency": "Top-up frequency",
       "lowBalance": "Low-balance alert",
       "lowBalanceHelp": "The tenant and managers are alerted when a wallet drops below this.",
@@ -3287,7 +3287,7 @@
       "summary": "{count} units charged · {total} total",
       "help": "Leave a unit empty to skip it. Each wallet is charged the amount you enter.",
       "submit": "Save charges",
-      "noUnits": "No leases on this property have the service charge wallet switched on.",
+      "noUnits": "No leases on this property have the facility wallet switched on.",
       "errors": {
         "itemRequired": "Select a service",
         "descriptionRequired": "Enter a description",
@@ -3317,10 +3317,10 @@
       "noReading": "No reading yet",
       "summary": "{ready} of {total} ready · {amount} to charge",
       "help": "AI only suggests. Nothing is charged until you save. Photos are kept as proof.",
-      "loadError": "Couldn't load this meter's units. Try again, or check the meter in Service charge settings.",
+      "loadError": "Couldn't load this meter's units. Try again, or check the meter in Facility settings.",
       "noUnits": "No units on the wallet use this meter yet.",
       "submit": "Save & charge",
-      "noMetered": "This property has no metered services. Add one in Service charge settings.",
+      "noMetered": "This property has no metered services. Add one in Facility settings.",
       "aiSuggested": "AI suggested · {confidence}%",
       "typed": "Typed by hand",
       "lowerThanLast": "Lower than the last reading. Tick \"Meter reset\" if the meter was replaced.",
@@ -3337,8 +3337,8 @@
     "notifications": {
       "savedTitle": "Saved",
       "failedTitle": "Something went wrong",
-      "settingsSaved": "Service charge settings saved.",
-      "settingsFailed": "Couldn't save the service charge settings. Please try again.",
+      "settingsSaved": "Facility settings saved.",
+      "settingsFailed": "Couldn't save the facility settings. Please try again.",
       "chargesSaved": "The charges were added to each wallet.",
       "chargesFailed": "Couldn't save the charges. Please try again.",
       "readingsSaved": "Readings saved and wallets charged.",
@@ -3358,8 +3358,8 @@
       "reminderFailed": "Couldn't send the reminder. Please try again."
     },
     "lease": {
-      "offTitle": "Service charge wallet is off",
-      "offDescription": "Switch on the service charge wallet in this lease's financial details to bill the building's services.",
+      "offTitle": "Facility wallet is off",
+      "offDescription": "Switch on the facility wallet in this lease's financial details to bill the building's services.",
       "balance": "Wallet balance",
       "topUpPerPeriod": "Top-up per period",
       "alertBelow": "Alert below",
@@ -3373,7 +3373,7 @@
       "description": "Description",
       "amount": "Amount",
       "settle": "Settle at move-out",
-      "settleTitle": "Settle the service charge wallet?",
+      "settleTitle": "Settle the facility wallet?",
       "settleMessage": "The balance is {balance}. Money left over is recorded as owed back to the tenant; money owed becomes a final bill due in 5 days. This can only be done once.",
       "adjust": {
         "title": "Adjust balance",
@@ -3392,31 +3392,31 @@
       }
     },
     "leaseForm": {
-      "title": "Service charge wallet",
-      "description": "Bill this tenant's service charge (cleaning, security, water) from a prepaid wallet, separate from rent.",
-      "noItems": "Set up service charges on this property first, in its Service charges tab.",
+      "title": "Facility wallet",
+      "description": "Bill this tenant's facility fees (cleaning, security, water) from a prepaid wallet, separate from rent.",
+      "noItems": "Set up Facility Management on this property first, in its Facility Management tab.",
       "overrideHint": "Leave empty to use the property's amount."
     },
     "tenant": {
-      "title": "Service charge",
+      "title": "Facility wallet",
       "subtitle": "Your prepaid balance for the building's services",
-      "offTitle": "No service charge wallet",
-      "offDescription": "Your lease doesn't use a service charge wallet. Any service costs are covered in your rent.",
-      "lowTitle": "Your service charge wallet is running low",
-      "owingTitle": "Your service charge wallet is overdrawn",
-      "topUpHint": "Pay your next service charge top-up from Payments to keep your building's services running.",
+      "offTitle": "No facility wallet",
+      "offDescription": "Your lease doesn't use a facility wallet. Any service costs are covered in your rent.",
+      "lowTitle": "Your facility wallet is running low",
+      "owingTitle": "Your facility wallet is overdrawn",
+      "topUpHint": "Pay your next facility top-up from Payments to keep your building's services running.",
       "viewWallet": "View wallet",
       "payTopUp": "Pay top-up",
       "billedSeparately": "{frequency}, billed separately from rent",
       "spentSub": "Spent from your wallet",
       "whereItWent": "Where your money went",
-      "ownerOffDescription": "Your unit isn't on the building's service charge wallet yet. Your property manager will let you know when it is."
+      "ownerOffDescription": "Your unit isn't on the building's facility wallet yet. Your property manager will let you know when it is."
     },
     "page": {
-      "title": "Service charges",
-      "subtitle": "Prepaid service charge balances across your properties",
-      "emptyTitle": "No properties use service charges yet",
-      "emptyDescription": "Open a property and use its Service charges tab to add the services it charges for.",
+      "title": "Facility Management",
+      "subtitle": "Prepaid facility balances across your properties",
+      "emptyTitle": "No properties use Facility Management yet",
+      "emptyDescription": "Open a property and use its Facility Management tab to add the services it charges for.",
       "goToProperties": "Go to properties",
       "needsAttention": "Needs attention",
       "allHealthy": "Every wallet is healthy.",
@@ -3439,7 +3439,7 @@
       "billingTitle": "Facility billing",
       "billingNeedsLink": "Billing can start once the owner accepts their invitation.",
       "billingEnabled": "Bill this owner",
-      "billingEnabledHint": "Send service charge top-up bills and charge facility items to this owner’s wallet.",
+      "billingEnabledHint": "Send facility top-up bills and charge facility items to this owner’s wallet.",
       "paymentMethod": "How the owner pays",
       "paymentInstructions": "Payment instructions",
       "paymentInstructionsHint": "e.g. bank name, account number and account name for transfers",
@@ -3504,13 +3504,13 @@
     "dashboard": {
       "title": "Welcome back",
       "subtitle": "{unit}",
-      "wallet": "Service charge balance",
+      "wallet": "Facility balance",
       "nextBill": "Next bill",
       "noBill": "Nothing to pay",
       "dueOn": "Due {date}",
       "viewBill": "View and pay",
       "recentActivity": "Recent activity",
-      "noActivity": "No service charge activity yet.",
+      "noActivity": "No facility activity yet.",
       "viewWallet": "View wallet",
       "manager": "Property manager",
       "reportIssue": "Report an issue",

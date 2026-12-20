@@ -83,9 +83,7 @@ describe("Lease FacilityTab — settling at move-out", () => {
 
     renderTab({ canManage: true, hasEnded: true });
 
-    expect(
-      screen.getByText("Service charge wallet is off")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Facility wallet is off")).toBeInTheDocument();
     expect(settleButton()).not.toBeInTheDocument();
   });
 });
