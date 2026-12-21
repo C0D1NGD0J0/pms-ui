@@ -12,7 +12,8 @@ export type FacilityCategory =
 export type FacilityItemKind = "fixed" | "variable" | "metered";
 export type FacilityBillingFrequency = "quarterly" | "annual";
 type FacilityEntryType = "topup" | "charge" | "adjustment" | "refund";
-export type FacilityBalanceStatus = "healthy" | "low" | "owing";
+/** "settled": a closed wallet refunded at move-out */
+export type FacilityBalanceStatus = "healthy" | "low" | "owing" | "settled";
 export type MeterScanWarning =
   | "unusually_high"
   | "lower_than_last"
@@ -131,6 +132,8 @@ export interface FacilitySpendSummary {
   spentByCategory: Partial<Record<FacilityCategory, number>>;
   toppedUpInCents: number;
   spentInCents: number;
+  /** Sum of every ledger entry: refunds and adjustments included */
+  heldInCents?: number;
 }
 
 export interface FacilityLeaseSummary extends FacilitySpendSummary {

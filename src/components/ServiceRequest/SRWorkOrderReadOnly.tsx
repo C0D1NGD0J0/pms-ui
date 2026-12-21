@@ -31,6 +31,8 @@ function getScopeText(scope: string | { text: string; html?: string }): string {
 
 export interface SRWorkOrderReadOnlyProps {
   workOrder: MRWorkOrder;
+  /** The request's currency (work orders don't store one) */
+  currency?: string;
   children?: React.ReactNode;
   /** When provided, renders a close × button in the panel header */
   onClose?: () => void;
@@ -43,6 +45,7 @@ export interface SRWorkOrderReadOnlyProps {
 
 export function SRWorkOrderReadOnly({
   workOrder,
+  currency,
   children,
   onClose,
   canReview = false,
@@ -109,7 +112,10 @@ export function SRWorkOrderReadOnly({
                   ? [
                       {
                         label: "Estimated Cost",
-                        value: formatCurrency(workOrder.estimatedCostInCents),
+                        value: formatCurrency(
+                          workOrder.estimatedCostInCents,
+                          currency
+                        ),
                         highlight: true,
                       },
                     ]
@@ -154,8 +160,10 @@ export function SRWorkOrderReadOnly({
                       <tr key={idx}>
                         <td>{item.description}</td>
                         <td>{item.quantity}</td>
-                        <td>{formatCurrency(item.unitPriceInCents)}</td>
-                        <td>{formatCurrency(item.amountInCents)}</td>
+                        <td>
+                          {formatCurrency(item.unitPriceInCents, currency)}
+                        </td>
+                        <td>{formatCurrency(item.amountInCents, currency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -166,7 +174,10 @@ export function SRWorkOrderReadOnly({
                       </td>
                       <td>
                         <strong>
-                          {formatCurrency(workOrder.estimatedCostInCents)}
+                          {formatCurrency(
+                            workOrder.estimatedCostInCents,
+                            currency
+                          )}
                         </strong>
                       </td>
                     </tr>

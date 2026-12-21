@@ -58,6 +58,7 @@ interface InspectionListViewProps {
     unit: string;
     tenant: string;
     depositAmount?: number;
+    currency?: string;
   };
   leaseOptions: { value: string; label: string }[];
   inspectorOptions: { value: string; label: string }[];
@@ -494,7 +495,7 @@ export function InspectionListView({
                   title="Refund security deposit on approval"
                   description={
                     selectedLeaseInfo?.depositAmount
-                      ? `Deposit amount: ${formatCurrency(selectedLeaseInfo.depositAmount)}`
+                      ? `Deposit amount: ${formatCurrency(selectedLeaseInfo.depositAmount, selectedLeaseInfo.currency)}`
                       : "Select a lease to see deposit amount"
                   }
                   icon="bx-wallet"

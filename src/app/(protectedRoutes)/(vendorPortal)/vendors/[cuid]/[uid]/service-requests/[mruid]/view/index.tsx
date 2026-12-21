@@ -284,6 +284,7 @@ export function VendorSRDetailView({
   const workOrderTab = selectedWorkOrder ? (
     <div className="flex-row">
       <SRWorkOrderReadOnly
+        currency={request.currency ?? undefined}
         workOrder={selectedWorkOrder}
         onClose={() => setSelectedWorkOrder(null)}
       />

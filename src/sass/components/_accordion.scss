@@ -18,7 +18,7 @@
   position: sticky;
   top: $space-md;
   height: fit-content;
-  background: themeColor('card-bg');
+  background: themeColor("card-bg");
   border-radius: $base-border-radius;
   padding: $space-lg;
   box-shadow: $box-shadow;
@@ -28,7 +28,7 @@
   font-size: $fs-base;
   font-weight: $fw-bold;
   text-transform: uppercase;
-  color: themeColor('grey', 1);
+  color: themeColor("grey", 1);
   margin-bottom: $space-md;
   letter-spacing: 0.05em;
 }
@@ -48,7 +48,7 @@
   cursor: pointer;
   transition: all $transition-normal;
   font-size: $fs-base;
-  color: themeColor('grey', 1);
+  color: themeColor("grey", 1);
   background: transparent;
   border: none;
   text-align: left;
@@ -56,13 +56,13 @@
   position: relative;
 
   &:hover {
-    background: themeColor('background', 0.8);
-    color: themeColor('primary', 1);
+    background: themeColor("background", 0.8);
+    color: themeColor("primary", 1);
   }
 
   &.active {
-    background: themeColor('brand-ink', 0.1);
-    color: themeColor('primary', 1);
+    background: themeColor("brand-ink", 0.1);
+    color: themeColor("primary", 1);
     font-weight: $fw-bold;
   }
 
@@ -74,7 +74,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: themeColor('danger');
+      background-color: themeColor("danger");
       display: inline-block;
     }
   }
@@ -91,14 +91,14 @@
 
   .accordion-nav-check {
     font-size: $fs-sm;
-    color: themeColor('success', 1);
+    color: themeColor("success", 1);
   }
 }
 
 .accordion-stats {
   margin-top: $space-lg;
   padding-top: $space-lg;
-  border-top: 1px solid themeColor('grey', 0.2);
+  border-top: 1px solid themeColor("grey", 0.2);
 }
 
 .accordion-stat {
@@ -114,12 +114,12 @@
 }
 
 .accordion-stat-label {
-  color: themeColor('grey', 1);
+  color: themeColor("grey", 1);
 }
 
 .accordion-stat-value {
   font-weight: $fw-bold;
-  color: themeColor('primary', 1);
+  color: themeColor("primary", 1);
   font-size: $fs-md;
 }
 
@@ -127,20 +127,20 @@
 .accordion-preview-controls {
   margin-top: $space-lg;
   padding-top: $space-lg;
-  border-top: 1px solid themeColor('grey', 0.2);
+  border-top: 1px solid themeColor("grey", 0.2);
 }
 
 .accordion-preview-btn {
   width: 100%;
   padding: $space-md;
-  border: 2px solid themeColor('brand-ink', 0.2);
+  border: 2px solid themeColor("brand-ink", 0.2);
   border-radius: $border-radius-lg;
   background: linear-gradient(
     135deg,
-    themeColor('brand-ink', 0.05),
-    themeColor('brand-ink', 0.1)
+    themeColor("brand-ink", 0.05),
+    themeColor("brand-ink", 0.1)
   );
-  color: themeColor('primary', 1);
+  color: themeColor("primary", 1);
   font-weight: $fw-bold;
   font-size: $fs-base;
   cursor: pointer;
@@ -159,12 +159,12 @@
   &:hover {
     background: linear-gradient(
       135deg,
-      themeColor('brand-ink', 0.1),
-      themeColor('brand-ink', 0.2)
+      themeColor("brand-ink", 0.1),
+      themeColor("brand-ink", 0.2)
     );
-    border-color: themeColor('brand-ink', 0.4);
+    border-color: themeColor("brand-ink", 0.4);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px themeColor('brand-ink', 0.15);
+    box-shadow: 0 4px 12px themeColor("brand-ink", 0.15);
   }
 
   &:active {
@@ -178,6 +178,9 @@
   flex-direction: column;
   gap: $space-md;
   flex: 1;
+  // Without this a wide child (the editor toolbar) sets the width and the
+  // sections spill past the screen on phones
+  min-width: 0;
   min-height: 50rem;
 
   @include breakpoint($bp-sm, max) {
@@ -186,10 +189,10 @@
 }
 
 .accordion-section {
-  background: themeColor('card-bg');
+  background: themeColor("card-bg");
   border-radius: $base-border-radius;
-  border: 1px solid themeColor('grey', 0.15);
-  box-shadow: 0 1px 4px themeColor('black', 0.04);
+  border: 1px solid themeColor("grey", 0.15);
+  box-shadow: 0 1px 4px themeColor("black", 0.04);
   height: max-content;
   transition: all $transition-normal;
   border-left: 4px solid transparent;
@@ -197,12 +200,12 @@
 
   &.active {
     overflow: visible;
-    border-left-color: themeColor('brand-ink');
-    box-shadow: 0 2px 8px themeColor('brand-ink', 0.1);
+    border-left-color: themeColor("brand-ink");
+    box-shadow: 0 2px 8px themeColor("brand-ink", 0.1);
   }
 
   &.completed {
-    border-left-color: themeColor('success');
+    border-left-color: themeColor("success");
   }
 
   &.disabled {
@@ -221,12 +224,12 @@
   border-bottom: 1px solid transparent;
 
   &:hover {
-    background: themeColor('brand-ink', 0.03);
+    background: themeColor("brand-ink", 0.03);
   }
 
   .accordion-section.active & {
-    border-bottom-color: themeColor('grey', 0.15);
-    background: themeColor('brand-ink', 0.02);
+    border-bottom-color: themeColor("grey", 0.15);
+    background: themeColor("brand-ink", 0.02);
   }
 }
 
@@ -241,16 +244,16 @@
   width: 48px;
   height: 48px;
   border-radius: $border-radius-md;
-  background: themeColor('brand-ink', 0.1);
-  color: themeColor('primary', 1);
+  background: themeColor("brand-ink", 0.1);
+  color: themeColor("primary", 1);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: $fs-lg;
 
   .accordion-section.completed & {
-    background: themeColor('success', 0.1);
-    color: themeColor('success', 1);
+    background: themeColor("success", 0.1);
+    color: themeColor("success", 1);
   }
 }
 
@@ -258,13 +261,13 @@
   h3 {
     font-size: $fs-lg;
     margin-bottom: 0.25rem;
-    color: themeColor('primary', 1);
+    color: themeColor("primary", 1);
     font-weight: $fw-bold;
   }
 
   p {
     font-size: $fs-base;
-    color: themeColor('grey', 1);
+    color: themeColor("grey", 1);
     margin: 0;
   }
 }
@@ -273,23 +276,23 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: themeColor('grey', 0.1);
+  background: themeColor("grey", 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all $transition-normal;
   font-size: $fs-sm;
-  color: themeColor('grey', 1);
+  color: themeColor("grey", 1);
 
   .accordion-section.active & {
     transform: rotate(180deg);
-    background: themeColor('brand-ink', 0.12);
-    color: themeColor('primary', 1);
+    background: themeColor("brand-ink", 0.12);
+    color: themeColor("primary", 1);
   }
 
   .accordion-section.completed & {
-    background: themeColor('success', 0.1);
-    color: themeColor('success', 1);
+    background: themeColor("success", 0.1);
+    color: themeColor("success", 1);
   }
 }
 
@@ -313,7 +316,7 @@
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  background: themeColor('card-bg');
+  background: themeColor("card-bg");
   border-radius: $base-border-radius;
   padding: $space-xl;
   text-align: center;
@@ -323,7 +326,7 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: themeColor('background', 1);
+    background: themeColor("background", 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -331,20 +334,20 @@
 
     i {
       font-size: $fs-xlg;
-      color: themeColor('grey', 0.5);
+      color: themeColor("grey", 0.5);
     }
   }
 
   h3 {
     font-size: $fs-lg;
-    color: themeColor('primary', 1);
+    color: themeColor("primary", 1);
     margin-bottom: $space-sm;
     font-weight: $fw-bold;
   }
 
   p {
     font-size: $fs-base;
-    color: themeColor('grey', 1);
+    color: themeColor("grey", 1);
     margin: 0;
   }
 }
@@ -355,7 +358,7 @@
   top: $space-md;
   height: fit-content;
   max-height: calc(100vh - #{$space-xl});
-  background: themeColor('card-bg');
+  background: themeColor("card-bg");
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   overflow-y: auto;
@@ -367,16 +370,16 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: themeColor('background', 0.5);
+    background: themeColor("background", 0.5);
     border-radius: $border-radius-md;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: themeColor('grey', 0.3);
+    background: themeColor("grey", 0.3);
     border-radius: $border-radius-md;
 
     &:hover {
-      background: themeColor('grey', 0.5);
+      background: themeColor("grey", 0.5);
     }
   }
 
@@ -396,8 +399,8 @@
 
 .accordion-preview-header {
   padding: $space-lg;
-  border-bottom: 1px solid themeColor('grey', 0.2);
-  background: themeColor('background', 0.5);
+  border-bottom: 1px solid themeColor("grey", 0.2);
+  background: themeColor("background", 0.5);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -407,12 +410,12 @@
   font-size: $fs-md;
   font-weight: $fw-bold;
   margin-bottom: $space-xs;
-  color: themeColor('primary', 1);
+  color: themeColor("primary", 1);
 }
 
 .accordion-preview-subtitle {
   font-size: $fs-sm;
-  color: themeColor('grey', 1);
+  color: themeColor("grey", 1);
   margin: 0;
 }
 

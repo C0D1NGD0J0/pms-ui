@@ -728,7 +728,7 @@ export function PropertyDetailView({
           permission={permission}
           pendingChanges={(data.property as any).pendingChangesPreview}
           requesterName={
-            (data.property as any).approvalDetails?.requestedBy?.name ||
+            (data.property as any).pendingChangesPreview?.displayName ||
             "Unknown User"
           }
           onSuccess={handleModalSuccess}

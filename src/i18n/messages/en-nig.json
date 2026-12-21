@@ -2,13 +2,11 @@
   "app": {
     "description": "PropertyDesk puts your entire rental operation in one dashboard — collect rent, sign agreements and track maintenance from one place."
   },
-
   "common": {
     "form": {
       "province": "State"
     }
   },
-
   "auth": {
     "brand": {
       "description": "PropertyDesk puts your entire rental operation in one dashboard — collect rent, sign agreements and track maintenance from one place.",
@@ -27,8 +25,30 @@
       }
     }
   },
-
   "nav": {
     "leases": "Tenancy Agreements"
+  },
+  "facility": {
+    "property": {
+      "notSetUpDescription": "Add the services this building charges for, like diesel, security and water. Then switch the facility wallet on for each lease."
+    },
+    "settings": {
+      "namePlaceholder": "e.g. Generator diesel"
+    },
+    "charge": {
+      "descriptionPlaceholder": "e.g. Diesel, 200 litres",
+      "expenseHelp": "Pick the expense this round passes on, like a diesel purchase. Its amount fills the total to split."
+    },
+    "lease": {
+      "adjust": {
+        "reasonPlaceholder": "e.g. Diesel overcharge in March corrected"
+      }
+    },
+    "leaseForm": {
+      "description": "Bill this tenant's facility fees (diesel, security, water) from a prepaid wallet, separate from rent."
+    },
+    "tenant": {
+      "topUpHint": "Pay your next facility top-up from Payments to keep diesel, security and water running."
+    }
   }
 }

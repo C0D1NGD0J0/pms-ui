@@ -115,6 +115,15 @@ export function FacilityTab({
           status={account.status}
           currency={currency}
           showBadge
+          note={
+            account.settledAt
+              ? t("lease.settledOn", {
+                  date: formatDate(account.settledAt, {
+                    displayFormat: "shortMonth",
+                  }),
+                })
+              : undefined
+          }
         />
         <Card
           label={t("lease.topUpPerPeriod")}
@@ -130,15 +139,7 @@ export function FacilityTab({
         <Card
           label={t("lease.alertBelow")}
           value={formatCurrency(account.lowBalanceThresholdInCents, currency)}
-          subText={
-            account.settledAt
-              ? t("lease.settledOn", {
-                  date: formatDate(account.settledAt, {
-                    displayFormat: "shortMonth",
-                  }),
-                })
-              : t("lease.alertBelowSub")
-          }
+          subText={t("lease.alertBelowSub")}
           icon={<Icon name="bx-bell" />}
         />
       </CardGrid>

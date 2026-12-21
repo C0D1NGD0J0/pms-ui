@@ -211,7 +211,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
       {showFacilityWallet && (
         <FormSection
           title="Facility Wallet"
-          description="Service charge wallets for diesel, security, water and other building services."
+          description="Facility wallets for cleaning, security, water and other building services."
         >
           <div className="toggle-container">
             <div className="toggle-label">

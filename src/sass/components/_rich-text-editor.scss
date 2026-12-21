@@ -4,6 +4,11 @@
   width: 100%;
   position: relative;
 
+  // Toolbar buttons wrap onto a second row instead of widening the form on phones
+  .rsw-toolbar {
+    flex-wrap: wrap;
+  }
+
   // Editor container
   div[contenteditable] {
     width: 100%;

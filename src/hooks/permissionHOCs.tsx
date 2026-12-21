@@ -579,7 +579,7 @@ export const PM_ROLES = [
  * and portal active. Redirects to /not-found on any mismatch.
  *
  * Tenant-only by default; pages a unit owner may also open pass `allowOwner: true`
- * (dashboard, service charge, payments, service requests, profile, my unit).
+ * (dashboard, facility wallet, payments, service requests, profile, my unit).
  *
  * @example
  * function TenantDashboardPage({ params }: Props) { ... }

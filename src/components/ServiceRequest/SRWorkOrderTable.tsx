@@ -66,7 +66,8 @@ export function SRWorkOrderTable({ request, onView }: SRWorkOrderTableProps) {
     {
       title: "Estimated Cost",
       dataIndex: "estimatedCostInCents",
-      render: (value: number) => formatCurrency(value),
+      render: (value: number) =>
+        formatCurrency(value, request.currency ?? undefined),
     },
     {
       title: "Status",

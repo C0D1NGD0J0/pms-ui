@@ -41,7 +41,7 @@ const PAYMENT_TYPE_OPTIONS = [
 ];
 
 const FACILITY_TOPUP_OPTION = {
-  label: "Service Charge Top-up",
+  label: "Facility Top-up",
   value: PaymentRecordType.FACILITY_TOPUP,
 };
 

@@ -279,7 +279,7 @@ export function TenantDashboardView({
             )}
             color={(metrics?.totalRentPaid ?? 0) > 0 ? "success" : "primary"}
             icon={<Icon name="bx-dollar-circle" />}
-            trend={{ value: "All time", direction: "up" }}
+            trend={{ value: t("allTime"), direction: "up" }}
             tooltip="Total amount paid across all rent payments on this tenancy."
           />
           <Card
@@ -298,7 +298,7 @@ export function TenantDashboardView({
           />
           <Card
             label={t("avgPaymentDelay")}
-            value={`${metrics?.averagePaymentDelay || 0} days`}
+            value={t("days", { count: metrics?.averagePaymentDelay || 0 })}
             color={
               (metrics?.averagePaymentDelay ?? 0) === 0
                 ? "success"
@@ -321,7 +321,7 @@ export function TenantDashboardView({
                   : "danger"
             }
             icon={<Icon name="bx-wrench" />}
-            trend={{ value: "All time", direction: "neutral" }}
+            trend={{ value: t("allTime"), direction: "neutral" }}
             tooltip="Total number of maintenance and service requests submitted for this tenancy."
           />
         </CardGrid>
@@ -344,7 +344,7 @@ export function TenantDashboardView({
             )}
           {hasInspections && (
             <Button
-              label="View Inspections"
+              label={t("viewInspections")}
               icon={<Icon name="bx-search-alt" />}
               className="btn-warning"
               onClick={() => router.push(`/tenants/${cuid}/${uid}/inspections`)}
@@ -425,55 +425,58 @@ export function TenantDashboardView({
               firstActionablePayment.status === PaymentRecordStatus.OVERDUE
                 ? firstActionablePayment.paymentType ===
                   PaymentRecordType.MAINTENANCE
-                  ? "Service Charge Overdue"
+                  ? t("repairChargeOverdue")
                   : t("rentOverdue")
                 : firstActionablePayment.paymentType ===
                     PaymentRecordType.MAINTENANCE
-                  ? "Service Charge Due"
+                  ? t("repairChargeDue")
                   : t("paymentDue")
             }
             description={
               <>
-                {"You have a payment of "}
-                <strong>
-                  {formatCurrency(
-                    firstActionablePayment.baseAmount,
-                    activeLease?.currency
-                  )}
-                </strong>{" "}
-                {firstActionablePayment.status === PaymentRecordStatus.OVERDUE
-                  ? "that was due on "
-                  : "due on "}
-                {formatDate(firstActionablePayment.dueDate, {
-                  displayFormat: "shortMonth",
-                })}
-                {firstActionablePayment.status === PaymentRecordStatus.OVERDUE
-                  ? " and has not been paid."
-                  : "."}
+                {t.rich(
+                  firstActionablePayment.status === PaymentRecordStatus.OVERDUE
+                    ? "paymentOverdueDesc"
+                    : "paymentDueDesc",
+                  {
+                    // What the tenant will actually pay: rent plus any bank fee
+                    amount: formatCurrency(
+                      firstActionablePayment.baseAmount +
+                        (firstActionablePayment.tenantFee ?? 0),
+                      activeLease?.currency
+                    ),
+                    date: formatDate(firstActionablePayment.dueDate, {
+                      displayFormat: "shortMonth",
+                    }),
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  }
+                )}
                 {firstActionablePayment.lineItems &&
-                  firstActionablePayment.lineItems.length > 0 && (
-                    <>
-                      {" "}
-                      Includes:{" "}
-                      {firstActionablePayment.lineItems
-                        .map((item) => item.description)
-                        .join(", ")}
-                      .
-                    </>
-                  )}
+                  firstActionablePayment.lineItems.length > 0 &&
+                  ` ${t("paymentIncludes", {
+                    items: firstActionablePayment.lineItems
+                      .map((item) => item.description)
+                      .join(", "),
+                  })}`}
                 {firstActionablePayment.failure?.reason && (
                   <>
                     {" "}
-                    <strong>Note:</strong>{" "}
-                    {firstActionablePayment.failure.reason}
+                    {t.rich("paymentNote", {
+                      reason: firstActionablePayment.failure.reason,
+                      strong: (chunks) => <strong>{chunks}</strong>,
+                    })}
                   </>
                 )}
                 {!firstActionablePayment.failure?.reason &&
-                  (isPaystack
-                    ? ` ${paymentMethod?.hasPaymentMethod ? t("payNowSavedCard") : t("payByCardSavesCard")}`
-                    : paymentMethod?.hasPaymentMethod
-                      ? " Click Pay Now to initiate payment from your linked bank account."
-                      : " Set up your bank account to enable online payments.")}
+                  ` ${
+                    isPaystack
+                      ? paymentMethod?.hasPaymentMethod
+                        ? t("payNowSavedCard")
+                        : t("payByCardSavesCard")
+                      : paymentMethod?.hasPaymentMethod
+                        ? t("payNowLinkedBank")
+                        : t("setUpBankForOnlinePayments")
+                  }`}
               </>
             }
             actions={[

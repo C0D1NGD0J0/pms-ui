@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import React, { useState, useMemo } from "react";
@@ -22,6 +23,7 @@ export const BottomTabNav: React.FC = () => {
   const logout = useLogout();
   const { setShellMode } = useShellMode();
   const { canInstall, promptInstall } = usePWAInstall();
+  const t = useTranslations("nav");
   const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -39,8 +41,16 @@ export const BottomTabNav: React.FC = () => {
     return items;
   }, [menuSections]);
 
-  const primaryTabs = allItems.slice(0, MAX_PRIMARY_TABS);
-  const overflowItems = allItems.slice(MAX_PRIMARY_TABS);
+  const { primaryTabs, overflowItems } = useMemo(() => {
+    const tabs = allItems
+      .filter((item) => !item.inMoreMenu)
+      .slice(0, MAX_PRIMARY_TABS);
+    const tabSet = new Set(tabs);
+    return {
+      primaryTabs: tabs,
+      overflowItems: allItems.filter((item) => !tabSet.has(item)),
+    };
+  }, [allItems]);
 
   const isTabActive = (item: MenuItem): boolean => {
     const resolved = getResolvedPath(item.path);
@@ -67,7 +77,12 @@ export const BottomTabNav: React.FC = () => {
                 <Icon name={tabIcon(item)} />
                 {hasUnread && <span className="bottom-tab-nav__badge" />}
               </span>
-              <span className="bottom-tab-nav__label">{item.label}</span>
+              <span className="bottom-tab-nav__label">
+                {/* Short labels fit a phone tab; the full name is for menus */}
+                {t.has(`tabs.${item.label}`)
+                  ? t(`tabs.${item.label}`)
+                  : t(item.label)}
+              </span>
             </Link>
           );
         })}
@@ -76,19 +91,19 @@ export const BottomTabNav: React.FC = () => {
           type="button"
           className={`bottom-tab-nav__item${isMoreActive ? " bottom-tab-nav__item--active" : ""}${isMoreOpen ? " bottom-tab-nav__item--active" : ""}`}
           onClick={() => setIsMoreOpen(true)}
-          aria-label="More options"
+          aria-label={t("moreOptions")}
         >
           <span className="bottom-tab-nav__icon-wrapper">
             <Icon name="bx-dots-horizontal-rounded" />
           </span>
-          <span className="bottom-tab-nav__label">More</span>
+          <span className="bottom-tab-nav__label">{t("more")}</span>
         </button>
       </nav>
 
       <BottomSheet
         isOpen={isMoreOpen}
         onClose={() => setIsMoreOpen(false)}
-        title="More"
+        title={t("more")}
       >
         <ul className="bottom-sheet__menu">
           {overflowItems.map((item) => {
@@ -103,7 +118,7 @@ export const BottomTabNav: React.FC = () => {
                   onClick={() => setIsMoreOpen(false)}
                 >
                   <Icon name={tabIcon(item)} />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                 </Link>
               </li>
             );
@@ -122,7 +137,7 @@ export const BottomTabNav: React.FC = () => {
                 }}
               >
                 <Icon name="bx-download" />
-                <span>Install App</span>
+                <span>{t("installApp")}</span>
               </button>
             </li>
           )}
@@ -137,7 +152,7 @@ export const BottomTabNav: React.FC = () => {
               }}
             >
               <Icon name="bx-desktop" />
-              <span>Switch to Web View</span>
+              <span>{t("switchToWebView")}</span>
             </button>
           </li>
 
@@ -151,7 +166,7 @@ export const BottomTabNav: React.FC = () => {
               }}
             >
               <Icon name="bx-log-out" />
-              <span>Logout</span>
+              <span>{t("logout")}</span>
             </button>
           </li>
         </ul>

@@ -246,7 +246,7 @@
         "reportingAnalytics": "Rapports",
         "vendorManagement": "Gestion des fournisseurs",
         "guestPassService": "Laissez-passer",
-        "facilityWallet": "Charges communes",
+        "facilityWallet": "Gestion des installations",
         "expenseTracking": "Suivi des dépenses"
       }
     }
@@ -473,9 +473,30 @@
       "locationHint": "Indiquez le pays. Il détermine la devise du nouveau compte et la façon dont les loyers sont encaissés.",
       "accountCountry": "Le nouveau compte sera configuré pour {country}, en {currency}."
     },
-    "facility": "Charges communes",
-    "serviceCharge": "Charges communes",
-    "myUnit": "Mon logement"
+    "facility": "Gestion des installations",
+    "serviceCharge": "Portefeuille installations",
+    "myUnit": "Mon logement",
+    "goodMorning": "Bonjour",
+    "goodAfternoon": "Bon après-midi",
+    "goodEvening": "Bonsoir",
+    "goodNight": "Bonne nuit",
+    "more": "Plus",
+    "moreOptions": "Plus d’options",
+    "installApp": "Installer l’application",
+    "switchToWebView": "Passer à la version web",
+    "inspections": "Inspections",
+    "tabs": {
+      "serviceCharge": "Charges",
+      "dashboard": "Accueil",
+      "leases": "Bail",
+      "myUnit": "Logement",
+      "serviceRequests": "Réparations",
+      "payments": "Paiements",
+      "guestPasses": "Invités",
+      "jobs": "Travaux",
+      "earnings": "Revenus",
+      "inspections": "Inspections"
+    }
   },
   "breadcrumb": {
     "home": "Accueil",
@@ -1052,6 +1073,8 @@
       "baseRent": "Loyer de base",
       "commencementDate": "Date de commencement",
       "expirationDate": "Date d'expiration",
+      "terminated": "Résilié",
+      "terminatedSub": "Terminé avant terme",
       "propertyInfo": "Informations sur la propriété",
       "primaryTenant": "Locataire principal",
       "additionalOccupants": "Occupants supplémentaires",
@@ -1572,6 +1595,14 @@
       "monthToMonth": "Mois par mois",
       "rentOverdue": "Loyer en retard",
       "paymentDue": "Paiement dû",
+      "repairChargeOverdue": "Frais de réparation en retard",
+      "repairChargeDue": "Frais de réparation dus",
+      "paymentDueDesc": "Vous avez un paiement de <strong>{amount}</strong> dû le {date}.",
+      "paymentOverdueDesc": "Vous avez un paiement de <strong>{amount}</strong> qui était dû le {date} et n’a pas été réglé.",
+      "paymentIncludes": "Comprend : {items}.",
+      "paymentNote": "<strong>Remarque :</strong> {reason}",
+      "payNowLinkedBank": "Cliquez sur Payer maintenant pour lancer le paiement depuis votre compte bancaire lié.",
+      "setUpBankForOnlinePayments": "Configurez votre compte bancaire pour activer les paiements en ligne.",
       "leaseExpiringSoon": "Bail expirant bientôt",
       "leaseExpiringDesc": "Votre bail expire dans {days, plural, one {# jour} other {# jours}}. Veuillez contacter votre gestionnaire immobilier pour les options de renouvellement.",
       "leaseExpiredDesc": "Votre bail a expiré. Veuillez contacter votre gestionnaire immobilier pour discuter de vos options.",
@@ -1579,7 +1610,10 @@
       "payByCardForAutopay": "Payez votre premier montant par carte pour activer les paiements automatiques.",
       "payNowSavedCard": "Cliquez sur Payer maintenant pour débiter votre carte enregistrée.",
       "payByCardSavesCard": "Payez par carte — la carte sera ensuite enregistrée pour les paiements automatiques.",
-      "payByCard": "Payer par carte"
+      "payByCard": "Payer par carte",
+      "allTime": "Depuis le début",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "viewInspections": "Voir les inspections"
     },
     "payments": {
       "title": "Mes paiements",
@@ -2661,7 +2695,7 @@
         "loadingUnits": "Chargement des lots…",
         "selectUnit": "Choisir un lot",
         "addMissingUnit": "Lot absent ? Ajoutez-le à la propriété",
-        "enableBilling": "Facturer à ce propriétaire les charges communes dès qu'il accepte",
+        "enableBilling": "Facturer à ce propriétaire les frais d'installations dès qu'il accepte",
         "errors": {
           "propertyRequired": "Choisissez la propriété où se trouve le lot du propriétaire",
           "unitRequired": "Choisissez le lot que possède ce propriétaire"
@@ -2919,7 +2953,7 @@
     }
   },
   "facility": {
-    "title": "Charges communes",
+    "title": "Gestion des installations",
     "categories": {
       "maintenance": "Entretien",
       "cleaning": "Nettoyage",
@@ -2943,7 +2977,8 @@
     "status": {
       "healthy": "Suffisant",
       "low": "Bas",
-      "owing": "Dû"
+      "owing": "Dû",
+      "settled": "Soldé"
     },
     "entryTypes": {
       "topup": "Recharge",
@@ -2960,8 +2995,8 @@
       "saving": "Enregistrement..."
     },
     "property": {
-      "notSetUpTitle": "Portefeuille de charges non configuré",
-      "notSetUpDescription": "Ajoutez les services facturés par cet immeuble, comme le diesel, la sécurité et l'eau. Activez ensuite le portefeuille pour chaque bail.",
+      "notSetUpTitle": "Gestion des installations non configurée",
+      "notSetUpDescription": "Ajoutez les services facturés par cet immeuble, comme le ménage, le déneigement et l'eau. Activez ensuite le portefeuille pour chaque bail.",
       "notSetUpReadOnly": "Un gestionnaire n'a pas encore configuré les charges de cette propriété.",
       "setUp": "Configurer les charges",
       "collected": "Encaissé",
@@ -2975,7 +3010,7 @@
       "spendingByCategory": "Dépenses par service",
       "noSpending": "Aucun débit pour l'instant.",
       "unitBalances": "Soldes par logement",
-      "noUnits": "Aucun bail n'a encore activé le portefeuille de charges.",
+      "noUnits": "Aucun bail n'a encore activé le portefeuille d'installations.",
       "unit": "Logement",
       "balance": "Solde",
       "status": "Statut",
@@ -2994,7 +3029,7 @@
       "items": "Services",
       "addItem": "Ajouter un service",
       "name": "Nom",
-      "namePlaceholder": "ex. Diesel du groupe électrogène",
+      "namePlaceholder": "ex. Ménage des couloirs",
       "category": "Catégorie",
       "kind": "Type",
       "amount": "Montant par période",
@@ -3018,7 +3053,7 @@
       "item": "Service",
       "itemPlaceholder": "Choisir un service",
       "description": "Description",
-      "descriptionPlaceholder": "ex. Diesel, 200 litres",
+      "descriptionPlaceholder": "ex. Déneigement, tempête de janvier",
       "total": "Total à répartir",
       "splitTotal": "Répartir également",
       "applyToAll": "Appliquer à tous",
@@ -3026,7 +3061,7 @@
       "summary": "{count} logements débités · {total} au total",
       "help": "Laissez un logement vide pour l'ignorer. Chaque portefeuille est débité du montant saisi.",
       "submit": "Enregistrer les débits",
-      "noUnits": "Aucun bail de cette propriété n'a activé le portefeuille de charges.",
+      "noUnits": "Aucun bail de cette propriété n'a activé le portefeuille d'installations.",
       "errors": {
         "itemRequired": "Choisissez un service",
         "descriptionRequired": "Saisissez une description",
@@ -3036,7 +3071,7 @@
       "expense": "Dépense liée (facultatif)",
       "expensePlaceholder": "Choisir une dépense",
       "noExpense": "Aucune dépense liée",
-      "expenseHelp": "Choisissez la dépense que ce débit répercute, comme un achat de diesel. Son montant remplit le total à répartir.",
+      "expenseHelp": "Choisissez la dépense que ce débit répercute, comme une facture de déneigement. Son montant remplit le total à répartir.",
       "summaryWithExpense": "{count} logements débités · {total} sur la dépense de {expense}"
     },
     "readings": {
@@ -3056,6 +3091,8 @@
       "noReading": "Aucun relevé",
       "summary": "{ready} sur {total} prêts · {amount} à débiter",
       "help": "L'IA ne fait que suggérer. Rien n'est débité avant l'enregistrement. Les photos sont conservées comme preuve.",
+      "loadError": "Impossible de charger les logements de ce compteur. Réessayez ou vérifiez le compteur dans les paramètres des charges.",
+      "noUnits": "Aucun logement du portefeuille n'utilise encore ce compteur.",
       "submit": "Enregistrer et débiter",
       "noMetered": "Cette propriété n'a aucun service au compteur. Ajoutez-en un dans les paramètres des charges.",
       "aiSuggested": "Suggéré par l'IA · {confidence} %",
@@ -3095,8 +3132,8 @@
       "reminderFailed": "Impossible d'envoyer le rappel. Veuillez réessayer."
     },
     "lease": {
-      "offTitle": "Portefeuille de charges désactivé",
-      "offDescription": "Activez le portefeuille de charges dans les détails financiers de ce bail pour facturer les services de l'immeuble.",
+      "offTitle": "Portefeuille d'installations désactivé",
+      "offDescription": "Activez le portefeuille d'installations dans les détails financiers de ce bail pour facturer les services de l'immeuble.",
       "balance": "Solde du portefeuille",
       "topUpPerPeriod": "Recharge par période",
       "alertBelow": "Alerte sous",
@@ -3110,7 +3147,7 @@
       "description": "Description",
       "amount": "Montant",
       "settle": "Solder au départ",
-      "settleTitle": "Solder le portefeuille de charges ?",
+      "settleTitle": "Solder le portefeuille d'installations ?",
       "settleMessage": "Le solde est de {balance}. Un reste est enregistré comme dû au locataire ; une dette devient une facture finale payable sous 5 jours. Cette action n'est possible qu'une fois.",
       "adjust": {
         "title": "Ajuster le solde",
@@ -3119,7 +3156,7 @@
         "debit": "Retirer du portefeuille",
         "amount": "Montant",
         "reason": "Motif",
-        "reasonPlaceholder": "ex. Correction d'un débit de diesel en mars",
+        "reasonPlaceholder": "ex. Correction d'un débit de ménage en mars",
         "help": "Le locataire voit ce motif dans l'activité de son portefeuille.",
         "submit": "Enregistrer l'ajustement",
         "amountInvalid": "Saisissez un montant supérieur à 0",
@@ -3129,31 +3166,31 @@
       }
     },
     "leaseForm": {
-      "title": "Portefeuille de charges",
+      "title": "Portefeuille d'installations",
       "description": "Facturer à ce locataire les services de l'immeuble (diesel, sécurité, eau) depuis un portefeuille prépayé, séparé du loyer.",
-      "noItems": "Configurez d'abord les charges de cette propriété, dans son onglet Charges communes.",
+      "noItems": "Configurez d'abord la gestion des installations de cette propriété, dans son onglet Gestion des installations.",
       "overrideHint": "Laissez vide pour utiliser le montant de la propriété."
     },
     "tenant": {
-      "title": "Portefeuille de charges",
+      "title": "Portefeuille d'installations",
       "subtitle": "Votre solde prépayé pour les services de l'immeuble",
-      "offTitle": "Aucun portefeuille de charges",
-      "offDescription": "Votre bail n'utilise pas de portefeuille de charges. Les éventuels frais sont inclus dans votre loyer.",
-      "lowTitle": "Votre portefeuille de charges est bas",
-      "owingTitle": "Votre portefeuille de charges est à découvert",
-      "topUpHint": "Réglez votre prochaine recharge depuis Paiements pour que le diesel, la sécurité et l'eau continuent.",
+      "offTitle": "Aucun portefeuille d'installations",
+      "offDescription": "Votre bail n'utilise pas de portefeuille d'installations. Les éventuels frais sont inclus dans votre loyer.",
+      "lowTitle": "Votre portefeuille d'installations est bas",
+      "owingTitle": "Votre portefeuille d'installations est à découvert",
+      "topUpHint": "Réglez votre prochaine recharge depuis Paiements pour que les services de votre immeuble continuent.",
       "viewWallet": "Voir le portefeuille",
       "payTopUp": "Payer la recharge",
       "billedSeparately": "{frequency}, facturé séparément du loyer",
       "spentSub": "Dépensé depuis votre portefeuille",
       "whereItWent": "Où est allé votre argent",
-      "ownerOffDescription": "Votre logement n'est pas encore rattaché au portefeuille de charges de l'immeuble. Votre gestionnaire vous préviendra."
+      "ownerOffDescription": "Votre logement n'est pas encore rattaché au portefeuille d'installations de l'immeuble. Votre gestionnaire vous préviendra."
     },
     "page": {
-      "title": "Charges communes",
+      "title": "Gestion des installations",
       "subtitle": "Soldes prépayés des charges dans vos propriétés",
-      "emptyTitle": "Aucune propriété n'utilise encore le portefeuille de charges",
-      "emptyDescription": "Ouvrez une propriété et utilisez son onglet Charges communes pour ajouter les services facturés.",
+      "emptyTitle": "Aucune propriété n'utilise encore la gestion des installations",
+      "emptyDescription": "Ouvrez une propriété et utilisez son onglet Gestion des installations pour ajouter les services facturés.",
       "goToProperties": "Voir les propriétés",
       "needsAttention": "À traiter",
       "allHealthy": "Tous les portefeuilles sont suffisants.",

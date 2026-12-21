@@ -179,13 +179,14 @@ export function usePropertyDetailLogic({
     return lease && typeof lease === "object" ? lease : null;
   }, [isMultiUnit, savedUnits]);
 
-  // Most recent past lease for vacant properties (API returns sorted by endDate DESC)
+  // Most recent past lease for vacant properties (API returns sorted by endDate DESC).
+  // Multi-unit properties are "partially_occupied", so skip leases still running.
   const lastLease = React.useMemo(() => {
     if (data?.property?.occupancyStatus === "occupied") return null;
     const leases = data?.leaseHistory as
       | Array<Record<string, unknown>>
       | undefined;
-    return leases?.[0] ?? null;
+    return leases?.find((lease) => lease.status !== "active") ?? null;
   }, [data?.property?.occupancyStatus, data?.leaseHistory]);
 
   const hasPendingChanges =

@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { parseISO, format } from "date-fns";
 import { UserRole } from "@utils/permissions";
 import { INotification } from "@interfaces/notification.interface";
 
@@ -67,7 +67,7 @@ export const groupNotificationsByDate = (
   return Array.from(groups.entries())
     .sort(
       ([dateA], [dateB]) =>
-        new Date(dateB).getTime() - new Date(dateA).getTime()
+        parseISO(dateB).getTime() - parseISO(dateA).getTime()
     )
     .map(([dateKey, dayNotifications]) => [
       dateKey,

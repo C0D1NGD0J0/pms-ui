@@ -104,6 +104,7 @@ export function useLoginLogic() {
 
       // Fetch /me and seed cache BEFORE navigating — eliminates race condition
       // and allows locale cookie to be set before the dashboard renders
+      let localeChanged = false;
       try {
         const resp = await authService.currentuser(account.cuid);
         if (resp?.data) {
@@ -114,13 +115,18 @@ export function useLoginLogic() {
           const lang = resp.data?.preferences?.lang as string | undefined;
           if (lang && isValidLocale(lang) && getLocaleCookie() !== lang) {
             setLocaleCookie(lang as Parameters<typeof setLocaleCookie>[0]);
+            localeChanged = true;
           }
         }
       } catch {
         // Non-blocking — dashboard will re-fetch via useCurrentUser
       }
 
-      router.push(getPostLoginDestination(account.cuid));
+      // The root layout loads the messages once; a soft navigation would keep the
+      // old language, so a new locale needs a full load
+      const destination = getPostLoginDestination(account.cuid);
+      if (localeChanged) window.location.assign(destination);
+      else router.push(destination);
     },
     [
       form,

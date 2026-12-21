@@ -114,7 +114,10 @@ export function SRRequestDetailsPanel({
                 <div className="info-row">
                   <span className="info-label">Estimated Cost</span>
                   <span className="info-value info-value--highlight">
-                    {formatCurrency(request.estimatedCost)}
+                    {formatCurrency(
+                      request.estimatedCost,
+                      request.currency ?? undefined
+                    )}
                   </span>
                 </div>
               )}

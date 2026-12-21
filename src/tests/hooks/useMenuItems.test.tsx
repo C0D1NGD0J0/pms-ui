@@ -169,6 +169,38 @@ describe("useMenuItems", () => {
       });
       expect(visibleLabels()).not.toContain("serviceCharge");
     });
+
+    const serviceRequestsItem = () => {
+      const { result } = renderHook(() => useMenuItems());
+      return result.current.menuSections
+        .flatMap((s) => s.items)
+        .find((i) => i.label === "serviceRequests");
+    };
+
+    it("keeps service requests under More so the service charge gets a tab", () => {
+      expect(serviceRequestsItem()?.inMoreMenu).toBe(true);
+    });
+
+    it("keeps service requests as a tab while the wallet is switched off", () => {
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({
+          client: { cuid: CUID, role: "owner", facilityWalletEnabled: false },
+        }),
+      });
+      expect(serviceRequestsItem()?.inMoreMenu).toBe(false);
+    });
+
+    it("leaves tenants' service requests as a tab", () => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isTenant: true,
+          isTenantPortalUser: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+      expect(serviceRequestsItem()?.inMoreMenu).toBeFalsy();
+    });
   });
 
   // ── Vendor portal ──────────────────────────────────────────────────────────

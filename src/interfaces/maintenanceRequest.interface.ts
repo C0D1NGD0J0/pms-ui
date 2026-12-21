@@ -144,6 +144,8 @@ export interface MRAIAnalysis {
 
 export interface MaintenanceRequest {
   _id: string;
+  /** The property's currency; work orders, budgets and costs are in it */
+  currency?: string | null;
   id: string;
   mruid: string;
   cuid: string;

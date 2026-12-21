@@ -38,7 +38,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    text-transform: capitalize;
+    min-width: 0;
 
     i {
       color: inherit;
@@ -82,5 +82,9 @@
 
   &__label {
     line-height: 1;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

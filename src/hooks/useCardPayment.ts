@@ -18,7 +18,10 @@ export function useCardPayment(
   cuid: string,
   uid: string,
   // Built per charge so the return page knows which charge to confirm
-  opts?: { cardSuccessUrl?: (pytuid: string) => string }
+  opts?: {
+    cardCancelUrl?: (pytuid: string) => string;
+    cardSuccessUrl?: (pytuid: string) => string;
+  }
 ) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
@@ -100,7 +103,10 @@ export function useCardPayment(
       const successUrl =
         opts?.cardSuccessUrl?.(pytuid) ??
         `${window.location.origin}/tenants/${cuid}/${uid}/payments/${pytuid}?payment_success=true`;
-      const cancelUrl = window.location.href;
+      // Back to a page that runs useCardReturnHandler, so the tenant is told nothing was charged
+      const cancelUrl =
+        opts?.cardCancelUrl?.(pytuid) ??
+        `${window.location.origin}/tenants/${cuid}/${uid}/payments/${pytuid}?payment_cancelled=true`;
       return paymentService.createCardPaymentSession(
         cuid,
         pytuid,

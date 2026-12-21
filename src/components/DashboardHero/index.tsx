@@ -1,18 +1,19 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 
 export interface DashboardHeroProps {
   name: string;
   subtitle: string;
 }
 
-function getGreeting(): string {
+function greetingKey() {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return "Good Morning";
-  if (hour >= 12 && hour < 17) return "Good Afternoon";
-  if (hour >= 17 && hour < 21) return "Good Evening";
-  return "Good Night";
+  if (hour >= 5 && hour < 12) return "goodMorning";
+  if (hour >= 12 && hour < 17) return "goodAfternoon";
+  if (hour >= 17 && hour < 21) return "goodEvening";
+  return "goodNight";
 }
 
 function initials(name: string): string {
@@ -24,7 +25,8 @@ function initials(name: string): string {
 }
 
 export function DashboardHero({ name, subtitle }: DashboardHeroProps) {
-  const greeting = useMemo(() => getGreeting(), []);
+  const t = useTranslations("nav");
+  const greeting = t(useMemo(() => greetingKey(), []));
   const avatar = useMemo(() => initials(name), [name]);
 
   return (

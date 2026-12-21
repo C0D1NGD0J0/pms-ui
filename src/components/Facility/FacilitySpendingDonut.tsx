@@ -57,6 +57,9 @@ export function FacilitySpendingDonut({
           showTooltip: true,
           innerRadius: "55%",
           outerRadius: "80%",
+          // Slices plot shares; say so and show the money
+          tooltipFormatter: (point) =>
+            `${point.name} · ${point.value}% (${formatCurrency(point.amount, currency)})`,
         },
       }}
     />

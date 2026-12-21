@@ -133,7 +133,11 @@ export function FacilityView({
       title: t("property.net"),
       dataIndex: "balanceInCents",
       key: "balanceInCents",
-      render: (balance: number) => formatCurrency(balance, currency),
+      render: (balance: number) => (
+        <span className={balance < 0 ? "payment-amount--negative" : undefined}>
+          {formatCurrency(balance, currency)}
+        </span>
+      ),
     },
     ...(canCharge
       ? [
@@ -272,7 +276,8 @@ export function FacilityView({
           <Card
             label={t("property.net")}
             value={formatCurrency(
-              summary.toppedUpInCents - summary.spentInCents,
+              summary.heldInCents ??
+                summary.toppedUpInCents - summary.spentInCents,
               currency
             )}
             subText={t("property.netSub")}

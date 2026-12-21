@@ -35,12 +35,16 @@ const mockMenuSections = [
   {
     type: "main",
     items: [
-      { path: "/dashboard", icon: "bx bxs-dashboard", label: "Dashboard" },
-      { path: "/lease", icon: "bx bx-book-open", label: "Leases" },
-      { path: "/service-requests", icon: "bx bx-wrench", label: "Requests" },
-      { path: "/payments", icon: "bx bx-credit-card", label: "Payments" },
-      { path: "/guest-requests", icon: "bx bx-id-card", label: "Guests" },
-      { path: "/messages", icon: "bx bx-envelope", label: "Messages" },
+      { path: "/dashboard", icon: "bx bxs-dashboard", label: "dashboard" },
+      { path: "/lease", icon: "bx bx-book-open", label: "leases" },
+      {
+        path: "/service-requests",
+        icon: "bx bx-wrench",
+        label: "serviceRequests",
+      },
+      { path: "/payments", icon: "bx bx-credit-card", label: "payments" },
+      { path: "/guest-requests", icon: "bx bx-id-card", label: "guestPasses" },
+      { path: "/messages", icon: "bx bx-envelope", label: "messages" },
     ],
   },
 ];
@@ -76,9 +80,9 @@ describe("BottomTabNav Component", () => {
   it("renders first 4 menu items as tabs", () => {
     render(<BottomTabNav />, { withAuth: false });
 
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Leases")).toBeInTheDocument();
-    expect(screen.getByText("Requests")).toBeInTheDocument();
+    expect(screen.getByText("Home")).toBeInTheDocument();
+    expect(screen.getByText("Lease")).toBeInTheDocument();
+    expect(screen.getByText("Repairs")).toBeInTheDocument();
     expect(screen.getByText("Payments")).toBeInTheDocument();
   });
 
@@ -98,7 +102,7 @@ describe("BottomTabNav Component", () => {
         {
           type: "main",
           items: [
-            { path: "/", icon: "bx bxs-dashboard", label: "Home" },
+            { path: "/", icon: "bx bxs-dashboard", label: "dashboard" },
             ...mockMenuSections[0].items.slice(1),
           ],
         },
@@ -118,8 +122,59 @@ describe("BottomTabNav Component", () => {
 
     render(<BottomTabNav />, { withAuth: false });
 
-    const leasesLink = screen.getByText("Leases").closest("a");
+    const leasesLink = screen.getByText("Lease").closest("a");
     expect(leasesLink?.className).not.toContain("bottom-tab-nav__item--active");
+  });
+
+  it("moves items flagged inMoreMenu out of the tab bar so later items take their tab", () => {
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue({
+      menuSections: [
+        {
+          type: "main",
+          items: [
+            {
+              path: "/dashboard",
+              icon: "bx bxs-dashboard",
+              label: "dashboard",
+            },
+            { path: "/my-unit", icon: "bx bx-building-house", label: "myUnit" },
+            {
+              path: "/service-requests",
+              icon: "bx bx-wrench",
+              label: "serviceRequests",
+              inMoreMenu: true,
+            },
+            { path: "/payments", icon: "bx bx-wallet", label: "payments" },
+            {
+              path: "/facility",
+              icon: "bx bx-droplet",
+              label: "serviceCharge",
+            },
+          ],
+        },
+      ],
+      getResolvedPath: jest.fn((path: string) => path),
+      labelsWithUnread: new Set(),
+    });
+
+    render(<BottomTabNav />, { withAuth: false });
+
+    const nav = screen.getByRole("navigation");
+    const tabHrefs = Array.from(nav.querySelectorAll("a")).map((link) =>
+      link.getAttribute("href")
+    );
+    expect(tabHrefs).toEqual([
+      "/dashboard",
+      "/my-unit",
+      "/payments",
+      "/facility",
+    ]);
+
+    fireEvent.click(screen.getByLabelText("More options"));
+    const sheetLinks = Array.from(
+      screen.getByRole("dialog").querySelectorAll("a")
+    ).map((link) => link.getAttribute("href"));
+    expect(sheetLinks).toEqual(["/service-requests"]);
   });
 
   it("opens bottom sheet when More clicked", () => {
@@ -133,7 +188,7 @@ describe("BottomTabNav Component", () => {
 
     // Bottom sheet should now be visible with overflow items
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Guests")).toBeInTheDocument();
+    expect(screen.getByText("Guest Passes")).toBeInTheDocument();
     expect(screen.getByText("Messages")).toBeInTheDocument();
   });
 

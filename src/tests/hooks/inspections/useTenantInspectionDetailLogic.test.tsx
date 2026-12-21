@@ -119,7 +119,7 @@ jest.mock("@services/inspection", () => ({
           updatedAt: "2026-07-10T08:00:00Z",
           leaseId: {
             _id: "lease-1",
-            propertyUnitId: { _id: "u1", unitNumber: "2B" },
+            propertyUnitInfo: { _id: "u1", unitNumber: "2B" },
           },
           propertyId: {
             _id: "prop-1",

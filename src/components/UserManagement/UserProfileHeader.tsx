@@ -35,7 +35,8 @@ export interface UserProfileHeaderProps {
       initials: string;
       avatar?: string;
     };
-    status: "active" | "inactive";
+    // Left out when neither applies (e.g. a vacant unit: its tags already say "Available")
+    status?: "active" | "inactive";
     metaInfo: UserMetaInfo;
     tags: UserTag[];
     statistics: Record<string, string | number>;
@@ -111,13 +112,15 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         <div className="employee-profile">
           <div className="employee-avatar">
             {personalInfo.initials}
-            <StatusBadge
-              status={status}
-              variant="text"
-              className={`employee-status${status === "inactive" ? " employee-status--inactive" : ""}`}
-            >
-              {status === "active" ? "Active" : "Inactive"}
-            </StatusBadge>
+            {status && (
+              <StatusBadge
+                status={status}
+                variant="text"
+                className={`employee-status${status === "inactive" ? " employee-status--inactive" : ""}`}
+              >
+                {status === "active" ? "Active" : "Inactive"}
+              </StatusBadge>
+            )}
           </div>
 
           <div className="employee-info">

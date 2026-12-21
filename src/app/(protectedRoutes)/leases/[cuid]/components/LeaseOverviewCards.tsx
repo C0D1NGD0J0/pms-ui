@@ -21,6 +21,8 @@ interface LeaseOverviewCardsProps {
   annualRentAmount?: number;
   isExpiringSoon?: boolean;
   daysUntilExpiry?: number | null;
+  /** endDate is then the termination date */
+  isTerminated?: boolean;
 }
 
 export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
@@ -34,6 +36,7 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
   annualRentAmount,
   isExpiringSoon,
   daysUntilExpiry,
+  isTerminated = false,
 }) => {
   const t = useTranslations("leases");
   const currencyInfo = getCurrencyInfo(currency);
@@ -56,7 +59,10 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
         description={t("detail.commencementDate")}
       />
       <Card
-        label={t("detail.leaseEnd").toUpperCase()}
+        label={(isTerminated
+          ? t("detail.terminated")
+          : t("detail.leaseEnd")
+        ).toUpperCase()}
         value={formatDate(endDate, { displayFormat: dateFormat })}
         icon={<Icon name="bx-calendar-x" />}
         color={isExpiringSoon ? "danger" : "warning"}
@@ -65,7 +71,9 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
             ? daysUntilExpiry <= 0
               ? "Lease has expired"
               : `${daysUntilExpiry} day${daysUntilExpiry === 1 ? "" : "s"} remaining`
-            : t("detail.expirationDate")
+            : isTerminated
+              ? t("detail.terminatedSub")
+              : t("detail.expirationDate")
         }
       />
       <Card

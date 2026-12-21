@@ -45,6 +45,8 @@ interface DonutChartProps extends ChartProps {
   showTooltip?: boolean;
   showTotal?: boolean;
   totalLabel?: string;
+  /** Tooltip text for a slice; defaults to the raw value */
+  tooltipFormatter?: (point: ChartDataPoint) => string;
 }
 
 interface BarChartProps extends ChartProps {
@@ -89,7 +91,19 @@ const CustomTooltip = ({
   active,
   payload,
   label,
-}: TooltipProps<ValueType, NameType>) => {
+  describe,
+}: TooltipProps<ValueType, NameType> & {
+  describe?: (point: ChartDataPoint) => string;
+}) => {
+  if (active && payload && payload.length && describe) {
+    return (
+      <div className="custom-tooltip">
+        <p className="tooltip-value">
+          {describe(payload[0].payload as ChartDataPoint)}
+        </p>
+      </div>
+    );
+  }
   if (active && payload && payload.length) {
     return (
       <div className="custom-tooltip">
@@ -124,6 +138,7 @@ export const DonutChart = ({
   showLabels = false,
   showTooltip = true,
   showTotal = true,
+  tooltipFormatter,
 }: DonutChartProps) => {
   // calculate total for center label
   const total = data.reduce((sum, item) => sum + (item[valueKey] || 0), 0);
@@ -148,7 +163,9 @@ export const DonutChart = ({
             />
           ))}
         </Pie>
-        {showTooltip && <Tooltip content={<CustomTooltip />} />}
+        {showTooltip && (
+          <Tooltip content={<CustomTooltip describe={tooltipFormatter} />} />
+        )}
         {showTotal && (
           <text
             x="50%"
