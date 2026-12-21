@@ -46,7 +46,7 @@
     "mantine-form-zod-resolver": "1.3.0",
     "next": "15.5.29",
     "next-intl": "4.13.0",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.1",
     "postcss": "8.5.28",
     "react": "19.0.0",
     "react-dom": "19.0.0",
