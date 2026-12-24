@@ -200,8 +200,8 @@ export function RegisterView({
   }
 
   const handleOpenPasswordModal = () => {
-    form.validate();
-    const nonPasswordErrors = Object.keys(form.errors).filter(
+    const { errors } = form.validate();
+    const nonPasswordErrors = Object.keys(errors).filter(
       (k) => k !== "password" && k !== "cpassword"
     );
     if (nonPasswordErrors.length > 0) {

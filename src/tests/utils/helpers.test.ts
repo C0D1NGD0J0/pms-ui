@@ -1,5 +1,6 @@
 import {
   getPaymentProcessorUrls,
+  validatePhoneNumber,
   getStatedCountry,
   getApiErrorCode,
 } from "@utils/helpers";
@@ -86,6 +87,22 @@ describe("getStatedCountry", () => {
     "returns null when no country is named (%s)",
     (location) => {
       expect(getStatedCountry(location)).toBeNull();
+    }
+  );
+});
+
+describe("validatePhoneNumber", () => {
+  it.each(["+14165551234", "+1 (416) 555-1234", "+234 803 123 4567"])(
+    "accepts %s",
+    (phoneNumber) => {
+      expect(validatePhoneNumber(phoneNumber)).toBe(true);
+    }
+  );
+
+  it.each(["4165551234", "08031234567", "002348031234567", "+12345", "abc"])(
+    "rejects %s, since the API needs the international prefix",
+    (phoneNumber) => {
+      expect(validatePhoneNumber(phoneNumber)).toBe(false);
     }
   );
 });

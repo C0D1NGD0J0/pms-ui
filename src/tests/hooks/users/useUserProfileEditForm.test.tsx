@@ -22,7 +22,7 @@ const mockEmployeeData = {
     fullName: "Alice Walker",
     displayName: "Alice Walker",
     email: "alice@example.com",
-    phoneNumber: "555-010-1234",
+    phoneNumber: "+1 416-555-0123",
     about: "Senior PM",
     uid: "user-alice",
     roles: ["manager"],

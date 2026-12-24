@@ -1,8 +1,10 @@
 import { useForm } from "@mantine/form";
 import { render } from "@tests/utils/test-utils";
 import { ISignupForm } from "@interfaces/auth.interface";
+import { zod4Resolver } from "mantine-form-zod-resolver";
 import { RegisterView } from "@app/(auth)/register/view";
 import { fireEvent, screen } from "@testing-library/react";
+import { SignupSchema } from "@validations/auth.validations";
 
 jest.mock("@hooks/useGeolocation", () => ({
   useGeolocation: () => ({
@@ -302,5 +304,65 @@ describe("RegisterView Component", () => {
     render(<CorporateRegisterWrapper />);
 
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+  });
+
+  describe("opening the password modal", () => {
+    const completedFormValues: ISignupForm = {
+      ...defaultFormValues,
+      firstName: "Ada",
+      lastName: "Obi",
+      email: "ada@example.com",
+      displayName: "Ada Obi",
+      location: "Lagos, Nigeria",
+      phoneNumber: "+2348031234567",
+    };
+
+    function ValidatedRegisterWrapper({
+      initialValues,
+    }: {
+      initialValues: ISignupForm;
+    }) {
+      const form = useForm<ISignupForm>({
+        initialValues,
+        validate: zod4Resolver(SignupSchema),
+      });
+
+      return <RegisterView form={form} {...mockProps} currentStep={2} />;
+    }
+
+    it("stays closed when the phone number is invalid", () => {
+      render(
+        <ValidatedRegisterWrapper
+          initialValues={{ ...completedFormValues, phoneNumber: "12345" }}
+        />
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+
+      expect(screen.queryByText("Set Your Password")).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/specify a valid phone number/i)
+      ).toBeInTheDocument();
+    });
+
+    it("opens when the optional phone number was left blank", () => {
+      render(
+        <ValidatedRegisterWrapper
+          initialValues={{ ...completedFormValues, phoneNumber: "" }}
+        />
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+
+      expect(screen.getByText("Set Your Password")).toBeInTheDocument();
+    });
+
+    it("opens once every required field is filled", () => {
+      render(<ValidatedRegisterWrapper initialValues={completedFormValues} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+
+      expect(screen.getByText("Set Your Password")).toBeInTheDocument();
+    });
   });
 });
