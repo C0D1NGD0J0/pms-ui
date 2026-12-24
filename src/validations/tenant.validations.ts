@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validatePhoneNumber } from "@utils/helpers";
 
 const personalInfoSchema = z.object({
   firstName: z
@@ -20,11 +21,12 @@ const personalInfoSchema = z.object({
     .optional(),
   phoneNumber: z
     .string()
-    .regex(/^\+?[\d\s\-\(\)]+$/, "Invalid phone number format")
-    .min(10, "Phone number is too short")
     .max(20, "Phone number is too long")
-    .optional()
-    .or(z.literal("")),
+    .refine(
+      (phoneNumber) => !phoneNumber || validatePhoneNumber(phoneNumber),
+      "Please specify a valid phone number (include the international prefix)."
+    )
+    .optional(),
   displayName: z
     .string()
     .max(100, "Display name must be 100 characters or less")
