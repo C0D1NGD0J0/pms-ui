@@ -97,7 +97,7 @@ export default function UserInfo({
       />
 
       <AuthIconInput
-        label="Phone Number"
+        label="Phone Number (Optional)"
         type="tel"
         icon="bx-phone"
         placeholder="Enter phone number"

@@ -200,15 +200,15 @@ export function RegisterView({
   }
 
   const handleOpenPasswordModal = () => {
-    form.validate();
-    const nonPasswordErrors = Object.keys(form.errors).filter(
+    const { errors } = form.validate();
+    const nonPasswordErrors = Object.keys(errors).filter(
       (k) => k !== "password" && k !== "cpassword"
     );
     if (nonPasswordErrors.length > 0) {
       openNotification(
         "error",
         "Please Complete the Form",
-        "Fill in all required fields and accept the terms to continue."
+        "Correct the highlighted fields and accept the terms to continue."
       );
       return;
     }

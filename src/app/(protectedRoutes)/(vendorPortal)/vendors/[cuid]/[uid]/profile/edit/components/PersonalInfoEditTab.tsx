@@ -3,6 +3,7 @@
 import { z } from "zod";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { validatePhoneNumber } from "@utils/helpers";
 import { FormSection } from "@components/FormLayout/formSection";
 import { FormField, FormInput, FormLabel } from "@components/FormElements";
 
@@ -10,7 +11,14 @@ export const vendorProfileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   email: z.string().email("Invalid email address"),
-  phoneNumber: z.string().optional().default(""),
+  phoneNumber: z
+    .string()
+    .refine(
+      (phoneNumber) => !phoneNumber || validatePhoneNumber(phoneNumber),
+      "Please specify a valid phone number (include the international prefix)."
+    )
+    .optional()
+    .default(""),
   displayName: z.string().optional().default(""),
   location: z.string().optional().default(""),
   headline: z.string().optional().default(""),

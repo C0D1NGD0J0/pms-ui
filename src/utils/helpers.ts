@@ -93,7 +93,7 @@ export const stripHtml = (html: string): string =>
 
 export const validatePhoneNumber = (phoneNumber: string): boolean => {
   const phoneRegex =
-    /^(?:(?:\+|00)([1-9]\d{0,2}))?[ .-]?(?:\(([0-9]{1,4})\)|([0-9]{1,4}))[ .-]?([0-9]{1,4})(?:[ .-]?([0-9]{1,4}))*$/;
+    /^\+([1-9]\d{0,2})[ .-]?(?:\(([0-9]{1,4})\)|([0-9]{1,4}))[ .-]?([0-9]{1,4})(?:[ .-]?([0-9]{1,4}))*$/;
   const isValidFormat = phoneRegex.test(phoneNumber);
 
   if (!isValidFormat) return false;
