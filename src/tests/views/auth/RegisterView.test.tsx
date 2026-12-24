@@ -357,6 +357,21 @@ describe("RegisterView Component", () => {
       expect(screen.getByText("Set Your Password")).toBeInTheDocument();
     });
 
+    it("opens when the phone number is written with spaces and brackets", () => {
+      render(
+        <ValidatedRegisterWrapper
+          initialValues={{
+            ...completedFormValues,
+            phoneNumber: "+1 (416) 555-1234",
+          }}
+        />
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+
+      expect(screen.getByText("Set Your Password")).toBeInTheDocument();
+    });
+
     it("opens once every required field is filled", () => {
       render(<ValidatedRegisterWrapper initialValues={completedFormValues} />);
 

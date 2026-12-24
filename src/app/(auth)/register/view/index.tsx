@@ -208,7 +208,7 @@ export function RegisterView({
       openNotification(
         "error",
         "Please Complete the Form",
-        "Fill in all required fields and accept the terms to continue."
+        "Correct the highlighted fields and accept the terms to continue."
       );
       return;
     }

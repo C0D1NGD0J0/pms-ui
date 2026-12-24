@@ -152,7 +152,14 @@ export const vendorEditSchema = z.object({
     firstName: z.string().min(1, "First name is required").max(50),
     lastName: z.string().min(1, "Last name is required").max(50),
     email: z.string().email("Invalid email format"),
-    phoneNumber: z.string().max(20).optional().or(z.literal("")),
+    phoneNumber: z
+      .string()
+      .max(20, "Phone number is too long")
+      .refine(
+        (phoneNumber) => !phoneNumber || validatePhoneNumber(phoneNumber),
+        "Please specify a valid phone number (include the international prefix)."
+      )
+      .optional(),
   }),
   companyName: z.string().min(1, "Company name is required").max(200),
   businessType: z.string().max(200).optional().or(z.literal("")),

@@ -77,7 +77,7 @@ export const SignupSchema = z
       .optional(),
     phoneNumber: z
       .string()
-      .max(15, { message: "Phone number is too long" })
+      .max(20, { message: "Phone number is too long" })
       .refine(
         (phoneNumber) => !phoneNumber || validatePhoneNumber(phoneNumber),
         "Please specify a valid phone number (include the international prefix)."
