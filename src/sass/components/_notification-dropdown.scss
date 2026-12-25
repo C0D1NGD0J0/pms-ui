@@ -57,7 +57,7 @@
     0 12px 40px themeColor('black', 0.22),
     0 3px 12px themeColor('black', 0.14);
   border: 1px solid themeColor('light-grey', 0.35);
-  background: themeColor('white', 0.94);
+  background: themeColor('modal-bg', 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 
@@ -368,5 +368,28 @@
     padding: $space-md $space-lg;
     border-top: 1px solid themeColor('light-grey', 0.45);
     background: themeColor('off-white', 1);
+  }
+}
+
+// Dark mode — light-grey borders and the blue-ink badge text aren't remapped
+[data-theme="dark"] {
+  .navbar-notification-dropdown-wrapper {
+    border-color: hslaGen($dark-border);
+  }
+
+  .navbar-notification-dropdown {
+    &__header,
+    &__footer {
+      border-color: hslaGen($dark-border);
+    }
+
+    &__item {
+      border-bottom-color: hslaGen($dark-border, 0.6);
+    }
+
+    .notif-badge--announcement {
+      color: themeColor('secondary', 1);
+      background: themeColor('secondary', 0.16);
+    }
   }
 }
