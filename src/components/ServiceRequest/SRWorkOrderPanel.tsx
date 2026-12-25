@@ -447,7 +447,8 @@ export function SRWorkOrderPanel({
             </div>
 
             <div className="form-fields">
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="wo-notes-toggle"
                 onClick={() => setShowNotes((v) => !v)}
@@ -455,7 +456,7 @@ export function SRWorkOrderPanel({
               >
                 <Icon name={showNotes ? "bx-minus" : "bx-plus"} />
                 Additional Notes (optional)
-              </button>
+              </Button>
               {showNotes && (
                 <RichTextArea
                   name="wo-notes"
@@ -469,7 +470,8 @@ export function SRWorkOrderPanel({
             </div>
 
             <div className="form-fields">
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="wo-notes-toggle"
                 onClick={() => {
@@ -480,7 +482,7 @@ export function SRWorkOrderPanel({
               >
                 <Icon name={showLineItems ? "bx-minus" : "bx-plus"} />
                 Line Items (optional)
-              </button>
+              </Button>
               {showLineItems && (
                 <SRLineItemsEditor
                   lineItems={lineItems}

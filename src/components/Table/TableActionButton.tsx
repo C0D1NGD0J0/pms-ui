@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 
 interface TableActionButtonProps {
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -17,7 +18,8 @@ export const TableActionButton = ({
   icon,
   title,
 }: TableActionButtonProps) => (
-  <button
+  <Button
+    variant="plain"
     type="button"
     className="table-action-btn"
     title={title}
@@ -26,5 +28,5 @@ export const TableActionButton = ({
     disabled={disabled}
   >
     <Icon name={icon} />
-  </button>
+  </Button>
 );

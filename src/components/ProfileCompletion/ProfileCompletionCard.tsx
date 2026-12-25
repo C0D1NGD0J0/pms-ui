@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@src/store";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import { useDraggable } from "@hooks/useDraggable";
 import {
   useProfileCompletion,
@@ -58,7 +59,8 @@ const SetupSection: React.FC<{
     <div
       className={`setup-section ${isComplete ? "setup-section--complete" : ""}`}
     >
-      <button
+      <Button
+        variant="plain"
         type="button"
         className="setup-section__header"
         onClick={() => setExpanded((v) => !v)}
@@ -73,7 +75,7 @@ const SetupSection: React.FC<{
           </span>
           <Icon name={expanded ? "bx-chevron-up" : "bx-chevron-down"} />
         </div>
-      </button>
+      </Button>
 
       {expanded && (
         <ul className="setup-section__steps">
@@ -152,7 +154,8 @@ export const ProfileCompletionCard: React.FC = () => {
       style={{ right: position.x, bottom: position.y }}
     >
       {/* Floating action button — draggable */}
-      <button
+      <Button
+        variant="plain"
         type="button"
         className={`setup-widget__fab ${open ? "setup-widget__fab--active" : ""}`}
         onPointerDown={onPointerDown}
@@ -171,7 +174,7 @@ export const ProfileCompletionCard: React.FC = () => {
             </span>
           </>
         )}
-      </button>
+      </Button>
 
       {/* Panel */}
       {open && (

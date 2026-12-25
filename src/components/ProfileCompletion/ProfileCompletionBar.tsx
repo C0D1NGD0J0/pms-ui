@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useAuth } from "@src/store";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import {
   useProfileCompletion,
   ICompletionSection,
@@ -89,13 +90,14 @@ export const ProfileCompletionBar: React.FC<ProfileCompletionBarProps> = ({
 
       {missingFields.length > 0 && (
         <div className="profile-completion__missing">
-          <button
+          <Button
+            variant="plain"
             className="profile-completion__toggle"
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? "Hide" : "What's missing?"}
             <i className={`bx bx-chevron-${expanded ? "up" : "down"}`} />
-          </button>
+          </Button>
           {expanded && (
             <ul className="profile-completion__missing-list">
               {missingFields.map((f) => (

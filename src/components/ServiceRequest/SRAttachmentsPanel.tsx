@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { Modal } from "@components/FormElements";
 import { UploadStatusBadge } from "@components/Badge";
 import { ImageGallery } from "@components/ImageGallery";
+import { Button, Modal } from "@components/FormElements";
 import type { MediaItem } from "@components/ImageGallery";
 import {
   PanelsWrapper,
@@ -46,7 +46,8 @@ export function SRAttachmentsPanel({
             <div className="mr-panel-body--compact">
               <div className="tsr-media-grid">
                 {visibleThumbs.map((item, i) => (
-                  <button
+                  <Button
+                    variant="plain"
                     key={i}
                     type="button"
                     className={`tsr-media-thumb ${item.uploadStatus ? `is-${item.uploadStatus}` : ""}`}
@@ -70,17 +71,18 @@ export function SRAttachmentsPanel({
                         <UploadStatusBadge status={item.uploadStatus} />
                       </span>
                     )}
-                  </button>
+                  </Button>
                 ))}
                 {extraCount > 0 && (
-                  <button
+                  <Button
+                    variant="plain"
                     type="button"
                     className="tsr-media-thumb tsr-media-thumb--more"
                     onClick={() => setShowGalleryModal(true)}
                     title={`View all ${mediaItems.length} attachments`}
                   >
                     +{extraCount} more
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

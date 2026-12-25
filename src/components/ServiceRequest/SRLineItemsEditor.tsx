@@ -1,6 +1,11 @@
 import { Icon } from "@components/Icon";
-import { FormField, FormInput, FormLabel } from "@components/FormElements";
 import type { LineItemFormValue } from "@validations/maintenanceRequest.validations";
+import {
+  FormField,
+  FormInput,
+  FormLabel,
+  Button,
+} from "@components/FormElements";
 
 interface SRLineItemsEditorProps {
   lineItems: LineItemFormValue[];
@@ -75,7 +80,8 @@ export function SRLineItemsEditor({
         </div>
       ))}
       {!showHeader && (
-        <button
+        <Button
+          variant="plain"
           type="button"
           className="wo-line-item-add"
           onClick={onAdd}
@@ -83,7 +89,7 @@ export function SRLineItemsEditor({
         >
           <Icon name="bx-plus" />
           Add item
-        </button>
+        </Button>
       )}
     </FormField>
   );

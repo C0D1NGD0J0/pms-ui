@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAuth } from "@store/auth.store";
+import { Button } from "@components/FormElements";
 import { useTokenRefresh } from "@hooks/useTokenRefresh";
 
 interface TokenRefreshStatusProps {
@@ -49,28 +50,28 @@ export const TokenRefreshStatus: React.FC<TokenRefreshStatusProps> = ({
               <p className="error_title">Token Refresh Error</p>
               <p className="error_message">{refreshTokenError}</p>
             </div>
-            <button
+            <Button
+              variant="plain"
               onClick={clearTokenRefreshError}
               className="error_dismiss"
               aria-label="Dismiss error"
             >
               ×
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {showDetails && (
         <div className="token_refresh_actions">
-          <button
+          <Button
             onClick={handleManualRefresh}
             disabled={isRefreshing}
-            className={`btn btn-sm btn-outline-secondary ${
+            label={isRefreshing ? "Refreshing..." : "Test Token Refresh"}
+            className={`btn-sm btn-outline-secondary ${
               isRefreshing ? "btn-disabled" : ""
             }`}
-          >
-            {isRefreshing ? "Refreshing..." : "Test Token Refresh"}
-          </button>
+          />
         </div>
       )}
     </div>
