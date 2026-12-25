@@ -10,11 +10,13 @@ import { Loading } from "@src/components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
+import { formatCurrency } from "@utils/currencyMapper";
 import { Button, Modal } from "@components/FormElements";
 import { Timeline } from "@components/Timeline/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
+import type { OverduePaymentSummary } from "@utils/paymentHelpers";
 import { toDateInputString, formatDate } from "@utils/dateFormatter";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { LeasePreviewModal } from "@leases/components/LeasePreviewModal";
@@ -74,6 +76,9 @@ interface LeaseDetailViewProps {
   canRenewLease: boolean;
   tabItems: TabItem[];
   requestedTab?: string;
+  handleTabChange: () => void;
+  overdueSummary: OverduePaymentSummary | null;
+  handleViewOverduePayments: () => void;
   handleBack: () => void;
   handleViewChanges: () => void;
   closeChangesModal: () => void;
@@ -141,6 +146,9 @@ export function LeaseDetailView({
   canRenewLease,
   tabItems,
   requestedTab,
+  handleTabChange,
+  overdueSummary,
+  handleViewOverduePayments,
   handleBack,
   handleViewChanges,
   closeChangesModal,
@@ -364,6 +372,34 @@ export function LeaseDetailView({
         />
       )}
 
+      {/* ── Overdue payments banner ────────────────────────────────── */}
+      {overdueSummary && (
+        <Banner
+          type="error"
+          icon="bx-error-circle"
+          title={t("overduePaymentBanner.title", {
+            count: overdueSummary.count,
+          })}
+          description={t("overduePaymentBanner.description", {
+            count: overdueSummary.count,
+            amount: formatCurrency(
+              overdueSummary.totalAmount,
+              overdueSummary.currency || lease.fees?.currency
+            ),
+            date: formatDate(overdueSummary.oldestDueDate, {
+              displayFormat: "shortMonth",
+            }),
+          })}
+          actions={[
+            {
+              label: t("overduePaymentBanner.viewPayments"),
+              onClick: handleViewOverduePayments,
+              variant: "primary",
+            },
+          ]}
+        />
+      )}
+
       {/* ── Pending vacate request banner ──────────────────────────── */}
       {vacateRequest?.status === "pending" && lease && (
         <Banner
@@ -520,6 +556,7 @@ export function LeaseDetailView({
                 tabItems={tabItems}
                 defaultTab="property"
                 requestedTab={requestedTab}
+                onChange={handleTabChange}
                 scrollOnChange={false}
               />
             </PanelContent>

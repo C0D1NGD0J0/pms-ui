@@ -1246,6 +1246,11 @@
       "timelineWithSignature": "Le système générera un brouillon de renouvellement {generateDays} jours avant la fin et l'enverra automatiquement en signature {sendDays} jours avant la fin.",
       "timeline": "Le système générera un brouillon de renouvellement {generateDays} jours avant la fin.",
       "placeholderDays": "ex. {days}"
+    },
+    "overduePaymentBanner": {
+      "title": "{count, plural, one {# paiement en retard} other {# paiements en retard}}",
+      "description": "{amount} est en souffrance, le plus ancien depuis le {date}. Relancez le locataire ou enregistrez un paiement.",
+      "viewPayments": "Voir les paiements"
     }
   },
   "inspections": {

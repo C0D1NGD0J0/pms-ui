@@ -4,8 +4,40 @@ import {
   PaymentMethodData,
   PaymentRefundInfo,
   PaymentErrorCode,
+  PaymentListItem,
   PaymentRecord,
 } from "@interfaces/payment.interface";
+
+export interface OverduePaymentSummary {
+  count: number;
+  totalAmount: number; // cents, base amounts (what the payments table shows)
+  currency?: string;
+  oldestDueDate: string;
+}
+
+/** Overdue charges in a payment list, rolled up for an attention banner; null when none */
+export const getOverduePaymentSummary = (
+  payments: Pick<
+    PaymentListItem,
+    "status" | "baseAmount" | "currency" | "dueDate"
+  >[]
+): OverduePaymentSummary | null => {
+  const overdue = payments.filter(
+    (payment) => payment.status === PaymentRecordStatus.OVERDUE
+  );
+  if (overdue.length === 0) return null;
+
+  return {
+    count: overdue.length,
+    totalAmount: overdue.reduce((sum, payment) => sum + payment.baseAmount, 0),
+    currency: overdue[0].currency,
+    oldestDueDate: overdue.reduce(
+      (oldest, payment) =>
+        payment.dueDate < oldest ? payment.dueDate : oldest,
+      overdue[0].dueDate
+    ),
+  };
+};
 
 /** Cumulative refunded cents — detail returns `refund.amount`, the list returns `refundAmount` */
 export const getRefundedAmount = (payment: {

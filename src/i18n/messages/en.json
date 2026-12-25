@@ -1474,6 +1474,11 @@
       "timelineWithSignature": "The system will generate a renewal draft {generateDays} days before expiry and automatically send it for signature {sendDays} days before expiry.",
       "timeline": "The system will generate a renewal draft {generateDays} days before expiry.",
       "placeholderDays": "e.g., {days}"
+    },
+    "overduePaymentBanner": {
+      "title": "{count, plural, one {# overdue payment} other {# overdue payments}}",
+      "description": "{amount} is past due, the oldest since {date}. Follow up with the tenant or record a payment.",
+      "viewPayments": "View payments"
     }
   },
   "inspections": {

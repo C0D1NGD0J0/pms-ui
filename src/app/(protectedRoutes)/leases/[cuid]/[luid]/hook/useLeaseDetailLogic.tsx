@@ -17,13 +17,14 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { ActivityTab } from "@leases/components/ActivityTab";
 import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { FinancialTab } from "@leases/components/FinancialTab";
+import { getOverduePaymentSummary } from "@utils/paymentHelpers";
 import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useGetLeasePreview } from "@leases/hooks/useLeasePreview";
-import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
 import type { OffboardingStatus } from "@interfaces/offboarding.interface";
+import React, { useCallback, useEffect, useState, useMemo, use } from "react";
 import { useLeaseDocumentRows, useGetLeaseByLuid } from "@leases/hooks/index";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -86,7 +87,16 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     enabled: !!cuid && !!luid && !!lease,
     throwOnError: false,
   });
-  const leasePayments = paymentsData?.data?.items ?? [];
+  const leasePayments = useMemo(
+    () => paymentsData?.data?.items ?? [],
+    [paymentsData]
+  );
+
+  // Missed charges surface above the tabs instead of only inside Payments
+  const overdueSummary = useMemo(
+    () => getOverduePaymentSummary(leasePayments),
+    [leasePayments]
+  );
 
   const { previewHtml, isLoadingPreview, fetchPreview } = useGetLeasePreview(
     cuid,
@@ -373,8 +383,21 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
 
   const documentRows = useLeaseDocumentRows(responseData?.documents);
 
-  // Links from the property Facility tab and notifications open a tab with ?tab=
-  const requestedTab = searchParams.get("tab") ?? undefined;
+  // Links from the property Facility tab and notifications open a tab with ?tab=;
+  // the overdue banner asks for Payments the same way. Cleared on every tab change
+  // so asking for the same tab again still switches to it.
+  const tabFromUrl = searchParams.get("tab") ?? undefined;
+  const [requestedTab, setRequestedTab] = useState<string | undefined>(
+    tabFromUrl
+  );
+  useEffect(() => {
+    if (tabFromUrl) setRequestedTab(tabFromUrl);
+  }, [tabFromUrl]);
+  const handleTabChange = useCallback(() => setRequestedTab(undefined), []);
+  const handleViewOverduePayments = useCallback(
+    () => setRequestedTab("payments"),
+    []
+  );
   const facilityAccess = useFacilityAccess();
   const canViewFacility = facilityAccess.walletOn && facilityAccess.canCharge;
 
@@ -485,6 +508,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     canRenewLease,
     tabItems,
     requestedTab,
+    handleTabChange,
+    overdueSummary,
+    handleViewOverduePayments,
     handleBack,
     handleViewChanges,
     closeChangesModal,
