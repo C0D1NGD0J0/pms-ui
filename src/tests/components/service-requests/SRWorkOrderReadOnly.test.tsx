@@ -13,9 +13,9 @@ jest.mock("@components/Panel", () => ({
 }));
 
 jest.mock("@components/FormElements", () => ({
-  Button: ({ label, onClick, disabled }: any) => (
-    <button onClick={onClick} disabled={disabled}>
-      {label}
+  Button: ({ label, children, onClick, disabled, title }: any) => (
+    <button onClick={onClick} disabled={disabled} title={title}>
+      {label ?? children}
     </button>
   ),
   TextArea: ({ value, onChange, disabled }: any) => (
@@ -86,6 +86,41 @@ describe("SRWorkOrderReadOnly", () => {
       screen.getByText("Replace faucet cartridge and seals")
     ).toBeInTheDocument();
     expect(screen.getByText(/Estimated Cost/)).toBeInTheDocument();
+  });
+
+  it("renders line items with the estimated total", () => {
+    const woWithLines = {
+      ...pendingWO,
+      lineItems: [
+        {
+          description: "Faucet cartridge",
+          quantity: 2,
+          unitPriceInCents: 4000,
+          amountInCents: 8000,
+        },
+      ],
+    };
+    render(<SRWorkOrderReadOnly workOrder={woWithLines} canReview={false} />);
+
+    expect(screen.getByText("Faucet cartridge")).toBeInTheDocument();
+    expect(screen.getByText("$40.00")).toBeInTheDocument();
+    expect(screen.getByText("$80.00")).toBeInTheDocument();
+    expect(screen.getByText("Estimated Total")).toBeInTheDocument();
+  });
+
+  it("calls onClose from the header close button", () => {
+    const onClose = jest.fn();
+    render(
+      <SRWorkOrderReadOnly
+        workOrder={pendingWO}
+        canReview={false}
+        onClose={onClose}
+      />
+    );
+
+    fireEvent.click(screen.getByTitle("Close"));
+
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("shows approve and reject buttons when canReview and status is pending_review", () => {

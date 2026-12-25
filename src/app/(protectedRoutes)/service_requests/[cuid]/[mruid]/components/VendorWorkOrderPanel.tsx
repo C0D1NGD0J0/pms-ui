@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { TableColumn, Table } from "@components/Table";
 import { WO_STATUS_BADGE, WO_STATUS_LABEL } from "@utils/statusMaps";
 import { PanelContent, PanelHeader, Panel } from "@components/Panel";
 import { formatCurrency, dollarsToCents } from "@utils/currencyMapper";
@@ -14,6 +15,7 @@ import {
 } from "@components/FormElements";
 import type {
   SubmitWorkOrderPayload,
+  MRWorkOrderLineItem,
   MaintenanceRequest,
 } from "@interfaces/maintenanceRequest.interface";
 
@@ -22,6 +24,21 @@ interface WOLineItem {
   quantity: string;
   unitPrice: string;
 }
+
+const lineItemColumns: TableColumn<MRWorkOrderLineItem>[] = [
+  { title: "Description", dataIndex: "description" },
+  { title: "Qty", dataIndex: "quantity" },
+  {
+    title: "Unit Price",
+    dataIndex: "unitPriceInCents",
+    render: (_, item) => formatCurrency(item.unitPriceInCents),
+  },
+  {
+    title: "Amount",
+    dataIndex: "amountInCents",
+    render: (_, item) => formatCurrency(item.amountInCents),
+  },
+];
 
 function getScopeText(scope: string | { text: string; html?: string }): string {
   return typeof scope === "object" ? scope.text : scope;
@@ -140,40 +157,25 @@ export function VendorWorkOrderPanel({
               <p className="mr-invoice-note">{workOrder.notes}</p>
             )}
             {(workOrder.lineItems?.length ?? 0) > 0 && (
-              <div className="table-container">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Description</th>
-                      <th>Qty</th>
-                      <th>Unit Price</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {workOrder.lineItems!.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>{item.description}</td>
-                        <td>{item.quantity}</td>
-                        <td>{formatCurrency(item.unitPriceInCents)}</td>
-                        <td>{formatCurrency(item.amountInCents)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colSpan={3}>
-                        <strong>Estimated Total</strong>
-                      </td>
-                      <td>
-                        <strong>
-                          {formatCurrency(workOrder.estimatedCostInCents)}
-                        </strong>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+              <>
+                <Table
+                  columns={lineItemColumns}
+                  dataSource={workOrder.lineItems!.map((item, idx) => ({
+                    ...item,
+                    rowKey: String(idx),
+                  }))}
+                  rowKey="rowKey"
+                  pagination={false}
+                />
+                <div className="info-grid">
+                  <div className="info-row">
+                    <span className="info-label">Estimated Total</span>
+                    <span className="info-value info-value--highlight">
+                      {formatCurrency(workOrder.estimatedCostInCents)}
+                    </span>
+                  </div>
+                </div>
+              </>
             )}
             {workOrder.status === "pending_review" && (
               <p className="mr-modal-info">

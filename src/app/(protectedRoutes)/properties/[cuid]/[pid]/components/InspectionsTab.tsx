@@ -3,6 +3,7 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
+import { TableColumn, Table } from "@components/Table";
 import {
   InspectionStatus,
   IInspection,
@@ -41,52 +42,57 @@ export function InspectionsTab({ cuid, pid }: InspectionsTabProps) {
     );
   }
 
+  const columns: TableColumn<IInspection>[] = [
+    {
+      title: "ID",
+      dataIndex: "iuid",
+      render: (_, insp) => (
+        <Link href={`/inspections/${cuid}/${insp.iuid}`} className="table-link">
+          INS-{insp.iuid}
+        </Link>
+      ),
+    },
+    {
+      title: "Type",
+      dataIndex: "type",
+      render: (_, insp) => INSPECTION_TYPE_LABELS[insp.type] ?? insp.type,
+    },
+    {
+      title: "Scheduled",
+      dataIndex: "scheduledDate",
+      render: (_, insp) =>
+        insp.scheduledDate
+          ? formatDate(insp.scheduledDate, { displayFormat: "shortMonth" })
+          : "—",
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (_, insp) => {
+        const status = insp.status as InspectionStatus;
+        return (
+          <StatusBadge status={INSPECTION_STATUS_BADGE[status] ?? "inactive"}>
+            {INSPECTION_STATUS_LABELS[status] ?? insp.status}
+          </StatusBadge>
+        );
+      },
+    },
+    {
+      title: "Inspector",
+      dataIndex: "inspector",
+      render: (_, insp) => getInspectorName(insp),
+    },
+  ];
+
   return (
     <div className="info-grid">
-      <table className="table-alt-2">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Type</th>
-            <th>Scheduled</th>
-            <th>Status</th>
-            <th>Inspector</th>
-          </tr>
-        </thead>
-        <tbody>
-          {inspections.map((insp) => {
-            const status = insp.status as InspectionStatus;
-            const badgeStatus = INSPECTION_STATUS_BADGE[status] ?? "inactive";
-            const statusLabel = INSPECTION_STATUS_LABELS[status] ?? insp.status;
-            const typeLabel = INSPECTION_TYPE_LABELS[insp.type] ?? insp.type;
-
-            return (
-              <tr key={insp.iuid}>
-                <td>
-                  <Link
-                    href={`/inspections/${cuid}/${insp.iuid}`}
-                    className="table-link"
-                  >
-                    INS-{insp.iuid}
-                  </Link>
-                </td>
-                <td>{typeLabel}</td>
-                <td>
-                  {insp.scheduledDate
-                    ? formatDate(insp.scheduledDate, {
-                        displayFormat: "shortMonth",
-                      })
-                    : "—"}
-                </td>
-                <td>
-                  <StatusBadge status={badgeStatus}>{statusLabel}</StatusBadge>
-                </td>
-                <td>{getInspectorName(insp)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <Table
+        columns={columns}
+        dataSource={inspections}
+        rowKey="iuid"
+        tableVariant="alt-2"
+        pagination={false}
+      />
     </div>
   );
 }

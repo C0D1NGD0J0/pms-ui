@@ -492,6 +492,21 @@
       }
     }
 
+    // Line items rendered through <Table>: amounts right-aligned, bold total
+    .ant-table .ant-table-cell {
+      text-align: right;
+
+      &:first-child {
+        text-align: left;
+      }
+    }
+
+    .ant-table-summary .ant-table-cell {
+      font-weight: $fw-bold;
+      background: themeColor("off-white");
+      border-top: 2px solid themeColor("grey", 0.2);
+    }
+
     &--compact {
       padding: $space-md;
     }
