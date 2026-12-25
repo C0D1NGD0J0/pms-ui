@@ -458,6 +458,19 @@ tfoot {
   }
 }
 
+// Two-line table cell: main value over a muted detail line
+.table-primary-text {
+  font-size: $fs-base;
+  font-weight: $fw-bold;
+  color: themeColor("dark-grey");
+}
+
+.table-secondary-text {
+  margin-top: 0.2rem;
+  font-size: $fs-sm;
+  color: themeColor("grey");
+}
+
 // Truncated text for table cells with tooltip
 .truncated-text {
   @include text-truncate;

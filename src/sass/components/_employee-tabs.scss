@@ -1,5 +1,19 @@
 @use "../abstract/index" as *;
 
+// Detail-page shell: profile header stacked over the tab section
+// (staff, tenant, vendor, profile and unit detail pages)
+.employee-container,
+.tenant-container {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.employee-tabs,
+.tenant-tabs {
+  min-width: 0;
+}
+
 // Tab Content Styles
 .tab-section-title {
   font-size: $fs-base;
