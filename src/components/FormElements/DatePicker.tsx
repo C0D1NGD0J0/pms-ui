@@ -1,5 +1,6 @@
 "use client";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements/Button";
 import React, { useEffect, useState, useRef } from "react";
 
 const MONTH_NAMES = [
@@ -326,7 +327,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           {value ? formatDisplay(value) : placeholder}
         </span>
         {value && !disabled ? (
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="date-picker__clear"
             onClick={clearValue}
@@ -334,7 +336,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             tabIndex={-1}
           >
             <Icon name="bx-x" />
-          </button>
+          </Button>
         ) : (
           <Icon name="bx-calendar" className="date-picker__icon" aria-hidden />
         )}
@@ -349,10 +351,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         >
           {/* Header — prev/label/next; label click drills into year/month selection */}
           <div className="date-picker-panel__header">
-            <button type="button" onClick={prevNav} aria-label="Previous">
+            <Button
+              variant="plain"
+              type="button"
+              onClick={prevNav}
+              aria-label="Previous"
+            >
               <Icon name="bx-chevron-left" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
               type="button"
               className="date-picker-panel__month-label"
               onClick={handleHeaderClick}
@@ -362,10 +370,15 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               <i
                 className={`bx bx-chevron-${viewMode === "day" ? "down" : "up"}`}
               />
-            </button>
-            <button type="button" onClick={nextNav} aria-label="Next">
+            </Button>
+            <Button
+              variant="plain"
+              type="button"
+              onClick={nextNav}
+              aria-label="Next"
+            >
               <Icon name="bx-chevron-right" />
-            </button>
+            </Button>
           </div>
 
           {/* Day view */}
@@ -378,7 +391,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               </div>
               <div className="date-picker-panel__grid">
                 {grid.map((date, i) => (
-                  <button
+                  <Button
+                    variant="plain"
                     key={i}
                     type="button"
                     className={cellClass(date)}
@@ -392,7 +406,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     aria-pressed={value === toYMD(date)}
                   >
                     {date.getDate()}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </>
@@ -410,7 +424,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   i === parsed.getMonth() &&
                   viewYear === parsed.getFullYear();
                 return (
-                  <button
+                  <Button
+                    variant="plain"
                     key={i}
                     type="button"
                     className={[
@@ -423,7 +438,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     onClick={() => selectMonth(i)}
                   >
                     {label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -437,7 +452,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   const isCurrent = year === todayDate.getFullYear();
                   const isSelected = parsed && year === parsed.getFullYear();
                   return (
-                    <button
+                    <Button
+                      variant="plain"
                       key={year}
                       type="button"
                       className={[
@@ -450,7 +466,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       onClick={() => selectYear(year)}
                     >
                       {year}
-                    </button>
+                    </Button>
                   );
                 }
               )}
@@ -458,13 +474,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           )}
 
           <div className="date-picker-panel__footer">
-            <button
+            <Button
+              variant="plain"
               type="button"
               className="date-picker-panel__today"
               onClick={goToToday}
             >
               Today
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements/Button";
 import React, {
   KeyboardEvent,
   forwardRef,
@@ -181,7 +182,8 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
           </span>
           <span className="selected-actions">
             {clearable && selectedOption && !disabled && (
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="selected-clear"
                 onClick={handleClear}
@@ -195,7 +197,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
                 tabIndex={0}
               >
                 <Icon name="bx-x" />
-              </button>
+              </Button>
             )}
             <span className="selected-chevron" onClick={handleArrowClick}>
               <Icon name={isOpen ? "bxs-chevron-up" : "bxs-chevron-down"} />

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { Button } from "@components/FormElements/Button";
 
 const RATING_LABELS: Record<number, string> = {
   1: "Poor",
@@ -69,7 +70,8 @@ export function StarRating({
           aria-label={ariaLabel ?? "Star rating"}
         >
           {stars.map((star) => (
-            <button
+            <Button
+              variant="plain"
               key={star}
               type="button"
               className={[
@@ -88,7 +90,7 @@ export function StarRating({
                 className={`bx ${star <= activeStars ? "bxs-star" : "bx-star"}`}
                 aria-hidden="true"
               />
-            </button>
+            </Button>
           ))}
         </div>
         {showLabel && (

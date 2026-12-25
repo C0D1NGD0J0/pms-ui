@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 
 export interface CollapsibleSectionProps {
   title: string;
@@ -32,7 +33,8 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
   return (
     <div className={classes}>
-      <button
+      <Button
+        variant="plain"
         type="button"
         aria-expanded={isOpen}
         className="collapsible-section__header"
@@ -42,7 +44,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         <span className="collapsible-section__title">{title}</span>
         {badge && <span className="collapsible-section__badge">{badge}</span>}
         <Icon name="bx-chevron-down" className="collapsible-section__chevron" />
-      </button>
+      </Button>
       {isOpen && <div className="collapsible-section__content">{children}</div>}
     </div>
   );

@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState } from "react";
 
 interface SocialLoginButtonsProps {
@@ -42,12 +43,13 @@ export const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
       </div>
       <div className="social-login__buttons">
         {showPasskey && (
-          <button
+          <Button
             type="button"
-            className="btn btn-secondary"
+            className="btn-secondary"
             title="Sign in using your fingerprint, face, or device PIN"
             onClick={onPasskeyLogin}
             disabled={isChecking || isLoading || !onPasskeyLogin}
+            renderChildren
           >
             <Icon name="bx-fingerprint" color="#fff" />
             <span>
@@ -57,18 +59,17 @@ export const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
                   ? "Verifying..."
                   : "Sign in with Passkey"}
             </span>
-          </button>
+          </Button>
         )}
         {onSmsLogin && (
-          <button
+          <Button
             type="button"
-            className="btn btn-outline"
+            className="btn-outline"
             onClick={onSmsLogin}
             disabled={isSmsDisabled}
-          >
-            <Icon name="bx-message-rounded-dots" />
-            <span>{smsLabel}</span>
-          </button>
+            icon={<Icon name="bx-message-rounded-dots" />}
+            label={smsLabel}
+          />
         )}
       </div>
     </div>

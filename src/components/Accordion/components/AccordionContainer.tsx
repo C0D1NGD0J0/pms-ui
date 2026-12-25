@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState } from "react";
 
 import { AccordionContext } from "../hook";
@@ -117,7 +118,8 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                   const isActive = activeId === item.id;
 
                   return (
-                    <button
+                    <Button
+                      variant="plain"
                       key={item.id}
                       type="button"
                       className={`accordion-nav-item ${
@@ -144,7 +146,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                           className="accordion-nav-check"
                         />
                       )}
-                    </button>
+                    </Button>
                   );
                 })}
             </nav>
@@ -161,7 +163,8 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
             {/* Preview Drawer Toggle Button */}
             {showPreviewDrawer && (
               <div className="accordion-preview-controls">
-                <button
+                <Button
+                  variant="plain"
                   type="button"
                   className="accordion-preview-btn"
                   onClick={handleDrawerToggle}
@@ -169,7 +172,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                 >
                   <Icon name="bx-show" />
                   <span>Preview</span>
-                </button>
+                </Button>
               </div>
             )}
           </div>

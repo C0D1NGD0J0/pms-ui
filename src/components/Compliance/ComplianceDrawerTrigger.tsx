@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements";
 
 interface ComplianceDrawerTriggerProps {
   onClick: () => void;
@@ -22,16 +23,15 @@ export const ComplianceDrawerTrigger: React.FC<
   const t = useTranslations("compliance");
 
   return (
-    <button
+    <Button
       type="button"
       onClick={onClick}
-      className={`btn ${buttonClassName} compliance-trigger ${
+      className={`${buttonClassName} compliance-trigger ${
         attention ? "compliance-trigger--attention" : ""
       } ${className}`}
       aria-label={t("open")}
-    >
-      <Icon name="bx-shield-quarter" />
-      <span>{t("triggerLabel")}</span>
-    </button>
+      icon={<Icon name="bx-shield-quarter" />}
+      label={t("triggerLabel")}
+    />
   );
 };

@@ -93,14 +93,15 @@ export const Banner: React.FC<BannerProps> = ({
           ))}
 
           {dismissible && (
-            <button
+            <Button
+              variant="plain"
               type="button"
               className="dismiss-btn"
               onClick={handleManualDismiss}
               aria-label="Dismiss banner"
             >
               <Icon name="bx-x" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
