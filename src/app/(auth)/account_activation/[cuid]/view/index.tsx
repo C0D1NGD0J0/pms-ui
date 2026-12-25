@@ -54,7 +54,8 @@ export function AccountActivationView({
 
   const renderResendActivationPopover = () => (
     <div className="resend-activation">
-      <button
+      <Button
+        variant="plain"
         type="button"
         className="link-text resend-activation__trigger"
         onClick={() => {
@@ -63,7 +64,7 @@ export function AccountActivationView({
         }}
       >
         Request new link
-      </button>
+      </Button>
 
       {isPopoverOpen && (
         <div className="resend-activation__panel">

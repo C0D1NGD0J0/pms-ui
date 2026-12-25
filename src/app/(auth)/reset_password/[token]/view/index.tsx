@@ -5,15 +5,16 @@ import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { IResetPasswordForm } from "@interfaces/auth.interface";
 import {
-  PasswordRequirements,
-  AuthIconInput,
-  Form,
-} from "@components/FormElements/";
-import {
   ModernAuthLayout,
   AuthBrandPanel,
   AuthFormPanel,
 } from "@components/AuthLayout";
+import {
+  PasswordRequirements,
+  AuthIconInput,
+  Button,
+  Form,
+} from "@components/FormElements/";
 
 interface ResetPasswordViewProps {
   form: UseFormReturnType<IResetPasswordForm>;
@@ -125,14 +126,15 @@ export function ResetPasswordView({
               confirmPassword={form.values.cpassword}
             />
 
-            <button
+            <Button
+              variant="plain"
               type="submit"
               disabled={!form.isValid() || isPending}
               className="auth-button"
               style={{ marginTop: "1rem" }}
             >
               {isPending ? t("resettingBtn") : t("submitBtn")}
-            </button>
+            </Button>
           </Form>
         </AuthFormPanel>
       </ModernAuthLayout>

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
-import { AuthIconInput, Form } from "@components/FormElements/";
+import { AuthIconInput, Button, Form } from "@components/FormElements/";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
@@ -83,13 +83,14 @@ export function ForgotPasswordView({
 
             {captchaWidget}
 
-            <button
+            <Button
+              variant="plain"
               type="submit"
               disabled={!form.isValid() || isPending || !isCaptchaReady}
               className="auth-button"
             >
               {isPending ? t("sendingBtn") : t("submitBtn")}
-            </button>
+            </Button>
           </Form>
         </AuthFormPanel>
       </ModernAuthLayout>

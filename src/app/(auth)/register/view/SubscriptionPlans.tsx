@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
 import { type SubscriptionPlan, type BillingInterval } from "@utils/constants";
@@ -110,7 +111,8 @@ export default function SubscriptionPlans({
             </li>
           ))}
         </ul>
-        <button
+        <Button
+          variant="plain"
           onClick={() => {
             const selectedPricing = isAnnual
               ? plan.pricing.annual
@@ -128,7 +130,7 @@ export default function SubscriptionPlans({
           className={`pricing-card__cta ${plan.isFeatured ? "primary" : "secondary"}`}
         >
           {plan.ctaText}
-        </button>
+        </Button>
       </div>
     );
   };

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
 import { IProfileCompletion } from "@interfaces/user.interface";
 import {
@@ -94,13 +95,12 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
             </div>
             {onEditProfile && (
               <div className="profile-completion-cta">
-                <button
+                <Button
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  className="btn-primary btn-sm"
                   onClick={onEditProfile}
-                >
-                  Complete Profile
-                </button>
+                  label="Complete Profile"
+                />
               </div>
             )}
           </PanelContent>
