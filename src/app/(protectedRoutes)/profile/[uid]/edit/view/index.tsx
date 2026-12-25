@@ -165,7 +165,6 @@ export function ProfileEditView({
               type="submit"
               form="profile-form"
               label="Save Changes"
-              onClick={handleUpdate}
               className="btn-primary"
               icon={<Icon name="bx-save" />}
               disabled={!profileForm.isValid() || isSubmitting}

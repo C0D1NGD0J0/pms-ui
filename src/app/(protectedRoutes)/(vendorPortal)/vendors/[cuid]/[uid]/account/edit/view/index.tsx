@@ -723,7 +723,6 @@ export function VendorAccountEditView({
               type="submit"
               form="vendor-profile-form"
               label="Save Changes"
-              onClick={handleSave}
               className="btn-primary"
               icon={<Icon name="bx-save" />}
               disabled={isSaving}
