@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import { createPortal } from "react-dom";
+import { Button } from "@components/FormElements";
 import React, { ChangeEvent, ReactNode, useEffect, useState } from "react";
 
 interface PanelProps {
@@ -51,14 +52,15 @@ export const Panel: React.FC<PanelProps> = ({
     `panel ${variant === "alt-2" ? "panel-alt-2" : ""} ${className}`.trim();
 
   const expandBtn = expandable ? (
-    <button
+    <Button
+      variant="plain"
       className="panel-expand-btn"
       onClick={() => setExpanded((p) => !p)}
       title={expanded ? "Minimize" : "Expand"}
       type="button"
     >
       <Icon name={expanded ? "bx-exit-fullscreen" : "bx-fullscreen"} />
-    </button>
+    </Button>
   ) : null;
 
   const content = (

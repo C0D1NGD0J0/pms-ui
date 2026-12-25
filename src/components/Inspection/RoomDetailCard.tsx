@@ -17,6 +17,7 @@ import {
   FileInput,
   FormField,
   FormLabel,
+  Button,
 } from "@components/FormElements";
 
 import {
@@ -97,7 +98,8 @@ function MediaSection({
   // Edit mode — collapsible
   return (
     <div className="inspection-room-detail__photos">
-      <button
+      <Button
+        variant="plain"
         type="button"
         className="inspection-media-toggle"
         onClick={() => setIsOpen(!isOpen)}
@@ -105,7 +107,7 @@ function MediaSection({
         <Icon name="bx-camera" size={16} />
         <span>Media{hasMedia ? ` (${mediaCount})` : ""}</span>
         <Icon name={isOpen ? "bx-chevron-up" : "bx-chevron-down"} size={16} />
-      </button>
+      </Button>
 
       {isOpen && (
         <div className="inspection-media-toggle__content">
@@ -117,7 +119,8 @@ function MediaSection({
                     key={m.key ?? m.url ?? mediaIdx}
                     className={`inspection-media-grid__item ${m.uploadStatus ? `is-${m.uploadStatus}` : ""}`}
                   >
-                    <button
+                    <Button
+                      variant="plain"
                       type="button"
                       className="inspection-media-grid__preview"
                       onClick={() => setLightboxIdx(mediaIdx)}
@@ -135,21 +138,22 @@ function MediaSection({
                           unoptimized={m.url?.includes("X-Amz-")}
                         />
                       )}
-                    </button>
+                    </Button>
                     {m.uploadStatus && (
                       <span className="media-upload-overlay">
                         <UploadStatusBadge status={m.uploadStatus} />
                       </span>
                     )}
                     {onRemoveMedia && (
-                      <button
+                      <Button
+                        variant="plain"
                         type="button"
                         className="inspection-media-grid__delete"
                         onClick={() => onRemoveMedia(mediaIdx)}
                         aria-label={`Remove ${m.filename ?? `photo ${mediaIdx + 1}`}`}
                       >
                         <Icon name="bx-x" size={14} />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ))}
@@ -215,7 +219,8 @@ export function RoomDetailCard({
           {room.name}
         </h3>
         <div className="inspection-room-detail__nav">
-          <button
+          <Button
+            variant="plain"
             className="inspection-room-detail__nav-btn"
             onClick={onPrev}
             disabled={!hasPrev}
@@ -223,11 +228,12 @@ export function RoomDetailCard({
             type="button"
           >
             <Icon name="bx-chevron-left" size={18} />
-          </button>
+          </Button>
           <span className="inspection-room-detail__nav-label">
             {index + 1} / {total}
           </span>
-          <button
+          <Button
+            variant="plain"
             className="inspection-room-detail__nav-btn"
             onClick={onNext}
             disabled={!hasNext}
@@ -235,7 +241,7 @@ export function RoomDetailCard({
             type="button"
           >
             <Icon name="bx-chevron-right" size={18} />
-          </button>
+          </Button>
         </div>
       </div>
 

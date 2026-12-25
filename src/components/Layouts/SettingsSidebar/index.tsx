@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 
 export interface SettingsSidebarTab {
   key: string;
@@ -46,14 +47,15 @@ export function SettingsSidebar({
             <h2>{title}</h2>
             <p>{subtitle}</p>
           </div>
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="settings-sidebar__toggle"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             <Icon name={collapsed ? "bx-chevron-right" : "bx-chevron-left"} />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -68,7 +70,8 @@ export function SettingsSidebar({
             {visibleTabs
               .filter((t) => t.group === group)
               .map((tab) => (
-                <button
+                <Button
+                  variant="plain"
                   key={tab.key}
                   type="button"
                   className={`nav-item${activeTab === tab.key ? " nav-item--active" : ""}`}
@@ -82,7 +85,7 @@ export function SettingsSidebar({
                       className={`dot dot--${tab.alertVariant || "danger"}`}
                     />
                   )}
-                </button>
+                </Button>
               ))}
           </div>
         );

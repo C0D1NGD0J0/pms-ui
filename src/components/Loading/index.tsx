@@ -2,6 +2,7 @@
 
 import React from "react";
 import TenantLogo from "@components/TenantLogo";
+import { Button } from "@components/FormElements";
 
 interface LoadingProps {
   description?: string;
@@ -59,13 +60,12 @@ export const Loading: React.FC<LoadingProps> = ({
           </div>
 
           {isCloseable && !customBtn && (
-            <button
+            <Button
               onClick={onClose}
-              className="btn btn-outline-ghost btn-sm btn-rounded"
+              className="btn-outline-ghost btn-sm btn-rounded"
               style={{ marginTop: "1rem" }}
-            >
-              Cancel
-            </button>
+              label="Cancel"
+            />
           )}
 
           {customBtn && customBtn}

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { useCallback, useEffect } from "react";
+import { Button } from "@components/FormElements";
 import { MediaItem } from "@components/ImageGallery";
 
 export interface MediaLightboxProps {
@@ -55,17 +56,19 @@ export function MediaLightbox({
       aria-label="Media viewer"
       onClick={onClose}
     >
-      <button
+      <Button
+        variant="plain"
         type="button"
         className="media-lightbox__close"
         onClick={onClose}
         aria-label="Close"
       >
         <Icon name="bx-x" />
-      </button>
+      </Button>
 
       {items.length > 1 && (
-        <button
+        <Button
+          variant="plain"
           type="button"
           className="media-lightbox__nav media-lightbox__nav--prev"
           onClick={(e) => {
@@ -75,7 +78,7 @@ export function MediaLightbox({
           aria-label="Previous"
         >
           <Icon name="bx-chevron-left" />
-        </button>
+        </Button>
       )}
 
       <div
@@ -118,7 +121,8 @@ export function MediaLightbox({
       </div>
 
       {items.length > 1 && (
-        <button
+        <Button
+          variant="plain"
           type="button"
           className="media-lightbox__nav media-lightbox__nav--next"
           onClick={(e) => {
@@ -128,7 +132,7 @@ export function MediaLightbox({
           aria-label="Next"
         >
           <Icon name="bx-chevron-right" />
-        </button>
+        </Button>
       )}
     </div>
   );
