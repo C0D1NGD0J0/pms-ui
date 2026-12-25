@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import * as Sentry from "@sentry/nextjs";
 import { Loading } from "@components/Loading";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState } from "react";
 import { reloadOnChunkLoadError } from "@utils/chunkLoadError";
 
@@ -42,10 +43,12 @@ export default function Error({ error, reset }: ErrorProps) {
           the dashboard.
         </p>
         <div className="error-page__actions">
-          <button className="btn btn-primary" onClick={handleRetry}>
-            <Icon name="bx-refresh" />
-            <span>Try again</span>
-          </button>
+          <Button
+            className="btn-primary"
+            onClick={handleRetry}
+            icon={<Icon name="bx-refresh" />}
+            label="Try again"
+          />
           <Link href="/dashboard" className="btn btn-outline">
             <Icon name="bx-home-alt" />
             Back to Dashboard

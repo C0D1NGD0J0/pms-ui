@@ -3,6 +3,7 @@ import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
+import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { formatCurrency, formatDate } from "@utils/index";
 import { renderTruncatedText } from "@src/components/Utils";
@@ -307,7 +308,8 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   );
 
   const pendingReviewChip = onPendingReviewToggle ? (
-    <button
+    <Button
+      variant="plain"
       type="button"
       className={`filter-chip${pendingReview ? " active" : ""}`}
       onClick={onPendingReviewToggle}
@@ -315,7 +317,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
     >
       <Icon name="bx-time-five" />
       <span>Pending Review</span>
-    </button>
+    </Button>
   ) : null;
 
   return (

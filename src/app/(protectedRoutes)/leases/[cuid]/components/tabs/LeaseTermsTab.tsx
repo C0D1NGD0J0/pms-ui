@@ -14,19 +14,20 @@ import {
   monthlyFromAnnual,
 } from "@utils/leaseHelpers";
 import {
-  DatePicker,
-  FormField,
-  FormLabel,
-  Tooltip,
-  Select,
-} from "@components/FormElements";
-import {
   differenceInMonths,
   differenceInDays,
   addMonths,
   parseISO,
   addDays,
 } from "date-fns";
+import {
+  DatePicker,
+  FormField,
+  FormLabel,
+  Tooltip,
+  Button,
+  Select,
+} from "@components/FormElements";
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -341,7 +342,8 @@ export const LeaseTermsTab = ({
                 })} — ${leaseKind} run at least ${minimumTermLabel}.`
               : `${leaseKind.charAt(0).toUpperCase()}${leaseKind.slice(1)} run at least ${minimumTermLabel}. Pick a start date first.`}{" "}
             {suggestedEndDateStr && (
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="lease-term-hint__action"
                 onClick={() =>
@@ -353,7 +355,7 @@ export const LeaseTermsTab = ({
                     displayFormat: "shortMonth",
                   }),
                 })}
-              </button>
+              </Button>
             )}
           </span>
         </p>

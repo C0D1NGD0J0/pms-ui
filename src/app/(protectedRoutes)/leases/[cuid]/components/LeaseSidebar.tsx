@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { TimelineItem, Timeline } from "@components/Timeline";
 import {
@@ -148,7 +149,8 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
                   <Icon name="bx-chevron-right" />
                 </Link>
               ) : (
-                <button
+                <Button
+                  variant="plain"
                   key={idx}
                   className={`quick-action-btn${action.variant ? ` quick-action-btn--${action.variant}` : ""}`}
                   onClick={action.onClick}
@@ -157,7 +159,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
                     <i className={`bx ${action.icon}`}></i> {action.label}
                   </span>
                   <Icon name="bx-chevron-right" />
-                </button>
+                </Button>
               )
             )}
           </div>

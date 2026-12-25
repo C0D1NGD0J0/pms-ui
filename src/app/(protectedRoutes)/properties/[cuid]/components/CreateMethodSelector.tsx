@@ -2,6 +2,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements";
 
 interface CreateMethodSelectorProps {
   onSelectCsv: () => void;
@@ -50,14 +51,15 @@ export function CreateMethodSelector({
         <span className="create-method-selector__alt-text">
           {t("manualPrompt")}
         </span>
-        <button
+        <Button
+          variant="plain"
           type="button"
           className="create-method-selector__alt-link"
           onClick={onSelectManual}
         >
           <Icon name="bx-plus-circle" />
           {t("manualAction")}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import {
   FormField,
   FormLabel,
   Tooltip,
+  Button,
   Select,
 } from "@components/FormElements";
 import {
@@ -43,14 +44,15 @@ const CollapsiblePropertyList = <T extends { pid: string }>({
         ))}
       </ul>
       {hiddenCount > 0 && (
-        <button
+        <Button
+          variant="plain"
           type="button"
           className="alert-warning__toggle"
           aria-expanded={showAll}
           onClick={() => setShowAll((current) => !current)}
         >
           {showAll ? t("showLess") : t("showMore", { count: hiddenCount })}
-        </button>
+        </Button>
       )}
     </>
   );

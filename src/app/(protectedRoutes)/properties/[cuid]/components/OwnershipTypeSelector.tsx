@@ -2,6 +2,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements";
 
 export type OwnershipType = "company_owned" | "external_owner" | "self_owned";
 
@@ -58,13 +59,14 @@ export function OwnershipTypeSelector({
         <span className="ownership-summary__label">
           {t(`types.${option?.labelKey || "companyOwned"}`)}
         </span>
-        <button
+        <Button
+          variant="plain"
           type="button"
           className="ownership-summary__change"
           onClick={() => onSelect(null)}
         >
           {t("change")}
-        </button>
+        </Button>
       </div>
     );
   }

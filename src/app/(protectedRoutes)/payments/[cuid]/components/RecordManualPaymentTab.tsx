@@ -524,14 +524,15 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 </span>
               </label>
               {receiptFile && (
-                <button
+                <Button
+                  variant="plain"
                   type="button"
                   onClick={() => setReceiptFile(null)}
                   className="file-clear-btn"
                   disabled={isRecording}
                 >
                   <Icon name="bx-x" />
-                </button>
+                </Button>
               )}
             </div>
             <small className="field-hint">

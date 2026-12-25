@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { Button } from "@components/FormElements";
 import { PropertyFormValues } from "@interfaces/property.interface";
 
 interface AmenityItem {
@@ -189,7 +190,8 @@ export function AmenitiesTab({ propertyForm: form }: Props) {
                 item.field
               );
               return (
-                <button
+                <Button
+                  variant="plain"
                   key={item.id}
                   type="button"
                   className={`section-tile${checked ? " section-tile--selected" : ""}`}
@@ -197,7 +199,7 @@ export function AmenitiesTab({ propertyForm: form }: Props) {
                 >
                   <i className={`bx ${item.icon} section-tile__icon`} />
                   <span className="section-tile__label">{item.label}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -216,7 +218,8 @@ export function AmenitiesTab({ propertyForm: form }: Props) {
                 item.field
               );
               return (
-                <button
+                <Button
+                  variant="plain"
                   key={item.id}
                   type="button"
                   className={`section-tile${checked ? " section-tile--selected" : ""}`}
@@ -224,7 +227,7 @@ export function AmenitiesTab({ propertyForm: form }: Props) {
                 >
                   <i className={`bx ${item.icon} section-tile__icon`} />
                   <span className="section-tile__label">{item.label}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -241,7 +244,8 @@ export function AmenitiesTab({ propertyForm: form }: Props) {
             item.field
           );
           return (
-            <button
+            <Button
+              variant="plain"
               key={item.id}
               type="button"
               className={`section-tile${checked ? " section-tile--selected" : ""}`}
@@ -249,7 +253,7 @@ export function AmenitiesTab({ propertyForm: form }: Props) {
             >
               <i className={`bx ${item.icon} section-tile__icon`} />
               <span className="section-tile__label">{item.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

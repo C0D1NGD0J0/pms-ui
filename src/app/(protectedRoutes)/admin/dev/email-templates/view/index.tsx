@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import { Skeleton } from "@components/Skeleton";
+import { Button } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { DocumentPreview } from "@components/DocumentPreview";
 
@@ -39,7 +40,8 @@ export function EmailTemplatePreviewView({
             <div key={category} className={styles.categoryGroup}>
               <div className={styles.categoryHeader}>{category}</div>
               {groupedTemplates[category].map((template) => (
-                <button
+                <Button
+                  variant="plain"
                   key={template.templateType}
                   className={`${styles.templateItem} ${
                     selectedType === template.templateType ? styles.active : ""
@@ -47,7 +49,7 @@ export function EmailTemplatePreviewView({
                   onClick={() => setSelectedType(template.templateType)}
                 >
                   {template.displayName}
-                </button>
+                </Button>
               ))}
             </div>
           ))}
