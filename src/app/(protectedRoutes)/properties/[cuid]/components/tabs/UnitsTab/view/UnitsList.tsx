@@ -113,7 +113,8 @@ export function UnitsList({
 
           return (
             <li key={unit.puid || index}>
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className={`units-list__item units-list__item--${status}${
                   isActive ? " units-list__item--active" : ""
@@ -130,7 +131,7 @@ export function UnitsList({
                 {summary && (
                   <span className="units-list__item-meta">{summary}</span>
                 )}
-              </button>
+              </Button>
             </li>
           );
         })}

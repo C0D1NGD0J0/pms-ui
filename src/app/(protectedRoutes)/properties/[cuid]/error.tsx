@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
+import { Button } from "@components/FormElements";
 import { reloadOnChunkLoadError } from "@utils/chunkLoadError";
 
 export default function Error({
@@ -29,13 +30,12 @@ export default function Error({
           the dashboard.
         </p>
         <div className="error-page__actions">
-          <button
-            className="btn btn-primary"
+          <Button
+            className="btn-primary"
             onClick={() => window.location.reload()}
-          >
-            <Icon name="bx-refresh" />
-            <span>Try again</span>
-          </button>
+            icon={<Icon name="bx-refresh" />}
+            label="Try again"
+          />
           <Link href="/dashboard" className="btn btn-outline">
             <Icon name="bx-home-alt" />
             Back to Dashboard

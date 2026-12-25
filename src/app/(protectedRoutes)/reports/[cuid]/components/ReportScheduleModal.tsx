@@ -309,7 +309,8 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
                         const isDisabledTile =
                           isUpserting || (!isSelected && sectionLimitReached);
                         return (
-                          <button
+                          <Button
+                            variant="plain"
                             key={section}
                             type="button"
                             className={`section-tile section-tile--${color}${isSelected ? " section-tile--selected" : ""}`}
@@ -323,7 +324,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
                             <span className="section-tile__label">
                               {t(`sections.${section}` as any)}
                             </span>
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>

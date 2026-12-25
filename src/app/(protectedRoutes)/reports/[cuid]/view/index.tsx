@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { isUnlimited } from "@utils/planLimits";
 import { useEntitlements } from "@hooks/contexts";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { AccessRestricted } from "@components/AccessRestricted";
@@ -63,18 +64,17 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
           title={t("pageTitle")}
           headerBtn={
             permission.canCreateReport() ? (
-              <button
+              <Button
                 type="button"
-                className={
-                  schedule?.isActive ? "btn btn-secondary" : "btn btn-outline"
-                }
+                className={schedule?.isActive ? "btn-secondary" : "btn-outline"}
                 onClick={() => setScheduleModalOpen(true)}
-              >
-                <Icon name="bx-calendar" />
-                {schedule?.isActive
-                  ? t("schedule.manageSchedule")
-                  : t("schedule.createTitle")}
-              </button>
+                icon={<Icon name="bx-calendar" />}
+                label={
+                  schedule?.isActive
+                    ? t("schedule.manageSchedule")
+                    : t("schedule.createTitle")
+                }
+              />
             ) : undefined
           }
         />

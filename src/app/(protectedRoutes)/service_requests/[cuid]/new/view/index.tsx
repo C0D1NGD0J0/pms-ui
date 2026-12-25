@@ -362,7 +362,8 @@ export function NewServiceRequestView({
                 opt.value as MRAvailabilityWindow
               );
               return (
-                <button
+                <Button
+                  variant="plain"
                   key={opt.value}
                   type="button"
                   className={`availability-chip ${isSelected ? "selected" : ""}`}
@@ -373,7 +374,7 @@ export function NewServiceRequestView({
                 >
                   {isSelected && <Icon name="bx-check" />}
                   {opt.labelKey ? t(opt.labelKey) : opt.value}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -407,7 +408,8 @@ export function NewServiceRequestView({
                   key={(item as any).key ?? item.url}
                   className="sr-existing-media-item"
                 >
-                  <button
+                  <Button
+                    variant="plain"
                     type="button"
                     className="sr-existing-media-item__preview"
                     onClick={() => setLightboxIdx(i)}
@@ -425,16 +427,17 @@ export function NewServiceRequestView({
                         className="sr-existing-media-item__img"
                       />
                     )}
-                  </button>
+                  </Button>
                   {!isLimitedEdit && removeMediaItem && (item as any).key && (
-                    <button
+                    <Button
+                      variant="plain"
                       type="button"
                       className="sr-existing-media-item__delete"
                       onClick={() => setPendingDeleteKey((item as any).key)}
                       title="Remove"
                     >
                       <Icon name="bx-x" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}

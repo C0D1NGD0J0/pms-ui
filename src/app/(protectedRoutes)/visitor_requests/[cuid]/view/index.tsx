@@ -450,14 +450,15 @@ function AdminView(
             </span>
             {(record.status === GuestPassStatus.ACTIVE ||
               record.status === GuestPassStatus.PENDING) && (
-              <button
+              <Button
+                variant="plain"
                 className="gp-clear-btn"
                 title={t("revokePass")}
                 onClick={() => props.handleRevoke(record)}
                 type="button"
               >
                 <Icon name="bx-x" />
-              </button>
+              </Button>
             )}
           </div>
         ),
@@ -547,9 +548,9 @@ function AdminView(
           className="search-input"
           onChange={props.handleSearch}
         />
-        <button className="search-btn" type="button">
+        <Button variant="plain" className="search-btn" type="button">
           <Icon name="bx-search" />
-        </button>
+        </Button>
       </div>
       <Select
         id="property-filter"
@@ -568,14 +569,15 @@ function AdminView(
         onChange={props.handleStatusFilter}
       />
       {hasActiveFilters && (
-        <button
+        <Button
+          variant="plain"
           className="gp-clear-btn"
           onClick={props.handleClearFilters}
           type="button"
           title={t("filters.clear")}
         >
           <Icon name="bx-x" />
-        </button>
+        </Button>
       )}
     </>
   );

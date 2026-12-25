@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/index";
 import { Loading } from "@components/Loading";
+import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
@@ -131,13 +132,12 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({
           onChange={handleSearch}
         />
         {["", "pending", "in_progress", "completed"].map((s) => (
-          <button
+          <Button
             key={s}
-            className={`btn btn-sm ${statusFilter === s ? "btn-primary" : "btn-default"}`}
+            className={`btn-sm ${statusFilter === s ? "btn-primary" : "btn-default"}`}
             onClick={() => handleStatusFilter(s)}
-          >
-            {s === "" ? "All" : (MR_STATUS_LABEL[s as MRStatus] ?? s)}
-          </button>
+            label={s === "" ? "All" : (MR_STATUS_LABEL[s as MRStatus] ?? s)}
+          />
         ))}
       </div>
 

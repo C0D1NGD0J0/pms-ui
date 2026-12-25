@@ -138,17 +138,16 @@ export function OnboardingView({
   // Show loading state when subscription is active (redirect in progress) or returning from payment
   if (subscriptionIsActive && returningFromPayment && !showPaymentModal) {
     const timedOutBtn = pollingTimedOut ? (
-      <button
-        className="btn btn-outline-ghost btn-sm btn-rounded"
+      <Button
+        className="btn-outline-ghost btn-sm btn-rounded"
         style={{ marginTop: "1rem" }}
         onClick={() => {
           storage.set("onboarding_dismissed", true);
           storage.remove(PAYMENT_PROCESSING_KEY);
           window.location.href = dashboardHref;
         }}
-      >
-        Continue to Dashboard
-      </button>
+        label="Continue to Dashboard"
+      />
     ) : undefined;
 
     return (
