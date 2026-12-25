@@ -14,7 +14,11 @@ jest.mock("next/navigation", () => ({
   useRouter: jest.fn().mockReturnValue({ push: jest.fn() }),
 }));
 jest.mock("next/link", () => {
-  const MockLink = ({ children, href }: any) => <a href={href}>{children}</a>;
+  const MockLink = ({ children, href, title }: any) => (
+    <a href={href} title={title}>
+      {children}
+    </a>
+  );
   MockLink.displayName = "MockLink";
   return MockLink;
 });
@@ -78,7 +82,7 @@ describe("Sidebar Component", () => {
     (menuHook.useMenuItems as jest.Mock).mockReturnValue({
       menuSections: mockMenuSections,
       getResolvedPath: jest.fn((path) => path),
-      labelsWithUnread: new Set<string>(),
+      labelsWithUnread: new Map(),
     });
 
     (usePathname as jest.Mock).mockReturnValue("/dashboard");
@@ -91,6 +95,38 @@ describe("Sidebar Component", () => {
     const usersItem = screen.getByText("Users").closest("li");
     expect(usersItem).toHaveClass("section-active");
     expect(usersItem).not.toHaveClass("open-dd");
+  });
+
+  it("explains the unread dot on hover over the nav item", () => {
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue({
+      menuSections: mockMenuSections,
+      getResolvedPath: jest.fn((path) => path),
+      labelsWithUnread: new Map([
+        ["properties", { count: 1, latestTitle: "Authorization Expired" }],
+      ]),
+    });
+    render(<Sidebar />);
+
+    const dot = screen.getByRole("status");
+    expect(dot).toHaveClass("sidebar__notif-dot");
+    expect(dot.closest("a")).toHaveAttribute(
+      "title",
+      expect.stringContaining("Authorization Expired")
+    );
+  });
+
+  it("hides the unread dot on the page it points to", () => {
+    (usePathname as jest.Mock).mockReturnValue("/properties");
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue({
+      menuSections: mockMenuSections,
+      getResolvedPath: jest.fn((path) => path),
+      labelsWithUnread: new Map([
+        ["properties", { count: 1, latestTitle: "Authorization Expired" }],
+      ]),
+    });
+    render(<Sidebar />);
+
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("draws plan locks only once the plan has loaded", () => {
@@ -110,7 +146,7 @@ describe("Sidebar Component", () => {
     const menu = (featuresLoading: boolean) => ({
       menuSections: withLockedReports,
       getResolvedPath: jest.fn((path) => path),
-      labelsWithUnread: new Set<string>(),
+      labelsWithUnread: new Map(),
       featuresLoading,
     });
 

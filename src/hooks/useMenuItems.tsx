@@ -30,6 +30,11 @@ export interface MenuItem {
   inMoreMenu?: boolean;
 }
 
+export interface UnreadNavInfo {
+  count: number;
+  latestTitle: string;
+}
+
 export interface MenuSection {
   type: "main" | "dropdown" | "bottom";
   items: MenuItem[];
@@ -44,8 +49,10 @@ export const useMenuItems = () => {
   const { hasFeature, entitlementsLoading } = useEntitlements();
   const { notifications, announcements } = useSSENotifications();
 
+  // Per nav label: how many unread notifications point at it, and the newest
+  // one's title, so the dot can say why it is there
   const labelsWithUnread = useMemo(() => {
-    const set = new Set<string>();
+    const unreadByLabel = new Map<string, UnreadNavInfo>();
     const allNotifs = [...notifications, ...announcements];
     for (const n of allNotifs) {
       if (n.isRead) continue;
@@ -53,11 +60,15 @@ export const useMenuItems = () => {
       const labels = NOTIF_TYPE_TO_LABELS[category];
       if (labels) {
         for (const label of labels) {
-          set.add(label);
+          const existing = unreadByLabel.get(label);
+          unreadByLabel.set(label, {
+            count: (existing?.count ?? 0) + 1,
+            latestTitle: existing?.latestTitle ?? n.title,
+          });
         }
       }
     }
-    return set;
+    return unreadByLabel;
   }, [notifications, announcements]);
 
   const uid = currentUser?.uid;

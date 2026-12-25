@@ -11,14 +11,26 @@ import { usePathname } from "next/navigation";
 import { EventTypes } from "@services/events";
 import { userService } from "@services/users";
 import React, { useEffect, useState } from "react";
-import { useMenuItems } from "@hooks/useMenuItems";
 import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
+import { useMenuItems, MenuItem } from "@hooks/useMenuItems";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 export const Sidebar = () => {
   const t = useTranslations("nav");
+
+  // Explains the dot: shown on hover anywhere on the nav item, read by screen readers
+  const getUnreadHint = (item: MenuItem) => {
+    const info = labelsWithUnread.get(item.label);
+    if (!info || isActive(item.path)) return undefined;
+    return t("unreadHint", { count: info.count, title: info.latestTitle });
+  };
+
+  const renderUnreadDot = (hint?: string) =>
+    hint ? (
+      <span className="sidebar__notif-dot" role="status" aria-label={hint} />
+    ) : null;
   const logout = useLogout();
   const { isLoggedIn, user, client } = useAuth();
   const [isUsersDropdownOpen, setIsUsersDropdownOpen] = useState(false);
@@ -228,11 +240,9 @@ export const Sidebar = () => {
                 <span>
                   <i className={`${item.icon} icon`}></i>
                 </span>
-                <Link href={resolvedPath}>
+                <Link href={resolvedPath} title={getUnreadHint(item)}>
                   {t(item.label)}
-                  {labelsWithUnread.has(item.label) && !isActive(item.path) && (
-                    <span className="sidebar__notif-dot" />
-                  )}
+                  {renderUnreadDot(getUnreadHint(item))}
                 </Link>
               </li>
             );
@@ -276,12 +286,9 @@ export const Sidebar = () => {
                       <span>
                         <i className={`${item.icon} icon`}></i>
                       </span>
-                      <Link href={resolvedPath}>
+                      <Link href={resolvedPath} title={getUnreadHint(item)}>
                         {item.label}
-                        {labelsWithUnread.has(item.label) &&
-                          !isActive(item.path) && (
-                            <span className="sidebar__notif-dot" />
-                          )}
+                        {renderUnreadDot(getUnreadHint(item))}
                       </Link>
                     </li>
                   );
@@ -310,20 +317,18 @@ export const Sidebar = () => {
                     <i className={`${item.icon} icon`}></i>
                   </span>
                   {item.onClick ? (
-                    <a href={resolvedPath} onClick={item.onClick}>
+                    <a
+                      href={resolvedPath}
+                      onClick={item.onClick}
+                      title={getUnreadHint(item)}
+                    >
                       {t(item.label)}
-                      {labelsWithUnread.has(item.label) &&
-                        !isActive(item.path) && (
-                          <span className="sidebar__notif-dot" />
-                        )}
+                      {renderUnreadDot(getUnreadHint(item))}
                     </a>
                   ) : (
-                    <Link href={resolvedPath}>
+                    <Link href={resolvedPath} title={getUnreadHint(item)}>
                       {t(item.label)}
-                      {labelsWithUnread.has(item.label) &&
-                        !isActive(item.path) && (
-                          <span className="sidebar__notif-dot" />
-                        )}
+                      {renderUnreadDot(getUnreadHint(item))}
                     </Link>
                   )}
                 </li>

@@ -502,7 +502,8 @@
       "jobs": "Jobs",
       "earnings": "Earnings",
       "inspections": "Inspections"
-    }
+    },
+    "unreadHint": "{count, plural, one {# unread notification} other {# unread notifications}} · latest: {title}"
   },
   "breadcrumb": {
     "home": "Home",

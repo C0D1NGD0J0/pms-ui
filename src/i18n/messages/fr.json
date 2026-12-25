@@ -501,7 +501,8 @@
       "jobs": "Travaux",
       "earnings": "Revenus",
       "inspections": "Inspections"
-    }
+    },
+    "unreadHint": "{count, plural, one {# notification non lue} other {# notifications non lues}} · dernière : {title}"
   },
   "breadcrumb": {
     "home": "Accueil",
