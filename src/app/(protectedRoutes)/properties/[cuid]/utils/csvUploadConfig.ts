@@ -16,6 +16,7 @@ export function getPropertyCsvUploadConfig(
   onJobComplete?: (outcome: CsvJobOutcome) => void
 ): CsvUploadConfig {
   return {
+    fileKind: "properties",
     onJobComplete,
     title: t("title"),
     description: t("description"),

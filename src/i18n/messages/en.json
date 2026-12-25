@@ -205,7 +205,12 @@
         "skipColumn": "Skip this column",
         "yourColumn": "Your Column",
         "sampleValue": "Sample Value",
-        "mapsTo": "Maps To"
+        "mapsTo": "Maps To",
+        "wrongFile": {
+          "properties": "This looks like a properties file. Properties are imported from the Properties list, so upload this file there.",
+          "units": "This looks like a units file. Units are added to one property at a time — open the property and upload this file from its Units tab.",
+          "invitations": "This looks like a list of people. Tenants, staff and vendors are invited from Users → Add users — upload this file there."
+        }
       },
       "results": {
         "pending": "Working on it — this can take a moment for larger files...",
