@@ -177,7 +177,8 @@ export function TenantSRDetailView({
         width: "6rem",
         render: (_: string, record: NoteEntry) => (
           <div className="action-icons">
-            <button
+            <Button
+              variant="plain"
               className="action-icon view-icon"
               title="View note"
               type="button"
@@ -187,7 +188,7 @@ export function TenantSRDetailView({
               }}
             >
               <Icon name="bx-show" />
-            </button>
+            </Button>
           </div>
         ),
       },

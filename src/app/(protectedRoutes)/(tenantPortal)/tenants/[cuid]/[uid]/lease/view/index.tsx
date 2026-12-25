@@ -4,7 +4,6 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
-import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
@@ -12,6 +11,7 @@ import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { Button, Select } from "@components/FormElements";
 import type {
   LeaseStatusEnum,
   LeaseListItem,
@@ -134,13 +134,14 @@ export function TenantLeaseView({
         }
       />
       {hasActiveFilter && (
-        <button
+        <Button
+          variant="plain"
           className="sr-filters-clear"
           onClick={() => setStatusFilter("")}
           type="button"
         >
           Clear filters
-        </button>
+        </Button>
       )}
     </>
   );
@@ -219,14 +220,13 @@ export function TenantLeaseView({
                       title="No Matching Leases"
                       description="No leases match the selected filter."
                       action={
-                        <button
-                          className="btn btn-secondary btn-sm"
+                        <Button
+                          className="btn-secondary btn-sm"
                           onClick={() => setStatusFilter("")}
                           type="button"
-                        >
-                          <Icon name="bx-x" />
-                          Clear Filter
-                        </button>
+                          icon={<Icon name="bx-x" />}
+                          label="Clear Filter"
+                        />
                       }
                     />
                   ) : (

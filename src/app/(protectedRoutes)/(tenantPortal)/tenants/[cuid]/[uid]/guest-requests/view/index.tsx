@@ -217,14 +217,15 @@ export function GuestRequestsView({
             record.status === GuestPassStatus.PENDING
           ) {
             return (
-              <button
+              <Button
+                variant="plain"
                 className="gp-clear-btn"
                 title={t("revokePass")}
                 onClick={() => handleRevoke(record)}
                 type="button"
               >
                 <Icon name="bx-x" />
-              </button>
+              </Button>
             );
           }
           return null;
@@ -243,9 +244,9 @@ export function GuestRequestsView({
           className="search-input"
           onChange={handleSearch}
         />
-        <button className="search-btn" type="button">
+        <Button variant="plain" className="search-btn" type="button">
           <Icon name="bx-search" />
-        </button>
+        </Button>
       </div>
       <Select
         id="status-filter"
@@ -256,14 +257,15 @@ export function GuestRequestsView({
         onChange={handleStatusFilter}
       />
       {hasActiveFilters && (
-        <button
+        <Button
+          variant="plain"
           className="gp-clear-btn"
           onClick={handleClearFilters}
           type="button"
           title={t("filters.clear")}
         >
           <Icon name="bx-x" />
-        </button>
+        </Button>
       )}
     </>
   );

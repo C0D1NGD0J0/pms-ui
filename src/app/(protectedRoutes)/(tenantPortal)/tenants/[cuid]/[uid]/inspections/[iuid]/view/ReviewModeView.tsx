@@ -183,7 +183,8 @@ export function ReviewModeView({
               <Icon name="bx-message-square-edit" /> Your Response
             </h4>
             <div className="tenant-inspection-response">
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className={`tenant-inspection-response__option ${disputeForm.values.responseType === "acknowledge" ? "tenant-inspection-response__option--selected" : ""}`}
                 onClick={() =>
@@ -192,9 +193,10 @@ export function ReviewModeView({
               >
                 <Icon name="bx-check-circle" />
                 <span>I acknowledge these findings</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className={`tenant-inspection-response__option ${disputeForm.values.responseType === "dispute" ? "tenant-inspection-response__option--selected tenant-inspection-response__option--dispute" : ""}`}
                 onClick={() =>
@@ -203,7 +205,7 @@ export function ReviewModeView({
               >
                 <Icon name="bx-error-circle" />
                 <span>I wish to dispute these findings</span>
-              </button>
+              </Button>
 
               {disputeForm.values.responseType === "dispute" && (
                 <div className="tenant-inspection-response__dispute-form">

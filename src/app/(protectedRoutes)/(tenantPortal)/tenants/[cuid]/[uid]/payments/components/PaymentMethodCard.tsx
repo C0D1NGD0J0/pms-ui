@@ -102,14 +102,15 @@ export function PaymentMethodCard({
     <div className="pm-compact">
       {methodCount > 0 && (
         <div className="pm-compact__manage-row">
-          <button
+          <Button
+            variant="plain"
             className="pm-compact__manage"
             onClick={() => setIsManaging(!isManaging)}
             type="button"
           >
             {isManaging ? "Done" : "Manage"}{" "}
             <Icon name={isManaging ? "bx-check" : "bx-right-arrow-alt"} />
-          </button>
+          </Button>
         </div>
       )}
 

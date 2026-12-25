@@ -201,7 +201,8 @@ export function PayConfirmModal({
               />
             </div>
             {hasBankAccount && !isBankLimitFailure && (
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="pcm__card-fallback"
                 onClick={onConfirm}
@@ -210,7 +211,7 @@ export function PayConfirmModal({
                 {isPaystack
                   ? t("paySavedCardInstead")
                   : "Pay with bank debit instead"}
-              </button>
+              </Button>
             )}
           </>
         ) : (
@@ -238,14 +239,15 @@ export function PayConfirmModal({
                 disabled={isDisabled}
               />
             </div>
-            <button
+            <Button
+              variant="plain"
               type="button"
               className="pcm__card-fallback"
               onClick={onPayWithCard}
               disabled={isDisabled}
             >
               Pay with card instead
-            </button>
+            </Button>
           </>
         )}
       </Modal.Footer>
