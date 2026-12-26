@@ -205,7 +205,12 @@
         "skipColumn": "Ignorer cette colonne",
         "yourColumn": "Votre colonne",
         "sampleValue": "Exemple de valeur",
-        "mapsTo": "Correspond à"
+        "mapsTo": "Correspond à",
+        "wrongFile": {
+          "properties": "Ce fichier ressemble à un fichier de propriétés. Les propriétés s'importent depuis la liste des propriétés. Importez ce fichier à cet endroit.",
+          "units": "Ce fichier ressemble à un fichier d'unités. Les unités s'ajoutent propriété par propriété — ouvrez la propriété et importez ce fichier depuis son onglet Unités.",
+          "invitations": "Ce fichier ressemble à une liste de personnes. Les locataires, le personnel et les prestataires s'invitent depuis Utilisateurs → Ajouter des utilisateurs — importez ce fichier à cet endroit."
+        }
       },
       "results": {
         "pending": "Traitement en cours — cela peut prendre un moment pour les gros fichiers...",
@@ -496,7 +501,8 @@
       "jobs": "Travaux",
       "earnings": "Revenus",
       "inspections": "Inspections"
-    }
+    },
+    "unreadHint": "{count, plural, one {# notification non lue} other {# notifications non lues}} · dernière : {title}"
   },
   "breadcrumb": {
     "home": "Accueil",
@@ -1241,6 +1247,11 @@
       "timelineWithSignature": "Le système générera un brouillon de renouvellement {generateDays} jours avant la fin et l'enverra automatiquement en signature {sendDays} jours avant la fin.",
       "timeline": "Le système générera un brouillon de renouvellement {generateDays} jours avant la fin.",
       "placeholderDays": "ex. {days}"
+    },
+    "overduePaymentBanner": {
+      "title": "{count, plural, one {# paiement en retard} other {# paiements en retard}}",
+      "description": "{amount} est en souffrance, le plus ancien depuis le {date}. Relancez le locataire ou enregistrez un paiement.",
+      "viewPayments": "Voir les paiements"
     }
   },
   "inspections": {

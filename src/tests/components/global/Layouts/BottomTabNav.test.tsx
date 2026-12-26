@@ -18,8 +18,8 @@ jest.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 jest.mock("next/link", () => {
-  const MockLink = ({ children, href, onClick, className }: any) => (
-    <a href={href} onClick={onClick} className={className}>
+  const MockLink = ({ children, href, onClick, className, title }: any) => (
+    <a href={href} onClick={onClick} className={className} title={title}>
       {children}
     </a>
   );
@@ -58,7 +58,7 @@ describe("BottomTabNav Component", () => {
     (menuHook.useMenuItems as jest.Mock).mockReturnValue({
       menuSections: mockMenuSections,
       getResolvedPath: jest.fn((path: string) => path),
-      labelsWithUnread: new Set(),
+      labelsWithUnread: new Map(),
     });
 
     (shellModeHook.useShellMode as jest.Mock).mockReturnValue({
@@ -86,6 +86,26 @@ describe("BottomTabNav Component", () => {
     expect(screen.getByText("Payments")).toBeInTheDocument();
   });
 
+  it("labels the unread badge with the count and newest notification", () => {
+    (menuHook.useMenuItems as jest.Mock).mockReturnValue({
+      menuSections: mockMenuSections,
+      getResolvedPath: jest.fn((path: string) => path),
+      labelsWithUnread: new Map([
+        ["payments", { count: 2, latestTitle: "Rent Payment Overdue" }],
+      ]),
+    });
+
+    render(<BottomTabNav />, { withAuth: false });
+
+    const badge = screen.getByRole("status");
+    expect(badge).toHaveClass("bottom-tab-nav__badge");
+    expect(badge).toHaveAttribute("aria-label", expect.stringContaining("2"));
+    expect(badge.closest("a")).toHaveAttribute(
+      "title",
+      expect.stringContaining("Rent Payment Overdue")
+    );
+  });
+
   it("does not render overflow items in the tab bar", () => {
     render(<BottomTabNav />, { withAuth: false });
 
@@ -108,7 +128,7 @@ describe("BottomTabNav Component", () => {
         },
       ],
       getResolvedPath: jest.fn((path: string) => path),
-      labelsWithUnread: new Set(),
+      labelsWithUnread: new Map(),
     });
 
     render(<BottomTabNav />, { withAuth: false });
@@ -154,7 +174,7 @@ describe("BottomTabNav Component", () => {
         },
       ],
       getResolvedPath: jest.fn((path: string) => path),
-      labelsWithUnread: new Set(),
+      labelsWithUnread: new Map(),
     });
 
     render(<BottomTabNav />, { withAuth: false });

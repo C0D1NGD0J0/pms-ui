@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import React, { useState, useMemo } from "react";
+import { Button } from "@components/FormElements";
 import { useShellMode } from "@hooks/useShellMode";
 import { usePWAInstall } from "@hooks/usePWAInstall";
 import { useMenuItems, MenuItem } from "@hooks/useMenuItems";
@@ -65,17 +66,30 @@ export const BottomTabNav: React.FC = () => {
         {primaryTabs.map((item) => {
           const resolved = getResolvedPath(item.path);
           const active = isTabActive(item);
-          const hasUnread = labelsWithUnread.has(item.label);
+          const unread = labelsWithUnread.get(item.label);
+          const unreadHint = unread
+            ? t("unreadHint", {
+                count: unread.count,
+                title: unread.latestTitle,
+              })
+            : undefined;
 
           return (
             <Link
               key={item.label}
               href={resolved}
               className={`bottom-tab-nav__item${active ? " bottom-tab-nav__item--active" : ""}`}
+              title={unreadHint}
             >
               <span className="bottom-tab-nav__icon-wrapper">
                 <Icon name={tabIcon(item)} />
-                {hasUnread && <span className="bottom-tab-nav__badge" />}
+                {unread && (
+                  <span
+                    className="bottom-tab-nav__badge"
+                    role="status"
+                    aria-label={unreadHint}
+                  />
+                )}
               </span>
               <span className="bottom-tab-nav__label">
                 {/* Short labels fit a phone tab; the full name is for menus */}
@@ -87,7 +101,8 @@ export const BottomTabNav: React.FC = () => {
           );
         })}
 
-        <button
+        <Button
+          variant="plain"
           type="button"
           className={`bottom-tab-nav__item${isMoreActive ? " bottom-tab-nav__item--active" : ""}${isMoreOpen ? " bottom-tab-nav__item--active" : ""}`}
           onClick={() => setIsMoreOpen(true)}
@@ -97,7 +112,7 @@ export const BottomTabNav: React.FC = () => {
             <Icon name="bx-dots-horizontal-rounded" />
           </span>
           <span className="bottom-tab-nav__label">{t("more")}</span>
-        </button>
+        </Button>
       </nav>
 
       <BottomSheet
@@ -128,7 +143,8 @@ export const BottomTabNav: React.FC = () => {
 
           {canInstall && (
             <li>
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="bottom-sheet__menu-item"
                 onClick={() => {
@@ -138,12 +154,13 @@ export const BottomTabNav: React.FC = () => {
               >
                 <Icon name="bx-download" />
                 <span>{t("installApp")}</span>
-              </button>
+              </Button>
             </li>
           )}
 
           <li className="hide-on-mobile">
-            <button
+            <Button
+              variant="plain"
               type="button"
               className="bottom-sheet__menu-item"
               onClick={() => {
@@ -153,11 +170,12 @@ export const BottomTabNav: React.FC = () => {
             >
               <Icon name="bx-desktop" />
               <span>{t("switchToWebView")}</span>
-            </button>
+            </Button>
           </li>
 
           <li>
-            <button
+            <Button
+              variant="plain"
               type="button"
               className="bottom-sheet__menu-item bottom-sheet__menu-item--danger"
               onClick={() => {
@@ -167,7 +185,7 @@ export const BottomTabNav: React.FC = () => {
             >
               <Icon name="bx-log-out" />
               <span>{t("logout")}</span>
-            </button>
+            </Button>
           </li>
         </ul>
       </BottomSheet>

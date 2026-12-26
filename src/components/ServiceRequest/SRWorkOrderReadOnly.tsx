@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Table as AntTable } from "antd";
 import { InfoGrid } from "@components/InfoGrid";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
+import { TableColumn, Table } from "@components/Table";
 import { WO_STATUS_BADGE, WO_STATUS_LABEL } from "@utils/statusMaps";
 import {
   FormField,
@@ -18,9 +20,27 @@ import {
   Panel,
 } from "@components/Panel";
 import type {
+  MRWorkOrderLineItem,
   MRWorkOrderStatus,
   MRWorkOrder,
 } from "@interfaces/maintenanceRequest.interface";
+
+type LineItemRow = MRWorkOrderLineItem & { rowKey: string };
+
+const getLineItemColumns = (currency?: string): TableColumn<LineItemRow>[] => [
+  { title: "Description", dataIndex: "description" },
+  { title: "Qty", dataIndex: "quantity" },
+  {
+    title: "Unit Price",
+    dataIndex: "unitPriceInCents",
+    render: (_value, item) => formatCurrency(item.unitPriceInCents, currency),
+  },
+  {
+    title: "Amount",
+    dataIndex: "amountInCents",
+    render: (_value, item) => formatCurrency(item.amountInCents, currency),
+  },
+];
 
 const fmtDate = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
@@ -85,7 +105,8 @@ export function SRWorkOrderReadOnly({
                 {WO_STATUS_LABEL[workOrder.status as MRWorkOrderStatus]}
               </StatusBadge>
               {onClose && (
-                <button
+                <Button
+                  variant="plain"
                   className="btn-icon"
                   onClick={handleClose}
                   title="Close"
@@ -93,7 +114,7 @@ export function SRWorkOrderReadOnly({
                   disabled={isReviewing}
                 >
                   <Icon name="bx-x" />
-                </button>
+                </Button>
               )}
             </div>
           }
@@ -145,45 +166,33 @@ export function SRWorkOrderReadOnly({
               </div>
             )}
             {(workOrder.lineItems?.length ?? 0) > 0 && (
-              <div className="table-container">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Description</th>
-                      <th>Qty</th>
-                      <th>Unit Price</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {workOrder.lineItems!.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>{item.description}</td>
-                        <td>{item.quantity}</td>
-                        <td>
-                          {formatCurrency(item.unitPriceInCents, currency)}
-                        </td>
-                        <td>{formatCurrency(item.amountInCents, currency)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colSpan={3}>
+              <Table<LineItemRow>
+                tableVariant="alt-2"
+                rowKey="rowKey"
+                pagination={false}
+                columns={getLineItemColumns(currency)}
+                dataSource={workOrder.lineItems!.map((item, idx) => ({
+                  ...item,
+                  rowKey: `wo-line-${idx}`,
+                }))}
+                antTableProps={{
+                  summary: () => (
+                    <AntTable.Summary.Row>
+                      <AntTable.Summary.Cell index={0} colSpan={3}>
                         <strong>Estimated Total</strong>
-                      </td>
-                      <td>
+                      </AntTable.Summary.Cell>
+                      <AntTable.Summary.Cell index={3}>
                         <strong>
                           {formatCurrency(
                             workOrder.estimatedCostInCents,
                             currency
                           )}
                         </strong>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+                      </AntTable.Summary.Cell>
+                    </AntTable.Summary.Row>
+                  ),
+                }}
+              />
             )}
             {children}
 

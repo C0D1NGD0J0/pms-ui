@@ -7,6 +7,7 @@ jest.mock("@components/FormElements", () => ({
   FormField: ({ children }: any) => <div>{children}</div>,
   FormLabel: ({ label }: any) => <label>{label}</label>,
   Tooltip: ({ children }: any) => <>{children}</>,
+  Button: jest.requireActual("@components/FormElements/Button").Button,
   Select: ({ options }: any) => (
     <ul>
       {options.map((option: any) => (

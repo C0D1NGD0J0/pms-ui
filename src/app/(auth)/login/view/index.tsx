@@ -210,23 +210,25 @@ export function LoginView({
                       form.setFieldValue("rememberMe", e.target.checked)
                     }
                   />
-                  <button
+                  <Button
+                    variant="plain"
                     type="button"
                     className="btn-text auth-form-panel__link"
                     onClick={handleRequestOTP}
                     disabled={isSubmitting}
                   >
                     {t("login.resendCode")}
-                  </button>
+                  </Button>
                 </div>
-                <button
+                <Button
+                  variant="plain"
                   type="button"
                   className="btn-text auth-form-panel__link"
                   onClick={handleUsePassword}
                   disabled={isSubmitting}
                 >
                   {t("login.usePasswordInstead")}
-                </button>
+                </Button>
               </>
             )}
 

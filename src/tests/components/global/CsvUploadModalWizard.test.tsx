@@ -42,6 +42,7 @@ describe("CsvUploadModal — column mapping wizard", () => {
   const mockOnClose = jest.fn();
 
   const wizardConfig: CsvUploadConfig = {
+    fileKind: "properties",
     title: "Upload Properties via CSV",
     description: "Upload a CSV file containing property information.",
     templateUrl: "/api/v1/properties/cuid-1/csv/template",
@@ -420,6 +421,44 @@ describe("CsvUploadModal — column mapping wizard", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /^back$/i }));
       expect(screen.getByText("Download CSV Template")).toBeInTheDocument();
+    });
+  });
+
+  describe("when the file is meant for another importer", () => {
+    const singleSourceConfig: CsvUploadConfig = {
+      ...wizardConfig,
+      sourcePlatforms: [{ id: "other", label: "Spreadsheet" }],
+    };
+    const goToMappingWithHeaders = async (headers: string[]) => {
+      mockParse.mockImplementation((_file, opts) => {
+        opts.complete({ meta: { fields: headers }, data: [] });
+      });
+      renderModal(singleSourceConfig);
+      await selectFile();
+      fireEvent.click(screen.getByRole("button", { name: /next/i }));
+      await screen.findByRole("button", { name: /validate first/i });
+    };
+
+    it("points a units file at the property's Units tab", async () => {
+      await goToMappingWithHeaders(["unitNumber", "unitType", "floor"]);
+
+      expect(screen.getByRole("status")).toHaveTextContent(
+        /looks like a units file/i
+      );
+    });
+
+    it("points a list of people at Add users", async () => {
+      await goToMappingWithHeaders(["email", "firstName", "lastName", "role"]);
+
+      expect(screen.getByRole("status")).toHaveTextContent(
+        /looks like a list of people/i
+      );
+    });
+
+    it("shows no hint for a properties file", async () => {
+      await goToMappingWithHeaders(["Property Name", "Address"]);
+
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
   });
 

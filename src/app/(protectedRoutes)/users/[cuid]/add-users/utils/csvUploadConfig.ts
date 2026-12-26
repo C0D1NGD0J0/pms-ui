@@ -15,6 +15,7 @@ export function getUserCsvUploadConfig(
   onJobComplete?: (outcome: CsvJobOutcome) => void
 ): CsvUploadConfig {
   return {
+    fileKind: "invitations",
     title: t("title"),
     description: t("description"),
     templateUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/v1/invites/${cuid}/csv/template`,

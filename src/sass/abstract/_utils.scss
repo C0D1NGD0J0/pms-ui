@@ -19,7 +19,8 @@
     background-color: themeColor("danger", "0.6") !important;
   }
 }
-.muted {
+.muted,
+.text-muted {
   color: themeColor("grey");
 }
 

@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { useLogout } from "@hooks/useLogout";
+import { Button } from "@components/FormElements";
 import { useShellMode } from "@hooks/useShellMode";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, { useCallback, useEffect, useState, useRef } from "react";
@@ -129,7 +130,8 @@ export const AppShellTopBar: React.FC = () => {
           onMouseEnter={handleNotifEnter}
           onMouseLeave={handleNotifLeave}
         >
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="app-shell-topbar__icon-btn"
             onClick={() => setIsNotifOpen(!isNotifOpen)}
@@ -141,7 +143,7 @@ export const AppShellTopBar: React.FC = () => {
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
-          </button>
+          </Button>
 
           <div
             className={`navbar-notification-dropdown-wrapper ${isNotifOpen ? "show" : ""}`}
@@ -167,7 +169,8 @@ export const AppShellTopBar: React.FC = () => {
           onMouseEnter={handleUserEnter}
           onMouseLeave={handleUserLeave}
         >
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="app-shell-topbar__avatar-btn"
             onClick={() => setIsUserOpen(!isUserOpen)}
@@ -184,7 +187,7 @@ export const AppShellTopBar: React.FC = () => {
                 (e.target as HTMLImageElement).src = FALLBACK_AVATAR;
               }}
             />
-          </button>
+          </Button>
 
           <ul
             className={`navbar__dropdown-menu ${isUserOpen ? "show" : ""}`}

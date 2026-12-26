@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState, useRef } from "react";
 
 interface ExpandableCardProps {
@@ -49,14 +50,15 @@ export const ExpandableCard: React.FC<ExpandableCardProps> = ({
 
       {!isExpanded && <div className="expandable-card__fade" />}
 
-      <button
+      <Button
+        variant="plain"
         type="button"
         className="expandable-card__toggle"
         onClick={handleToggle}
         aria-label={isExpanded ? "Collapse" : "Expand"}
       >
         <Icon name={isExpanded ? "bx-hide" : "bx-show"} />
-      </button>
+      </Button>
     </div>
   );
 };

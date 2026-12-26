@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import * as Sentry from "@sentry/nextjs";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState } from "react";
 import { reloadOnChunkLoadError } from "@utils/chunkLoadError";
 import {
@@ -73,10 +74,12 @@ export default function Error({ error, reset }: ErrorProps) {
             </details>
           )}
           <div className="error-page__actions">
-            <button className="btn btn-primary" onClick={handleRetry}>
-              <Icon name="bx-refresh" />
-              <span>{t("tryAgain")}</span>
-            </button>
+            <Button
+              className="btn-primary"
+              onClick={handleRetry}
+              icon={<Icon name="bx-refresh" />}
+              label={t("tryAgain")}
+            />
             <Link href="/dashboard" className="btn btn-outline">
               <Icon name="bx-home-alt" />
               {t("backToDashboard")}

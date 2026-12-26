@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 
 interface QuickAction {
   label: string;
@@ -17,7 +18,8 @@ export function QuickActionsBar({ actions }: QuickActionsBarProps) {
   return (
     <div className="quick-actions">
       {actions.map((action) => (
-        <button
+        <Button
+          variant="plain"
           key={action.label}
           type="button"
           className="quick-action"
@@ -25,7 +27,7 @@ export function QuickActionsBar({ actions }: QuickActionsBarProps) {
         >
           <Icon name={action.icon} />
           {action.label}
-        </button>
+        </Button>
       ))}
     </div>
   );

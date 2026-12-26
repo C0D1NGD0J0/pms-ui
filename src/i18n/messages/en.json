@@ -205,7 +205,12 @@
         "skipColumn": "Skip this column",
         "yourColumn": "Your Column",
         "sampleValue": "Sample Value",
-        "mapsTo": "Maps To"
+        "mapsTo": "Maps To",
+        "wrongFile": {
+          "properties": "This looks like a properties file. Properties are imported from the Properties list, so upload this file there.",
+          "units": "This looks like a units file. Units are added to one property at a time — open the property and upload this file from its Units tab.",
+          "invitations": "This looks like a list of people. Tenants, staff and vendors are invited from Users → Add users — upload this file there."
+        }
       },
       "results": {
         "pending": "Working on it — this can take a moment for larger files...",
@@ -497,7 +502,8 @@
       "jobs": "Jobs",
       "earnings": "Earnings",
       "inspections": "Inspections"
-    }
+    },
+    "unreadHint": "{count, plural, one {# unread notification} other {# unread notifications}} · latest: {title}"
   },
   "breadcrumb": {
     "home": "Home",
@@ -1469,6 +1475,11 @@
       "timelineWithSignature": "The system will generate a renewal draft {generateDays} days before expiry and automatically send it for signature {sendDays} days before expiry.",
       "timeline": "The system will generate a renewal draft {generateDays} days before expiry.",
       "placeholderDays": "e.g., {days}"
+    },
+    "overduePaymentBanner": {
+      "title": "{count, plural, one {# overdue payment} other {# overdue payments}}",
+      "description": "{amount} is past due, the oldest since {date}. Follow up with the tenant or record a payment.",
+      "viewPayments": "View payments"
     }
   },
   "inspections": {

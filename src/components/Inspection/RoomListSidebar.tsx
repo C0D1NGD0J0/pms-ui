@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import React, { ReactNode } from "react";
+import { Button } from "@components/FormElements";
 import {
   ConditionRating,
   IInspectionRoom,
@@ -77,7 +78,8 @@ export function RoomListSidebar({
         if (readOnly) itemClass += " inspection-room-list__item--readonly";
 
         return (
-          <button
+          <Button
+            variant="plain"
             key={`${room.name}-${index}`}
             type="button"
             className={itemClass}
@@ -98,14 +100,15 @@ export function RoomListSidebar({
               <span className="inspection-room-list__name">{room.name}</span>
               <span className="inspection-room-list__status">{status}</span>
             </span>
-          </button>
+          </Button>
         );
       })}
 
       {extraItem && (
         <>
           <div className="inspection-room-list__divider" />
-          <button
+          <Button
+            variant="plain"
             type="button"
             className={`inspection-room-list__item${activeIndex === extraItem.index ? " inspection-room-list__item--active" : ""}`}
             onClick={() => onSelect(extraItem.index)}
@@ -122,7 +125,7 @@ export function RoomListSidebar({
                 </span>
               )}
             </span>
-          </button>
+          </Button>
         </>
       )}
     </div>

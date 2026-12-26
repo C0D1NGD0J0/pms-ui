@@ -26,6 +26,7 @@ import { CsvJobResult, ResultsStep } from "./ResultsStep";
 import { PlatformSelectStep } from "./PlatformSelectStep";
 import {
   getUnmappedRequiredFields,
+  detectOtherFileKind,
   buildInitialMapping,
 } from "./matchHeaderToField";
 
@@ -227,6 +228,10 @@ export function CsvUploadModal({
     importFields,
     columnMapping
   );
+  const otherFileKind = useMemo(
+    () => detectOtherFileKind(csvHeaders, config.fileKind),
+    [csvHeaders, config.fileKind]
+  );
 
   const runWithMapping = async (
     action: JobAction,
@@ -382,6 +387,7 @@ export function CsvUploadModal({
             columnMapping={columnMapping}
             onChange={handleMappingChange}
             unmappedRequired={unmappedRequired}
+            otherFileKind={otherFileKind}
           />
         )}
 

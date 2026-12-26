@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements";
 import { CsvSourcePlatformOption } from "@interfaces/csv.interface";
 
 interface PlatformSelectStepProps {
@@ -21,7 +22,8 @@ export function PlatformSelectStep({
       <p className="csv-wizard-step__intro">{t("platformIntro")}</p>
       <div className="csv-platform-grid">
         {platforms.map((platform) => (
-          <button
+          <Button
+            variant="plain"
             key={platform.id}
             type="button"
             className={`csv-platform-card csv-platform-card--${platform.id} ${
@@ -37,7 +39,7 @@ export function PlatformSelectStep({
               />
             </span>
             <span className="csv-platform-card__label">{platform.label}</span>
-          </button>
+          </Button>
         ))}
       </div>
     </div>

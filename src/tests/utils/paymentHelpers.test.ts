@@ -7,6 +7,7 @@ import {
 } from "@interfaces/payment.interface";
 import {
   isVendorPayoutReversalRequiredError,
+  getOverduePaymentSummary,
   formatPaymentMethodLabel,
   isVoidableManualPayment,
   getPendingRefundAmount,
@@ -298,5 +299,37 @@ describe("formatPaymentMethodLabel", () => {
     expect(
       formatPaymentMethodLabel({ hasPaymentMethod: false } as PaymentMethodData)
     ).toBe("Bank account");
+  });
+});
+
+describe("getOverduePaymentSummary", () => {
+  const charge = (
+    status: PaymentRecordStatus,
+    baseAmount: number,
+    dueDate: string
+  ) => ({ status, baseAmount, dueDate, currency: "CAD" });
+
+  it("returns null when nothing is overdue", () => {
+    expect(
+      getOverduePaymentSummary([
+        charge(PaymentRecordStatus.PENDING, 210000, "2027-01-01"),
+        charge(PaymentRecordStatus.PAID, 210000, "2026-11-01"),
+      ])
+    ).toBeNull();
+  });
+
+  it("totals overdue charges and finds the oldest due date", () => {
+    expect(
+      getOverduePaymentSummary([
+        charge(PaymentRecordStatus.PENDING, 210000, "2027-01-01"),
+        charge(PaymentRecordStatus.OVERDUE, 210000, "2026-12-01"),
+        charge(PaymentRecordStatus.OVERDUE, 5000, "2026-11-15"),
+      ])
+    ).toEqual({
+      count: 2,
+      totalAmount: 215000,
+      currency: "CAD",
+      oldestDueDate: "2026-11-15",
+    });
   });
 });

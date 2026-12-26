@@ -99,6 +99,75 @@ describe("useNotification", () => {
     });
   });
 
+  describe("toast queue", () => {
+    const shownTitles = () =>
+      mockNotificationApi.success.mock.calls.map(
+        ([config]) => config.message.props.children
+      );
+    const closeToast = (index: number) =>
+      act(() => mockNotificationApi.success.mock.calls[index][0].onClose());
+
+    it("shows two toasts at a time and the next one when a slot frees up", () => {
+      const { result } = renderHook(() => useNotification(), { wrapper });
+
+      act(() => {
+        result.current.openNotification("success", "First", "one");
+        result.current.openNotification("success", "Second", "two");
+        result.current.openNotification("success", "Third", "three");
+      });
+      expect(shownTitles()).toEqual(["First", "Second"]);
+
+      closeToast(0);
+      expect(shownTitles()).toEqual(["First", "Second", "Third"]);
+    });
+
+    it("skips a toast identical to one already showing or waiting", () => {
+      const { result } = renderHook(() => useNotification(), { wrapper });
+
+      act(() => {
+        result.current.openNotification("success", "Saved", "done");
+        result.current.openNotification("success", "Saved", "done");
+        result.current.openNotification("success", "Other", "x");
+        result.current.openNotification("success", "Later", "y");
+        result.current.openNotification("success", "Later", "y");
+      });
+      closeToast(0);
+      closeToast(1);
+
+      expect(shownTitles()).toEqual(["Saved", "Other", "Later"]);
+    });
+
+    it("shows the same toast again once the first has closed", () => {
+      const { result } = renderHook(() => useNotification(), { wrapper });
+
+      act(() => {
+        result.current.openNotification("success", "Saved", "done");
+      });
+      closeToast(0);
+      act(() => {
+        result.current.openNotification("success", "Saved", "done");
+      });
+
+      expect(shownTitles()).toEqual(["Saved", "Saved"]);
+    });
+
+    it("lets confirm prompts skip the queue", () => {
+      const { result } = renderHook(() => useNotification(), { wrapper });
+
+      act(() => {
+        result.current.openNotification("success", "First", "one");
+        result.current.openNotification("success", "Second", "two");
+        result.current.confirm({
+          title: "Sure?",
+          message: "Really",
+          onConfirm: jest.fn(),
+        });
+      });
+
+      expect(mockNotificationApi.warning).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("message", () => {
     it("should display success message with custom duration", () => {
       const { result } = renderHook(() => useNotification(), { wrapper });

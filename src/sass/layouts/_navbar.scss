@@ -119,7 +119,7 @@
     align-items: center;
     justify-content: center;
 
-    @include breakpoint("720px", max) {
+    @include breakpoint($bp-sm, max) {
       display: none;
     }
 
@@ -255,7 +255,7 @@
       padding-top: $space-xs;
     }
 
-    @include breakpoint("560px", max) {
+    @include breakpoint($bp-xs, max) {
       right: -1rem;
       min-width: 16rem;
       max-width: calc(100vw - 2rem);
@@ -983,7 +983,7 @@
     }
   }
 
-  @include breakpoint("576px", max) {
+  @include breakpoint($bp-xs, max) {
     width: 80vw;
     max-width: 22rem;
 

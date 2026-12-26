@@ -64,7 +64,11 @@ export interface CsvJobOutcome {
   action: "validate" | "import";
 }
 
+export type CsvFileKind = "properties" | "units" | "invitations";
+
 export interface CsvUploadConfig {
+  /** What this importer expects — a file that looks like another kind gets a hint. */
+  fileKind: CsvFileKind;
   title: string;
   description: string;
   templateUrl: string;

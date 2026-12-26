@@ -2,6 +2,7 @@
 
 import storage from "@utils/storage";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState } from "react";
 
 // One remembered choice for every detail page, like the main nav's "sidebarCollapsed"
@@ -52,7 +53,8 @@ export function SidebarLayout({
       {hasSidebar && (
         <aside className="sidebar-layout__sidebar">
           {/* Collapsed: a slim card that reopens the panel, so it's never lost */}
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="sidebar-layout__rail"
             onClick={() => setCollapsed(false)}
@@ -65,9 +67,10 @@ export function SidebarLayout({
             <span className="sidebar-layout__rail-label">
               {t("sidebar.details")}
             </span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="sidebar-layout__toggle"
             onClick={() => setCollapsed(true)}
@@ -75,7 +78,7 @@ export function SidebarLayout({
             title={t("sidebar.collapse")}
           >
             <i className="bx bx-chevron-right" />
-          </button>
+          </Button>
 
           <div className="sidebar-layout__content">
             <div className="sidebar-layout__content-inner">{sidebar}</div>

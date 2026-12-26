@@ -135,7 +135,6 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               type="submit"
               form="tenant-form"
               label="Save Changes"
-              onClick={handleUpdate}
               className="btn-primary"
               icon={<Icon name="bx-save" />}
               disabled={!tenantForm.isValid() || isSubmitting}

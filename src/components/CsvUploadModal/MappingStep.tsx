@@ -1,6 +1,7 @@
+import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import React, { ChangeEvent, useMemo } from "react";
-import { ImportableCsvField } from "@interfaces/csv.interface";
+import { ImportableCsvField, CsvFileKind } from "@interfaces/csv.interface";
 import { SelectOptionGroup, Select } from "@components/FormElements/Select";
 
 interface MappingStepProps {
@@ -10,6 +11,7 @@ interface MappingStepProps {
   columnMapping: Record<string, string>;
   onChange: (header: string, fieldKey: string) => void;
   unmappedRequired: ImportableCsvField[];
+  otherFileKind?: CsvFileKind | null;
 }
 
 export function MappingStep({
@@ -19,6 +21,7 @@ export function MappingStep({
   columnMapping,
   onChange,
   unmappedRequired,
+  otherFileKind,
 }: MappingStepProps) {
   const t = useTranslations("common.csvUpload");
   const groupLabel = (group: string) =>
@@ -50,11 +53,21 @@ export function MappingStep({
     <div className="csv-wizard-step csv-mapping-step">
       <p className="csv-wizard-step__intro">{t("mapping.intro")}</p>
 
+      {otherFileKind && (
+        <div className="csv-mapping-step__wrong-file" role="status">
+          <Icon name="bx-error-circle" aria-hidden="true" />
+          <span>{t(`mapping.wrongFile.${otherFileKind}`)}</span>
+        </div>
+      )}
+
       {unmappedRequired.length > 0 && (
         <div className="csv-mapping-step__warning">
-          {t("mapping.requiredMissing", {
-            fields: unmappedRequired.map((f) => f.label).join(", "),
-          })}
+          <Icon name="bx-error" aria-hidden="true" />
+          <span>
+            {t("mapping.requiredMissing", {
+              fields: unmappedRequired.map((f) => f.label).join(", "),
+            })}
+          </span>
         </div>
       )}
 

@@ -298,19 +298,25 @@ export function ServiceRequestsView({
           value={searchQuery}
           onChange={handleSearch}
         />
-        <button className="search-btn" type="button" tabIndex={-1}>
+        <Button
+          variant="plain"
+          className="search-btn"
+          type="button"
+          tabIndex={-1}
+        >
           <Icon name="bx-search" />
-        </button>
+        </Button>
       </div>
       {hasActiveFilters && (
-        <button
+        <Button
+          variant="plain"
           className="sr-clear-btn"
           onClick={clearFilters}
           type="button"
           title="Clear filters"
         >
           <Icon name="bx-x" />
-        </button>
+        </Button>
       )}
     </>
   );

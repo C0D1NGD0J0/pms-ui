@@ -3,6 +3,11 @@ import { renderHook } from "@testing-library/react";
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
+const mockUseSSENotifications = jest.fn();
+jest.mock("@store/sseNotification.store", () => ({
+  useSSENotifications: () => mockUseSSENotifications(),
+}));
+
 const mockUseCurrentUser = jest.fn();
 jest.mock("@hooks/useCurrentUser", () => ({
   useCurrentUser: () => mockUseCurrentUser(),
@@ -60,6 +65,10 @@ function makePermissions(overrides = {}) {
 describe("useMenuItems", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseSSENotifications.mockReturnValue({
+      notifications: [],
+      announcements: [],
+    });
   });
 
   // ── Tenant portal ──────────────────────────────────────────────────────────
@@ -383,6 +392,53 @@ describe("useMenuItems", () => {
       expect(result.current.isItemVisible((u) => u?.uid === "other")).toBe(
         false
       );
+    });
+  });
+
+  // ── Unread dots ────────────────────────────────────────────────────────────
+
+  describe("labelsWithUnread", () => {
+    it("counts unread notifications per nav label and keeps the newest title", () => {
+      mockUseCurrentUser.mockReturnValue({ user: makeUser() });
+      mockUseUnifiedPermissions.mockReturnValue(makePermissions());
+      mockUseSSENotifications.mockReturnValue({
+        notifications: [
+          {
+            nuid: "n1",
+            type: "payment",
+            title: "Rent Payment Overdue",
+            isRead: false,
+          },
+          {
+            nuid: "n2",
+            type: "payment",
+            title: "Payment received",
+            isRead: false,
+          },
+          { nuid: "n3", type: "payment", title: "Old one", isRead: true },
+        ],
+        announcements: [
+          {
+            nuid: "a1",
+            type: "system",
+            title: "Authorization Expired",
+            isRead: false,
+            metadata: { category: "property" },
+          },
+        ],
+      });
+
+      const { result } = renderHook(() => useMenuItems());
+
+      expect(result.current.labelsWithUnread.get("payments")).toEqual({
+        count: 2,
+        latestTitle: "Rent Payment Overdue",
+      });
+      expect(result.current.labelsWithUnread.get("properties")).toEqual({
+        count: 1,
+        latestTitle: "Authorization Expired",
+      });
+      expect(result.current.labelsWithUnread.has("leases")).toBe(false);
     });
   });
 });

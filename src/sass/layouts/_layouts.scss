@@ -121,7 +121,7 @@
     background: themeColor("sidebar-bg", 1);
   }
 
-  @include breakpoint("992px", max) {
+  @include breakpoint($bp-md, max) {
     grid-template-columns: 18rem auto;
 
     &::before {
@@ -149,7 +149,7 @@
       width: 5.6rem;
     }
 
-    @include breakpoint("992px", max) {
+    @include breakpoint($bp-md, max) {
       grid-template-columns: 7rem auto !important;
 
       &::before {
@@ -169,7 +169,7 @@
     overflow-x: clip;
     grid-area: dashboard-content;
 
-    @include breakpoint("992px", max) {
+    @include breakpoint($bp-md, max) {
       padding: $space-md $space-lg;
     }
 
@@ -178,7 +178,7 @@
       padding: $space-md;
     }
 
-    @include breakpoint("576px", max) {
+    @include breakpoint($bp-xs, max) {
       padding: $space-sm;
     }
   }

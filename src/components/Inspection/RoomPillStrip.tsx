@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import React, { ReactNode, useEffect, useRef } from "react";
 import { IInspectionRoom } from "@interfaces/inspection.interface";
 
@@ -55,7 +56,8 @@ export function RoomPillStrip({
           else if (done) pillClass += " inspection-pill-strip__pill--done";
 
           return (
-            <button
+            <Button
+              variant="plain"
               key={`${room.name}-${index}`}
               ref={active ? activeRef : undefined}
               type="button"
@@ -69,12 +71,13 @@ export function RoomPillStrip({
                 <Icon name={getRoomIcon(room.name)} size={12} />
               )}
               {name}
-            </button>
+            </Button>
           );
         })}
 
         {extraPill && (
-          <button
+          <Button
+            variant="plain"
             key="extra-pill"
             ref={activeIndex === extraPill.index ? activeRef : undefined}
             type="button"
@@ -84,7 +87,7 @@ export function RoomPillStrip({
           >
             {extraPill.icon}
             {extraPill.label}
-          </button>
+          </Button>
         )}
       </div>
 

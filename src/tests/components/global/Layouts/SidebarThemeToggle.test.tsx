@@ -39,7 +39,7 @@ jest.mock("@hooks/useMenuItems", () => ({
   useMenuItems: () => ({
     menuSections: [],
     getResolvedPath: (path: string) => path,
-    labelsWithUnread: new Set(),
+    labelsWithUnread: new Map(),
   }),
 }));
 jest.mock("next/navigation", () => ({ usePathname: () => "/dashboard" }));

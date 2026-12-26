@@ -9,9 +9,9 @@ import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { renderTruncatedText } from "@src/components/Utils";
-import { FormInput, Select } from "@components/FormElements";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
+import { FormInput, Select, Button } from "@components/FormElements";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
   MRPriority,
@@ -163,14 +163,15 @@ export function VendorServiceRequestsView({
         />
       </div>
       {hasActiveFilters && (
-        <button
+        <Button
+          variant="plain"
           className="sr-clear-btn"
           onClick={clearFilters}
           type="button"
           title="Clear filters"
         >
           <Icon name="bx-x" />
-        </button>
+        </Button>
       )}
     </>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 
 export interface PreviewDrawerProps {
   isOpen: boolean;
@@ -22,9 +23,13 @@ export const PreviewDrawer: React.FC<PreviewDrawerProps> = ({
       <div className="preview-drawer-content">
         <div className="preview-drawer-header">
           <h3>{title}</h3>
-          <button className="preview-drawer-close" onClick={onClose}>
+          <Button
+            variant="plain"
+            className="preview-drawer-close"
+            onClick={onClose}
+          >
             <Icon name="bx-x" />
-          </button>
+          </Button>
         </div>
         <div className="preview-drawer-body">{children}</div>
         {actions && <div className="preview-drawer-footer">{actions}</div>}

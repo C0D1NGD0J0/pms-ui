@@ -1,5 +1,5 @@
 import { Icon } from "@components/Icon";
-import { Select } from "@components/FormElements";
+import { Select, Button } from "@components/FormElements";
 import React, { ChangeEvent, useCallback, ReactNode } from "react";
 
 export interface PanelHeaderProps {
@@ -62,9 +62,9 @@ const PanelHeaderComponent = ({
                 value={searchOpts?.value}
                 onChange={searchOpts?.onChange}
               />
-              <button className="search-btn">
+              <Button variant="plain" className="search-btn">
                 <Icon name="bx-search" />
-              </button>
+              </Button>
             </div>
           )}
           {isFilterVisible && filterOpts && filterOpts.options?.length > 0 && (
@@ -79,7 +79,8 @@ const PanelHeaderComponent = ({
                 placeholder={filterOpts.filterPlaceholder || "Filter by..."}
               />
               {_sortBy && filterOpts.sortDirection && (
-                <button
+                <Button
+                  variant="plain"
                   className="sort-direction-btn"
                   onClick={() => filterOpts.onSortDirectionChange?.()}
                 >
@@ -90,7 +91,7 @@ const PanelHeaderComponent = ({
                         : "bx-down-arrow-alt"
                     }`}
                   ></i>
-                </button>
+                </Button>
               )}
             </div>
           )}

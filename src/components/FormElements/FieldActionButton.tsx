@@ -1,4 +1,5 @@
 import React from "react";
+import { Button } from "@components/FormElements/Button";
 
 interface FieldActionButtonProps {
   onClick: () => void;
@@ -16,7 +17,8 @@ export const FieldActionButton: React.FC<FieldActionButtonProps> = ({
   type = "button",
 }) => {
   return (
-    <button
+    <Button
+      variant="plain"
       type={type}
       onClick={onClick}
       disabled={disabled}
@@ -24,6 +26,6 @@ export const FieldActionButton: React.FC<FieldActionButtonProps> = ({
     >
       {icon && <i className={`bx ${icon}`}></i>}
       {label}
-    </button>
+    </Button>
   );
 };

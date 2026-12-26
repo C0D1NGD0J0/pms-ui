@@ -630,6 +630,12 @@ export const LEASE_QUERY_KEYS = {
     cuid,
     luid,
   ],
+  getLeaseOverduePayments: (cuid: string, luid: string) => [
+    "lease-payments",
+    cuid,
+    luid,
+    "overdue",
+  ],
   getActiveOffboardings: (cuid: string) => ["/getActiveOffboardings", cuid],
   getOffboardingStatus: (cuid: string, luid: string) => [
     "/getOffboardingStatus",

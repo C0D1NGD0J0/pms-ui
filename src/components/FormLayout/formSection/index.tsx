@@ -1,4 +1,5 @@
 import storage from "@utils/storage";
+import { Button } from "@components/FormElements";
 import React, { ReactNode, useEffect, useState } from "react";
 
 interface FormSectionProps {
@@ -61,7 +62,8 @@ export const FormSection: React.FC<FormSectionProps> = ({
         <h4 className="form-section_header-title">{title}</h4>
         {description && <p>{description}</p>}
         {collapsable && (
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="form-section_toggle"
             onClick={handleToggleClick}
@@ -76,7 +78,7 @@ export const FormSection: React.FC<FormSectionProps> = ({
             >
               <path d="M4.427 9.427l3.396 3.396a.25.25 0 00.354 0l3.396-3.396A.25.25 0 0011.396 9H4.604a.25.25 0 00-.177.427z" />
             </svg>
-          </button>
+          </Button>
         )}
       </div>
       <div className="form-section_content">{children}</div>

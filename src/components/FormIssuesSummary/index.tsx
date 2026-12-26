@@ -1,5 +1,6 @@
 "use client";
 import { Icon } from "@components/Icon";
+import { Button } from "@components/FormElements";
 import React, { useEffect, useState, useRef } from "react";
 
 export interface FormIssue {
@@ -31,13 +32,14 @@ const IssueList = ({
     {issues.map((issue) => (
       <li key={`${issue.sectionId ?? ""}:${issue.label}`}>
         {issue.sectionId && onGoToSection ? (
-          <button
+          <Button
+            variant="plain"
             type="button"
             className="form-issues__link"
             onClick={() => onGoToSection(issue.sectionId!)}
           >
             {issue.label}
-          </button>
+          </Button>
         ) : (
           <span className="form-issues__label">{issue.label}</span>
         )}
@@ -112,14 +114,15 @@ export const FormIssuesSummary: React.FC<FormIssuesSummaryProps> = ({
           <div className="form-issues__header">
             <Icon name="bx-info-circle" className="form-issues__icon" />
             <strong className="form-issues__title">{title}</strong>
-            <button
+            <Button
+              variant="plain"
               type="button"
               className="form-issues__close"
               aria-label="Dismiss"
               onClick={() => setDismissedKey(issuesKey)}
             >
               <Icon name="bx-x" />
-            </button>
+            </Button>
           </div>
           <IssueList issues={issues} onGoToSection={onGoToSection} />
         </div>

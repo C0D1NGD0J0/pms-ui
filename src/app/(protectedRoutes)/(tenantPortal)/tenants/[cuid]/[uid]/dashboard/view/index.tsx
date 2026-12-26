@@ -248,14 +248,16 @@ export function TenantDashboardView({
               </span>
             </div>
             <div className="bank-setup-banner__actions">
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="bank-setup-banner__cta"
                 onClick={handleSetupPayment}
               >
                 {t("setUpNow")}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
                 type="button"
                 className="bank-setup-banner__dismiss"
                 aria-label="Dismiss"
@@ -265,7 +267,7 @@ export function TenantDashboardView({
                 }}
               >
                 <Icon name="bx-x" />
-              </button>
+              </Button>
             </div>
           </div>
         )}

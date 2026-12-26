@@ -15,6 +15,7 @@ export function getUnitCsvUploadConfig(
   onJobComplete?: (outcome: CsvJobOutcome) => void
 ): CsvUploadConfig {
   return {
+    fileKind: "units",
     title: t("title"),
     description: t("description"),
     templateUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/v1/properties/${cuid}/${pid}/units/csv/template`,

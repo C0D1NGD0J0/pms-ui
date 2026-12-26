@@ -3,9 +3,18 @@ import { notification, message } from "antd";
 import { EventTypes, events } from "@services/events";
 import { Button } from "@components/FormElements/Button";
 import { setNotificationBridge } from "@utils/errorHandler";
-import React, { createContext, useContext, useEffect } from "react";
+import React, { createContext, useContext, useEffect, useRef } from "react";
+
+const MAX_VISIBLE_TOASTS = 2;
 
 type NotificationInstance = "info" | "warning" | "error" | "success" | "open";
+type QueuedToast = {
+  type: NotificationInstance;
+  title: string;
+  description: string;
+  duration: number;
+  signature: string;
+};
 type MessageInstance =
   | "info"
   | "warning"
@@ -68,7 +77,13 @@ const useNotification = () => {
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const [api, contextHolder] = notification.useNotification();
-  const [messageApi, messageContextHolder] = message.useMessage();
+  const [messageApi, messageContextHolder] = message.useMessage({
+    maxCount: 3,
+  });
+  // Toasts on screen (key → signature) and toasts waiting for a free slot
+  const visibleToasts = useRef(new Map<string, string>());
+  const waitingToasts = useRef<QueuedToast[]>([]);
+  const toastCounter = useRef(0);
 
   const toastTitle = (title: string) => (
     <span className="app-toast__title">{title}</span>
@@ -107,13 +122,44 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       return;
     }
 
-    api[type]({
+    const signature = `${type}|${title}|${description}`;
+    const isDuplicate =
+      [...visibleToasts.current.values()].includes(signature) ||
+      waitingToasts.current.some((toast) => toast.signature === signature);
+    if (isDuplicate) return;
+
+    waitingToasts.current.push({
+      type,
+      title,
+      description,
       duration: opts?.duration || 4,
-      message: toastTitle(title),
-      placement: "topRight",
-      description: toastDescription(description),
-      className: "app-toast",
+      signature,
     });
+    showWaitingToasts();
+  };
+
+  const showWaitingToasts = () => {
+    while (
+      visibleToasts.current.size < MAX_VISIBLE_TOASTS &&
+      waitingToasts.current.length > 0
+    ) {
+      const toast = waitingToasts.current.shift() as QueuedToast;
+      const key = `toast${++toastCounter.current}`;
+      visibleToasts.current.set(key, toast.signature);
+
+      api[toast.type]({
+        key,
+        duration: toast.duration,
+        message: toastTitle(toast.title),
+        placement: "topRight",
+        description: toastDescription(toast.description),
+        className: "app-toast",
+        onClose: () => {
+          visibleToasts.current.delete(key);
+          showWaitingToasts();
+        },
+      });
+    }
   };
 
   const createMessageMethod = (type: MessageInstance) => {

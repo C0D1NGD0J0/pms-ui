@@ -2,55 +2,66 @@ import React, { CSSProperties } from "react";
 import { ButtonSpinner } from "@components/ButtonSpinner";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  label: string;
-  onClick?: () => void;
+  // Optional only when the button renders children (plain or renderChildren)
+  label?: string;
   className?: string;
   ariaLabel?: string;
   disabled?: boolean;
   style?: CSSProperties;
   icon?: React.ReactNode;
+  // Sets the native `form` attribute, and wins over a `form` passed directly
   formId?: string;
+  // Render children in place of the label, icon and loading spinner (plain does by default)
   renderChildren?: boolean;
   iconPosition?: "left" | "right";
   type?: "button" | "submit" | "reset";
   loading?: boolean;
   loadingText?: string;
+  // "plain" skips the .btn styles: for custom controls (chips, tiles, icon
+  // toggles, nav arrows) that bring their own SCSS. Plain renders children.
+  variant?: "default" | "plain";
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 export const Button: React.FC<ButtonProps> = ({
   icon,
-  label,
-  style,
-  title,
-  onClick,
-  disabled = false,
-  children,
+  label = "",
   className,
   formId = "",
   ariaLabel,
   "aria-label": ariaLabelAttribute,
   type = "button",
-  renderChildren = false,
+  variant = "default",
+  renderChildren,
   iconPosition = "left",
   loading = false,
   loadingText = "Processing...",
+  disabled = false,
+  children,
+  ...buttonProps
 }) => {
+  const isPlain = variant === "plain";
+  const shouldRenderChildren = renderChildren ?? isPlain;
   const isDisabled = disabled || loading;
   const displayText = loading ? loadingText : label;
+  const classNames = [
+    isPlain ? "" : "btn",
+    className,
+    loading && !isPlain ? "btn-loading" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <button
+      {...buttonProps}
       type={type}
-      style={style}
-      title={title}
       {...(formId && formId.trim() !== "" && { form: formId })}
       disabled={isDisabled}
-      onClick={onClick}
       aria-label={ariaLabel || ariaLabelAttribute || displayText || undefined}
-      className={`btn ${className ? className : ""} ${
-        loading ? "btn-loading" : ""
-      }`}
+      className={classNames || undefined}
     >
-      {renderChildren ? (
+      {shouldRenderChildren ? (
         children
       ) : (
         <>

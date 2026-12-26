@@ -95,7 +95,8 @@ export function PhoneVerificationModal({
             {cooldown > 0 ? (
               <span className="text-grey">Resend code in {cooldown}s</span>
             ) : (
-              <button
+              <Button
+                variant="plain"
                 type="button"
                 className="btn-text"
                 onClick={onResend}
@@ -103,7 +104,7 @@ export function PhoneVerificationModal({
                 style={{ fontSize: "1.2rem" }}
               >
                 {isSending ? "Sending..." : "Resend Code"}
-              </button>
+              </Button>
             )}
           </div>
         </div>

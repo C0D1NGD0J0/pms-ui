@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { usePathname } from "next/navigation";
+import { Button } from "@components/FormElements";
 import { ComponentType, useEffect, useState } from "react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
@@ -36,9 +37,11 @@ const DefaultUnauthorized = () => (
     <p style={{ color: "#6c757d", marginBottom: "2rem" }}>
       You do not have permission to access this page.
     </p>
-    <button className="btn btn-primary" onClick={() => window.history.back()}>
-      Go Back
-    </button>
+    <Button
+      label="Go Back"
+      className="btn-primary"
+      onClick={() => window.history.back()}
+    />
   </div>
 );
 

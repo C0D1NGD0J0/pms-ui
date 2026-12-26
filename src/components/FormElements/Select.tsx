@@ -1,6 +1,7 @@
 "use client";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements/Button";
 import React, {
   KeyboardEvent,
   ChangeEvent,
@@ -285,7 +286,8 @@ const SelectComponent = forwardRef<
 
   return (
     <div className={selectClasses}>
-      <button
+      <Button
+        variant="plain"
         ref={(el) => {
           triggerRef.current = el;
           if (typeof ref === "function") {
@@ -317,7 +319,7 @@ const SelectComponent = forwardRef<
             ></i>
           )}
         </span>
-      </button>
+      </Button>
 
       {isOpen && (
         <ul

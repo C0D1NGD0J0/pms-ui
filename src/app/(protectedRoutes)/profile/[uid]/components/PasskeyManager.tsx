@@ -182,40 +182,39 @@ export const PasskeyManager: React.FC<PasskeyManagerProps> = ({ cuid }) => {
                     onChange={(e) => setDeletePassword(e.target.value)}
                   />
                   <div className="passkey-manager__delete-actions">
-                    <button
+                    <Button
                       type="button"
-                      className="btn btn-danger btn-sm"
+                      className="btn-danger btn-sm"
                       onClick={handleDelete}
                       disabled={
                         !deletePassword ||
                         deletePassword.length < 6 ||
                         deleteMutation.isPending
                       }
-                    >
-                      {t("security.confirm")}
-                    </button>
-                    <button
+                      label={t("security.confirm")}
+                    />
+                    <Button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn-outline btn-sm"
                       onClick={() => {
                         setDeleteTarget(null);
                         setDeletePassword("");
                       }}
                       disabled={deleteMutation.isPending}
-                    >
-                      {t("security.cancel")}
-                    </button>
+                      label={t("security.cancel")}
+                    />
                   </div>
                 </div>
               ) : (
-                <button
+                <Button
                   type="button"
-                  className="btn btn-danger btn-sm"
+                  className="btn-danger btn-sm"
                   onClick={() => setDeleteTarget(pk.credentialId)}
                   title={t("security.removePasskey")}
+                  renderChildren
                 >
                   <Icon name="bx-trash" />
-                </button>
+                </Button>
               )}
             </div>
           ))}
