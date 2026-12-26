@@ -117,6 +117,24 @@ describe("detectOtherFileKind", () => {
     expect(detectOtherFileKind(peopleHeaders, "units")).toBe("invitations");
   });
 
+  it("spots the invitation template by its own columns", () => {
+    expect(
+      detectOtherFileKind(
+        ["inviteeEmail", "firstName", "lastName", "employeeInfo_department"],
+        "properties"
+      )
+    ).toBe("invitations");
+  });
+
+  it("doesn't mistake contact name columns for a list of people", () => {
+    expect(
+      detectOtherFileKind(
+        ["First Name", "Last Name", "Property Name"],
+        "properties"
+      )
+    ).toBeNull();
+  });
+
   it("stays quiet when the file matches the importer", () => {
     expect(detectOtherFileKind(unitHeaders, "units")).toBeNull();
     expect(detectOtherFileKind(peopleHeaders, "invitations")).toBeNull();

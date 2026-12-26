@@ -20,6 +20,7 @@ import { FinancialTab } from "@leases/components/FinancialTab";
 import { getOverduePaymentSummary } from "@utils/paymentHelpers";
 import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useGetLeasePreview } from "@leases/hooks/useLeasePreview";
+import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
@@ -87,15 +88,24 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     enabled: !!cuid && !!luid && !!lease,
     throwOnError: false,
   });
-  const leasePayments = useMemo(
-    () => paymentsData?.data?.items ?? [],
-    [paymentsData]
-  );
+  const leasePayments = paymentsData?.data?.items ?? [];
 
-  // Missed charges surface above the tabs instead of only inside Payments
+  // Missed charges surface above the tabs instead of only inside Payments.
+  // Fetched on their own so they aren't cut off by the Payments tab's page size.
+  const { data: overduePaymentsData } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getLeaseOverduePayments(cuid, luid),
+    queryFn: () =>
+      paymentService.listPayments(cuid, {
+        luid,
+        status: PaymentRecordStatus.OVERDUE,
+        limit: 100,
+      }),
+    enabled: !!cuid && !!luid && !!lease,
+    throwOnError: false,
+  });
   const overdueSummary = useMemo(
-    () => getOverduePaymentSummary(leasePayments),
-    [leasePayments]
+    () => getOverduePaymentSummary(overduePaymentsData?.data?.items ?? []),
+    [overduePaymentsData]
   );
 
   const { previewHtml, isLoadingPreview, fetchPreview } = useGetLeasePreview(

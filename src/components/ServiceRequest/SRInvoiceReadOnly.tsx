@@ -196,7 +196,7 @@ export function SRInvoiceReadOnly({
                       <AntTable.Summary.Cell index={0} colSpan={3}>
                         <strong>Total</strong>
                       </AntTable.Summary.Cell>
-                      <AntTable.Summary.Cell index={1}>
+                      <AntTable.Summary.Cell index={3}>
                         <strong>
                           {formatCurrency(
                             invoice.amountInCents,

@@ -9,7 +9,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   disabled?: boolean;
   style?: CSSProperties;
   icon?: React.ReactNode;
+  // Sets the native `form` attribute, and wins over a `form` passed directly
   formId?: string;
+  // Render children in place of the label, icon and loading spinner (plain does by default)
   renderChildren?: boolean;
   iconPosition?: "left" | "right";
   type?: "button" | "submit" | "reset";

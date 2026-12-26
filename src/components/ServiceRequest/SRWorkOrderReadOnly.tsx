@@ -181,7 +181,7 @@ export function SRWorkOrderReadOnly({
                       <AntTable.Summary.Cell index={0} colSpan={3}>
                         <strong>Estimated Total</strong>
                       </AntTable.Summary.Cell>
-                      <AntTable.Summary.Cell index={1}>
+                      <AntTable.Summary.Cell index={3}>
                         <strong>
                           {formatCurrency(
                             workOrder.estimatedCostInCents,

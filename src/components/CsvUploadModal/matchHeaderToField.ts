@@ -60,13 +60,16 @@ const FILE_KIND_SIGNATURES: Record<CsvFileKind, string[]> = {
     "max allowed units",
   ],
   units: ["unit number", "unit type", "floor", "unit status"],
+  // Not "first name" / "last name": property and unit files carry contact columns too
   invitations: [
     "email",
     "invitee email",
-    "first name",
-    "last name",
     "role",
     "user role",
+    "invite message",
+    "employee info department",
+    "vendor info company name",
+    "tenant info employer company name",
   ],
 };
 
