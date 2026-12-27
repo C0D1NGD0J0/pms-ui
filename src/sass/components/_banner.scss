@@ -290,3 +290,38 @@
     font-size: $fs-md;
   }
 }
+
+// ─── Floating banner ─────────────────────────────────────────────────────────
+// Stays on screen while the page scrolls, so it can be read and closed from anywhere.
+// The opaque card sits under the banner's translucent tint; z-index stays below the
+// setup widget (1000) and modals.
+.floating-banner {
+  position: fixed;
+  // Centred with margins: slideUp animates transform
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: $space-lg;
+  z-index: 999;
+  width: min(640px, calc(100% - 32px));
+  background-color: themeColor("card-bg");
+  border-radius: $border-radius-lg;
+  box-shadow: shadow-value("lg");
+  animation: slideUp 0.25s ease-out;
+
+  // Undo the full-width strip styling the top banner container gives banners
+  .global-banner-container & .banner,
+  .banner {
+    margin-bottom: 0;
+    border-radius: $border-radius-lg;
+    box-shadow: none;
+  }
+
+  .banner-content p + p {
+    margin-top: $space-sm;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    bottom: $space-md;
+  }
+}
