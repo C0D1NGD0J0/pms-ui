@@ -9,7 +9,11 @@ import { Button } from "@components/FormElements";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { UNLIMITED_PLAN_LIMIT, SUBSCRIPTION_STATUS } from "@utils/constants";
+import {
+  UNLIMITED_PLAN_LIMIT,
+  SUBSCRIPTION_STATUS,
+  SALES_EMAIL,
+} from "@utils/constants";
 import React, {
   createContext,
   useContext,
@@ -277,7 +281,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
   const handleContactSales = () => {
     handleCloseModal();
-    router.push("/contact-sales");
+    window.location.href = `mailto:${SALES_EMAIL}`;
   };
 
   const handleCompletePayment = () => {

@@ -253,7 +253,14 @@
         "guestPassService": "Laissez-passer",
         "facilityWallet": "Gestion des installations",
         "expenseTracking": "Suivi des dépenses"
-      }
+      },
+      "includedIn": "{feature} est inclus dans la formule {plan}.",
+      "planAdds": "Ce que {plan} ajoute :",
+      "thisFeature": "Cette fonctionnalité",
+      "viewPlans": "Voir les formules et passer à la supérieure",
+      "contactSales": "Contacter les ventes",
+      "helpNote": "Des questions ? Notre équipe vous aide à choisir la bonne formule.",
+      "salesEmailSubject": "Mise à niveau pour {feature}"
     }
   },
   "auth": {

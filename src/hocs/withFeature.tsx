@@ -30,6 +30,7 @@ export const FeatureGate = ({
   if (isAdmin) {
     return (
       <UpgradeRequired
+        featureKey={feature}
         feature={featureName}
         title={t("title", { feature: featureName })}
         message={t("message", { feature: featureName })}
