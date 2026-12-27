@@ -13,12 +13,23 @@ export interface IClientAccountType {
   isEnterpriseAccount: boolean;
 }
 
+/**
+ * created: sent to Stripe, nothing submitted · processing: Stripe is checking the document ·
+ * requires_input: the check failed (lastError says why) · canceled: abandoned
+ */
+export type IdentitySessionStatus =
+  | "created"
+  | "processing"
+  | "requires_input"
+  | "canceled"
+  | "stripe_verified"
+  | "bank_account_verified";
+
 export interface IClientIdentityVerification {
   sessionId?: string;
-  sessionStatus?:
-    | "requires_input"
-    | "stripe_verified"
-    | "bank_account_verified";
+  sessionStatus?: IdentitySessionStatus;
+  /** Stripe's last_error.code from a failed check, e.g. document_expired */
+  lastError?: string | null;
   documentType?: string;
   issuingCountry?: string;
   expiryDate?: Date | string | null;

@@ -9,6 +9,7 @@ import { Button } from "@components/FormElements";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import type { IdentitySessionStatus } from "@interfaces/client.interface";
 import { UNLIMITED_PLAN_LIMIT, SUBSCRIPTION_STATUS } from "@utils/constants";
 import React, {
   createContext,
@@ -34,6 +35,12 @@ interface VerificationInfo {
   daysRemaining: number | null;
   // "bank_account": Paystack accounts are verified by adding their payout bank account
   method?: "identity" | "bank_account" | null;
+  /** Where the identity check is: processing while Stripe reviews the document */
+  status?: IdentitySessionStatus | null;
+  /** Why the last identity check failed (Stripe's last_error.code) */
+  lastError?: string | null;
+  /** When adding properties and inviting users is blocked; null once verified */
+  deadline?: string | null;
   accountCreatedAt: Date;
 }
 
