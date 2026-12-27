@@ -1,43 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" fill="none">
   <style>
-    @keyframes letterRise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    @keyframes badgePop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-    @keyframes sparkle { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.5; transform: scale(1.2); } }
-    .letter { animation: letterRise 3s ease-in-out infinite; }
-    .badge { animation: badgePop 2.5s ease-in-out infinite; transform-origin: 195px 55px; }
-    .spark { animation: sparkle 2s ease-in-out infinite; }
+    .fb { transform-box: fill-box; transform-origin: center; }
+    .letter { animation: rise 3.4s ease-in-out infinite; }
+    .badge { animation: pop 3.4s ease-in-out 1s infinite; }
+    .check { stroke-dasharray: 30; animation: draw 0.9s ease-out 0.5s both; }
+    .ring { animation: ring 3.4s ease-out infinite; }
+    .spark { animation: sparkle 2.4s ease-in-out infinite; }
+    .d1 { animation-delay: 0.6s; }
+    .d2 { animation-delay: 1.2s; }
+
+    @keyframes rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    @keyframes pop { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.14); } }
+    @keyframes draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+    @keyframes ring { 0% { transform: scale(0.8); opacity: 0.6; } 100% { transform: scale(1.6); opacity: 0; } }
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .check { stroke-dashoffset: 0; }
+      .ring { opacity: 0; }
+    }
   </style>
 
-  <!-- Envelope body -->
-  <rect x="70" y="90" width="140" height="90" rx="6" stroke="white" stroke-width="2" stroke-opacity="0.7"/>
-  <path d="M70 90 L140 50 L210 90" stroke="white" stroke-width="2" stroke-opacity="0.6" fill="none"/>
-  <path d="M70 90 L140 140 L210 90" stroke="white" stroke-width="1" stroke-opacity="0.3" fill="none"/>
+  <defs>
+    <!-- Only the part of the letter above the envelope's top edge shows -->
+    <clipPath id="above-envelope"><rect x="0" y="0" width="280" height="91"/></clipPath>
+  </defs>
 
-  <!-- Letter (floating up) -->
+  <!-- Letter rising out of the envelope -->
+  <g clip-path="url(#above-envelope)">
   <g class="letter">
-    <rect x="100" y="55" width="80" height="60" rx="4" stroke="white" stroke-width="1.5" stroke-opacity="0.5" fill="none"/>
-    <line x1="112" y1="70" x2="168" y2="70" stroke="white" stroke-width="1" stroke-opacity="0.3"/>
-    <line x1="112" y1="80" x2="155" y2="80" stroke="white" stroke-width="1" stroke-opacity="0.25"/>
-    <line x1="112" y1="90" x2="160" y2="90" stroke="white" stroke-width="1" stroke-opacity="0.2"/>
+    <rect x="100" y="55" width="80" height="62" rx="4" fill="white" fill-opacity="0.1" stroke="white" stroke-width="1.8" stroke-opacity="0.85"/>
+    <line x1="112" y1="70" x2="168" y2="70" stroke="white" stroke-width="1.4" stroke-opacity="0.6" stroke-linecap="round"/>
+    <line x1="112" y1="80" x2="155" y2="80" stroke="white" stroke-width="1.4" stroke-opacity="0.5" stroke-linecap="round"/>
+    <line x1="112" y1="90" x2="160" y2="90" stroke="white" stroke-width="1.4" stroke-opacity="0.4" stroke-linecap="round"/>
+  </g>
   </g>
 
-  <!-- Checkmark badge (popping) -->
-  <g class="badge">
-    <circle cx="195" cy="55" r="14" stroke="white" stroke-width="1.5" stroke-opacity="0.6"/>
-    <path d="M187 55 L193 61 L204 49" stroke="white" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round" fill="none"/>
+  <!-- Envelope -->
+  <path d="M70 90 L140 50 L210 90" stroke="white" stroke-width="2.2" stroke-opacity="0.8" stroke-linejoin="round"/>
+  <rect x="70" y="90" width="140" height="90" rx="6" fill="white" fill-opacity="0.08" stroke="white" stroke-width="2.2" stroke-opacity="0.95"/>
+  <path d="M70 92 L140 140 L210 92" stroke="white" stroke-width="1.6" stroke-opacity="0.6" stroke-linejoin="round"/>
+
+  <!-- Gold check badge -->
+  <circle class="ring fb" cx="200" cy="55" r="16" stroke="#D89822" stroke-width="1.5"/>
+  <g class="badge fb">
+    <circle cx="200" cy="55" r="16" fill="#D89822"/>
+    <path class="check" d="M192 55 L198 61 L209 49" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
-  <!-- Sparkles (animated) -->
-  <line class="spark" x1="215" y1="42" x2="222" y2="35" stroke="white" stroke-width="1" stroke-opacity="0.3"/>
-  <line class="spark" x1="220" y1="55" x2="228" y2="55" stroke="white" stroke-width="1" stroke-opacity="0.25" style="animation-delay:0.5s"/>
-  <line class="spark" x1="215" y1="68" x2="222" y2="75" stroke="white" stroke-width="1" stroke-opacity="0.3" style="animation-delay:1s"/>
-
-  <!-- Welcome text -->
-  <line x1="100" y1="205" x2="180" y2="205" stroke="white" stroke-width="1.5" stroke-opacity="0.2"/>
-  <line x1="115" y1="215" x2="165" y2="215" stroke="white" stroke-width="1" stroke-opacity="0.15"/>
+  <!-- Sparkles -->
+  <line class="spark fb" x1="226" y1="32" x2="234" y2="24" stroke="#D89822" stroke-width="2" stroke-linecap="round"/>
+  <line class="spark d1 fb" x1="230" y1="55" x2="240" y2="55" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <line class="spark d2 fb" x1="226" y1="78" x2="234" y2="86" stroke="#D89822" stroke-width="2" stroke-linecap="round"/>
 
   <!-- Dots -->
-  <circle cx="40" cy="75" r="2" fill="white" fill-opacity="0.2"/>
-  <circle cx="245" cy="130" r="2" fill="white" fill-opacity="0.2"/>
-  <circle cx="50" cy="190" r="1.5" fill="white" fill-opacity="0.15"/>
+  <circle class="spark d1 fb" cx="40" cy="75" r="2.5" fill="white"/>
+  <circle class="spark d2 fb" cx="245" cy="140" r="2" fill="white"/>
+  <circle class="spark fb" cx="50" cy="190" r="2" fill="#D89822"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="140" cy="200" rx="60" ry="5" fill="white" fill-opacity="0.08"/>
 </svg>
