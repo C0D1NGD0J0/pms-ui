@@ -109,7 +109,9 @@ export const useMenuItems = () => {
           icon: "bx bx-wrench",
           label: "serviceRequests",
           tourId: "nav-service-requests",
-          visible: () => isPortalMember,
+          // Portal users can't upgrade, so a feature missing from the plan is just hidden
+          visible: () =>
+            isPortalMember && hasFeature("maintenanceRequestService"),
           // Owners mostly come for their facility wallet, so it gets this tab instead
           inMoreMenu: permissions.isUnitOwner && facilityWalletOn,
         },
@@ -125,7 +127,7 @@ export const useMenuItems = () => {
           icon: "bx bx-search-alt",
           label: "inspections",
           tourId: "nav-inspections",
-          visible: () => isPortalTenant,
+          visible: () => isPortalTenant && hasFeature("inspectionService"),
           locked: !(currentUser?.client?.tenantFeatures?.inspections ?? true),
         },
         {

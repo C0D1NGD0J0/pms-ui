@@ -6,6 +6,7 @@ import { ListItem } from "@components/ListItem";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { formatCurrency } from "@utils/currencyMapper";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import { FacilityBalanceCard, OwnerUnitPage } from "@components/Facility";
 import {
@@ -47,6 +48,9 @@ export function OwnerDashboardView({
   uid,
 }: OwnerDashboardViewProps) {
   const t = useTranslations("ownerPortal.dashboard");
+  const { included: hasServiceRequests } = useFeatureAccess(
+    "maintenanceRequestService"
+  );
   const portal = `/tenants/${cuid}/${uid}`;
   const unitLabel = unit
     ? [unit.property.name, unit.unitNumber].filter(Boolean).join(" · ")
@@ -115,12 +119,14 @@ export function OwnerDashboardView({
               <Icon name="bx-credit-card" /> {t("viewBill")}
             </Link>
           )}
-          <Link
-            href={`${portal}/service-requests/new${unitQuery}`}
-            className="btn btn-default"
-          >
-            <Icon name="bx-wrench" /> {t("reportIssue")}
-          </Link>
+          {hasServiceRequests && (
+            <Link
+              href={`${portal}/service-requests/new${unitQuery}`}
+              className="btn btn-default"
+            >
+              <Icon name="bx-wrench" /> {t("reportIssue")}
+            </Link>
+          )}
         </div>
 
         <PanelsWrapper>
