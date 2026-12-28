@@ -75,6 +75,8 @@ const defaultProps = {
   setRefundAmount: jest.fn(),
   setRefundReason: jest.fn(),
   canPayVendor: false,
+  isPayVendorLocked: false,
+  handleOpenPayVendor: jest.fn(),
   isPayingVendor: false,
   showPayVendorModal: false,
   setShowPayVendorModal: jest.fn(),
@@ -318,6 +320,32 @@ describe("PaymentDetailView — Vendor payout status", () => {
   ])("labels a %s payout as %s", (status, label) => {
     renderWithPayout(status);
     expect(screen.getByText(label)).toBeInTheDocument();
+  });
+});
+
+describe("PaymentDetailView — Pay vendor without vendor management", () => {
+  it("shows a locked Pay vendor button that runs the upgrade handler", () => {
+    const handleOpenPayVendor = jest.fn();
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        canPayVendor
+        isPayVendorLocked
+        handleOpenPayVendor={handleOpenPayVendor}
+        payment={{
+          ...basePayment,
+          paymentType: PaymentRecordType.MAINTENANCE,
+          status: PaymentRecordStatus.PAID,
+          maintenanceRequestUid: "MR001",
+          vendorPayout: { status: "pending" } as PaymentRecord["vendorPayout"],
+        }}
+      />
+    );
+
+    const button = screen.getByRole("button", { name: /pay vendor/i });
+    expect(button.querySelector(".bx-lock-alt")).toBeInTheDocument();
+    fireEvent.click(button);
+    expect(handleOpenPayVendor).toHaveBeenCalled();
   });
 });
 

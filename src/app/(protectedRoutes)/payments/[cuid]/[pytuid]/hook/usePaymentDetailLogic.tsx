@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { dollarsToCents } from "@utils/currencyMapper";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   RefundPaymentRequest,
@@ -231,8 +232,11 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     payment?.receipt?.url || payment?.invoiceDocument?.url
   );
 
+  const vendorAccess = useFeatureAccess("vendorManagement");
+  const isPayVendorLocked = vendorAccess.locked;
   const canPayVendor =
     !!payment &&
+    vendorAccess.visible &&
     permission.canUpdatePayment() &&
     payment.paymentType === PaymentRecordType.MAINTENANCE &&
     payment.status === PaymentRecordStatus.PAID &&
@@ -248,6 +252,14 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     !!payment &&
     permission.canManagePayment() &&
     !!payment.managerReviewRequired;
+
+  const handleOpenPayVendor = () => {
+    if (isPayVendorLocked) {
+      vendorAccess.promptUpgrade();
+      return;
+    }
+    setShowPayVendorModal(true);
+  };
 
   const handlePayVendor = async () => {
     if (!payment?.maintenanceRequestUid) return;
@@ -332,6 +344,8 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     handleCancelVendorReversal,
     resetRefundForm,
     canPayVendor,
+    isPayVendorLocked,
+    handleOpenPayVendor,
     isPayingVendor,
     showPayVendorModal,
     setShowPayVendorModal,

@@ -9,21 +9,30 @@ import type {
 import { ChargeUnitsModal } from "@app/(protectedRoutes)/properties/[cuid]/[pid]/components/facility/ChargeUnitsModal";
 
 const mockSaveCharges = jest.fn();
+const mockUsePropertyExpenses = jest.fn();
 jest.mock("@hooks/useFacility", () => ({
   useSaveFacilityChargeRound: () => ({
     mutate: mockSaveCharges,
     isPending: false,
   }),
-  usePropertyExpenses: () => ({
-    data: [
-      {
-        expuid: "EXP1",
-        description: "Diesel, 200 litres",
-        amount: 30000,
-        currency: "NGN",
-      },
-    ],
-  }),
+  usePropertyExpenses: (...args: unknown[]) => {
+    mockUsePropertyExpenses(...args);
+    return {
+      data: [
+        {
+          expuid: "EXP1",
+          description: "Diesel, 200 litres",
+          amount: 30000,
+          currency: "NGN",
+        },
+      ],
+    };
+  },
+}));
+
+const mockHasFeature = jest.fn();
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: mockHasFeature }),
 }));
 
 const items: FacilityItem[] = [
@@ -73,7 +82,11 @@ const amountInput = (unit: string) =>
   document.getElementById(`charge-LUID-${unit}`) as HTMLInputElement;
 
 describe("ChargeUnitsModal", () => {
-  beforeEach(() => mockSaveCharges.mockClear());
+  beforeEach(() => {
+    mockSaveCharges.mockClear();
+    mockUsePropertyExpenses.mockClear();
+    mockHasFeature.mockReturnValue(true);
+  });
 
   it("only offers non-metered facilities, since metered ones come from readings", () => {
     renderModal();
@@ -195,5 +208,19 @@ describe("ChargeUnitsModal", () => {
         0
       )
     ).toBe(30000);
+  });
+
+  it("hides expense linking and skips the expense query without expense tracking", () => {
+    mockHasFeature.mockImplementation(
+      (key: string) => key !== "expenseTracking"
+    );
+    renderModal();
+
+    expect(document.getElementById("expuid")).not.toBeInTheDocument();
+    expect(mockUsePropertyExpenses).toHaveBeenLastCalledWith(
+      "CUID1",
+      "PID1",
+      false
+    );
   });
 });

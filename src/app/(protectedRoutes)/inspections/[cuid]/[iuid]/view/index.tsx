@@ -7,6 +7,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { PageHeader } from "@components/PageElements";
 import { centsToDollars } from "@utils/currencyMapper";
 import { SidebarLayout } from "@components/SidebarLayout";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { CollapsibleSection } from "@components/CollapsibleSection";
 import {
@@ -136,6 +137,7 @@ export function InspectionDetailView({
       ).length
     : 0;
 
+  const aiAnalysisAccess = useFeatureAccess("aiInspectionAnalysis");
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -176,12 +178,19 @@ export function InspectionDetailView({
 
   const headerActions = (
     <div className="flex-row gap-xs">
-      {canRunAIAnalysis && (
+      {canRunAIAnalysis && aiAnalysisAccess.visible && (
         <Button
           label={isRunningAIAnalysis ? "Analyzing..." : "AI Analysis"}
           className="btn btn-outline"
-          icon={<Icon name="bx-brain" />}
-          onClick={handleRunAIAnalysis}
+          icon={
+            <Icon name={aiAnalysisAccess.locked ? "bx-lock-alt" : "bx-brain"} />
+          }
+          iconPosition={aiAnalysisAccess.locked ? "right" : "left"}
+          onClick={
+            aiAnalysisAccess.locked
+              ? aiAnalysisAccess.promptUpgrade
+              : handleRunAIAnalysis
+          }
           disabled={isActionPending}
         />
       )}

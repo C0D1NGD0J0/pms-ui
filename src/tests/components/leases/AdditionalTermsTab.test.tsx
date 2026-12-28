@@ -7,6 +7,17 @@ import {
 } from "@interfaces/lease.interface";
 import { AdditionalTermsTab } from "@app/(protectedRoutes)/leases/[cuid]/components/tabs/AdditionalTermsTab";
 
+const mockPromptUpgrade = jest.fn();
+const mockFeatureAccess = {
+  included: true,
+  locked: false,
+  visible: true,
+  promptUpgrade: mockPromptUpgrade,
+};
+jest.mock("@hooks/useFeatureAccess", () => ({
+  useFeatureAccess: () => mockFeatureAccess,
+}));
+
 let formValues: LeaseFormValues;
 
 const Harness = ({ types }: { types?: string[] }) => {
@@ -50,5 +61,41 @@ describe("AdditionalTermsTab — allowed pet types", () => {
     render(<Harness types={["Birds", "Fish"]} />);
 
     expect(petTypesInput()).toHaveValue("Birds, Fish");
+  });
+});
+
+describe("AdditionalTermsTab — inspection auto-scheduling", () => {
+  const setAccess = (access: Partial<typeof mockFeatureAccess>) =>
+    Object.assign(mockFeatureAccess, access);
+  const moveInToggle = () =>
+    document.getElementById("autoScheduleInspection.moveIn");
+
+  afterEach(() => {
+    setAccess({ included: true, locked: false, visible: true });
+    mockPromptUpgrade.mockClear();
+  });
+
+  it("shows the toggles when the plan includes inspections", () => {
+    render(<Harness types={[]} />);
+
+    expect(moveInToggle()).toBeInTheDocument();
+    expect(moveInToggle()).not.toHaveClass("disabled");
+  });
+
+  it("hides the toggles from non-admins when the plan lacks inspections", () => {
+    setAccess({ included: false, locked: false, visible: false });
+    render(<Harness types={[]} />);
+
+    expect(moveInToggle()).not.toBeInTheDocument();
+  });
+
+  it("locks the toggles for admins and offers the upgrade", () => {
+    setAccess({ included: false, locked: true, visible: true });
+    render(<Harness types={[]} />);
+
+    expect(moveInToggle()).toHaveClass("disabled");
+    expect(moveInToggle()).not.toHaveClass("toggled");
+    fireEvent.click(document.querySelector("button.btn-text")!);
+    expect(mockPromptUpgrade).toHaveBeenCalled();
   });
 });

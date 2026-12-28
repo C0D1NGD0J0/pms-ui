@@ -6,6 +6,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
+import { useEntitlements } from "@src/hooks/contexts";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import type { UseFormReturnType } from "@mantine/form";
@@ -911,6 +912,8 @@ function CreatePassModal(
   props: VisitorRequestsViewProps & { t: ReturnType<typeof useTranslations> }
 ) {
   const { t, isCreateModalOpen, form, isSubmitting, unitOptions } = props;
+  const { hasFeature } = useEntitlements();
+  const smsIncluded = hasFeature("smsService");
 
   if (!isCreateModalOpen) return null;
 
@@ -1070,7 +1073,9 @@ function CreatePassModal(
                   name="deliveryMethod"
                   placeholder="Select method"
                   options={[
-                    { value: "sms", label: "Text message (SMS)" },
+                    ...(smsIncluded
+                      ? [{ value: "sms", label: "Text message (SMS)" }]
+                      : []),
                     { value: "email", label: "Email" },
                   ]}
                   value={
