@@ -1,4 +1,6 @@
 import React from "react";
+import storage from "@utils/storage";
+import { renderToString } from "react-dom/server.node";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AccountVerificationBanner } from "@components/AccountVerificationBanner";
@@ -68,6 +70,34 @@ describe("AccountVerificationBanner", () => {
     expect(
       screen.queryByText("Your ID couldn't be verified")
     ).not.toBeInTheDocument();
+  });
+
+  it("tells the owner a cancelled check needs starting again", () => {
+    render(<AccountVerificationBanner {...unverified} status="canceled" />);
+
+    expect(
+      screen.getByText("Your identity check wasn't finished")
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Start again"));
+    expect(mockPush).toHaveBeenCalledWith(
+      "/client/C1/account_settings?activeTab=profile"
+    );
+  });
+
+  it("stays closed after mount once dismissed in this session", () => {
+    storage.set("verification-banner-dismissed-C1-none", true, "session");
+    render(<AccountVerificationBanner {...unverified} />);
+
+    expect(screen.queryByText("Verify your identity")).not.toBeInTheDocument();
+  });
+
+  it("renders the same on the server whatever this browser dismissed, so hydration matches", () => {
+    storage.set("verification-banner-dismissed-C1-none", true, "session");
+
+    // The first render never reads session storage; the effect hides it after mount
+    expect(
+      renderToString(<AccountVerificationBanner {...unverified} />)
+    ).toContain("Verify your identity");
   });
 
   it("tells the owner to wait while Stripe checks the document", () => {

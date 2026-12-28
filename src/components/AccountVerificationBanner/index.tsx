@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import storage from "@utils/storage";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
+import React, { useEffect, useState } from "react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type { IdentitySessionStatus } from "@interfaces/client.interface";
 
@@ -22,14 +23,6 @@ interface AccountVerificationBannerProps {
 /** A dismissed banner stays closed for the browser session, until the verification state changes */
 const dismissKey = (cuid: string | undefined, state: string) =>
   `verification-banner-dismissed-${cuid}-${state}`;
-
-const readDismissed = (key: string) => {
-  try {
-    return sessionStorage.getItem(key) === "true";
-  } catch {
-    return false;
-  }
-};
 
 /**
  * Floats at the bottom of the screen, so it can be read and closed from anywhere on the page.
@@ -60,18 +53,22 @@ export function AccountVerificationBanner({
   const storageKey = dismissKey(client?.cuid, state);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
 
-  if (isVerified || dismissedKey === storageKey || readDismissed(storageKey)) {
+  // Read after mount, not during render: the server can't see session storage, so reading it
+  // while rendering would make the first client render differ from the server's
+  useEffect(() => {
+    setDismissedKey(
+      storage.get<boolean>(storageKey, "session") === true ? storageKey : null
+    );
+  }, [storageKey]);
+
+  if (isVerified || dismissedKey === storageKey) {
     return null;
   }
 
   // An expired grace period blocks work: that banner can't be closed
   const canDismiss = !gracePeriodExpired;
   const handleDismiss = () => {
-    try {
-      sessionStorage.setItem(storageKey, "true");
-    } catch {
-      // Private mode: it stays closed until the page reloads
-    }
+    storage.set(storageKey, true, "session");
     setDismissedKey(storageKey);
   };
 
@@ -146,6 +143,8 @@ export function AccountVerificationBanner({
   }
 
   const failed = status === "requires_input";
+  // Abandoned before the ID was submitted: say so, rather than "verify" as if never begun
+  const canceled = status === "canceled";
   const started = status === "created";
   const reasonKey =
     lastError && tReasons.has(lastError) ? lastError : "default";
@@ -154,14 +153,25 @@ export function AccountVerificationBanner({
     ? t("failedTitle")
     : gracePeriodExpired
       ? t("expiredTitle")
-      : started
-        ? t("startedTitle")
-        : t("identityTitle");
+      : canceled
+        ? t("canceledTitle")
+        : started
+          ? t("startedTitle")
+          : t("identityTitle");
   const firstLine = failed
     ? tReasons(reasonKey)
-    : started
-      ? t("started")
-      : t("identityWhat");
+    : canceled
+      ? t("canceled")
+      : started
+        ? t("started")
+        : t("identityWhat");
+  const actionLabel = failed
+    ? t("tryAgain")
+    : canceled
+      ? t("startAgain")
+      : started
+        ? t("continue")
+        : t("verify");
 
   return floating(
     <Banner
@@ -180,7 +190,7 @@ export function AccountVerificationBanner({
       onDismiss={handleDismiss}
       actions={[
         {
-          label: failed ? t("tryAgain") : started ? t("continue") : t("verify"),
+          label: actionLabel,
           onClick: goToVerification,
           variant: "primary",
         },

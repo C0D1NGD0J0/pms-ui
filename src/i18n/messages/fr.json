@@ -2948,7 +2948,6 @@
       "pendingDescription": "Stripe examine le document que vous avez soumis. Cela prend généralement quelques minutes, et cette page se met à jour automatiquement.",
       "failedTitle": "Vérification échouée",
       "failedStatus": "Échec",
-      "failedDescription": "Votre identité n'a pas pu être vérifiée. Veuillez réessayer.",
       "retry": "Réessayer la vérification",
       "requiredTitle": "Vérification requise",
       "graceExpired": "Délai de grâce expiré",
@@ -2991,6 +2990,9 @@
       "processing": "Stripe examine le document que vous avez soumis. Cela prend généralement quelques minutes, et cette bannière se met à jour automatiquement.",
       "failedTitle": "Votre pièce d'identité n'a pas pu être vérifiée",
       "tryAgain": "Réessayer",
+      "canceledTitle": "Votre vérification d'identité n'a pas été terminée",
+      "canceled": "La dernière vérification a été annulée avant l'envoi de votre pièce d'identité. Lancez-en une nouvelle pour vérifier votre compte.",
+      "startAgain": "Recommencer",
       "verify": "Vérifier maintenant",
       "teamTitle": "Ce compte n'est pas encore vérifié",
       "team": "Le propriétaire du compte doit vérifier le compte. D'ici là, les paiements, les baux et certaines autres fonctionnalités ne sont pas disponibles."

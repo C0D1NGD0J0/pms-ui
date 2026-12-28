@@ -3183,7 +3183,6 @@
       "pendingDescription": "Stripe is reviewing the document you submitted. This usually takes a few minutes, and this page updates on its own.",
       "failedTitle": "Verification Unsuccessful",
       "failedStatus": "Failed",
-      "failedDescription": "Your identity could not be verified. Please try again.",
       "retry": "Retry Verification",
       "requiredTitle": "Verification Required",
       "graceExpired": "Grace Period Expired",
@@ -3226,6 +3225,9 @@
       "processing": "Stripe is reviewing the document you submitted. This usually takes a few minutes, and this banner updates on its own.",
       "failedTitle": "Your ID couldn't be verified",
       "tryAgain": "Try again",
+      "canceledTitle": "Your identity check wasn't finished",
+      "canceled": "The last check was cancelled before your ID was submitted. Start a new one to verify your account.",
+      "startAgain": "Start again",
       "verify": "Verify now",
       "teamTitle": "This account isn't verified yet",
       "team": "The account owner needs to verify the account. Until then, payments, leases and some other features are unavailable."
