@@ -1,102 +1,126 @@
 "use client";
 
-import React, { useState } from "react";
+import storage from "@utils/storage";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
-import { Badge } from "@components/Badge/Badge";
+import React, { useEffect, useState } from "react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import type { IdentitySessionStatus } from "@interfaces/client.interface";
 
 interface AccountVerificationBannerProps {
   isVerified: boolean;
   gracePeriodExpired: boolean;
   daysRemaining: number | null;
   method?: "identity" | "bank_account" | null;
+  /** Where the identity check is: processing while Stripe reviews the document */
+  status?: IdentitySessionStatus | null;
+  /** Why the last identity check failed (Stripe's last_error.code) */
+  lastError?: string | null;
 }
 
+/** A dismissed banner stays closed for the browser session, until the verification state changes */
+const dismissKey = (cuid: string | undefined, state: string) =>
+  `verification-banner-dismissed-${cuid}-${state}`;
+
+/**
+ * Floats at the bottom of the screen, so it can be read and closed from anywhere on the page.
+ * Says what to verify, what is unavailable until then and when properties and invitations pause.
+ */
 export function AccountVerificationBanner({
   isVerified,
   gracePeriodExpired,
   daysRemaining,
   method,
+  status,
+  lastError,
 }: AccountVerificationBannerProps) {
-  const t = useTranslations("accountVerification.bankAccount");
+  const t = useTranslations("accountVerification.banner");
+  const tReasons = useTranslations("accountVerification.identity.reasons");
+  const tBank = useTranslations("accountVerification.bankAccount");
   const { client } = useAuth();
   const router = useRouter();
-  const permissions = useUnifiedPermissions();
-  const [isDismissed, setIsDismissed] = useState(false);
+  const { isSuperAdmin } = useUnifiedPermissions();
 
-  // Don't show banner if account is verified
-  if (isVerified || isDismissed) {
+  // Paystack has no identity check: adding the payout bank account verifies the account
+  const isBankAccountVerification = method === "bank_account";
+  const state = isBankAccountVerification
+    ? "bank"
+    : gracePeriodExpired
+      ? "expired"
+      : (status ?? "none");
+  const storageKey = dismissKey(client?.cuid, state);
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+
+  // Read after mount, not during render: the server can't see session storage, so reading it
+  // while rendering would make the first client render differ from the server's
+  useEffect(() => {
+    setDismissedKey(
+      storage.get<boolean>(storageKey, "session") === true ? storageKey : null
+    );
+  }, [storageKey]);
+
+  if (isVerified || dismissedKey === storageKey) {
     return null;
   }
 
-  const isSuperAdmin = permissions.isSuperAdmin;
-  // Paystack has no identity check: adding the payout bank account verifies the account
-  const isBankAccountVerification = method === "bank_account";
-  const verificationUrl = isBankAccountVerification
-    ? `/client/${client?.cuid}/account_settings?activeTab=payment`
-    : `/client/${client?.cuid}/account_settings?activeTab=identification`;
-
-  const handleVerifyClick = () => {
-    router.push(verificationUrl);
+  // An expired grace period blocks work: that banner can't be closed
+  const canDismiss = !gracePeriodExpired;
+  const handleDismiss = () => {
+    storage.set(storageKey, true, "session");
+    setDismissedKey(storageKey);
   };
 
-  // For super-admin: Show detailed warning with countdown and actions
-  if (isSuperAdmin) {
-    const bannerType = gracePeriodExpired ? "error" : "warning";
-    const icon = gracePeriodExpired ? "bx-error-circle" : "bx-info-circle";
-
-    const title = isBankAccountVerification
-      ? t("title")
-      : gracePeriodExpired
-        ? "Account Verification Required"
-        : "Please Verify Your Account";
-
-    const description = isBankAccountVerification ? (
-      gracePeriodExpired ? (
-        t("expired")
-      ) : (
-        t("description", { days: daysRemaining ?? 0 })
-      )
-    ) : gracePeriodExpired ? (
-      <>
-        Your verification grace period has expired. Some account features are
-        now restricted until verification is complete.
-      </>
-    ) : (
-      <>
-        {daysRemaining !== null && daysRemaining > 0 ? (
-          <>
-            You have{" "}
-            <Badge
-              variant="warning"
-              text={`${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining`}
-            />{" "}
-            to verify your account. After that, some features may be restricted.
-          </>
-        ) : (
-          <>
-            Your grace period ends today. Verify your account to avoid
-            restrictions on creating new resources.
-          </>
-        )}
-      </>
+  const goToVerification = () =>
+    router.push(
+      `/client/${client?.cuid}/account_settings?activeTab=${isBankAccountVerification ? "payment" : "profile"}`
     );
 
-    return (
+  const deadlineLine =
+    daysRemaining !== null && daysRemaining > 0
+      ? t("deadline", { days: daysRemaining })
+      : t("deadlineToday");
+
+  const floating = (banner: React.ReactNode) => (
+    <div className="floating-banner">{banner}</div>
+  );
+
+  // Staff can't verify the account: tell them why features are missing and who can fix it
+  if (!isSuperAdmin) {
+    return floating(
       <Banner
-        type={bannerType}
-        title={title}
-        description={description}
-        icon={icon}
-        dismissible={!gracePeriodExpired}
-        onDismiss={() => setIsDismissed(true)}
+        type="info"
+        title={t("teamTitle")}
+        description={t("team")}
+        icon="bx-info-circle"
+        dismissible
+        onDismiss={handleDismiss}
+      />
+    );
+  }
+
+  if (isBankAccountVerification) {
+    return floating(
+      <Banner
+        type={gracePeriodExpired ? "error" : "warning"}
+        title={gracePeriodExpired ? t("expiredTitle") : tBank("title")}
+        description={
+          <>
+            <p>{t("bankWhat")}</p>
+            <p>
+              {t("lockedNow")}{" "}
+              {gracePeriodExpired ? t("expired") : deadlineLine}
+            </p>
+          </>
+        }
+        icon={gracePeriodExpired ? "bx-error-circle" : "bx-building-house"}
+        dismissible={canDismiss}
+        onDismiss={handleDismiss}
         actions={[
           {
-            label: isBankAccountVerification ? t("action") : "Verify Account",
-            onClick: handleVerifyClick,
+            label: tBank("action"),
+            onClick: goToVerification,
             variant: "primary",
           },
         ]}
@@ -104,13 +128,73 @@ export function AccountVerificationBanner({
     );
   }
 
-  // For other users: Simple informational banner
-  return (
+  // The document is in: nothing to do but wait for Stripe
+  if (status === "processing") {
+    return floating(
+      <Banner
+        type="info"
+        title={t("processingTitle")}
+        description={t("processing")}
+        icon="bx-time-five"
+        dismissible
+        onDismiss={handleDismiss}
+      />
+    );
+  }
+
+  const failed = status === "requires_input";
+  // Abandoned before the ID was submitted: say so, rather than "verify" as if never begun
+  const canceled = status === "canceled";
+  const started = status === "created";
+  const reasonKey =
+    lastError && tReasons.has(lastError) ? lastError : "default";
+
+  const title = failed
+    ? t("failedTitle")
+    : gracePeriodExpired
+      ? t("expiredTitle")
+      : canceled
+        ? t("canceledTitle")
+        : started
+          ? t("startedTitle")
+          : t("identityTitle");
+  const firstLine = failed
+    ? tReasons(reasonKey)
+    : canceled
+      ? t("canceled")
+      : started
+        ? t("started")
+        : t("identityWhat");
+  const actionLabel = failed
+    ? t("tryAgain")
+    : canceled
+      ? t("startAgain")
+      : started
+        ? t("continue")
+        : t("verify");
+
+  return floating(
     <Banner
-      type="info"
-      title="Account in Verification Stage"
-      description="This account is pending verification. Please contact your account administrator for more information."
-      icon="bx-info-circle"
+      type={gracePeriodExpired || failed ? "error" : "warning"}
+      title={title}
+      description={
+        <>
+          <p>{firstLine}</p>
+          <p>
+            {t("lockedNow")} {gracePeriodExpired ? t("expired") : deadlineLine}
+          </p>
+        </>
+      }
+      icon={failed || gracePeriodExpired ? "bx-error-circle" : "bx-id-card"}
+      dismissible={canDismiss}
+      onDismiss={handleDismiss}
+      actions={[
+        {
+          label: actionLabel,
+          onClick: goToVerification,
+          variant: "primary",
+        },
+      ]}
     />
   );
 }

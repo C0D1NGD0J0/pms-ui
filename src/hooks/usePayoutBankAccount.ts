@@ -5,6 +5,7 @@ import { paymentService } from "@services/payment";
 import { getApiErrorMessage } from "@utils/helpers";
 import { CURRENT_USER_QUERY_KEY } from "@src/utils";
 import { useNotification } from "@hooks/useNotification";
+import { ENTITLEMENTS_USAGE_QUERY_KEY } from "@hooks/useEntitlementsUsage";
 import type { IPayoutBankAccountInput } from "@interfaces/payment.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
@@ -174,6 +175,10 @@ export function useSavePayoutBankAccount(cuid: string, vuid?: string) {
           queryKey: PAYOUT_ACCOUNT_QUERY_KEYS.account(cuid, vuid),
         }),
         queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
+        // On Paystack, saving the bank account verifies the account: clear the banner
+        queryClient.invalidateQueries({
+          queryKey: [ENTITLEMENTS_USAGE_QUERY_KEY, cuid],
+        }),
       ]);
       openNotification(
         "success",

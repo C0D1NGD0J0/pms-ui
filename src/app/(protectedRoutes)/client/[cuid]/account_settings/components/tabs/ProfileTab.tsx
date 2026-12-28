@@ -39,6 +39,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const router = useRouter();
   const tBank = useTranslations("accountVerification.bankAccount");
   const tId = useTranslations("accountVerification.identity");
+  const tReasons = useTranslations("accountVerification.identity.reasons");
+  const lastError = identityVerification?.lastError;
   // Paystack accounts have no identity check: adding the payout bank account verifies them
   const isBankAccountVerification =
     useEntitlements().verification?.method === "bank_account" ||
@@ -88,7 +90,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         description: tId("verifiedDescription"),
         showVerifyBtn: false,
       };
-    if (sessionStatus === "stripe_verified")
+    // The document is in and Stripe is checking it (the async flow takes minutes)
+    if (sessionStatus === "processing" || sessionStatus === "stripe_verified")
       return {
         modifier: "pending",
         icon: "bx-time-five",
@@ -105,9 +108,23 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         title: tId("failedTitle"),
         statusLabel: tId("failedStatus"),
         statusMod: "danger",
-        description: tId("failedDescription"),
+        description: tReasons(
+          lastError && tReasons.has(lastError) ? lastError : "default"
+        ),
         showVerifyBtn: true,
         verifyBtnLabel: tId("retry"),
+      };
+    // Sent to Stripe but no ID submitted yet: not a failure
+    if (sessionStatus === "created" && !gracePeriodExpired)
+      return {
+        modifier: "unverified",
+        icon: "bx-id-card",
+        title: tId("startedTitle"),
+        statusLabel: tId("startedStatus"),
+        statusMod: "warning",
+        description: tId("startedDescription"),
+        showVerifyBtn: true,
+        verifyBtnLabel: tId("continue"),
       };
     if (gracePeriodExpired)
       return {

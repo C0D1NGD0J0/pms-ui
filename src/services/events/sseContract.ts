@@ -50,11 +50,12 @@ export const RESOURCE_EVENT_MAP: Record<
   // Email delivered or failed, invitee accepted or declined: all happen after the inviter's request
   invitation: () => [EventTypes.INVITATION_UPDATED],
   facility: () => [EventTypes.FACILITY_UPDATED],
-  // Identity status lives on currentuser.client.isVerified (global banner)
+  // Identity check moved on (processing, requires_input, canceled or verified). The global
+  // banner reads plan-usage (useEntitlementsUsage); currentuser.client.isVerified gates actions
   identity: (event) =>
     event.action === "verified"
       ? [EventTypes.IDENTITY_VERIFIED, EventTypes.GET_CURRENT_USER]
-      : [EventTypes.IDENTITY_REQUIRES_INPUT],
+      : [EventTypes.IDENTITY_UPDATED],
   // Server busts the currentuser cache before sending these
   payout: () => [EventTypes.GET_CURRENT_USER],
   clientSettings: () => [EventTypes.GET_CURRENT_USER],

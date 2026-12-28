@@ -32,7 +32,7 @@ export function useIdentityVerification(cuid: string) {
     });
 
   useEvent(EventTypes.IDENTITY_VERIFIED, refreshClientDetails);
-  useEvent(EventTypes.IDENTITY_REQUIRES_INPUT, refreshClientDetails);
+  useEvent(EventTypes.IDENTITY_UPDATED, refreshClientDetails);
 
   return {
     verifyMutation,
