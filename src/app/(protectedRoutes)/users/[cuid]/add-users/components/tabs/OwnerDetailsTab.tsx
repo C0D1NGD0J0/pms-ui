@@ -5,11 +5,14 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { InvitationFormValues } from "@validations/invitation.validations";
 import {
   FormLabel,
   FormField,
   Checkbox,
+  Button,
   Select,
 } from "@components/FormElements";
 
@@ -37,6 +40,9 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
   const propertyId = ownerInfo?.propertyId ?? "";
   const t = useTranslations("users.invitePage.owner");
   const tAll = useTranslations();
+  const tUpgrade = useTranslations("common.upgrade");
+  const { walletOn } = useFacilityAccess();
+  const facilityAccess = useFeatureAccess("facilityWallet");
   const errorFor = (path: string) => {
     const message = formData.errors[path] as string | undefined;
     return { msg: message ? tAll(message) : "", touched: !!message };
@@ -105,17 +111,41 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
           )}
         </FormField>
 
-        <FormField>
-          <Checkbox
-            id="enableFacilityBilling"
-            name="enableFacilityBilling"
-            checked={ownerInfo?.enableFacilityBilling ?? true}
-            onChange={(e) =>
-              onFieldChange("ownerInfo.enableFacilityBilling", e.target.checked)
-            }
-            label={t("enableBilling")}
-          />
-        </FormField>
+        {walletOn && (
+          <FormField>
+            <Checkbox
+              id="enableFacilityBilling"
+              name="enableFacilityBilling"
+              checked={ownerInfo?.enableFacilityBilling ?? true}
+              onChange={(e) =>
+                onFieldChange(
+                  "ownerInfo.enableFacilityBilling",
+                  e.target.checked
+                )
+              }
+              label={t("enableBilling")}
+            />
+          </FormField>
+        )}
+        {!walletOn && facilityAccess.locked && (
+          <FormField>
+            <Checkbox
+              id="enableFacilityBilling"
+              name="enableFacilityBilling"
+              checked={false}
+              onChange={() => undefined}
+              label={t("enableBilling")}
+              disabled
+            />
+            <Button
+              className="btn-text"
+              onClick={facilityAccess.promptUpgrade}
+              label={tUpgrade("unlockHint")}
+              icon={<Icon name="bx-lock-alt" />}
+              iconPosition="right"
+            />
+          </FormField>
+        )}
       </div>
     </FormSection>
   );

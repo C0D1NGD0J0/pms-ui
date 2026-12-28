@@ -2,6 +2,8 @@ import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
+import { useEntitlements } from "@hooks/contexts";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
@@ -61,6 +63,11 @@ export function VendorServiceRequestsView({
   clearFilters,
 }: VendorServiceRequestsViewProps) {
   const t = useTranslations("vendorPortal.serviceRequests");
+  const tPlan = useTranslations("vendorPortal.planReadOnly");
+  // The PM's plan dropped vendor management: past jobs stay viewable
+  const { hasFeature, entitlementsLoading } = useEntitlements();
+  const isPlanReadOnly =
+    !entitlementsLoading && !hasFeature("vendorManagement");
 
   const columns: TableColumn<VendorListItem>[] = useMemo(
     () => [
@@ -185,6 +192,14 @@ export function VendorServiceRequestsView({
       />
 
       <div className="page-content">
+        {isPlanReadOnly && (
+          <Banner
+            type="info"
+            icon="bx-info-circle"
+            title={tPlan("title")}
+            description={tPlan("description")}
+          />
+        )}
         <CardGrid cols={4}>
           <Card
             label="Assigned"

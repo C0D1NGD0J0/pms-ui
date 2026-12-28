@@ -69,6 +69,7 @@ interface VendorSRDetailViewProps {
   isLoading: boolean;
   mediaItems: MediaItem[];
   isActive: boolean;
+  isPlanReadOnly: boolean;
   canAccept: boolean;
   canDecline: boolean;
   canAbandon: boolean;
@@ -131,6 +132,7 @@ export function VendorSRDetailView({
   request,
   isLoading,
   mediaItems,
+  isPlanReadOnly,
   canAccept,
   canDecline,
   canAbandon,
@@ -166,6 +168,7 @@ export function VendorSRDetailView({
   handleBack,
 }: VendorSRDetailViewProps) {
   const t = useTranslations("vendorPortal.serviceRequests");
+  const tPlan = useTranslations("vendorPortal.planReadOnly");
   const isActionPending =
     isAccepting ||
     isDeclining ||
@@ -492,6 +495,15 @@ export function VendorSRDetailView({
             />
           </div>
         </div>
+
+        {isPlanReadOnly && (
+          <Banner
+            type="info"
+            icon="bx-info-circle"
+            title={tPlan("title")}
+            description={tPlan("description")}
+          />
+        )}
 
         {/* Status-aware banners */}
         {woStatus === "rejected" && (

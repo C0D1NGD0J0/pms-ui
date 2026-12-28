@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import React, { useState, useMemo } from "react";
+import { useEntitlements } from "@hooks/contexts";
 import { Select } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -24,6 +26,10 @@ interface VendorJobsViewProps {
 
 export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
   const t = useTranslations("vendorPortal.jobs");
+  const tPlan = useTranslations("vendorPortal.planReadOnly");
+  const { hasFeature, entitlementsLoading } = useEntitlements();
+  const isPlanReadOnly =
+    !entitlementsLoading && !hasFeature("vendorManagement");
   const { rows, isLoading, statusFilter, setStatusFilter, isPrimaryVendor } =
     useVendorJobsLogic(cuid, uid);
 
@@ -138,6 +144,14 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
       />
 
       <div className="page-content">
+        {isPlanReadOnly && (
+          <Banner
+            type="info"
+            icon="bx-info-circle"
+            title={tPlan("title")}
+            description={tPlan("description")}
+          />
+        )}
         <PanelsWrapper>
           <Panel variant="alt-2">
             <Table<AssignmentRow>
