@@ -1,7 +1,7 @@
 import _ from "lodash";
 import axios, { AxiosError } from "axios";
-import { Country } from "country-state-city";
 import { SALES_EMAIL } from "@utils/constants";
+import Country from "country-state-city/lib/cjs/country";
 import {
   NestedQueryParams,
   IErrorReturnData,

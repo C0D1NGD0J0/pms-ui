@@ -1,7 +1,6 @@
 "use client";
 import { Icon } from "@components/Icon";
 import { useDebounce } from "@hooks/useDebounce";
-import { Country, State, City } from "country-state-city";
 import React, { ChangeEvent, useEffect, useState, useRef } from "react";
 
 import { AuthIconInput } from "./AuthIconInput";
@@ -34,7 +33,6 @@ export function LocationAutocomplete({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const citiesRef = useRef<ReturnType<typeof City.getAllCities> | null>(null);
   const debouncedQuery = useDebounce(inputValue, 200);
 
   useEffect(() => {
@@ -49,21 +47,37 @@ export function LocationAutocomplete({
       return;
     }
 
-    if (!citiesRef.current) citiesRef.current = City.getAllCities();
-    const results = citiesRef.current
-      .filter((c) => c.name.toLowerCase().startsWith(q))
-      .slice(0, 8)
-      .map((c) => {
-        const state = State.getStateByCodeAndCountry(
-          c.stateCode,
-          c.countryCode
-        );
-        const country = Country.getCountryByCode(c.countryCode);
-        return [c.name, state?.name, country?.name].filter(Boolean).join(", ");
-      });
+    let isStale = false;
+    const loadSuggestions = async () => {
+      try {
+        // The city list is ~8 MB, so it is only downloaded once someone searches
+        const { Country, State, City } = await import("country-state-city");
+        if (isStale) return;
+        const results = City.getAllCities()
+          .filter((c) => c.name.toLowerCase().startsWith(q))
+          .slice(0, 8)
+          .map((c) => {
+            const state = State.getStateByCodeAndCountry(
+              c.stateCode,
+              c.countryCode
+            );
+            const country = Country.getCountryByCode(c.countryCode);
+            return [c.name, state?.name, country?.name]
+              .filter(Boolean)
+              .join(", ");
+          });
+        setSuggestions(results);
+        setOpen(results.length > 0);
+      } catch {
+        // Suggestions are optional: the field still accepts typed text
+        if (!isStale) setOpen(false);
+      }
+    };
+    void loadSuggestions();
 
-    setSuggestions(results);
-    setOpen(results.length > 0);
+    return () => {
+      isStale = true;
+    };
   }, [debouncedQuery]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {

@@ -1803,3 +1803,22 @@ export const CURRENCY_INPUT_REGEX = /^\d*\.?\d{0,2}$/;
 
 // Where "Contact sales" on upgrade prompts goes until there is a contact page
 export const SALES_EMAIL = "support@propertydesk.com";
+
+// Kept out of @components/Charts so using a colour does not load recharts
+const DEFAULT_COLORS = {
+  primary: "hsl(194, 66%, 24%)",
+  secondary: "hsl(39, 73%, 49%)",
+  warning: "hsl(37, 100%, 67%)",
+  danger: "hsl(0, 100%, 50%)",
+  success: "hsl(130, 100%, 37%)",
+  muted: "hsl(213, 14%, 56%)",
+};
+
+export const DEFAULT_COLOR_ARRAY = [
+  DEFAULT_COLORS.primary,
+  DEFAULT_COLORS.secondary,
+  DEFAULT_COLORS.success,
+  DEFAULT_COLORS.warning,
+  DEFAULT_COLORS.danger,
+  DEFAULT_COLORS.muted,
+];

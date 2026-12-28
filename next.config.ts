@@ -25,6 +25,12 @@ const resolveBuildVersion = (): string => {
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_VERSION: resolveBuildVersion() },
+  // webpack's build cache is the largest avoidable memory cost of the compile (about
+  // 5.2 GB with it, 3.6 GB without), and Vercel's build container only has 8 GB.
+  webpack: (config, { dev }) => {
+    if (isVercelBuild && !dev) config.cache = false;
+    return config;
+  },
   eslint: { ignoreDuringBuilds: isVercelBuild },
   typescript: { ignoreBuildErrors: isVercelBuild },
   async redirects() {

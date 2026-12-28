@@ -1,4 +1,5 @@
 import React from "react";
+import { DEFAULT_COLOR_ARRAY } from "@utils/constants";
 import {
   ValueType,
   NameType,
@@ -69,23 +70,7 @@ interface LineChartProps extends ChartProps {
   valueFormatter?: (value: number) => string;
 }
 
-const DEFAULT_COLORS = {
-  primary: "hsl(194, 66%, 24%)",
-  secondary: "hsl(39, 73%, 49%)",
-  warning: "hsl(37, 100%, 67%)",
-  danger: "hsl(0, 100%, 50%)",
-  success: "hsl(130, 100%, 37%)",
-  muted: "hsl(213, 14%, 56%)",
-};
-
-export const DEFAULT_COLOR_ARRAY = [
-  DEFAULT_COLORS.primary,
-  DEFAULT_COLORS.secondary,
-  DEFAULT_COLORS.success,
-  DEFAULT_COLORS.warning,
-  DEFAULT_COLORS.danger,
-  DEFAULT_COLORS.muted,
-];
+export { DEFAULT_COLOR_ARRAY };
 
 const CustomTooltip = ({
   active,
