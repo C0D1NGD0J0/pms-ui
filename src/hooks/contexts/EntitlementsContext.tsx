@@ -2,18 +2,16 @@
 
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { isUnlimited } from "@utils/planLimits";
+import { salesEmailHref } from "@utils/helpers";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import {
-  UNLIMITED_PLAN_LIMIT,
-  SUBSCRIPTION_STATUS,
-  SALES_EMAIL,
-} from "@utils/constants";
+import { UNLIMITED_PLAN_LIMIT, SUBSCRIPTION_STATUS } from "@utils/constants";
 import React, {
   createContext,
   useContext,
@@ -102,6 +100,7 @@ interface EntitlementsProviderProps {
 export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   const { user, client } = useAuth();
   const router = useRouter();
+  const tUpgrade = useTranslations("common.upgrade");
   const permissions = useUnifiedPermissions();
   const [showModal, setShowModal] = useState(false);
   const [modalReason, setModalReason] = useState("");
@@ -281,7 +280,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
   const handleContactSales = () => {
     handleCloseModal();
-    window.location.href = `mailto:${SALES_EMAIL}`;
+    window.location.href = salesEmailHref(tUpgrade("salesEmailSubjectPlan"));
   };
 
   const handleCompletePayment = () => {

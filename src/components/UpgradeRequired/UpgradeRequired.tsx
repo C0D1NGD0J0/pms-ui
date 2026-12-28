@@ -3,11 +3,11 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { SALES_EMAIL } from "@utils/constants";
+import { salesEmailHref } from "@utils/helpers";
 import { Button } from "@components/FormElements";
+import { findUnlockingPlan } from "@utils/planLimits";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useGetSubscriptionPlans } from "@hooks/useGetSubscriptionPlans";
-import type { ISubscriptionPlan } from "@interfaces/subscription.interface";
 
 interface UpgradeRequiredProps {
   // Entitlement key (e.g. "facilityWallet"); lets the page name the plan that unlocks it
@@ -17,34 +17,6 @@ interface UpgradeRequiredProps {
   message?: string;
   title?: string;
 }
-
-/**
- * The cheapest plan above the current one that includes the feature, and the lines it
- * adds to the plan below it ("Everything in Growth" is implied, so it's dropped).
- */
-export const findUnlockingPlan = (
-  plans: ISubscriptionPlan[] | undefined,
-  featureKey: string | undefined,
-  currentPlanName: string | undefined
-): { plan: ISubscriptionPlan; additions: string[] } | null => {
-  if (!plans?.length || !featureKey) return null;
-
-  const byOrder = [...plans].sort((a, b) => a.displayOrder - b.displayOrder);
-  const currentOrder =
-    byOrder.find((plan) => plan.planName === currentPlanName)?.displayOrder ??
-    0;
-  const plan = byOrder.find(
-    (candidate) =>
-      candidate.displayOrder > currentOrder &&
-      candidate.entitlements?.[featureKey] === true
-  );
-  if (!plan) return null;
-
-  const additions = plan.featureList.filter(
-    (line) => !/^everything in /i.test(line)
-  );
-  return { plan, additions };
-};
 
 export const UpgradeRequired: React.FC<UpgradeRequiredProps> = ({
   featureKey,
@@ -72,9 +44,9 @@ export const UpgradeRequired: React.FC<UpgradeRequiredProps> = ({
   };
 
   const handleContactSales = () => {
-    window.location.href = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(
+    window.location.href = salesEmailHref(
       t("salesEmailSubject", { feature: featureName })
-    )}`;
+    );
   };
 
   return (

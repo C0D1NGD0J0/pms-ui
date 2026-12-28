@@ -108,6 +108,29 @@ describe("FacilitySettingsModal — category decides the billing type", () => {
   });
 });
 
+describe("FacilitySettingsModal — older items that break the category rule", () => {
+  it("flags them as soon as the modal opens, not only on Save", () => {
+    renderModal({
+      ...waterSettings,
+      items: [
+        {
+          key: "OLD1",
+          name: "Shared repairs",
+          category: "maintenance",
+          kind: "variable",
+          amountInCents: 15000,
+        },
+      ],
+    });
+
+    expect(
+      screen.getByText(
+        "This category is billed differently. Pick the Other category to keep this billing type."
+      )
+    ).toBeInTheDocument();
+  });
+});
+
 describe("facilitySettingsSchema — kind must fit the category", () => {
   const values = (category: string, kind: string) => ({
     billingFrequency: "quarterly",

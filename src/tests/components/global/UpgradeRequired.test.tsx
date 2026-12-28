@@ -1,11 +1,9 @@
 import React from "react";
 import "@testing-library/jest-dom";
+import { findUnlockingPlan } from "@utils/planLimits";
 import { render, screen } from "@testing-library/react";
 import type { ISubscriptionPlan } from "@interfaces/subscription.interface";
-import {
-  findUnlockingPlan,
-  UpgradeRequired,
-} from "@components/UpgradeRequired/UpgradeRequired";
+import { UpgradeRequired } from "@components/UpgradeRequired/UpgradeRequired";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),

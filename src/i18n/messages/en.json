@@ -267,7 +267,8 @@
       "contactSales": "Contact sales",
       "helpNote": "Questions? Our team is here to help you choose the right plan.",
       "salesEmailSubject": "Upgrading for {feature}",
-      "unlockHint": "Upgrade to unlock"
+      "unlockHint": "Upgrade to unlock",
+      "salesEmailSubjectPlan": "Question about upgrading my plan"
     }
   },
   "auth": {
@@ -3312,7 +3313,7 @@
         "unitLabelRequired": "Enter the meter unit",
         "rateInvalid": "Enter a rate above 0",
         "atLeastOne": "Add at least one service",
-        "kindNotAllowed": "This category is billed differently. Choose “Other” to keep this billing type."
+        "kindNotAllowed": "This category is billed differently. Pick the Other category to keep this billing type."
       },
       "kindFixedFor": {
         "fixed": "Fixed · charged automatically each period",

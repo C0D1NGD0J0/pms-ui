@@ -94,6 +94,9 @@ export function FacilitySettingsModal({
       form.setValues(values);
       form.resetDirty(values);
       form.clearErrors();
+      // Saved items that predate the category rule show their error straight away,
+      // not only after Save
+      if (settings?.items?.length) form.validate();
     }
     // Reload only when the modal opens, so typing isn't overwritten by a refetch
   }, [isOpen]);
@@ -324,7 +327,6 @@ export function FacilitySettingsModal({
                         id={`item-kind-${index}`}
                         name={`item-kind-${index}`}
                         value={t(`settings.kindFixedFor.${item.kind}`)}
-                        onChange={() => undefined}
                         readOnly
                         disabled
                       />
