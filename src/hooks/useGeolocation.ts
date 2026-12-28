@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Country } from "country-state-city";
+import Country from "country-state-city/lib/cjs/country";
 
 interface GeolocationResult {
   city: string;

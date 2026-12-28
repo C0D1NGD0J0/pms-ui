@@ -1,5 +1,5 @@
 import React from "react";
-import { DEFAULT_COLOR_ARRAY } from "@components/Charts";
+import { DEFAULT_COLOR_ARRAY } from "@utils/constants";
 
 type IProps = {
   title?: string;
