@@ -252,7 +252,13 @@
         "vendorManagement": "Vendor management",
         "guestPassService": "Guest passes",
         "facilityWallet": "Facility Management",
-        "expenseTracking": "Expense tracking"
+        "expenseTracking": "Expense tracking",
+        "aiTriage": "AI triage",
+        "aiInspectionAnalysis": "AI inspection analysis",
+        "aiInvoiceScanning": "AI document scanning",
+        "smsService": "SMS notifications",
+        "eSignature": "E-signature",
+        "leaseTemplates": "Lease templates"
       },
       "includedIn": "{feature} is included in the {plan} plan.",
       "planAdds": "What {plan} adds:",
@@ -260,7 +266,9 @@
       "viewPlans": "View plans & upgrade",
       "contactSales": "Contact sales",
       "helpNote": "Questions? Our team is here to help you choose the right plan.",
-      "salesEmailSubject": "Upgrading for {feature}"
+      "salesEmailSubject": "Upgrading for {feature}",
+      "unlockHint": "Upgrade to unlock",
+      "aiReceiptScanHint": "Upgrade to scan receipts with AI"
     }
   },
   "auth": {
@@ -1413,7 +1421,9 @@
           "reasonTooShort": "Rejection reason must be at least {min} characters",
           "reasonTooLong": "Rejection reason must be {max} characters or fewer"
         }
-      }
+      },
+      "scheduleRenewalNoSignatureInfo": "This renewal will be saved as a draft for {tenant}, starting {date}. You can edit or cancel it anytime.",
+      "scheduleRenewalNoSignatureNext": "The renewal will be saved as a draft. Share it with the tenant to sign, then activate it from the lease page."
     },
     "renewal": {
       "title": "Renew Lease",
@@ -2074,6 +2084,10 @@
         "note": "You're paid by bank transfer once the tenant's payment for the job has cleared.",
         "action": "Add bank account"
       }
+    },
+    "planReadOnly": {
+      "title": "Vendor management is no longer included",
+      "description": "This property manager's plan no longer includes vendor management. You can still view your past jobs and payments."
     }
   },
   "guestPass": {

@@ -16,13 +16,18 @@ export type ILoginForm = z.infer<typeof LoginSchema>;
 
 export interface IClientEntitlements {
   eSignature: boolean;
-  MaintenanceRequestService: boolean;
+  maintenanceRequestService: boolean;
   guestPassService: boolean;
   reportingAnalytics: boolean;
   leaseTemplates: boolean;
   vendorManagement: boolean;
   aiTriage: boolean;
   aiInvoiceScanning: boolean;
+  inspectionService?: boolean;
+  expenseTracking?: boolean;
+  smsService?: boolean;
+  aiInspectionAnalysis?: boolean;
+  aiReportAnalysis?: boolean;
   facilityWallet?: boolean;
   prioritySupport?: boolean;
   whiteLabelling?: boolean;

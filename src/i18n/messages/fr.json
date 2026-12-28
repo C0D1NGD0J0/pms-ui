@@ -252,7 +252,13 @@
         "vendorManagement": "Gestion des fournisseurs",
         "guestPassService": "Laissez-passer",
         "facilityWallet": "Gestion des installations",
-        "expenseTracking": "Suivi des dépenses"
+        "expenseTracking": "Suivi des dépenses",
+        "aiTriage": "Tri par IA",
+        "aiInspectionAnalysis": "Analyse d'inspection par IA",
+        "aiInvoiceScanning": "Lecture de documents par IA",
+        "smsService": "Notifications SMS",
+        "eSignature": "Signature électronique",
+        "leaseTemplates": "Modèles de bail"
       },
       "includedIn": "{feature} est inclus dans la formule {plan}.",
       "planAdds": "Ce que {plan} ajoute :",
@@ -260,7 +266,9 @@
       "viewPlans": "Voir les formules et passer à la supérieure",
       "contactSales": "Contacter les ventes",
       "helpNote": "Des questions ? Notre équipe vous aide à choisir la bonne formule.",
-      "salesEmailSubject": "Mise à niveau pour {feature}"
+      "salesEmailSubject": "Mise à niveau pour {feature}",
+      "unlockHint": "Passez à une offre supérieure pour débloquer",
+      "aiReceiptScanHint": "Passez à une offre supérieure pour analyser les reçus avec l'IA"
     }
   },
   "auth": {
@@ -1196,7 +1204,9 @@
           "reasonTooShort": "Le motif de refus doit comporter au moins {min} caractères",
           "reasonTooLong": "Le motif de refus ne doit pas dépasser {max} caractères"
         }
-      }
+      },
+      "scheduleRenewalNoSignatureInfo": "Ce renouvellement sera enregistré comme brouillon pour {tenant}, à partir du {date}. Vous pouvez le modifier ou l'annuler à tout moment.",
+      "scheduleRenewalNoSignatureNext": "Le renouvellement sera enregistré comme brouillon. Partagez-le avec le locataire pour qu'il le signe, puis activez-le depuis la page du bail."
     },
     "renewal": {
       "title": "Renouveler le bail",
@@ -1827,6 +1837,10 @@
         "note": "Vous êtes payé par virement bancaire une fois le paiement du locataire pour la tâche encaissé.",
         "action": "Ajouter un compte bancaire"
       }
+    },
+    "planReadOnly": {
+      "title": "La gestion des fournisseurs n'est plus incluse",
+      "description": "Le forfait de ce gestionnaire immobilier n'inclut plus la gestion des fournisseurs. Vous pouvez toujours consulter vos anciens travaux et paiements."
     }
   },
   "guestPass": {
