@@ -81,7 +81,7 @@ export const UpgradeRequired: React.FC<UpgradeRequiredProps> = ({
     <div className="upgrade-required">
       <div className="upgrade-required__container">
         <div className="upgrade-required__icon">
-          <Icon name="bx-lock-alt" size="6rem" />
+          <Icon name="bx-lock-alt" />
         </div>
 
         <h2 className="upgrade-required__title">
@@ -114,14 +114,14 @@ export const UpgradeRequired: React.FC<UpgradeRequiredProps> = ({
           <Button
             label={t("viewPlans")}
             onClick={handleUpgrade}
-            className="btn-primary btn-lg"
+            className="btn-primary"
           />
 
           {showContactSales && (
             <Button
               label={t("contactSales")}
               onClick={handleContactSales}
-              className="btn-outline btn-lg"
+              className="btn-outline"
             />
           )}
         </div>
