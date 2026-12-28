@@ -77,10 +77,12 @@ export const getCurrencyForCountry = (countryCode: string): string =>
   COUNTRY_TO_CURRENCY[countryCode.toUpperCase()] ?? "USD";
 
 export const getCurrencyInfo = (currencyCode: string): CurrencyInfo => {
+  // Codes arrive in either case (Stripe and detectSubscriptionCurrency use "cad")
+  const code = (currencyCode || "").toUpperCase();
   return (
-    CURRENCY_DICTIONARY[currencyCode] || {
+    CURRENCY_DICTIONARY[code] || {
       name: "currency",
-      symbol: currencyCode,
+      symbol: code,
       icon: "bx-money",
     }
   );

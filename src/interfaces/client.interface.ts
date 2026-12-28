@@ -15,10 +15,15 @@ export interface IClientAccountType {
 
 export interface IClientIdentityVerification {
   sessionId?: string;
+  // Mirrors the API's IIdentitySessionStatus
   sessionStatus?:
+    | "created"
+    | "processing"
     | "requires_input"
+    | "canceled"
     | "stripe_verified"
-    | "bank_account_verified";
+    | "bank_account_verified"
+    | "admin_verified";
   documentType?: string;
   issuingCountry?: string;
   expiryDate?: Date | string | null;

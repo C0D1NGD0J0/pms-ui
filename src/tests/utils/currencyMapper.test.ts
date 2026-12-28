@@ -16,6 +16,11 @@ describe("currencyMapper", () => {
       expect(getCurrencyInfo("CAD")).toEqual(CURRENCY_DICTIONARY.CAD);
     });
 
+    it("finds a lowercase code, as Stripe sends it", () => {
+      expect(getCurrencyInfo("cad")).toEqual(CURRENCY_DICTIONARY.CAD);
+      expect(formatCurrency(6999, "cad")).toBe("C$69.99");
+    });
+
     it("should return fallback object for invalid currency code", () => {
       const result = getCurrencyInfo("INVALID");
       expect(result).toEqual({
