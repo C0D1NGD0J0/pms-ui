@@ -71,7 +71,7 @@ jest.mock("@services/events/eventSystem", () => ({
     METRICS_UPDATED: "METRICS_UPDATED",
     REPORT_READY: "REPORT_READY",
     IDENTITY_VERIFIED: "IDENTITY_VERIFIED",
-    IDENTITY_REQUIRES_INPUT: "IDENTITY_REQUIRES_INPUT",
+    IDENTITY_UPDATED: "IDENTITY_UPDATED",
     GUEST_PASS_UPDATED: "GUEST_PASS_UPDATED",
     INVITATION_UPDATED: "INVITATION_UPDATED",
   },
@@ -152,7 +152,8 @@ describe("resource-event publishes domain events per the SSE contract", () => {
     ["invitation", "sent", ["INVITATION_UPDATED"]],
     ["invitation", "emailFailed", ["INVITATION_UPDATED"]],
     ["identity", "verified", ["IDENTITY_VERIFIED", "GET_CURRENT_USER"]],
-    ["identity", "requires-input", ["IDENTITY_REQUIRES_INPUT"]],
+    ["identity", "requires_input", ["IDENTITY_UPDATED"]],
+    ["identity", "processing", ["IDENTITY_UPDATED"]],
     ["payout", "verified", ["GET_CURRENT_USER"]],
     ["clientSettings", "tenant-features-updated", ["GET_CURRENT_USER"]],
   ])("personal stream: %s/%s → %j", (resource, action, expected) => {

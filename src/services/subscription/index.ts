@@ -1,5 +1,6 @@
 import axios from "@configs/axios";
 import { ISubscriptionPlan } from "@src/interfaces";
+import type { IdentitySessionStatus } from "@interfaces/client.interface";
 import { ISMSLogsResponse, IQuotaStatus } from "@interfaces/sms.interface";
 
 class SubscriptionService {
@@ -148,6 +149,10 @@ class SubscriptionService {
             requiresVerification: boolean;
             gracePeriodExpired: boolean;
             daysRemaining: number | null;
+            method?: "identity" | "bank_account" | null;
+            status?: IdentitySessionStatus | null;
+            lastError?: string | null;
+            deadline?: string | null;
             accountCreatedAt: Date;
           };
           manualRecords?: {
