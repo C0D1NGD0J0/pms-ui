@@ -221,8 +221,12 @@ export const Sidebar = () => {
                     <i className={`${item.icon} icon`}></i>
                   </span>
                   {/* Opens the page, which shows what upgrading unlocks */}
-                  <Link href={resolvedPath} className="sidebar__locked-label">
-                    {t(item.label)}
+                  <Link
+                    href={resolvedPath}
+                    className="sidebar__locked-label"
+                    title={t(item.label)}
+                  >
+                    <span className="sidebar__label">{t(item.label)}</span>
                     <i className="bx bx-lock-alt sidebar__lock-icon"></i>
                   </Link>
                 </li>
@@ -240,8 +244,11 @@ export const Sidebar = () => {
                 <span>
                   <i className={`${item.icon} icon`}></i>
                 </span>
-                <Link href={resolvedPath} title={getUnreadHint(item)}>
-                  {t(item.label)}
+                <Link
+                  href={resolvedPath}
+                  title={getUnreadHint(item) ?? t(item.label)}
+                >
+                  <span className="sidebar__label">{t(item.label)}</span>
                   {renderUnreadDot(getUnreadHint(item))}
                 </Link>
               </li>
@@ -262,8 +269,13 @@ export const Sidebar = () => {
                   href="#!"
                   className="dropdown-toggle"
                   onClick={toggleUsersDropdown}
+                  title={
+                    dropdownSection.title ? t(dropdownSection.title) : undefined
+                  }
                 >
-                  {dropdownSection.title ? t(dropdownSection.title) : ""}
+                  <span className="sidebar__label">
+                    {dropdownSection.title ? t(dropdownSection.title) : ""}
+                  </span>
                   <i
                     className={`bx bx-chevron-down dropdown-icon ${
                       isUsersDropdownOpen ? "rotate-180" : ""
@@ -286,8 +298,11 @@ export const Sidebar = () => {
                       <span>
                         <i className={`${item.icon} icon`}></i>
                       </span>
-                      <Link href={resolvedPath} title={getUnreadHint(item)}>
-                        {item.label}
+                      <Link
+                        href={resolvedPath}
+                        title={getUnreadHint(item) ?? item.label}
+                      >
+                        <span className="sidebar__label">{item.label}</span>
                         {renderUnreadDot(getUnreadHint(item))}
                       </Link>
                     </li>
@@ -320,14 +335,17 @@ export const Sidebar = () => {
                     <a
                       href={resolvedPath}
                       onClick={item.onClick}
-                      title={getUnreadHint(item)}
+                      title={getUnreadHint(item) ?? t(item.label)}
                     >
-                      {t(item.label)}
+                      <span className="sidebar__label">{t(item.label)}</span>
                       {renderUnreadDot(getUnreadHint(item))}
                     </a>
                   ) : (
-                    <Link href={resolvedPath} title={getUnreadHint(item)}>
-                      {t(item.label)}
+                    <Link
+                      href={resolvedPath}
+                      title={getUnreadHint(item) ?? t(item.label)}
+                    >
+                      <span className="sidebar__label">{t(item.label)}</span>
                       {renderUnreadDot(getUnreadHint(item))}
                     </Link>
                   )}

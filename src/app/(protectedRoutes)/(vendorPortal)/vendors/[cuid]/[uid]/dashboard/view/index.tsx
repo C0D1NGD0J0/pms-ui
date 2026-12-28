@@ -1,8 +1,10 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
+import { useEntitlements } from "@hooks/contexts";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
@@ -41,6 +43,20 @@ export function VendorDashboardView({
   recentAssignments,
   myInvoiceCount,
 }: VendorDashboardLogic) {
+  const tPlan = useTranslations("vendorPortal.planReadOnly");
+  // The PM's plan dropped vendor management: past jobs and payments stay viewable
+  const { hasFeature, entitlementsLoading } = useEntitlements();
+  const isPlanReadOnly =
+    !entitlementsLoading && !hasFeature("vendorManagement");
+  const planReadOnlyBanner = isPlanReadOnly && (
+    <Banner
+      type="info"
+      icon="bx-info-circle"
+      title={tPlan("title")}
+      description={tPlan("description")}
+    />
+  );
+
   if (isLoading) {
     return <Loading description="Loading your dashboard..." size="regular" />;
   }
@@ -50,6 +66,7 @@ export function VendorDashboardView({
     return (
       <div className="page">
         <div className="page-content tm-dashboard">
+          {planReadOnlyBanner}
           {/* Hero */}
           <DashboardHero name={firstName} subtitle={companyName} />
 
@@ -163,6 +180,7 @@ export function VendorDashboardView({
       />
 
       <div className="page-content">
+        {planReadOnlyBanner}
         {showPayoutBanner && (
           <Banner
             type="warning"

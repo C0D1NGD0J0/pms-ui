@@ -11,6 +11,26 @@ export type FacilityCategory =
 
 export type FacilityItemKind = "fixed" | "variable" | "metered";
 export type FacilityBillingFrequency = "quarterly" | "annual";
+
+/**
+ * Billing kinds each category allows; the first is the default. Mirrors pms-api
+ * FACILITY_CATEGORY_KINDS — flat services are fixed, diesel is variable, utilities are
+ * metered or variable, "other" is open.
+ */
+export const FACILITY_CATEGORY_KINDS: Record<
+  FacilityCategory,
+  FacilityItemKind[]
+> = {
+  maintenance: ["fixed"],
+  cleaning: ["fixed"],
+  security: ["fixed"],
+  waste: ["fixed"],
+  diesel: ["variable"],
+  water: ["metered", "variable"],
+  power: ["metered", "variable"],
+  gas: ["metered", "variable"],
+  other: ["fixed", "variable", "metered"],
+};
 type FacilityEntryType = "topup" | "charge" | "adjustment" | "refund";
 /** "settled": a closed wallet refunded at move-out */
 export type FacilityBalanceStatus = "healthy" | "low" | "owing" | "settled";

@@ -1,8 +1,9 @@
 import { z } from "zod";
-import type {
-  FacilityBillingFrequency,
-  FacilityItemKind,
-  FacilityCategory,
+import {
+  type FacilityBillingFrequency,
+  FACILITY_CATEGORY_KINDS,
+  type FacilityItemKind,
+  type FacilityCategory,
 } from "@interfaces/facility.interface";
 
 // Messages are `facility` translation keys; the modal translates them when shown
@@ -24,6 +25,14 @@ const facilityItemSchema = z
     rate: z.number({ error: "settings.errors.rateInvalid" }),
   })
   .superRefine((item, ctx) => {
+    const allowedKinds = FACILITY_CATEGORY_KINDS[item.category];
+    if (allowedKinds && !allowedKinds.includes(item.kind)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["kind"],
+        message: "settings.errors.kindNotAllowed",
+      });
+    }
     if (item.kind !== "metered") return;
     if (!item.unitLabel) {
       ctx.addIssue({
@@ -54,7 +63,7 @@ type FacilityItemFormValues = FacilitySettingsFormValues["items"][number];
 
 export const emptyFacilityItem: FacilityItemFormValues = {
   name: "",
-  category: "diesel",
+  category: "cleaning",
   kind: "fixed",
   amount: 0,
   unitLabel: "",

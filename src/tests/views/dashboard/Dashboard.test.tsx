@@ -112,6 +112,7 @@ function makeBaseProps(
     recentMRsLoading: false,
     hasGuestPassFeature: false,
     hasMaintenanceFeature: true,
+    hasInspectionFeature: true,
     gpStats: null,
     expiringLeases: [],
     expiringLeasesLoading: false,
@@ -181,6 +182,27 @@ describe("Dashboard Page", () => {
       expect(
         screen.getByText(/No upcoming inspections scheduled/i)
       ).toBeInTheDocument();
+    });
+
+    it("hides the panels for features the plan doesn't include", () => {
+      renderDashboard({
+        hasMaintenanceFeature: false,
+        hasInspectionFeature: false,
+      });
+      expect(
+        screen.queryByText(/No service requests yet/i)
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/No upcoming inspections scheduled/i)
+      ).not.toBeInTheDocument();
+    });
+
+    it("keeps the service requests panel when only inspections are missing", () => {
+      renderDashboard({ hasInspectionFeature: false });
+      expect(screen.getByText(/No service requests yet/i)).toBeInTheDocument();
+      expect(
+        screen.queryByText(/No upcoming inspections scheduled/i)
+      ).not.toBeInTheDocument();
     });
   });
 

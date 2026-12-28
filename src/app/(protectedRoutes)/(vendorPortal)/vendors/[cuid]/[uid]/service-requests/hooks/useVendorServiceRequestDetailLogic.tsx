@@ -5,6 +5,7 @@ import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { useEvent } from "@hooks/event/useEvent";
+import { useEntitlements } from "@hooks/contexts";
 import { getApiErrorMessage } from "@utils/helpers";
 import { useCallback, useState, useMemo } from "react";
 import { useNotification } from "@hooks/useNotification";
@@ -336,20 +337,27 @@ export function useVendorServiceRequestDetailLogic(
   // Primary vendor: the account owner — always has full write access.
   // Team member: can only create/update WO and invoice when they are the
   // specific technician assigned to this job.
+  // The PM's plan dropped vendor management: past jobs stay viewable, but no new work starts
+  const { hasFeature, entitlementsLoading } = useEntitlements();
+  const isPlanReadOnly =
+    !entitlementsLoading && !hasFeature("vendorManagement");
+
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
   const isAssignedTechnician =
     !!request?.assignedTechnician?.uid &&
     request.assignedTechnician.uid === user?.uid;
 
   /** Can create or resubmit a work order, and submit/update an invoice. */
-  const canManageWO = isPrimaryVendor || isAssignedTechnician;
+  const canManageWO =
+    (isPrimaryVendor || isAssignedTechnician) && !isPlanReadOnly;
   /** Can submit an invoice for this job. */
   const canManageInvoice = isPrimaryVendor || isAssignedTechnician;
 
   const canAccept =
+    !isPlanReadOnly &&
     request?.status === "assigned" &&
     (!request.workOrder || woStatus === "approved");
-  const canDecline = request?.status === "assigned";
+  const canDecline = !isPlanReadOnly && request?.status === "assigned";
   const canAbandon =
     request?.status === "in_progress" && woStatus === "rejected";
   const canMarkWorkDone =
@@ -379,6 +387,7 @@ export function useVendorServiceRequestDetailLogic(
     isLoading,
     mediaItems,
     isActive,
+    isPlanReadOnly,
     canAccept,
     canDecline,
     canAbandon,

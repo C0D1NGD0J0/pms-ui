@@ -17,6 +17,12 @@ jest.mock("@hooks/useNotification", () => ({
   useNotification: () => ({ openNotification: jest.fn() }),
 }));
 jest.mock("@hooks/event/useEvent", () => ({ useEvent: jest.fn() }));
+jest.mock("@hooks/contexts", () => ({
+  useEntitlements: () => ({
+    hasFeature: () => true,
+    entitlementsLoading: false,
+  }),
+}));
 jest.mock("@users/vendors/hooks", () => ({
   useGetVendorTeamMembers: () => ({ teamMembers: [] }),
 }));

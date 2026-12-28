@@ -3,6 +3,8 @@ import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { FormSection } from "@components/FormLayout";
+import { useEntitlements } from "@src/hooks/contexts";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { FormIssuesSummary } from "@components/FormIssuesSummary";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import {
@@ -103,6 +105,21 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
       : issue
   );
 
+  // A role the plan doesn't include can't be preselected (e.g. through ?role=vendor);
+  // an invitation saved before the plan changed keeps its role
+  const { hasFeature, entitlementsLoading } = useEntitlements();
+  const { walletOn } = useFacilityAccess();
+  const isVendorIncluded = hasFeature("vendorManagement");
+  const isGatedRoleSelected =
+    (selectedRole === "vendor" && !isVendorIncluded) ||
+    (selectedRole === "owner" && !walletOn);
+  useEffect(() => {
+    if (entitlementsLoading || editingInvitation || !isGatedRoleSelected) {
+      return;
+    }
+    formBase.resetForm();
+  }, [entitlementsLoading, editingInvitation, isGatedRoleSelected]);
+
   // Restore invite message state when editing an existing invitation
   useEffect(() => {
     if (invitationForm.values.metadata?.inviteMessage) {
@@ -125,7 +142,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
           selectedDepartment={selectedDepartment}
           onRoleSelect={handleRoleSelect}
           onDepartmentSelect={handleDepartmentSelect}
-          isRoleLocked={isRoleLocked}
+          isRoleLocked={isRoleLocked && !!selectedRole}
           editingInvitation={editingInvitation}
         />
       ),
@@ -291,13 +308,14 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
             )}
           </FormSection>
 
-          {selectedRole === "vendor" && (
-            <VendorInvitationTab
-              form={invitationForm}
-              messageCount={messageCount}
-              onMessageCountChange={handleMessageCountChange}
-            />
-          )}
+          {selectedRole === "vendor" &&
+            (isVendorIncluded || editingInvitation) && (
+              <VendorInvitationTab
+                form={invitationForm}
+                messageCount={messageCount}
+                onMessageCountChange={handleMessageCountChange}
+              />
+            )}
           {selectedRole === "tenant" && (
             <TenantDetailsTab
               formData={invitationForm}

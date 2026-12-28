@@ -30,6 +30,8 @@ export interface ISubscriptionPlan {
   disabledFeatures?: string[];
   isCustomPricing: boolean;
   featuredBadge?: string;
+  // Feature flags the plan includes (e.g. facilityWallet), keyed like useEntitlements().hasFeature
+  entitlements?: Record<string, boolean>;
   featureList: string[];
   displayOrder: number;
   description: string;

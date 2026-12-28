@@ -99,7 +99,8 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     opts?: NotificationContextMetaType
   ) => {
     if (type === "open" && opts) {
-      const key = `open${Date.now()}`;
+      // Same title and text reuse one key, so a double-click updates the toast, not stacks it
+      const key = `open|${title}|${description}`;
       const actions = [
         <Button
           key="close"

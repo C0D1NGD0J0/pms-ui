@@ -17,6 +17,12 @@ jest.mock("@services/propertyUnit");
 jest.mock("@store/auth.store", () => ({
   useAuth: () => ({ client: { settings: { currency: "USD" } } }),
 }));
+let mockFeatures: string[] = [];
+jest.mock("@hooks/contexts/EntitlementsContext", () => ({
+  useEntitlements: () => ({
+    hasFeature: (feature: string) => mockFeatures.includes(feature),
+  }),
+}));
 const mockOpenNotification = jest.fn();
 jest.mock("@hooks/useNotification", () => ({
   useNotification: () => ({ openNotification: mockOpenNotification }),
@@ -267,5 +273,53 @@ describe("useRecordPaymentForm — settling open charges", () => {
       "Payment date cannot be in the future"
     );
     expect(mockPaymentService.recordManualPayment).not.toHaveBeenCalled();
+  });
+});
+
+describe("useRecordPaymentForm — receipt scanning", () => {
+  const receipt = new File(["receipt"], "receipt.pdf", {
+    type: "application/pdf",
+  });
+
+  const uploadReceipt = () => {
+    const { result } = renderHook(() => useRecordPaymentForm(CUID), {
+      wrapper: createWrapper(),
+    });
+    act(() =>
+      result.current.handleFileChange({
+        target: { files: [receipt] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>)
+    );
+    return result;
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLeaseService.getFilteredLeases.mockResolvedValue({
+      items: [],
+      pagination: { currentPage: 1, totalPages: 1 },
+    } as any);
+    mockPaymentService.scanReceipt.mockResolvedValue({ data: {} } as any);
+  });
+
+  afterEach(() => {
+    mockFeatures = [];
+  });
+
+  it("scans an uploaded receipt with AI when the plan includes it", async () => {
+    mockFeatures = ["aiInvoiceScanning"];
+    const result = uploadReceipt();
+
+    expect(result.current.receiptFile).toBe(receipt);
+    await waitFor(() =>
+      expect(mockPaymentService.scanReceipt).toHaveBeenCalledWith(CUID, receipt)
+    );
+  });
+
+  it("keeps the upload but skips the AI scan when the plan lacks it", () => {
+    const result = uploadReceipt();
+
+    expect(result.current.receiptFile).toBe(receipt);
+    expect(mockPaymentService.scanReceipt).not.toHaveBeenCalled();
   });
 });

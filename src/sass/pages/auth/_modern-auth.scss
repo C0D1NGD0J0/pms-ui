@@ -168,12 +168,19 @@
     margin-bottom: 3rem;
   }
 
+  // Animated SVG scene; its height tracks the viewport so short laptop screens
+  // keep the title and scene in view together
   &__illustration {
-    width: 80%;
-    max-width: 30rem;
-    height: 26rem;
-    margin-top: $space-xl;
-    opacity: 0.9;
+    display: block;
+    width: 100%;
+    max-width: 46rem;
+    height: clamp(26rem, 44vh, 42rem);
+    margin: $space-lg auto 0;
+    animation: auth-illustration-in 0.9s ease-out both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
   &__highlights {
@@ -1392,5 +1399,17 @@
     &__name {
       font-size: $fs-lg;
     }
+  }
+}
+
+@keyframes auth-illustration-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

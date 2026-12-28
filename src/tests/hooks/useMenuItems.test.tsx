@@ -379,6 +379,71 @@ describe("useMenuItems", () => {
       expect(items.find((i) => i.label === "guestPasses")).toBeUndefined();
       expect(items.find((i) => i.label === "serviceCharge")).toBeUndefined();
     });
+
+    it("hides tenants' inspections and service requests when the plan lacks them", () => {
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isTenant: true,
+          isTenantPortalUser: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const labels = labelsOf(result.current.menuSections).map((i) => i.label);
+
+      expect(labels).not.toContain("inspections");
+      expect(labels).not.toContain("serviceRequests");
+      expect(labels).toContain("payments");
+    });
+
+    it("hides owners' service requests when the plan lacks them", () => {
+      useEntitlements.mockReturnValue({
+        hasFeature: (key: string) => key !== "maintenanceRequestService",
+      });
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({ client: { cuid: CUID, role: "owner" } }),
+      });
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isUnitOwner: true,
+          isTenantPortalUser: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const labels = labelsOf(result.current.menuSections).map((i) => i.label);
+
+      expect(labels).not.toContain("serviceRequests");
+      expect(labels).toContain("myUnit");
+    });
+
+    it("still hides tenants' inspections the PM turned off when the plan has them", () => {
+      useEntitlements.mockReturnValue({ hasFeature: () => true });
+      mockUseCurrentUser.mockReturnValue({
+        user: makeUser({
+          client: {
+            cuid: CUID,
+            role: "tenant",
+            tenantFeatures: { inspections: false },
+          },
+        }),
+      });
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions({
+          isTenant: true,
+          isTenantPortalUser: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
+      );
+      const { result } = renderHook(() => useMenuItems());
+      const labels = labelsOf(result.current.menuSections).map((i) => i.label);
+
+      expect(labels).not.toContain("inspections");
+      expect(labels).toContain("serviceRequests");
+    });
   });
 
   describe("isItemVisible", () => {

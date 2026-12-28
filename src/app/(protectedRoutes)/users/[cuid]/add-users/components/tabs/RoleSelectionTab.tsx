@@ -3,6 +3,8 @@ import React from "react";
 import { RoleTile } from "@components/RoleTile";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import {
   IInvitationFormData,
   IUserRole,
@@ -59,7 +61,20 @@ export const RoleSelectionTab = ({
     (formData.values.status === "draft" ||
       formData.values.status === "pending");
 
-  const roles = [
+  const vendorAccess = useFeatureAccess("vendorManagement");
+  const facilityAccess = useFeatureAccess("facilityWallet");
+  const { walletOn } = useFacilityAccess();
+  // Owners are invited to be billed through the facility wallet
+  const gatedRoles: Record<string, { included: boolean; locked: boolean }> = {
+    owner: { included: walletOn, locked: facilityAccess.locked },
+    vendor: vendorAccess,
+  };
+  const promptUpgradeFor: Record<string, () => void> = {
+    owner: facilityAccess.promptUpgrade,
+    vendor: vendorAccess.promptUpgrade,
+  };
+
+  const allRoles = [
     {
       value: "manager",
       title: "Manager",
@@ -92,6 +107,24 @@ export const RoleSelectionTab = ({
     },
   ];
 
+  // An invitation saved before the plan changed keeps showing its role
+  const roles = allRoles
+    .filter((role) => {
+      const gate = gatedRoles[role.value];
+      return (
+        !gate || gate.included || gate.locked || selectedRole === role.value
+      );
+    })
+    .map((role) => {
+      const gate = gatedRoles[role.value];
+      const isLocked = !!gate && !gate.included && selectedRole !== role.value;
+      return {
+        ...role,
+        isLocked,
+        icon: isLocked ? "bx bx-lock-alt" : role.icon,
+      };
+    });
+
   return (
     <>
       <FormSection
@@ -111,7 +144,12 @@ export const RoleSelectionTab = ({
                 (isRoleSelectionDisabled || isRoleLocked) &&
                 selectedRole !== role.value
               }
+              className={role.isLocked ? "role-tile--locked" : ""}
               onClick={() => {
+                if (role.isLocked) {
+                  promptUpgradeFor[role.value]();
+                  return;
+                }
                 onRoleSelect(role.value as IUserRole);
               }}
             />

@@ -8,6 +8,11 @@ jest.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }));
 
+const mockWalletOn = jest.fn(() => true);
+jest.mock("@hooks/useFacilityAccess", () => ({
+  useFacilityAccess: () => ({ walletOn: mockWalletOn() }),
+}));
+
 const ownedUnit = (overrides: Partial<OwnedUnit> = {}): OwnedUnit => ({
   puid: "UNIT00000005",
   unitNumber: "5",
@@ -83,6 +88,14 @@ describe("MyUnitView (unit owner portal)", () => {
 
     expect(screen.getByText(/Security/)).toBeInTheDocument();
     expect(screen.getByText(/Diesel/)).toBeInTheDocument();
+  });
+
+  it("hides the billed items when the facility wallet is off", () => {
+    mockWalletOn.mockReturnValueOnce(false);
+    renderView(ownedUnit());
+
+    expect(screen.queryByText("billedItems")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Security/)).not.toBeInTheDocument();
   });
 
   it("explains when no unit is linked yet", () => {

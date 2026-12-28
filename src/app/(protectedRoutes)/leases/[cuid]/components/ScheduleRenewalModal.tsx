@@ -3,6 +3,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { formatDate } from "@utils/dateFormatter";
+import { useEntitlements } from "@src/hooks/contexts";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseDetailData } from "@interfaces/lease.interface";
 
@@ -33,6 +34,8 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
     const t = useTranslations("leases");
     const tc = useTranslations("common.actions");
     const tCompliance = useTranslations("compliance");
+    const { hasFeature } = useEntitlements();
+    const hasESignature = hasFeature("eSignature");
     const daysBeforeExpiry =
       renewalLease?.renewalOptions?.daysBeforeExpiryToAutoSendSignature || 7;
 
@@ -62,17 +65,28 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
                 <Icon name="bx-calendar-star" />
               </div>
               <div className="banner-content__info">
-                <p className="mb-0">
-                  This renewal will be automatically sent to{" "}
-                  <strong>{renewalLease.tenant?.fullname}</strong> for signature
-                  on{" "}
-                  <strong>
-                    {formatDate(signatureDate.toISOString(), {
-                      displayFormat: "shortMonth",
+                {!hasESignature ? (
+                  <p className="mb-0">
+                    {t("modals.scheduleRenewalNoSignatureInfo", {
+                      tenant: renewalLease.tenant?.fullname ?? "",
+                      date: formatDate(renewalStartDate.toISOString(), {
+                        displayFormat: "shortMonth",
+                      }),
                     })}
-                  </strong>
-                  . You can edit or cancel anytime before it&apos;s sent.
-                </p>
+                  </p>
+                ) : (
+                  <p className="mb-0">
+                    This renewal will be automatically sent to{" "}
+                    <strong>{renewalLease.tenant?.fullname}</strong> for
+                    signature on{" "}
+                    <strong>
+                      {formatDate(signatureDate.toISOString(), {
+                        displayFormat: "shortMonth",
+                      })}
+                    </strong>
+                    . You can edit or cancel anytime before it&apos;s sent.
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -114,14 +128,16 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
                 </div>
               )}
 
-              <div className="info-row">
-                <div className="info-label">Signature Request Date:</div>
-                <div className="info-value">
-                  {formatDate(signatureDate.toISOString(), {
-                    displayFormat: "shortMonth",
-                  })}
+              {hasESignature && (
+                <div className="info-row">
+                  <div className="info-label">Signature Request Date:</div>
+                  <div className="info-value">
+                    {formatDate(signatureDate.toISOString(), {
+                      displayFormat: "shortMonth",
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -134,11 +150,18 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
                 <p className="mb-1">
                   <strong>What happens next?</strong>
                 </p>
-                <p className="mb-0">
-                  The renewal will be saved as a <strong>draft</strong>. Our
-                  automated system will send it to the tenant {daysBeforeExpiry}{" "}
-                  days before the new lease starts for electronic signature.
-                </p>
+                {hasESignature ? (
+                  <p className="mb-0">
+                    The renewal will be saved as a <strong>draft</strong>. Our
+                    automated system will send it to the tenant{" "}
+                    {daysBeforeExpiry} days before the new lease starts for
+                    electronic signature.
+                  </p>
+                ) : (
+                  <p className="mb-0">
+                    {t("modals.scheduleRenewalNoSignatureNext")}
+                  </p>
+                )}
               </div>
             </div>
           </div>

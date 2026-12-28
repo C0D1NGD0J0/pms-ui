@@ -90,6 +90,7 @@ export interface DashboardViewProps {
   recentMRsLoading: boolean;
   hasGuestPassFeature: boolean;
   hasMaintenanceFeature: boolean;
+  hasInspectionFeature: boolean;
   gpStats: {
     active: number;
     pending: number;
@@ -137,6 +138,7 @@ export function DashboardView({
   recentMRsLoading,
   hasGuestPassFeature,
   hasMaintenanceFeature,
+  hasInspectionFeature,
   gpStats,
   expiringLeases,
   expiringLeasesLoading,
@@ -562,7 +564,7 @@ export function DashboardView({
               </>
             )}
 
-            {showMaintenance && stats?.inspections && (
+            {showMaintenance && hasInspectionFeature && stats?.inspections && (
               <>
                 <div className="tm-dashboard__stat tm-dashboard__stat--active">
                   <div className="tm-dashboard__stat-icon">
@@ -1088,47 +1090,53 @@ export function DashboardView({
           </PanelsWrapper>
         )}
 
-      <PanelsWrapper>
-        <Panel variant="alt-2">
-          <Table
-            tableVariant="alt-2"
-            columns={mrColumns}
-            dataSource={recentMRs}
-            rowKey="mruid"
-            loading={recentMRsLoading}
-            withHeader
-            headerTitle={t("sections.recentServiceRequests")}
-            pagination={false}
-            emptyText={
-              <EmptyState
-                type="info"
-                title={t("sections.noData")}
-                description={t("sections.noServiceRequestsYet")}
+      {(hasMaintenanceFeature || hasInspectionFeature) && (
+        <PanelsWrapper>
+          {hasMaintenanceFeature && (
+            <Panel variant="alt-2">
+              <Table
+                tableVariant="alt-2"
+                columns={mrColumns}
+                dataSource={recentMRs}
+                rowKey="mruid"
+                loading={recentMRsLoading}
+                withHeader
+                headerTitle={t("sections.recentServiceRequests")}
+                pagination={false}
+                emptyText={
+                  <EmptyState
+                    type="info"
+                    title={t("sections.noData")}
+                    description={t("sections.noServiceRequestsYet")}
+                  />
+                }
               />
-            }
-          />
-        </Panel>
+            </Panel>
+          )}
 
-        <Panel variant="alt-2">
-          <Table
-            tableVariant="alt-2"
-            columns={inspectionColumns}
-            dataSource={upcomingInspections}
-            rowKey="iuid"
-            loading={upcomingInspectionsLoading}
-            withHeader
-            headerTitle={t("sections.upcomingInspections")}
-            pagination={false}
-            emptyText={
-              <EmptyState
-                type="info"
-                title={t("sections.noData")}
-                description={t("sections.noUpcomingInspections")}
+          {hasInspectionFeature && (
+            <Panel variant="alt-2">
+              <Table
+                tableVariant="alt-2"
+                columns={inspectionColumns}
+                dataSource={upcomingInspections}
+                rowKey="iuid"
+                loading={upcomingInspectionsLoading}
+                withHeader
+                headerTitle={t("sections.upcomingInspections")}
+                pagination={false}
+                emptyText={
+                  <EmptyState
+                    type="info"
+                    title={t("sections.noData")}
+                    description={t("sections.noUpcomingInspections")}
+                  />
+                }
               />
-            }
-          />
-        </Panel>
-      </PanelsWrapper>
+            </Panel>
+          )}
+        </PanelsWrapper>
+      )}
     </div>
   );
 }

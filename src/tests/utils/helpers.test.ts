@@ -3,6 +3,7 @@ import {
   validatePhoneNumber,
   getStatedCountry,
   getApiErrorCode,
+  salesEmailHref,
 } from "@utils/helpers";
 
 describe("getPaymentProcessorUrls", () => {
@@ -105,4 +106,12 @@ describe("validatePhoneNumber", () => {
       expect(validatePhoneNumber(phoneNumber)).toBe(false);
     }
   );
+});
+
+describe("salesEmailHref", () => {
+  it("builds a mailto link to sales with an encoded subject", () => {
+    expect(salesEmailHref("Upgrading for Reports & more")).toBe(
+      "mailto:support@propertydesk.com?subject=Upgrading%20for%20Reports%20%26%20more"
+    );
+  });
 });

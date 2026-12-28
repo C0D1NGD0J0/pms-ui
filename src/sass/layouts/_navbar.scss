@@ -552,7 +552,7 @@
     justify-content: center;
     max-width: none;
 
-    span:not(.sidebar__notif-dot) {
+    span:not(.sidebar__notif-dot):not(.sidebar__label) {
       min-width: auto;
       display: flex;
       justify-content: center;
@@ -581,10 +581,13 @@
       margin-top: 1rem;
       position: relative;
       align-items: center;
-      max-width: fit-content;
+      // Hug the label, but never grow past the sidebar
+      width: fit-content;
+      max-width: 100%;
 
       a {
         gap: 1rem;
+        min-width: 0;
         display: flex;
         height: 100%;
         align-items: center;
@@ -615,7 +618,7 @@
         transform-origin: left;
       }
 
-      span:not(.sidebar__notif-dot) {
+      span:not(.sidebar__notif-dot):not(.sidebar__label) {
         min-width: 4rem;
         font-size: $fs-lg;
         transition: $transition;
@@ -673,6 +676,15 @@
     color: themeColor("blue-ink");
     margin-left: auto;
     flex-shrink: 0;
+  }
+
+  // Nav label text: long names end in an ellipsis (full name in the link's title) so the
+  // lock icon and unread dot after it always stay visible
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   // Pulsating notification dot on sidebar nav items
@@ -808,9 +820,13 @@
     position: relative;
     height: max-content;
     flex-direction: column;
+    // Nav items centre their content; in this column that would centre the header
+    // horizontally and indent "Users" past the other items
+    align-items: flex-start;
 
     .dropdown-toggle {
       width: 100%;
+      min-width: 0;
       height: 4rem;
       display: flex;
       align-items: center;
@@ -818,6 +834,7 @@
     }
 
     .dropdown-icon {
+      flex-shrink: 0;
       font-size: $fs-xlg;
       transition: transform $transition-slow;
       margin-left: 0.5rem; // Add space between text and icon
@@ -944,7 +961,7 @@
       max-width: fit-content;
       justify-content: flex-start;
 
-      span:not(.sidebar__notif-dot) {
+      span:not(.sidebar__notif-dot):not(.sidebar__label) {
         min-width: 4rem;
         display: inline;
         justify-content: initial;

@@ -6,6 +6,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
+import { useEntitlements } from "@src/hooks/contexts";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import type { UseFormReturnType } from "@mantine/form";
@@ -394,6 +395,9 @@ function CreateGuestPassModal({
   isSubmitting: boolean;
   t: ReturnType<typeof useTranslations>;
 }) {
+  const { hasFeature } = useEntitlements();
+  const smsIncluded = hasFeature("smsService");
+
   if (!isOpen) return null;
 
   return (
@@ -468,7 +472,9 @@ function CreateGuestPassModal({
                   name="deliveryMethod"
                   placeholder="Select method"
                   options={[
-                    { value: "sms", label: "Text message (SMS)" },
+                    ...(smsIncluded
+                      ? [{ value: "sms", label: "Text message (SMS)" }]
+                      : []),
                     { value: "email", label: "Email" },
                   ]}
                   value={
