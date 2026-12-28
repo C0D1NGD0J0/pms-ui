@@ -178,19 +178,13 @@ export function InspectionDetailView({
 
   const headerActions = (
     <div className="flex-row gap-xs">
-      {canRunAIAnalysis && aiAnalysisAccess.visible && (
+      {/* An add-on inside inspections: shown only when the plan has it, never as a lock */}
+      {canRunAIAnalysis && aiAnalysisAccess.included && (
         <Button
           label={isRunningAIAnalysis ? "Analyzing..." : "AI Analysis"}
           className="btn btn-outline"
-          icon={
-            <Icon name={aiAnalysisAccess.locked ? "bx-lock-alt" : "bx-brain"} />
-          }
-          iconPosition={aiAnalysisAccess.locked ? "right" : "left"}
-          onClick={
-            aiAnalysisAccess.locked
-              ? aiAnalysisAccess.promptUpgrade
-              : handleRunAIAnalysis
-          }
+          icon={<Icon name="bx-brain" />}
+          onClick={handleRunAIAnalysis}
           disabled={isActionPending}
         />
       )}

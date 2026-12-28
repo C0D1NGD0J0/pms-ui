@@ -148,7 +148,7 @@ describe("InspectionDetailView — AI analysis plan gating", () => {
     expect(aiButton()).not.toBeInTheDocument();
   });
 
-  it("locks the AI Analysis button for admins and prompts an upgrade", () => {
+  it("hides the AI Analysis add-on even from admins, rather than showing it locked", () => {
     Object.assign(mockAIAccess, {
       included: false,
       locked: true,
@@ -156,10 +156,6 @@ describe("InspectionDetailView — AI analysis plan gating", () => {
     });
     renderView();
 
-    const button = aiButton()!;
-    expect(button.querySelector(".bx-lock-alt")).toBeInTheDocument();
-    fireEvent.click(button);
-    expect(mockPromptUpgrade).toHaveBeenCalled();
-    expect(handleRunAIAnalysis).not.toHaveBeenCalled();
+    expect(aiButton()).toBeNull();
   });
 });

@@ -304,7 +304,7 @@ describe("RecordManualPaymentTab", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("shows admins a locked AI scan that prompts an upgrade", () => {
+    it("hides the AI scan add-on even from admins, rather than showing it locked", () => {
       mockReceiptScanAccess = {
         included: false,
         locked: true,
@@ -314,12 +314,9 @@ describe("RecordManualPaymentTab", () => {
       renderComponent();
 
       expect(screen.queryByText(/AI will auto-fill/i)).not.toBeInTheDocument();
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: /aiReceiptScanHint|scan receipts with AI/i,
-        })
-      );
-      expect(mockPromptUpgrade).toHaveBeenCalled();
+      expect(
+        screen.queryByRole("button", { name: /scan receipts with AI/i })
+      ).not.toBeInTheDocument();
     });
   });
 });

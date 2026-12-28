@@ -67,7 +67,6 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
   const locale = useLocale();
-  const tUpgrade = useTranslations("common.upgrade");
   const { walletOn } = useFacilityAccess();
   const receiptScanAccess = useFeatureAccess("aiInvoiceScanning");
   // A locked option inside a select is awkward, so facility top-up is just hidden when off
@@ -546,15 +545,6 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                   ? "Upload receipt image or PDF (max 5MB) — AI will auto-fill fields"
                   : "Upload receipt image or PDF (max 5MB)"}
             </small>
-            {receiptScanAccess.locked && (
-              <Button
-                className="btn-text"
-                onClick={receiptScanAccess.promptUpgrade}
-                label={tUpgrade("aiReceiptScanHint")}
-                icon={<Icon name="bx-lock-alt" />}
-                iconPosition="right"
-              />
-            )}
           </FormField>
         </div>
 

@@ -267,8 +267,7 @@
       "contactSales": "Contact sales",
       "helpNote": "Questions? Our team is here to help you choose the right plan.",
       "salesEmailSubject": "Upgrading for {feature}",
-      "unlockHint": "Upgrade to unlock",
-      "aiReceiptScanHint": "Upgrade to scan receipts with AI"
+      "unlockHint": "Upgrade to unlock"
     }
   },
   "auth": {

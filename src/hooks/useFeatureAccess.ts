@@ -13,6 +13,10 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
  * - neither  → hide it (staff, tenants, owners and vendors can't buy plans)
  *
  * `visible` is included || locked. Pages themselves are gated by FeatureGate.
+ *
+ * Exception: an add-on inside a feature the user already has (AI inspection analysis,
+ * AI receipt scanning) uses `included` only — hidden, never shown locked, so the feature
+ * they're using never looks broken. Add-ons are sold on the plans page instead.
  */
 export const useFeatureAccess = (feature: string) => {
   const t = useTranslations("common.upgrade");

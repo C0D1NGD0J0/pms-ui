@@ -267,8 +267,7 @@
       "contactSales": "Contacter les ventes",
       "helpNote": "Des questions ? Notre équipe vous aide à choisir la bonne formule.",
       "salesEmailSubject": "Mise à niveau pour {feature}",
-      "unlockHint": "Passez à une offre supérieure pour débloquer",
-      "aiReceiptScanHint": "Passez à une offre supérieure pour analyser les reçus avec l'IA"
+      "unlockHint": "Passez à une offre supérieure pour débloquer"
     }
   },
   "auth": {
