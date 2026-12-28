@@ -12,6 +12,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { Timeline } from "@components/Timeline/Timeline";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { DocumentsTab, DocumentData } from "@components/UserDetail";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type {
@@ -118,6 +119,9 @@ export function TenantLeaseDetailView({
 }: TenantLeaseDetailViewProps) {
   const t = useTranslations("tenantPortal.lease");
   const { isPendingDeactivation } = useUnifiedPermissions();
+  const { included: hasServiceRequests } = useFeatureAccess(
+    "maintenanceRequestService"
+  );
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
 
@@ -137,9 +141,11 @@ export function TenantLeaseDetailView({
           withBreadcrumb={false}
           headerBtn={
             <div className="tld-header-actions">
-              <Link href={newRequestHref} className="btn btn-primary">
-                <Icon name="bx-plus" /> Service Request
-              </Link>
+              {hasServiceRequests && (
+                <Link href={newRequestHref} className="btn btn-primary">
+                  <Icon name="bx-plus" /> Service Request
+                </Link>
+              )}
               <Link href={backHref} className="btn btn-outline">
                 <Icon name="bx-arrow-back" /> Back to Leases
               </Link>
@@ -427,7 +433,8 @@ export function TenantLeaseDetailView({
                   onClick={() => setShowVacateModal(true)}
                 />
               )}
-            {!isPendingDeactivation &&
+            {hasServiceRequests &&
+              !isPendingDeactivation &&
               !isInGracePeriod &&
               (daysUntilExpiry == null || daysUntilExpiry > 0) && (
                 <Link href={newRequestHref} className="btn btn-primary">

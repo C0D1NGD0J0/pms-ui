@@ -252,8 +252,23 @@
         "vendorManagement": "Vendor management",
         "guestPassService": "Guest passes",
         "facilityWallet": "Facility Management",
-        "expenseTracking": "Expense tracking"
-      }
+        "expenseTracking": "Expense tracking",
+        "aiTriage": "AI triage",
+        "aiInspectionAnalysis": "AI inspection analysis",
+        "aiInvoiceScanning": "AI document scanning",
+        "smsService": "SMS notifications",
+        "eSignature": "E-signature",
+        "leaseTemplates": "Lease templates"
+      },
+      "includedIn": "{feature} is included in the {plan} plan.",
+      "planAdds": "What {plan} adds:",
+      "thisFeature": "This feature",
+      "viewPlans": "View plans & upgrade",
+      "contactSales": "Contact sales",
+      "helpNote": "Questions? Our team is here to help you choose the right plan.",
+      "salesEmailSubject": "Upgrading for {feature}",
+      "unlockHint": "Upgrade to unlock",
+      "salesEmailSubjectPlan": "Question about upgrading my plan"
     }
   },
   "auth": {
@@ -1406,7 +1421,9 @@
           "reasonTooShort": "Rejection reason must be at least {min} characters",
           "reasonTooLong": "Rejection reason must be {max} characters or fewer"
         }
-      }
+      },
+      "scheduleRenewalNoSignatureInfo": "This renewal will be saved as a draft for {tenant}, starting {date}. You can edit or cancel it anytime.",
+      "scheduleRenewalNoSignatureNext": "The renewal will be saved as a draft. Share it with the tenant to sign, then activate it from the lease page."
     },
     "renewal": {
       "title": "Renew Lease",
@@ -2067,6 +2084,10 @@
         "note": "You're paid by bank transfer once the tenant's payment for the job has cleared.",
         "action": "Add bank account"
       }
+    },
+    "planReadOnly": {
+      "title": "Vendor management is no longer included",
+      "description": "This property manager's plan no longer includes vendor management. You can still view your past jobs and payments."
     }
   },
   "guestPass": {
@@ -3236,7 +3257,7 @@
   "facility": {
     "title": "Facility Management",
     "categories": {
-      "maintenance": "Maintenance",
+      "maintenance": "Estate upkeep",
       "cleaning": "Cleaning",
       "security": "Security",
       "diesel": "Diesel",
@@ -3326,7 +3347,13 @@
         "amountInvalid": "Enter an amount of 0 or more",
         "unitLabelRequired": "Enter the meter unit",
         "rateInvalid": "Enter a rate above 0",
-        "atLeastOne": "Add at least one service"
+        "atLeastOne": "Add at least one service",
+        "kindNotAllowed": "This category is billed differently. Pick the Other category to keep this billing type."
+      },
+      "kindFixedFor": {
+        "fixed": "Fixed · charged automatically each period",
+        "variable": "Variable · staff enter each charge",
+        "metered": "Metered · charged from meter readings"
       }
     },
     "charge": {
@@ -3529,6 +3556,17 @@
       "deleteMessage": "{total} will be taken off {count} wallets, as if it was never charged.",
       "meterRound": "Meter round",
       "fromExpense": "From an expense"
+    },
+    "categoryHints": {
+      "cleaning": "Regular cleaning of shared areas — the same amount every period.",
+      "security": "Guards, concierge or patrols — the same amount every period.",
+      "waste": "Refuse and recycling collection — the same amount every period.",
+      "maintenance": "Shared areas: gardens, lifts, corridors, the gate. Not repairs inside a unit, and not the management fee.",
+      "diesel": "Generator fuel. The spend changes, so staff enter what each unit is charged.",
+      "water": "Metered per unit, or a shared bill staff split between units.",
+      "power": "Metered per unit, or a shared bill staff split between units.",
+      "gas": "Metered per unit, or a shared bill staff split between units.",
+      "other": "Anything else, like shared repairs or snow clearing. Pick how it is billed."
     }
   },
   "ownerPortal": {

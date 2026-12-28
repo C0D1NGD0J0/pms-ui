@@ -252,8 +252,23 @@
         "vendorManagement": "Gestion des fournisseurs",
         "guestPassService": "Laissez-passer",
         "facilityWallet": "Gestion des installations",
-        "expenseTracking": "Suivi des dépenses"
-      }
+        "expenseTracking": "Suivi des dépenses",
+        "aiTriage": "Tri par IA",
+        "aiInspectionAnalysis": "Analyse d'inspection par IA",
+        "aiInvoiceScanning": "Lecture de documents par IA",
+        "smsService": "Notifications SMS",
+        "eSignature": "Signature électronique",
+        "leaseTemplates": "Modèles de bail"
+      },
+      "includedIn": "{feature} est inclus dans la formule {plan}.",
+      "planAdds": "Ce que {plan} ajoute :",
+      "thisFeature": "Cette fonctionnalité",
+      "viewPlans": "Voir les formules et passer à la supérieure",
+      "contactSales": "Contacter les ventes",
+      "helpNote": "Des questions ? Notre équipe vous aide à choisir la bonne formule.",
+      "salesEmailSubject": "Mise à niveau pour {feature}",
+      "unlockHint": "Passez à une offre supérieure pour débloquer",
+      "salesEmailSubjectPlan": "Question sur le changement de formule"
     }
   },
   "auth": {
@@ -1189,7 +1204,9 @@
           "reasonTooShort": "Le motif de refus doit comporter au moins {min} caractères",
           "reasonTooLong": "Le motif de refus ne doit pas dépasser {max} caractères"
         }
-      }
+      },
+      "scheduleRenewalNoSignatureInfo": "Ce renouvellement sera enregistré comme brouillon pour {tenant}, à partir du {date}. Vous pouvez le modifier ou l'annuler à tout moment.",
+      "scheduleRenewalNoSignatureNext": "Le renouvellement sera enregistré comme brouillon. Partagez-le avec le locataire pour qu'il le signe, puis activez-le depuis la page du bail."
     },
     "renewal": {
       "title": "Renouveler le bail",
@@ -1820,6 +1837,10 @@
         "note": "Vous êtes payé par virement bancaire une fois le paiement du locataire pour la tâche encaissé.",
         "action": "Ajouter un compte bancaire"
       }
+    },
+    "planReadOnly": {
+      "title": "La gestion des fournisseurs n'est plus incluse",
+      "description": "Le forfait de ce gestionnaire immobilier n'inclut plus la gestion des fournisseurs. Vous pouvez toujours consulter vos anciens travaux et paiements."
     }
   },
   "guestPass": {
@@ -3001,7 +3022,7 @@
   "facility": {
     "title": "Gestion des installations",
     "categories": {
-      "maintenance": "Entretien",
+      "maintenance": "Entretien des parties communes",
       "cleaning": "Nettoyage",
       "security": "Sécurité",
       "diesel": "Diesel",
@@ -3091,7 +3112,13 @@
         "amountInvalid": "Saisissez un montant de 0 ou plus",
         "unitLabelRequired": "Saisissez l'unité du compteur",
         "rateInvalid": "Saisissez un tarif supérieur à 0",
-        "atLeastOne": "Ajoutez au moins un service"
+        "atLeastOne": "Ajoutez au moins un service",
+        "kindNotAllowed": "Cette catégorie est facturée autrement. Choisissez la catégorie Autre pour garder ce mode de facturation."
+      },
+      "kindFixedFor": {
+        "fixed": "Fixe · débité automatiquement à chaque période",
+        "variable": "Variable · le personnel saisit chaque débit",
+        "metered": "Au compteur · débité selon les relevés"
       }
     },
     "charge": {
@@ -3294,6 +3321,17 @@
       "deleteMessage": "{total} sera retiré de {count} portefeuilles, comme s'il n'avait jamais été débité.",
       "meterRound": "Relevé de compteur",
       "fromExpense": "Depuis une dépense"
+    },
+    "categoryHints": {
+      "cleaning": "Nettoyage régulier des parties communes — le même montant à chaque période.",
+      "security": "Gardiens, conciergerie ou rondes — le même montant à chaque période.",
+      "waste": "Collecte des ordures et du recyclage — le même montant à chaque période.",
+      "maintenance": "Parties communes : jardins, ascenseurs, couloirs, portail. Pas les réparations dans un logement, ni les frais de gestion.",
+      "diesel": "Carburant du générateur. La dépense varie, le personnel saisit donc le montant de chaque logement.",
+      "water": "Au compteur par logement, ou une facture commune répartie par le personnel.",
+      "power": "Au compteur par logement, ou une facture commune répartie par le personnel.",
+      "gas": "Au compteur par logement, ou une facture commune répartie par le personnel.",
+      "other": "Tout le reste, comme les réparations communes ou le déneigement. Choisissez le mode de facturation."
     }
   },
   "ownerPortal": {

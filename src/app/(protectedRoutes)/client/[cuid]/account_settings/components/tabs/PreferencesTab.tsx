@@ -1,11 +1,20 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { FormSection } from "@components/FormLayout/formSection";
-import { FormField, FormLabel, Select, Toggle } from "@components/FormElements";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
+import {
+  FormField,
+  FormLabel,
+  Button,
+  Select,
+  Toggle,
+} from "@components/FormElements";
 
 interface PreferencesTabProps {
   clientInfo: IClient;
@@ -19,6 +28,8 @@ export const PreferencesTab: React.FC<PreferencesTabProps> = ({
 }) => {
   const form = clientForm;
   const isEditMode = !!clientForm;
+  const tUpgrade = useTranslations("common.upgrade");
+  const smsAccess = useFeatureAccess("smsService");
   const handleToggleChange = (setting: string, newState: boolean) => {
     if (form && form.values.settings) {
       const currentSettings = form.values.settings;
@@ -87,20 +98,33 @@ export const PreferencesTab: React.FC<PreferencesTabProps> = ({
           />
         </div>
 
-        <div className="toggle-container">
-          <div className="toggle-label">
-            <h4>SMS Notifications</h4>
-            <p>Receive notifications via SMS</p>
+        {smsAccess.visible && (
+          <div className="toggle-container">
+            <div className="toggle-label">
+              <h4>SMS Notifications</h4>
+              <p>Receive notifications via SMS</p>
+              {smsAccess.locked && (
+                <Button
+                  className="btn-text"
+                  onClick={smsAccess.promptUpgrade}
+                  label={tUpgrade("unlockHint")}
+                  icon={<Icon name="bx-lock-alt" />}
+                  iconPosition="right"
+                />
+              )}
+            </div>
+            <Toggle
+              name="settings.notificationPreferences.sms"
+              onChange={(newState) =>
+                isEditMode ? handleToggleChange("sms", newState) : void 0
+              }
+              initialState={
+                smsAccess.locked ? false : currentNotificationPreferences.sms
+              }
+              disabled={!isEditMode || smsAccess.locked}
+            />
           </div>
-          <Toggle
-            name="settings.notificationPreferences.sms"
-            onChange={(newState) =>
-              isEditMode ? handleToggleChange("sms", newState) : void 0
-            }
-            initialState={currentNotificationPreferences.sms}
-            disabled={!isEditMode}
-          />
-        </div>
+        )}
 
         <div className="toggle-container">
           <div className="toggle-label">

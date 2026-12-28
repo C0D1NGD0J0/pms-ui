@@ -1,16 +1,17 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { clientService } from "@services/client";
 import { Toggle } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { IClient } from "@interfaces/client.interface";
 import { useNotification } from "@hooks/useNotification";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUpdateFacilityClientSetting } from "@hooks/useFacility";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 
 interface TenantFeaturesTabProps {
@@ -81,6 +82,17 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const tUpgrade = useTranslations("common.upgrade");
+
+  // Toggles for features the plan may not include: hidden, or locked for admins
+  const planAccess: Partial<
+    Record<FeatureKey, ReturnType<typeof useFeatureAccess>>
+  > = {
+    maintenanceRequests: useFeatureAccess("maintenanceRequestService"),
+    smsNotifications: useFeatureAccess("smsService"),
+    inspections: useFeatureAccess("inspectionService"),
+    guestPass: useFeatureAccess("guestPassService"),
+  };
 
   const [savedFeatures, setSavedFeatures] = useState<FeaturesState>(() =>
     buildDefaults(clientInfo)
@@ -89,9 +101,8 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     buildDefaults(clientInfo)
   );
 
-  // The PM's own facility wallet switch (only shown when the plan includes the wallet)
-  const { hasFeature } = useEntitlements();
-  const showFacilityWallet = hasFeature("facilityWallet");
+  // The PM's own facility wallet switch (locked for admins when the plan lacks the wallet)
+  const walletAccess = useFeatureAccess("facilityWallet");
   const [savedWalletOn, setSavedWalletOn] = useState(
     clientInfo.settings.facilityWallet?.enabled ?? true
   );
@@ -177,6 +188,16 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     };
   }, [saveRef]);
 
+  const renderUpgradeHint = (promptUpgrade: () => void) => (
+    <Button
+      className="btn-text"
+      onClick={promptUpgrade}
+      label={tUpgrade("unlockHint")}
+      icon={<Icon name="bx-lock-alt" />}
+      iconPosition="right"
+    />
+  );
+
   return (
     <div className="resource-form">
       {isDirty && (
@@ -192,23 +213,30 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
         title="Tenant Portal Features"
         description="Control which features are available to your tenants. Changes take effect within 30 minutes as tenant sessions refresh."
       >
-        {FEATURE_CONFIG.map(({ key, label, description }) => (
-          <div className="toggle-container" key={key}>
-            <div className="toggle-label">
-              <h4>{label}</h4>
-              <p>{description}</p>
+        {FEATURE_CONFIG.map(({ key, label, description }) => {
+          const access = planAccess[key];
+          if (access && !access.visible) return null;
+          const isLocked = !!access?.locked;
+
+          return (
+            <div className="toggle-container" key={key}>
+              <div className="toggle-label">
+                <h4>{label}</h4>
+                <p>{description}</p>
+                {isLocked && renderUpgradeHint(access.promptUpgrade)}
+              </div>
+              <Toggle
+                name={`tenantFeatures.${key}`}
+                initialState={isLocked ? false : pendingFeatures[key]}
+                onChange={(newState) => handleToggle(key, newState)}
+                disabled={isPending || isLocked}
+              />
             </div>
-            <Toggle
-              name={`tenantFeatures.${key}`}
-              initialState={pendingFeatures[key]}
-              onChange={(newState) => handleToggle(key, newState)}
-              disabled={isPending}
-            />
-          </div>
-        ))}
+          );
+        })}
       </FormSection>
 
-      {showFacilityWallet && (
+      {walletAccess.visible && (
         <FormSection
           title="Facility Wallet"
           description="Facility wallets for cleaning, security, water and other building services."
@@ -221,12 +249,14 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
                 can only be switched off once every wallet is settled or
                 adjusted to zero.
               </p>
+              {walletAccess.locked &&
+                renderUpgradeHint(walletAccess.promptUpgrade)}
             </div>
             <Toggle
               name="facilityWallet.enabled"
-              initialState={pendingWalletOn}
+              initialState={walletAccess.locked ? false : pendingWalletOn}
               onChange={setPendingWalletOn}
-              disabled={isPending}
+              disabled={isPending || walletAccess.locked}
             />
           </div>
         </FormSection>

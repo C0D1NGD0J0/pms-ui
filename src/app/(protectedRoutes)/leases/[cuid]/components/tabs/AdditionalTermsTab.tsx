@@ -1,7 +1,9 @@
+import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import React, { useEffect, useState } from "react";
 import { UTILITY_OPTIONS } from "@utils/constants";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { LeaseFormValues, UtilityEnum } from "@interfaces/lease.interface";
 import {
   FormField,
@@ -10,6 +12,7 @@ import {
   TextArea,
   Checkbox,
   Toggle,
+  Button,
 } from "@components/FormElements";
 
 // The lease stores one entry per pet type; older leases may hold the typed text
@@ -34,6 +37,8 @@ export const AdditionalTermsTab = ({
 }: Props) => {
   const t = useTranslations();
   const tl = useTranslations("leases");
+  const tUpgrade = useTranslations("common.upgrade");
+  const inspectionAccess = useFeatureAccess("inspectionService");
   const petPolicyAllowed = leaseForm.values.petPolicy?.allowed || false;
 
   // The box keeps what is typed (so "Dogs, " can be typed); the form holds the clean list
@@ -235,41 +240,56 @@ export const AdditionalTermsTab = ({
       </div>
 
       {/* Inspection Settings */}
-      <div>
-        <h4 className="mb-2">{tl("additionalTerms.inspectionSettings")}</h4>
-        <div className="toggle-container mt-2">
-          <div className="toggle-label">
-            <h4>{tl("additionalTerms.autoScheduleMoveIn")}</h4>
-            <p>{tl("additionalTerms.autoScheduleMoveInDesc")}</p>
+      {inspectionAccess.visible && (
+        <div>
+          <h4 className="mb-2">{tl("additionalTerms.inspectionSettings")}</h4>
+          {inspectionAccess.locked && (
+            <Button
+              className="btn-text"
+              onClick={inspectionAccess.promptUpgrade}
+              label={tUpgrade("unlockHint")}
+              icon={<Icon name="bx-lock-alt" />}
+              iconPosition="right"
+            />
+          )}
+          <div className="toggle-container mt-2">
+            <div className="toggle-label">
+              <h4>{tl("additionalTerms.autoScheduleMoveIn")}</h4>
+              <p>{tl("additionalTerms.autoScheduleMoveInDesc")}</p>
+            </div>
+            <Toggle
+              id="autoScheduleInspection.moveIn"
+              name="autoScheduleInspection.moveIn"
+              initialState={
+                inspectionAccess.included &&
+                (leaseForm.values.autoScheduleInspection?.moveIn ?? true)
+              }
+              disabled={inspectionAccess.locked}
+              onChange={(checked) =>
+                handleOnChange(checked, "autoScheduleInspection.moveIn")
+              }
+            />
           </div>
-          <Toggle
-            id="autoScheduleInspection.moveIn"
-            name="autoScheduleInspection.moveIn"
-            initialState={
-              leaseForm.values.autoScheduleInspection?.moveIn ?? true
-            }
-            onChange={(checked) =>
-              handleOnChange(checked, "autoScheduleInspection.moveIn")
-            }
-          />
-        </div>
-        <div className="toggle-container mt-2">
-          <div className="toggle-label">
-            <h4>{tl("additionalTerms.autoScheduleMoveOut")}</h4>
-            <p>{tl("additionalTerms.autoScheduleMoveOutDesc")}</p>
+          <div className="toggle-container mt-2">
+            <div className="toggle-label">
+              <h4>{tl("additionalTerms.autoScheduleMoveOut")}</h4>
+              <p>{tl("additionalTerms.autoScheduleMoveOutDesc")}</p>
+            </div>
+            <Toggle
+              id="autoScheduleInspection.moveOut"
+              name="autoScheduleInspection.moveOut"
+              initialState={
+                inspectionAccess.included &&
+                (leaseForm.values.autoScheduleInspection?.moveOut ?? false)
+              }
+              disabled={inspectionAccess.locked}
+              onChange={(checked) =>
+                handleOnChange(checked, "autoScheduleInspection.moveOut")
+              }
+            />
           </div>
-          <Toggle
-            id="autoScheduleInspection.moveOut"
-            name="autoScheduleInspection.moveOut"
-            initialState={
-              leaseForm.values.autoScheduleInspection?.moveOut ?? false
-            }
-            onChange={(checked) =>
-              handleOnChange(checked, "autoScheduleInspection.moveOut")
-            }
-          />
         </div>
-      </div>
+      )}
 
       {/* Internal Notes Section */}
       <div>

@@ -12,6 +12,7 @@ import { useTabsContext } from "@components/Tab/hook";
 import { formatCurrency } from "@utils/currencyMapper";
 import { SidebarLayout } from "@components/SidebarLayout";
 import type { MediaItem } from "@components/ImageGallery";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { TabContainer } from "@components/Tab/components/TabContainer";
 import type { WorkOrderRow, InvoiceRow } from "@components/ServiceRequest";
@@ -212,6 +213,7 @@ export function ServiceRequestDetailView({
   isActionPending,
 }: ServiceRequestDetailViewProps) {
   const t = useTranslations();
+  const vendorAccess = useFeatureAccess("vendorManagement");
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
     null
   );
@@ -249,6 +251,14 @@ export function ServiceRequestDetailView({
     );
   }
 
+  const openAssignModal = () =>
+    vendorAccess.locked
+      ? vendorAccess.promptUpgrade()
+      : setShowAssignModal(true);
+  const assignIcon = (name: string) => (
+    <Icon name={vendorAccess.locked ? "bx-lock-alt" : name} />
+  );
+
   const headerActions = (
     <div className="mr-request-header__actions">
       <Button
@@ -266,24 +276,30 @@ export function ServiceRequestDetailView({
           disabled={isActionPending}
         />
       )}
-      {permissions.isManagerOrAbove && request.status === "open" && (
-        <Button
-          label="Assign Vendor"
-          className="btn btn-primary"
-          icon={<Icon name="bx-user-plus" />}
-          onClick={() => setShowAssignModal(true)}
-          disabled={isActionPending}
-        />
-      )}
-      {permissions.isManagerOrAbove && request.status === "assigned" && (
-        <Button
-          label="Reassign"
-          className="btn btn-outline"
-          icon={<Icon name="bx-transfer" />}
-          onClick={() => setShowAssignModal(true)}
-          disabled={isActionPending}
-        />
-      )}
+      {permissions.isManagerOrAbove &&
+        vendorAccess.visible &&
+        request.status === "open" && (
+          <Button
+            label="Assign Vendor"
+            className="btn btn-primary"
+            icon={assignIcon("bx-user-plus")}
+            iconPosition={vendorAccess.locked ? "right" : "left"}
+            onClick={openAssignModal}
+            disabled={isActionPending}
+          />
+        )}
+      {permissions.isManagerOrAbove &&
+        vendorAccess.visible &&
+        request.status === "assigned" && (
+          <Button
+            label="Reassign"
+            className="btn btn-outline"
+            icon={assignIcon("bx-transfer")}
+            iconPosition={vendorAccess.locked ? "right" : "left"}
+            onClick={openAssignModal}
+            disabled={isActionPending}
+          />
+        )}
       {permissions.isManagerOrAbove &&
         request.status === "in_progress" &&
         request.workOrder?.status !== "pending_review" && (
@@ -669,12 +685,15 @@ export function ServiceRequestDetailView({
                             Assign a vendor to get this request in progress.
                           </p>
                         </div>
-                        {request.status === "open" && (
+                        {request.status === "open" && vendorAccess.visible && (
                           <Button
                             label="Assign Vendor"
                             className="btn btn-primary btn-sm"
-                            icon={<Icon name="bx-user-plus" />}
-                            onClick={() => setShowAssignModal(true)}
+                            icon={assignIcon("bx-user-plus")}
+                            iconPosition={
+                              vendorAccess.locked ? "right" : "left"
+                            }
+                            onClick={openAssignModal}
                             disabled={isActionPending}
                           />
                         )}

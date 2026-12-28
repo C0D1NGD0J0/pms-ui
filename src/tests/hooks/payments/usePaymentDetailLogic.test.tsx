@@ -25,6 +25,17 @@ jest.mock("@hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: () => mockPermissions,
 }));
 
+const mockPromptUpgrade = jest.fn();
+const mockVendorAccess = {
+  included: true,
+  locked: false,
+  visible: true,
+  promptUpgrade: mockPromptUpgrade,
+};
+jest.mock("@hooks/useFeatureAccess", () => ({
+  useFeatureAccess: () => mockVendorAccess,
+}));
+
 const mockRefundPayment = jest.fn();
 const mockCancelPayment = jest.fn();
 let mockPayment: Partial<PaymentRecord> | null = null;
@@ -74,6 +85,11 @@ describe("usePaymentDetailLogic", () => {
     mockPermissions.canUpdatePayment.mockReturnValue(true);
     mockPermissions.canManagePayment.mockReturnValue(true);
     mockPayment = onlinePaid;
+    Object.assign(mockVendorAccess, {
+      included: true,
+      locked: false,
+      visible: true,
+    });
   });
 
   describe("total", () => {
@@ -188,6 +204,33 @@ describe("usePaymentDetailLogic", () => {
         expect(result.current.canPayVendor).toBe(false);
       }
     );
+
+    it("hides Pay Vendor from non-admins when the plan lacks vendor management", async () => {
+      mockPayment = maintenanceWithPayout("pending");
+      Object.assign(mockVendorAccess, {
+        included: false,
+        locked: false,
+        visible: false,
+      });
+      const { result } = await renderLogic();
+      expect(result.current.canPayVendor).toBe(false);
+    });
+
+    it("locks Pay Vendor for admins and prompts an upgrade instead of opening the modal", async () => {
+      mockPayment = maintenanceWithPayout("pending");
+      Object.assign(mockVendorAccess, {
+        included: false,
+        locked: true,
+        visible: true,
+      });
+      const { result } = await renderLogic();
+      expect(result.current.canPayVendor).toBe(true);
+      expect(result.current.isPayVendorLocked).toBe(true);
+
+      act(() => result.current.handleOpenPayVendor());
+      expect(mockPromptUpgrade).toHaveBeenCalled();
+      expect(result.current.showPayVendorModal).toBe(false);
+    });
   });
 
   describe("manage permission", () => {

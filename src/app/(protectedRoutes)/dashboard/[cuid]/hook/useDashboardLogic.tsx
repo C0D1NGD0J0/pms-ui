@@ -47,6 +47,8 @@ export function useDashboardLogic(cuid: string) {
   const staffDepartment = user?.employeeInfo?.department;
   const canLoadServiceRequests =
     !isStaff || canStaffAccessNav(staffDepartment, "service_requests");
+  const hasMaintenanceFeature = hasFeature("maintenanceRequestService");
+  const hasInspectionFeature = hasFeature("inspectionService");
   const canLoadGuestPasses = canStaffAccessNav(
     staffDepartment,
     "visitor_requests"
@@ -295,7 +297,7 @@ export function useDashboardLogic(cuid: string) {
   const { data: recentMRsData, isLoading: recentMRsLoading } = useQuery({
     queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, { limit: 7 }),
     queryFn: () => maintenanceService.listRequests(cuid, { limit: 7 }),
-    enabled: !!cuid && canLoadServiceRequests,
+    enabled: !!cuid && canLoadServiceRequests && hasMaintenanceFeature,
     throwOnError: false,
   });
 
@@ -327,7 +329,7 @@ export function useDashboardLogic(cuid: string) {
         status: "scheduled" as never,
         limit: 5,
       }),
-    enabled: !!cuid && !isStaff,
+    enabled: !!cuid && !isStaff && hasInspectionFeature,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -399,15 +401,15 @@ export function useDashboardLogic(cuid: string) {
     // Cards for features the plan doesn't include are left out
     keyMetricCards: keyMetricCards.filter(
       (card) =>
-        (card.id !== "service-requests" ||
-          hasFeature("maintenanceRequestService")) &&
-        (card.id !== "inspections" || hasFeature("inspectionService"))
+        (card.id !== "service-requests" || hasMaintenanceFeature) &&
+        (card.id !== "inspections" || hasInspectionFeature)
     ),
     leaseHealthCards,
     recentMRs,
     recentMRsLoading,
     hasGuestPassFeature: hasFeature("guestPassService"),
-    hasMaintenanceFeature: hasFeature("maintenanceRequestService"),
+    hasMaintenanceFeature,
+    hasInspectionFeature,
     gpStats,
     expiringLeases,
     expiringLeasesLoading,
