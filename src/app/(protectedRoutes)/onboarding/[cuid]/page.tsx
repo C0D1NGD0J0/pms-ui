@@ -45,6 +45,12 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     }
   }, [router, cuid, user, role]);
 
+  // The URL's account must be the signed-in user's own; anything else goes to theirs
+  const ownCuid = user?.client?.cuid;
+  useEffect(() => {
+    if (ownCuid && ownCuid !== cuid) router.replace(`/onboarding/${ownCuid}`);
+  }, [ownCuid, cuid, router]);
+
   // If Stripe redirects back, go straight to the payment step
   useEffect(() => {
     if (paymentSetupComplete && step !== "tenant-payment") {
@@ -78,6 +84,9 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
   // Step progress: tenants and vendors see 2 steps, others see 1
   const totalSteps = role === "tenant" || role === "vendor" ? 2 : 1;
   const currentStep = step === "form" ? 1 : 2;
+
+  // Redirecting to the user's own account; render nothing for someone else's
+  if (ownCuid && ownCuid !== cuid) return null;
 
   return (
     <div className="onboarding-overlay">
