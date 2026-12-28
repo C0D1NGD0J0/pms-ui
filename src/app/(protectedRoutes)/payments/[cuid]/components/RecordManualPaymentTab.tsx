@@ -4,7 +4,8 @@ import { format } from "date-fns";
 import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import {
   ManualPaymentMethod,
   PaymentRecordType,
@@ -66,8 +67,11 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
   const locale = useLocale();
-  const { hasFeature } = useEntitlements();
-  const paymentTypeOptions = hasFeature("facilityWallet")
+  const tUpgrade = useTranslations("common.upgrade");
+  const { walletOn } = useFacilityAccess();
+  const receiptScanAccess = useFeatureAccess("aiInvoiceScanning");
+  // A locked option inside a select is awkward, so facility top-up is just hidden when off
+  const paymentTypeOptions = walletOn
     ? [...PAYMENT_TYPE_OPTIONS, FACILITY_TOPUP_OPTION]
     : PAYMENT_TYPE_OPTIONS;
   const {
@@ -538,8 +542,19 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
             <small className="field-hint">
               {isScanning
                 ? "Scanning receipt with AI..."
-                : "Upload receipt image or PDF (max 5MB) — AI will auto-fill fields"}
+                : receiptScanAccess.included
+                  ? "Upload receipt image or PDF (max 5MB) — AI will auto-fill fields"
+                  : "Upload receipt image or PDF (max 5MB)"}
             </small>
+            {receiptScanAccess.locked && (
+              <Button
+                className="btn-text"
+                onClick={receiptScanAccess.promptUpgrade}
+                label={tUpgrade("aiReceiptScanHint")}
+                icon={<Icon name="bx-lock-alt" />}
+                iconPosition="right"
+              />
+            )}
           </FormField>
         </div>
 

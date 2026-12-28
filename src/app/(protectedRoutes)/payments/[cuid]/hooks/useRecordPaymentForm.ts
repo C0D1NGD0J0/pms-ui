@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { getManualPaymentError } from "@utils/paymentHelpers";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
 import React, { ChangeEvent, useCallback, useState, useMemo } from "react";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
@@ -85,6 +86,8 @@ export const useRecordPaymentForm = (
   const t = useTranslations("payments");
   const tStatus = useTranslations("common.status");
   const locale = useLocale();
+  const { hasFeature } = useEntitlements();
+  const canScanReceipt = hasFeature("aiInvoiceScanning");
   const { onSuccess: onSuccessCallback } = options ?? {};
 
   const form = useForm<RecordManualPaymentFormValues>({
@@ -358,10 +361,10 @@ export const useRecordPaymentForm = (
       if (e.target.files?.[0]) {
         const file = e.target.files[0];
         setReceiptFile(file);
-        scanReceipt(file);
+        if (canScanReceipt) scanReceipt(file);
       }
     },
-    [scanReceipt]
+    [scanReceipt, canScanReceipt]
   );
 
   const handleSubmit = useCallback(

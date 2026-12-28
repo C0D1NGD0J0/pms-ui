@@ -3,12 +3,32 @@ import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
 import { TabsContext } from "@components/Tab/hook";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { fireEvent, waitFor, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  waitFor,
+  cleanup,
+  render,
+  screen,
+} from "@testing-library/react";
 import { RecordManualPaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/RecordManualPaymentTab";
 
 // The facility wallet (a plan feature) stays off in these tests
 jest.mock("@hooks/contexts/EntitlementsContext", () => ({
   useEntitlements: () => ({ hasFeature: () => false }),
+}));
+const mockPromptUpgrade = jest.fn();
+let mockReceiptScanAccess = {
+  included: true,
+  locked: false,
+  visible: true,
+  promptUpgrade: mockPromptUpgrade,
+};
+jest.mock("@hooks/useFeatureAccess", () => ({
+  useFeatureAccess: () => mockReceiptScanAccess,
+}));
+let mockWalletOn = false;
+jest.mock("@hooks/useFacilityAccess", () => ({
+  useFacilityAccess: () => ({ walletOn: mockWalletOn }),
 }));
 jest.mock("@services/payment");
 jest.mock("@services/lease");
@@ -58,6 +78,13 @@ describe("RecordManualPaymentTab", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    mockWalletOn = false;
+    mockReceiptScanAccess = {
+      included: true,
+      locked: false,
+      visible: true,
+      promptUpgrade: mockPromptUpgrade,
+    };
   });
 
   const tabsContextValue = {
@@ -237,5 +264,62 @@ describe("RecordManualPaymentTab", () => {
     });
 
     expect(mockPaymentService.recordManualPayment).not.toHaveBeenCalled();
+  });
+
+  describe("plan gating", () => {
+    it("offers a facility top-up only while the facility wallet is on", () => {
+      const openPaymentTypes = () => {
+        const { container } = renderComponent();
+        fireEvent.click(container.querySelector("#paymentType") as Element);
+      };
+
+      openPaymentTypes();
+      expect(screen.getByRole("option", { name: "Rent" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("option", { name: "Facility Top-up" })
+      ).not.toBeInTheDocument();
+      cleanup();
+
+      mockWalletOn = true;
+      openPaymentTypes();
+      expect(
+        screen.getByRole("option", { name: "Facility Top-up" })
+      ).toBeInTheDocument();
+    });
+
+    it("drops the AI hint and the lock for non-admins without AI scanning", () => {
+      mockReceiptScanAccess = {
+        included: false,
+        locked: false,
+        visible: false,
+        promptUpgrade: mockPromptUpgrade,
+      };
+      renderComponent();
+
+      expect(screen.queryByText(/AI will auto-fill/i)).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", {
+          name: /aiReceiptScanHint|scan receipts with AI/i,
+        })
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows admins a locked AI scan that prompts an upgrade", () => {
+      mockReceiptScanAccess = {
+        included: false,
+        locked: true,
+        visible: true,
+        promptUpgrade: mockPromptUpgrade,
+      };
+      renderComponent();
+
+      expect(screen.queryByText(/AI will auto-fill/i)).not.toBeInTheDocument();
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /aiReceiptScanHint|scan receipts with AI/i,
+        })
+      );
+      expect(mockPromptUpgrade).toHaveBeenCalled();
+    });
   });
 });
