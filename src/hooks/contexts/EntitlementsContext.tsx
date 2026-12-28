@@ -2,8 +2,10 @@
 
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { isUnlimited } from "@utils/planLimits";
+import { salesEmailHref } from "@utils/helpers";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
@@ -98,6 +100,7 @@ interface EntitlementsProviderProps {
 export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   const { user, client } = useAuth();
   const router = useRouter();
+  const tUpgrade = useTranslations("common.upgrade");
   const permissions = useUnifiedPermissions();
   const [showModal, setShowModal] = useState(false);
   const [modalReason, setModalReason] = useState("");
@@ -277,7 +280,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
   const handleContactSales = () => {
     handleCloseModal();
-    router.push("/contact-sales");
+    window.location.href = salesEmailHref(tUpgrade("salesEmailSubjectPlan"));
   };
 
   const handleCompletePayment = () => {

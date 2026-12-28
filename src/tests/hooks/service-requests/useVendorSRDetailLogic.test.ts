@@ -21,6 +21,15 @@ jest.mock("@hooks/event/useEvent", () => ({
   useEvent: jest.fn(),
 }));
 
+let mockHasVendorManagement = true;
+jest.mock("@hooks/contexts", () => ({
+  useEntitlements: () => ({
+    hasFeature: (feature: string) =>
+      feature === "vendorManagement" ? mockHasVendorManagement : true,
+    entitlementsLoading: false,
+  }),
+}));
+
 let mockTeamMembers: Record<string, unknown>[] = [];
 jest.mock("@users/vendors/hooks", () => ({
   useGetVendorTeamMembers: () => ({ teamMembers: mockTeamMembers }),
@@ -95,6 +104,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockAuthUser = { vendorInfo: { vuid: "vuid-1" } };
   mockTeamMembers = [];
+  mockHasVendorManagement = true;
 });
 
 describe("useVendorServiceRequestDetailLogic — canAbandon gate", () => {
@@ -392,5 +402,41 @@ describe("useVendorServiceRequestDetailLogic — technician identity (uid)", () 
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.canManageWO).toBe(false);
+  });
+});
+
+describe("useVendorServiceRequestDetailLogic — plan without vendor management", () => {
+  const renderDetail = async (status: string, workOrderStatus?: string) => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest(status, workOrderStatus),
+    });
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    return result;
+  };
+
+  it("offers accept, decline and work orders while the plan includes it", async () => {
+    const result = await renderDetail("assigned");
+
+    expect(result.current.isPlanReadOnly).toBe(false);
+    expect(result.current.canAccept).toBe(true);
+    expect(result.current.canDecline).toBe(true);
+    expect(result.current.canManageWO).toBe(true);
+  });
+
+  it("hides new work but keeps invoicing finished work when the plan lacks it", async () => {
+    mockHasVendorManagement = false;
+    const assigned = await renderDetail("assigned");
+
+    expect(assigned.current.isPlanReadOnly).toBe(true);
+    expect(assigned.current.canAccept).toBe(false);
+    expect(assigned.current.canDecline).toBe(false);
+    expect(assigned.current.canManageWO).toBe(false);
+
+    const awaitingInvoice = await renderDetail("awaiting_invoice", "approved");
+    expect(awaitingInvoice.current.canSubmitInvoice).toBe(true);
   });
 });

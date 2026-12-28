@@ -1,50 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" fill="none">
   <style>
-    @keyframes fillLine1 { 0% { width: 0; } 100% { width: 45; } }
-    @keyframes fillLine2 { 0% { width: 0; } 100% { width: 60; } }
-    @keyframes fillLine3 { 0% { width: 0; } 100% { width: 35; } }
-    @keyframes pencilWrite { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-3px, 3px); } }
-    @keyframes twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.35; } }
-    .pencil { animation: pencilWrite 2s ease-in-out infinite; }
+    .fb { transform-box: fill-box; transform-origin: center; }
+    .fill { transform-box: fill-box; transform-origin: left center; animation: type 6s ease-in-out infinite; }
+    .f2 { animation-delay: 0.6s; }
+    .f3 { animation-delay: 1.2s; }
+    .tick { stroke-dasharray: 14; animation: tick 6s ease-out infinite; }
+    .pencil { animation: write 2.4s ease-in-out infinite; }
     .dot { animation: twinkle 4s ease-in-out infinite; }
+    .d2 { animation-delay: 1s; }
+    .d3 { animation-delay: 2s; }
+
+    /* Fields fill in, hold, then clear for the next pass */
+    @keyframes type {
+      0% { transform: scaleX(0); }
+      18%, 85% { transform: scaleX(1); }
+      100% { transform: scaleX(0); }
+    }
+    @keyframes tick {
+      0%, 30% { stroke-dashoffset: 14; }
+      40%, 85% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 14; }
+    }
+    @keyframes write {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-6px, 5px) rotate(-6deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.7); }
+      50% { opacity: 0.9; transform: scale(1.25); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .tick { stroke-dashoffset: 0; }
+    }
   </style>
 
   <!-- Clipboard -->
-  <rect x="85" y="40" width="110" height="150" rx="6" stroke="white" stroke-width="2" stroke-opacity="0.7"/>
-  <rect x="115" y="32" width="50" height="16" rx="4" stroke="white" stroke-width="1.5" stroke-opacity="0.6"/>
-  <rect x="125" y="28" width="30" height="8" rx="3" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>
+  <rect x="85" y="40" width="110" height="150" rx="6" fill="white" fill-opacity="0.07" stroke="white" stroke-width="2.4" stroke-opacity="0.95"/>
+  <rect x="115" y="32" width="50" height="16" rx="4" fill="white" fill-opacity="0.1" stroke="white" stroke-width="1.8" stroke-opacity="0.85"/>
+  <rect x="125" y="28" width="30" height="8" rx="3" stroke="white" stroke-width="1.4" stroke-opacity="0.7"/>
 
   <!-- Form fields -->
-  <rect x="100" y="60" width="80" height="8" rx="2" stroke="white" stroke-width="1" stroke-opacity="0.35"/>
-  <rect x="100" y="78" width="80" height="8" rx="2" stroke="white" stroke-width="1" stroke-opacity="0.35"/>
-  <rect x="100" y="96" width="80" height="8" rx="2" stroke="white" stroke-width="1" stroke-opacity="0.35"/>
-  <rect x="100" y="114" width="80" height="8" rx="2" stroke="white" stroke-width="1" stroke-opacity="0.35"/>
+  <g stroke="white" stroke-width="1.3" stroke-opacity="0.6">
+    <rect x="100" y="60" width="80" height="10" rx="2"/>
+    <rect x="100" y="80" width="80" height="10" rx="2"/>
+    <rect x="100" y="100" width="80" height="10" rx="2"/>
+    <rect x="100" y="120" width="80" height="10" rx="2"/>
+  </g>
 
-  <!-- Filled lines -->
-  <rect x="102" y="62" width="45" height="4" rx="1" fill="white" fill-opacity="0.25"/>
-  <rect x="102" y="80" width="60" height="4" rx="1" fill="white" fill-opacity="0.25"/>
-  <rect x="102" y="98" width="35" height="4" rx="1" fill="white" fill-opacity="0.2"/>
+  <!-- Typed values -->
+  <rect class="fill" x="103" y="63" width="45" height="4" rx="1" fill="white" fill-opacity="0.75"/>
+  <rect class="fill f2" x="103" y="83" width="60" height="4" rx="1" fill="white" fill-opacity="0.75"/>
+  <rect class="fill f3" x="103" y="103" width="35" height="4" rx="1" fill="white" fill-opacity="0.75"/>
 
   <!-- Checkbox -->
-  <rect x="100" y="135" width="10" height="10" rx="2" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
-  <path d="M102 140 L105 143 L109 137" stroke="white" stroke-width="1.2" stroke-opacity="0.5" stroke-linecap="round" fill="none"/>
-  <line x1="116" y1="140" x2="170" y2="140" stroke="white" stroke-width="0.8" stroke-opacity="0.25"/>
+  <rect x="100" y="140" width="11" height="11" rx="2" stroke="white" stroke-width="1.3" stroke-opacity="0.7"/>
+  <path class="tick" d="M102.5 145.5 L105.5 148.5 L109.5 142.5" stroke="#D89822" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="117" y1="145.5" x2="170" y2="145.5" stroke="white" stroke-width="1.2" stroke-opacity="0.45" stroke-linecap="round"/>
 
   <!-- Submit button -->
-  <rect x="100" y="155" width="80" height="14" rx="4" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>
-  <line x1="125" y1="162" x2="155" y2="162" stroke="white" stroke-width="1" stroke-opacity="0.3"/>
+  <rect x="100" y="160" width="80" height="16" rx="8" fill="#D89822" fill-opacity="0.9"/>
+  <line x1="125" y1="168" x2="155" y2="168" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
 
-  <!-- Pencil (animated) -->
+  <!-- Pencil -->
   <g class="pencil">
-    <line x1="215" y1="75" x2="235" y2="55" stroke="white" stroke-width="1.5" stroke-opacity="0.4"/>
-    <line x1="212" y1="78" x2="232" y2="58" stroke="white" stroke-width="1.5" stroke-opacity="0.4"/>
-    <line x1="210" y1="80" x2="215" y2="75" stroke="white" stroke-width="1" stroke-opacity="0.3"/>
-    <polygon points="237,54 236,60 232,57" fill="white" fill-opacity="0.3"/>
+    <path d="M214 80 L238 56 L245 63 L221 87 Z" fill="#D89822" fill-opacity="0.25" stroke="#D89822" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M214 80 L209 92 L221 87" stroke="#D89822" stroke-width="1.8" stroke-linejoin="round"/>
+    <line x1="233" y1="61" x2="240" y2="68" stroke="#D89822" stroke-width="1.4"/>
   </g>
 
   <!-- Dots -->
-  <circle class="dot" cx="50" cy="80" r="2" fill="white" fill-opacity="0.2"/>
-  <circle class="dot" cx="42" cy="120" r="1.5" fill="white" fill-opacity="0.15" style="animation-delay:1s"/>
-  <circle class="dot" cx="245" cy="140" r="2" fill="white" fill-opacity="0.2" style="animation-delay:2s"/>
-  <circle class="dot" cx="55" cy="175" r="1.5" fill="white" fill-opacity="0.15" style="animation-delay:3s"/>
+  <circle class="dot fb" cx="50" cy="80" r="2.5" fill="white"/>
+  <circle class="dot d2 fb" cx="42" cy="120" r="2" fill="#D89822"/>
+  <circle class="dot d3 fb" cx="245" cy="140" r="2.5" fill="white"/>
+  <circle class="dot d2 fb" cx="55" cy="175" r="2" fill="white"/>
 </svg>

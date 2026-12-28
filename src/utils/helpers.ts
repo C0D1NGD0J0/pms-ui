@@ -1,6 +1,7 @@
 import _ from "lodash";
 import axios, { AxiosError } from "axios";
 import { Country } from "country-state-city";
+import { SALES_EMAIL } from "@utils/constants";
 import {
   NestedQueryParams,
   IErrorReturnData,
@@ -458,3 +459,7 @@ export const facilityWalletHref = (
   }
   return null;
 };
+
+/** mailto: link for "Contact sales" buttons, with a subject so sales knows the context */
+export const salesEmailHref = (subject: string) =>
+  `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}`;

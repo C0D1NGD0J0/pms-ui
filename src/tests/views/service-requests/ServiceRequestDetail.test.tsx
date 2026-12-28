@@ -28,6 +28,17 @@ jest.mock("@app/(protectedRoutes)/service_requests/[cuid]/hooks", () => ({
 
 jest.mock("@hooks/useUnifiedPermissions");
 
+const mockPromptUpgrade = jest.fn();
+const mockVendorAccess = {
+  included: true,
+  locked: false,
+  visible: true,
+  promptUpgrade: mockPromptUpgrade,
+};
+jest.mock("@hooks/useFeatureAccess", () => ({
+  useFeatureAccess: () => mockVendorAccess,
+}));
+
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({ push: jest.fn(), back: jest.fn() })),
   useSearchParams: jest.fn(() => ({ get: jest.fn(() => null) })),
@@ -236,6 +247,11 @@ describe("ServiceRequestDetail page", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseUnifiedPermissions.mockReturnValue(pmPermissions);
+    Object.assign(mockVendorAccess, {
+      included: true,
+      locked: false,
+      visible: true,
+    });
   });
 
   describe("not found state", () => {
@@ -340,6 +356,49 @@ describe("ServiceRequestDetail page", () => {
         expect(screen.queryByText("Reassign")).not.toBeInTheDocument();
         expect(screen.queryByText("Cancel")).not.toBeInTheDocument();
       });
+    });
+  });
+
+  describe("without vendor management on the plan", () => {
+    it("hides 'Assign Vendor' and 'Reassign' from non-admins", async () => {
+      Object.assign(mockVendorAccess, {
+        included: false,
+        locked: false,
+        visible: false,
+      });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
+      renderPage();
+      await screen.findByText("Cancel");
+      expect(screen.queryByText("Assign Vendor")).not.toBeInTheDocument();
+    });
+
+    it("locks 'Assign Vendor' for admins and prompts an upgrade instead of opening the modal", async () => {
+      Object.assign(mockVendorAccess, {
+        included: false,
+        locked: true,
+        visible: true,
+      });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
+      renderPage();
+      const assignButtons = await screen.findAllByText("Assign Vendor");
+      assignButtons.forEach((button) =>
+        expect(
+          button.closest("button")?.querySelector(".bx-lock-alt")
+        ).toBeInTheDocument()
+      );
+      const [headerButton] = assignButtons;
+
+      fireEvent.click(headerButton);
+      expect(mockPromptUpgrade).toHaveBeenCalled();
+      expect(
+        screen.queryByRole("button", { name: "Assign" })
+      ).not.toBeInTheDocument();
     });
   });
 

@@ -7,7 +7,6 @@ import React, { ChangeEvent, useEffect } from "react";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useUpdateFacilitySettings } from "@hooks/useFacility";
 import { centsToDollarAmount, dollarsToCents } from "@utils/currencyMapper";
-import type { PropertyFacilitySettings } from "@interfaces/facility.interface";
 import {
   FormField,
   FormInput,
@@ -21,19 +20,23 @@ import {
   facilitySettingsSchema,
   emptyFacilityItem,
 } from "@validations/facility.validations";
+import {
+  type PropertyFacilitySettings,
+  FACILITY_CATEGORY_KINDS,
+  type FacilityCategory,
+} from "@interfaces/facility.interface";
 
 const CATEGORIES = [
-  "diesel",
-  "security",
   "cleaning",
+  "security",
+  "waste",
+  "maintenance",
+  "diesel",
   "water",
   "power",
-  "waste",
   "gas",
-  "maintenance",
   "other",
 ] as const;
-const KINDS = ["fixed", "variable", "metered"] as const;
 
 interface FacilitySettingsModalProps {
   settings: PropertyFacilitySettings | null;
@@ -91,6 +94,9 @@ export function FacilitySettingsModal({
       form.setValues(values);
       form.resetDirty(values);
       form.clearErrors();
+      // Saved items that predate the category rule show their error straight away,
+      // not only after Save
+      if (settings?.items?.length) form.validate();
     }
     // Reload only when the modal opens, so typing isn't overwritten by a refetch
   }, [isOpen]);
@@ -129,10 +135,22 @@ export function FacilitySettingsModal({
     label: t(`categories.${value}`),
     value,
   }));
-  const kindOptions = KINDS.map((value) => ({
-    label: t(`kinds.${value}`),
-    value,
-  }));
+
+  // The category decides which billing kinds make sense; a kind it no longer allows
+  // switches to the category's default, and meter details go once it isn't metered
+  const handleCategoryChange = (index: number, category: FacilityCategory) => {
+    const allowedKinds = FACILITY_CATEGORY_KINDS[category];
+    const currentKind = form.values.items[index].kind;
+    const kind = allowedKinds.includes(currentKind)
+      ? currentKind
+      : allowedKinds[0];
+    form.setFieldValue(`items.${index}.category`, category);
+    form.setFieldValue(`items.${index}.kind`, kind);
+    if (kind !== "metered") {
+      form.setFieldValue(`items.${index}.unitLabel`, "");
+      form.setFieldValue(`items.${index}.rate`, 0);
+    }
+  };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="large" destroyOnHidden>
@@ -266,13 +284,16 @@ export function FacilitySettingsModal({
                       value={item.category}
                       options={categoryOptions}
                       onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        form.setFieldValue(
-                          `items.${index}.category`,
-                          e.target.value
+                        handleCategoryChange(
+                          index,
+                          e.target.value as FacilityCategory
                         )
                       }
                       disabled={isPending}
                     />
+                    <span className="field-hint">
+                      {t(`categoryHints.${item.category}`)}
+                    </span>
                   </FormField>
                 </div>
 
@@ -283,19 +304,33 @@ export function FacilitySettingsModal({
                       label={t("settings.kind")}
                       required
                     />
-                    <Select
-                      id={`item-kind-${index}`}
-                      name={`item-kind-${index}`}
-                      value={item.kind}
-                      options={kindOptions}
-                      onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                        form.setFieldValue(
-                          `items.${index}.kind`,
-                          e.target.value
-                        )
-                      }
-                      disabled={isPending}
-                    />
+                    {FACILITY_CATEGORY_KINDS[item.category].length > 1 ? (
+                      <Select
+                        id={`item-kind-${index}`}
+                        name={`item-kind-${index}`}
+                        value={item.kind}
+                        options={FACILITY_CATEGORY_KINDS[item.category].map(
+                          (value) => ({ label: t(`kinds.${value}`), value })
+                        )}
+                        onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                          form.setFieldValue(
+                            `items.${index}.kind`,
+                            e.target.value
+                          )
+                        }
+                        disabled={isPending}
+                      />
+                    ) : (
+                      // Only one kind fits this category, so it isn't a choice
+                      <FormInput
+                        type="text"
+                        id={`item-kind-${index}`}
+                        name={`item-kind-${index}`}
+                        value={t(`settings.kindFixedFor.${item.kind}`)}
+                        readOnly
+                        disabled
+                      />
+                    )}
                   </FormField>
                   <FormField error={errorFor(`items.${index}.amount`)}>
                     <FormLabel

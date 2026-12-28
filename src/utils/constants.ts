@@ -1800,3 +1800,6 @@ export const SERVICE_REQUEST_LIMITS = {
 // ─── Shared validation patterns ───────────────────────────────────────────────
 
 export const CURRENCY_INPUT_REGEX = /^\d*\.?\d{0,2}$/;
+
+// Where "Contact sales" on upgrade prompts goes until there is a contact page
+export const SALES_EMAIL = "support@propertydesk.com";

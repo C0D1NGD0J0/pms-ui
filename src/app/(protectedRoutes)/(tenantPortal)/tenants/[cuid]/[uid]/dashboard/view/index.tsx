@@ -312,20 +312,22 @@ export function TenantDashboardView({
             trend={{ value: "Average delay", direction: "neutral" }}
             tooltip="Average number of days payments were made after their due date, including any currently overdue payments."
           />
-          <Card
-            label={t("maintenanceRequests")}
-            value={metrics?.totalMaintenanceRequests ?? 0}
-            color={
-              (metrics?.totalMaintenanceRequests ?? 0) === 0
-                ? "success"
-                : (metrics?.totalMaintenanceRequests ?? 0) <= 3
-                  ? "warning"
-                  : "danger"
-            }
-            icon={<Icon name="bx-wrench" />}
-            trend={{ value: t("allTime"), direction: "neutral" }}
-            tooltip="Total number of maintenance and service requests submitted for this tenancy."
-          />
+          {hasServiceRequests && (
+            <Card
+              label={t("maintenanceRequests")}
+              value={metrics?.totalMaintenanceRequests ?? 0}
+              color={
+                (metrics?.totalMaintenanceRequests ?? 0) === 0
+                  ? "success"
+                  : (metrics?.totalMaintenanceRequests ?? 0) <= 3
+                    ? "warning"
+                    : "danger"
+              }
+              icon={<Icon name="bx-wrench" />}
+              trend={{ value: t("allTime"), direction: "neutral" }}
+              tooltip="Total number of maintenance and service requests submitted for this tenancy."
+            />
+          )}
         </CardGrid>
 
         <div

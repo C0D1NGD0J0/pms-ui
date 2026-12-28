@@ -9,6 +9,11 @@ jest.mock("react-dom", () => ({
   createPortal: (node: any) => node,
 }));
 
+const mockHasFeature = jest.fn();
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: mockHasFeature }),
+}));
+
 jest.mock("@utils/dateFormatter", () => ({
   formatDate: jest.fn((date: string) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -42,6 +47,7 @@ describe("ScheduleRenewalModal", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockHasFeature.mockReturnValue(true);
   });
 
   it("should not render modal when isOpen is false", () => {
@@ -123,5 +129,23 @@ describe("ScheduleRenewalModal", () => {
 
     expect(screen.getByText("Scheduling...")).toBeInTheDocument();
     expect(screen.getByText("Cancel").closest("button")).toBeDisabled();
+  });
+
+  it("doesn't promise e-signature when the plan lacks it", () => {
+    mockHasFeature.mockImplementation((key: string) => key !== "eSignature");
+
+    render(
+      <ScheduleRenewalModal
+        isOpen={true}
+        onClose={mockOnClose}
+        onConfirm={mockOnConfirm}
+        renewalLease={mockRenewalLease}
+      />
+    );
+
+    expect(screen.queryByText(/signature/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/saved as a draft for John Doe/i)
+    ).toBeInTheDocument();
   });
 });

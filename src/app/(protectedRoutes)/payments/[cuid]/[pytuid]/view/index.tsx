@@ -77,6 +77,8 @@ interface PaymentDetailViewProps {
   setRefundAmount: (v: string) => void;
   setRefundReason: (v: string) => void;
   canPayVendor: boolean;
+  isPayVendorLocked: boolean;
+  handleOpenPayVendor: () => void;
   isPayingVendor: boolean;
   showPayVendorModal: boolean;
   setShowPayVendorModal: (v: boolean) => void;
@@ -135,6 +137,8 @@ export function PaymentDetailView({
   setRefundAmount,
   setRefundReason,
   canPayVendor,
+  isPayVendorLocked,
+  handleOpenPayVendor,
   isPayingVendor,
   showPayVendorModal,
   setShowPayVendorModal,
@@ -1139,8 +1143,17 @@ export function PaymentDetailView({
                         <Button
                           label={t("detail.payVendor")}
                           className="btn btn-primary"
-                          onClick={() => setShowPayVendorModal(true)}
-                          icon={<Icon name="bx-transfer" />}
+                          onClick={handleOpenPayVendor}
+                          icon={
+                            <Icon
+                              name={
+                                isPayVendorLocked
+                                  ? "bx-lock-alt"
+                                  : "bx-transfer"
+                              }
+                            />
+                          }
+                          iconPosition={isPayVendorLocked ? "right" : "left"}
                           disabled={isMutating}
                         />
                       </div>

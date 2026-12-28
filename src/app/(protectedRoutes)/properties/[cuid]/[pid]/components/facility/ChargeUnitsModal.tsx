@@ -2,6 +2,7 @@
 
 import { useForm } from "@mantine/form";
 import { useTranslations } from "next-intl";
+import { useEntitlements } from "@src/hooks/contexts";
 import { TableColumn, Table } from "@components/Table";
 import React, { ChangeEvent, useEffect, useState } from "react";
 import {
@@ -96,7 +97,13 @@ export function ChargeUnitsModal({
     pid,
     onClose
   );
-  const { data: expenses = [] } = usePropertyExpenses(cuid, pid, isOpen);
+  const { hasFeature } = useEntitlements();
+  const canLinkExpense = hasFeature("expenseTracking");
+  const { data: expenses = [] } = usePropertyExpenses(
+    cuid,
+    pid,
+    isOpen && canLinkExpense
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -275,24 +282,26 @@ export function ChargeUnitsModal({
             </FormField>
           </div>
 
-          <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="expuid" label={t("charge.expense")} />
-            <Select
-              id="expuid"
-              name="expuid"
-              value={form.values.expuid}
-              placeholder={t("charge.expensePlaceholder")}
-              options={[
-                { label: t("charge.noExpense"), value: "" },
-                ...expenseOptions,
-              ]}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                handleExpenseChange(e.target.value)
-              }
-              disabled={isPending}
-            />
-            <span className="field-hint">{t("charge.expenseHelp")}</span>
-          </FormField>
+          {canLinkExpense && (
+            <FormField error={{ msg: "", touched: false }}>
+              <FormLabel htmlFor="expuid" label={t("charge.expense")} />
+              <Select
+                id="expuid"
+                name="expuid"
+                value={form.values.expuid}
+                placeholder={t("charge.expensePlaceholder")}
+                options={[
+                  { label: t("charge.noExpense"), value: "" },
+                  ...expenseOptions,
+                ]}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                  handleExpenseChange(e.target.value)
+                }
+                disabled={isPending}
+              />
+              <span className="field-hint">{t("charge.expenseHelp")}</span>
+            </FormField>
+          )}
 
           <FormField error={{ msg: "", touched: false }}>
             <FormLabel htmlFor="helperAmount" label={t("charge.total")} />

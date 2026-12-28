@@ -5,7 +5,7 @@ import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { UpgradeRequired } from "@components/UpgradeRequired/UpgradeRequired";
 
 /**
@@ -20,16 +20,18 @@ export const FeatureGate = ({
   children?: React.ReactNode;
 }) => {
   const t = useTranslations("common.upgrade");
-  const { hasFeature, isLoading } = useEntitlements();
-  const { isAdmin } = useUnifiedPermissions();
+  const { isLoading, entitlementsLoading } = useEntitlements();
+  const { included, locked } = useFeatureAccess(feature);
 
-  if (isLoading) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
-  if (hasFeature(feature)) return <>{children}</>;
+  if (isLoading || entitlementsLoading)
+    return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  if (included) return <>{children}</>;
 
   const featureName = t(`features.${feature}`);
-  if (isAdmin) {
+  if (locked) {
     return (
       <UpgradeRequired
+        featureKey={feature}
         feature={featureName}
         title={t("title", { feature: featureName })}
         message={t("message", { feature: featureName })}

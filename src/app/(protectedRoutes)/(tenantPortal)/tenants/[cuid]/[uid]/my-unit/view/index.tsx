@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { ListItem } from "@components/ListItem";
 import { OwnerUnitPage } from "@components/Facility";
 import { formatCurrency } from "@utils/currencyMapper";
+import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import type { OwnedUnit } from "@interfaces/facility.interface";
 import {
   PanelsWrapper,
@@ -51,6 +52,7 @@ export function MyUnitView({
 function UnitDetails({ unit }: { unit: OwnedUnit }) {
   const t = useTranslations("ownerPortal.myUnit");
   const tFacility = useTranslations("facility");
+  const { walletOn } = useFacilityAccess();
 
   // Details the property manager never filled in
   const orNotProvided = (value: string | number | null | undefined) =>
@@ -150,33 +152,38 @@ function UnitDetails({ unit }: { unit: OwnedUnit }) {
         </PanelContent>
       </Panel>
 
-      <Panel>
-        <PanelHeader header={{ title: t("billedItems") }} />
-        <PanelContent>
-          {unit.facility.enabled && unit.facility.items.length > 0 ? (
-            <div className="info-list">
-              {unit.facility.items.map((item) => (
-                <ListItem
-                  key={item.key}
-                  variant="info"
-                  icon="bx-droplet"
-                  title={`${item.name} (${tFacility(`kinds.${item.kind}`)})`}
-                  subtitle={
-                    item.kind === "fixed"
-                      ? t("perPeriod", {
-                          amount: formatCurrency(item.amountInCents, currency),
-                          frequency,
-                        })
-                      : t("varies")
-                  }
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="text-muted">{t("noBilledItems")}</p>
-          )}
-        </PanelContent>
-      </Panel>
+      {walletOn && (
+        <Panel>
+          <PanelHeader header={{ title: t("billedItems") }} />
+          <PanelContent>
+            {unit.facility.enabled && unit.facility.items.length > 0 ? (
+              <div className="info-list">
+                {unit.facility.items.map((item) => (
+                  <ListItem
+                    key={item.key}
+                    variant="info"
+                    icon="bx-droplet"
+                    title={`${item.name} (${tFacility(`kinds.${item.kind}`)})`}
+                    subtitle={
+                      item.kind === "fixed"
+                        ? t("perPeriod", {
+                            amount: formatCurrency(
+                              item.amountInCents,
+                              currency
+                            ),
+                            frequency,
+                          })
+                        : t("varies")
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted">{t("noBilledItems")}</p>
+            )}
+          </PanelContent>
+        </Panel>
+      )}
     </PanelsWrapper>
   );
 }
