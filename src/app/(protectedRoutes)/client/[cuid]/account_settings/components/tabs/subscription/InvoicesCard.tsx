@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency, dollarsToCents } from "@utils/currencyMapper";
@@ -65,7 +66,7 @@ export function InvoicesCard({ invoices, currency }: InvoicesCardProps) {
                     </td>
                     <td className="settings-invoice-table__action">
                       {inv.pdfUrl && (
-                        <a
+                        <Link
                           href={inv.pdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -73,7 +74,7 @@ export function InvoicesCard({ invoices, currency }: InvoicesCardProps) {
                           aria-label={`Download invoice ${inv.number || inv.invoiceId}`}
                         >
                           <Icon name="bx-download" />
-                        </a>
+                        </Link>
                       )}
                     </td>
                   </tr>

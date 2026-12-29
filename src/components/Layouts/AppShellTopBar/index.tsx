@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
@@ -113,11 +114,13 @@ export const AppShellTopBar: React.FC = () => {
   return (
     <header className="app-shell-topbar">
       <Link href="/" className="app-shell-topbar__logo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/assets/imgs/logo-compact-dark.svg"
           alt={user?.client?.clientDisplayName || "PropertyDesk"}
           className="app-shell-topbar__logo-img"
+          width={230}
+          height={48}
+          priority
         />
       </Link>
 
@@ -176,12 +179,12 @@ export const AppShellTopBar: React.FC = () => {
             onClick={() => setIsUserOpen(!isUserOpen)}
             aria-label="User menu"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={user?.avatarUrl || FALLBACK_AVATAR}
               alt=""
               width={32}
               height={32}
+              unoptimized={user?.avatarUrl?.includes("X-Amz-")}
               className="app-shell-topbar__avatar-img"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = FALLBACK_AVATAR;

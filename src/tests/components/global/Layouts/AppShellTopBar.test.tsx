@@ -144,7 +144,9 @@ describe("AppShellTopBar Component", () => {
 
     const avatarImg = screen.getByLabelText("User menu").querySelector("img")!;
 
-    expect(avatarImg).toHaveAttribute("src", "/assets/imgs/avatar.png");
+    expect(avatarImg.getAttribute("src")).toContain(
+      encodeURIComponent("/assets/imgs/avatar.png")
+    );
   });
 
   it("builds correct tenant profile href", () => {

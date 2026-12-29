@@ -43,6 +43,9 @@ jest.mock("@hooks/useMenuItems", () => ({
   }),
 }));
 jest.mock("next/navigation", () => ({ usePathname: () => "/dashboard" }));
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 
 const mockedUpdateProfile = userService.updateUserProfile as jest.Mock;
 

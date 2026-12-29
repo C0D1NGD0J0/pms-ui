@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { PageHeader } from "@components/PageElements";
@@ -187,12 +188,12 @@ export function InspectionFormView({
             { title: "Edit" },
           ]}
           headerBtn={
-            <a
+            <Link
               href={`/inspections/${cuid}/${iuid}`}
               className="btn btn-outline"
             >
               <Icon name="bx-arrow-back" /> Back
-            </a>
+            </Link>
           }
         />
 

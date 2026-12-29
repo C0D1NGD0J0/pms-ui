@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -242,21 +243,21 @@ export function InspectionListView({
             record.status === "disputed";
           return (
             <div className="action-icons" onClick={(e) => e.stopPropagation()}>
-              <a
+              <Link
                 href={`/inspections/${cuid}/${record.iuid}`}
                 className="action-icon view-icon"
                 title="View inspection"
               >
                 <Icon name="bx-show" />
-              </a>
+              </Link>
               {isEditable && (
-                <a
+                <Link
                   href={`/inspections/${cuid}/${record.iuid}/edit`}
                   className="action-icon edit-icon"
                   title="Edit inspection"
                 >
                   <Icon name="bx-edit-alt" />
-                </a>
+                </Link>
               )}
             </div>
           );

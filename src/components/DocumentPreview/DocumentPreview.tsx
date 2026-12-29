@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import DOMPurify from "dompurify";
 import { Icon } from "@components/Icon";
 import React, { useCallback, useState, useMemo } from "react";
@@ -181,16 +182,19 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     switch (currentRenderMode) {
       case "image":
         return (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={resolvedContent}
             alt={title || "Preview"}
-            decoding="async"
-            fetchPriority="high"
-            loading="eager"
+            width={0}
+            height={0}
+            sizes="100vw"
+            priority
+            unoptimized
             onLoad={handleLoad}
             onError={() => handleLoadError(new Error("Failed to load image"))}
             style={{
+              width: "auto",
+              height: "auto",
               maxWidth: "100%",
               maxHeight: "100%",
               objectFit: contentIsImage ? "contain" : "cover",

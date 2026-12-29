@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import React, { useState, useMemo } from "react";
@@ -421,10 +422,13 @@ export function NewServiceRequestView({
                         <span>{item.filename ?? "Video"}</span>
                       </div>
                     ) : (
-                      <img
+                      <Image
                         src={item.url}
                         alt={item.filename ?? `Photo ${i + 1}`}
                         className="sr-existing-media-item__img"
+                        width={80}
+                        height={80}
+                        unoptimized
                       />
                     )}
                   </Button>

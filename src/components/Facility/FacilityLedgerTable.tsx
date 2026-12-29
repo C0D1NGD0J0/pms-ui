@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "@components/Link";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -65,13 +66,13 @@ export function FacilityLedgerTable({
             </div>
           )}
           {entry.meterReading?.photo?.url && (
-            <a
+            <Link
               href={entry.meterReading.photo.url}
               target="_blank"
               rel="noreferrer"
             >
               {t("readings.viewPhoto")}
-            </a>
+            </Link>
           )}
         </div>
       ),

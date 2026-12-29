@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 interface AuthFormPanelProps {
   children: React.ReactNode;
@@ -17,10 +18,12 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
     <div className="auth-form-panel">
       <div className="auth-form-panel__container">
         <div className="auth-form-panel__mobile-brand">
-          <img
+          <Image
             src="/assets/imgs/logo-icon.svg"
             alt="PropertyDesk"
             className="auth-form-panel__mobile-logo"
+            width={36}
+            height={36}
           />
           <span className="auth-form-panel__mobile-name">
             Property<span>Desk</span>

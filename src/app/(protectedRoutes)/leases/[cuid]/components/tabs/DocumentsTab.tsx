@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { QueryKey } from "@tanstack/react-query";
@@ -56,7 +57,7 @@ export const DocumentsTab = ({
             <ul className="lease-doc-list">
               {existingDocuments.map((doc, i) => (
                 <li key={doc.key ?? i} className="lease-doc-list__item">
-                  <a
+                  <Link
                     href={doc.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -64,7 +65,7 @@ export const DocumentsTab = ({
                   >
                     <Icon name="bx-file" />
                     {doc.filename}
-                  </a>
+                  </Link>
                   {doc.uploadedAt && (
                     <span className="lease-doc-list__date">
                       {new Date(doc.uploadedAt).toLocaleDateString()}

@@ -1,3 +1,4 @@
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
@@ -359,14 +360,14 @@ export function TenantPaymentDetailView({
                       {payment.isManualEntry ? "Receipt" : t("cardReceipt")}
                     </span>
                     <span className="detail-value">
-                      <a
+                      <Link
                         href={payment.receipt.url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="detail-link"
                       >
                         {payment.receipt.filename || "View Receipt"}
-                      </a>
+                      </Link>
                     </span>
                   </div>
                 )}

@@ -1,5 +1,5 @@
 "use client";
-
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
@@ -133,14 +133,14 @@ export function SubmitInvoiceModal({
                 name="bx-file"
                 className="mr-invoice-existing-attachment__icon"
               />
-              <a
+              <Link
                 href={existingAttachment.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mr-invoice-existing-attachment__link"
               >
                 {existingAttachment.filename ?? "Previously uploaded invoice"}
-              </a>
+              </Link>
             </div>
           )}
 

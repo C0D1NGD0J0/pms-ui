@@ -1,5 +1,5 @@
 import { render } from "@tests/utils/test-utils";
-import { fireEvent, screen, act } from "@testing-library/react";
+import { fireEvent, waitFor, screen, act } from "@testing-library/react";
 import { DocumentPreview, PreviewModal } from "@components/DocumentPreview";
 
 const BLOB_PDF_URL = "blob:http://localhost/abc-123.pdf";
@@ -55,7 +55,7 @@ describe("DocumentPreview", () => {
       });
     });
 
-    it("calls onLoad when the image loads", () => {
+    it("calls onLoad when the image loads", async () => {
       render(
         <DocumentPreview
           type="image"
@@ -67,7 +67,7 @@ describe("DocumentPreview", () => {
 
       fireEvent.load(screen.getByAltText("Preview"));
 
-      expect(mockOnLoad).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(mockOnLoad).toHaveBeenCalledTimes(1));
     });
 
     it("reports image load errors through onLoadError", () => {

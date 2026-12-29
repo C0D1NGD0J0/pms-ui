@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
@@ -820,14 +821,14 @@ export function PaymentDetailView({
                         {t("detail.receipt")}
                       </span>
                       <span className="detail-value">
-                        <a
+                        <Link
                           href={payment.receipt.url}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="detail-link"
                         >
                           {payment.receipt.filename || t("downloadReceipt")}
-                        </a>
+                        </Link>
                       </span>
                     </div>
                   )}
@@ -1129,12 +1130,12 @@ export function PaymentDetailView({
                           {t("detail.serviceRequest")}
                         </span>
                         <span className="detail-value">
-                          <a
+                          <Link
                             href={`/service_requests/${cuid}/${payment.maintenanceRequestUid}`}
                             className="detail-link"
                           >
                             {t("detail.viewServiceRequest")}
-                          </a>
+                          </Link>
                         </span>
                       </div>
                     )}
