@@ -1,13 +1,13 @@
 "use client";
 
 import { Icon } from "@components/Icon";
-import { useTranslations } from "next-intl";
 import { clientService } from "@services/client";
 import { Toggle } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { IClient } from "@interfaces/client.interface";
 import { useNotification } from "@hooks/useNotification";
+import { UpgradeHint } from "@components/UpgradeRequired";
 import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUpdateFacilityClientSetting } from "@hooks/useFacility";
@@ -82,7 +82,6 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
-  const tUpgrade = useTranslations("common.upgrade");
 
   // Toggles for features the plan may not include: hidden, or locked for admins
   const planAccess: Partial<
@@ -189,13 +188,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
   }, [saveRef]);
 
   const renderUpgradeHint = (promptUpgrade: () => void) => (
-    <Button
-      className="btn-text"
-      onClick={promptUpgrade}
-      label={tUpgrade("unlockHint")}
-      icon={<Icon name="bx-lock-alt" />}
-      iconPosition="right"
-    />
+    <UpgradeHint onClick={promptUpgrade} />
   );
 
   return (

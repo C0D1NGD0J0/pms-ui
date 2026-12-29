@@ -1,9 +1,9 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { findUnlockingPlan } from "@utils/planLimits";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { UpgradeRequired, UpgradeHint } from "@components/UpgradeRequired";
 import type { ISubscriptionPlan } from "@interfaces/subscription.interface";
-import { UpgradeRequired } from "@components/UpgradeRequired/UpgradeRequired";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -116,5 +116,18 @@ describe("UpgradeRequired", () => {
       )
     ).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+});
+
+describe("UpgradeHint", () => {
+  it("is a plain text link that opens the upgrade prompt", () => {
+    const onClick = jest.fn();
+    render(<UpgradeHint onClick={onClick} />);
+
+    const link = screen.getByRole("button", { name: /Upgrade to unlock/ });
+    expect(link).toHaveClass("upgrade-hint");
+    expect(link).not.toHaveClass("btn");
+    fireEvent.click(link);
+    expect(onClick).toHaveBeenCalled();
   });
 });

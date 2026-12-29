@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
+import { UpgradeHint } from "@components/UpgradeRequired";
 import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { useFacilityAccess } from "@hooks/useFacilityAccess";
 import { InvitationFormValues } from "@validations/invitation.validations";
@@ -12,7 +13,6 @@ import {
   FormLabel,
   FormField,
   Checkbox,
-  Button,
   Select,
 } from "@components/FormElements";
 
@@ -40,7 +40,6 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
   const propertyId = ownerInfo?.propertyId ?? "";
   const t = useTranslations("users.invitePage.owner");
   const tAll = useTranslations();
-  const tUpgrade = useTranslations("common.upgrade");
   const { walletOn } = useFacilityAccess();
   const facilityAccess = useFeatureAccess("facilityWallet");
   const errorFor = (path: string) => {
@@ -137,13 +136,7 @@ export const OwnerDetailsTab: React.FC<OwnerDetailsTabProps> = ({
               label={t("enableBilling")}
               disabled
             />
-            <Button
-              className="btn-text"
-              onClick={facilityAccess.promptUpgrade}
-              label={tUpgrade("unlockHint")}
-              icon={<Icon name="bx-lock-alt" />}
-              iconPosition="right"
-            />
+            <UpgradeHint onClick={facilityAccess.promptUpgrade} />
           </FormField>
         )}
       </div>
