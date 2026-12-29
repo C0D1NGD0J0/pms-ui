@@ -55,6 +55,15 @@ html {
   }
 }
 
+// Form controls don't inherit the page font on their own, so text and date inputs fell back
+// to the browser's font (Arial), which reads larger than the Roboto selects beside them
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
 body {
   font-weight: $base-font-weight;
   line-height: $base-line-height;
