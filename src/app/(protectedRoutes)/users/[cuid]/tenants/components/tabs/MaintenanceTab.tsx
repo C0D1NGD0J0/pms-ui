@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/index";
 import { Loading } from "@components/Loading";
-import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
+import { FormInput, Button } from "@components/FormElements";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
@@ -124,9 +124,9 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({
       <h3 className="detail-section-title">Maintenance Requests</h3>
 
       <div className="table-filter-row">
-        <input
-          type="text"
-          className="form-input form-input--sm"
+        <FormInput
+          name="search"
+          className="form-input--sm"
           placeholder="Search requests..."
           value={searchQuery}
           onChange={handleSearch}

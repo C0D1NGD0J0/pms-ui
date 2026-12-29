@@ -1,6 +1,6 @@
 import { Icon } from "@components/Icon";
-import { Select, Button } from "@components/FormElements";
 import React, { ChangeEvent, useCallback, ReactNode } from "react";
+import { FormInput, Select, Button } from "@components/FormElements";
 
 export interface PanelHeaderProps {
   headerTitleComponent?: ReactNode;
@@ -55,8 +55,9 @@ const PanelHeaderComponent = ({
           {customFilters}
           {isSeachVisible && (
             <div className="search-bar">
-              <input
+              <FormInput
                 type="text"
+                name="search"
                 placeholder={searchOpts?.placeholder || "Search..."}
                 className="search-input"
                 value={searchOpts?.value}

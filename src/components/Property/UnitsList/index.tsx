@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
-import { Button } from "@components/FormElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { FormInput, Button } from "@components/FormElements";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
 
@@ -105,8 +105,9 @@ export function UnitsList({
         </div>
         {searchable && (
           <div className="units-search">
-            <input
+            <FormInput
               type="search"
+              name="unitsSearch"
               placeholder="Search units..."
               className="units-search__input"
               value={searchTerm}

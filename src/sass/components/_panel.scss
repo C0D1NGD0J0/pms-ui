@@ -150,6 +150,8 @@ $panel-search-text-inset: 3.2rem;
 
           &::placeholder {
             color: themeColor("grey");
+            font-size: inherit;
+            font-weight: inherit;
           }
 
           @include breakpoint($bp-sm, max) {

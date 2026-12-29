@@ -239,8 +239,8 @@ export function GuestRequestsView({
   const filters = (
     <>
       <div className="search-bar">
-        <input
-          type="text"
+        <FormInput
+          name="search"
           placeholder={t("filters.searchVisitor")}
           className="search-input"
           onChange={handleSearch}
