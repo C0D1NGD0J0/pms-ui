@@ -324,6 +324,8 @@
   }
 }
 
+// Form selects look the same in every form, including forms that sit inside a Panel
+// (the .panel rule above is for compact toolbar/filter dropdowns)
 .resource-form {
   .custom-select-wrapper {
     .select-trigger {
@@ -332,6 +334,13 @@
       padding: $space-sm;
       padding-right: $space-xl;
       height: 3.5rem;
+      min-width: 0;
+      font-size: $fs-base;
+      border-radius: 0.6rem;
+    }
+
+    .select-options .select-option {
+      font-size: $fs-base;
     }
   }
 }
