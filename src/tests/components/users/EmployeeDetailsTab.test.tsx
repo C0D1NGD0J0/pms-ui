@@ -70,11 +70,10 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      // The date input is identified by its id
-      const dateInput = document.getElementById(
-        "employeeStartDate"
-      ) as HTMLInputElement;
-      expect(dateInput).toBeDisabled();
+      const trigger = document.querySelector(
+        "#employeeStartDate .date-picker__trigger"
+      ) as HTMLElement;
+      expect(trigger).toHaveClass("is-disabled");
       expect(screen.getByText(/start date \(read-only\)/i)).toBeInTheDocument();
     });
 
@@ -87,10 +86,36 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      const dateInput = document.getElementById(
-        "employeeStartDate"
-      ) as HTMLInputElement;
-      expect(dateInput).not.toBeDisabled();
+      const trigger = document.querySelector(
+        "#employeeStartDate .date-picker__trigger"
+      ) as HTMLElement;
+      expect(trigger).not.toHaveClass("is-disabled");
+    });
+
+    it("picks the start date with the DatePicker and writes it to the form", () => {
+      const form = makeMockForm({
+        startDate: new Date("2023-06-15T12:00:00Z"),
+      });
+      render(
+        <EmployeeDetailsTab
+          form={form as any}
+          collapsableSections={false}
+          allowSensitiveFields={true}
+        />
+      );
+
+      const trigger = document.querySelector(
+        "#employeeStartDate .date-picker__trigger"
+      ) as HTMLElement;
+      expect(trigger).toHaveTextContent("Jun 15, 2023");
+
+      fireEvent.click(trigger);
+      fireEvent.click(screen.getByRole("button", { name: "June 20, 2023" }));
+
+      expect(form.setFieldValue).toHaveBeenCalledWith(
+        "employeeInfo.startDate",
+        new Date("2023-06-20")
+      );
     });
   });
 

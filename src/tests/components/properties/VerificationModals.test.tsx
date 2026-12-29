@@ -9,6 +9,35 @@ import {
   VerifyPropertyModal,
 } from "@app/(protectedRoutes)/properties/[cuid]/[pid]/components";
 
+// The DatePicker is a custom div-based picker; stand it in with a plain input
+// that reports its picked value through the DatePicker onChange(value) contract
+jest.mock("@components/FormElements", () => {
+  const actual = jest.requireActual("@components/FormElements");
+  return {
+    ...actual,
+    DatePicker: ({
+      id,
+      name,
+      value,
+      onChange,
+      disabled,
+      minDate,
+      maxDate,
+    }: any) => (
+      <input
+        id={id}
+        name={name}
+        value={value ?? ""}
+        disabled={disabled}
+        data-testid={`date-picker-${id}`}
+        data-min-date={minDate ?? undefined}
+        data-max-date={maxDate ?? undefined}
+        onChange={(e) => onChange(e.target.value, name)}
+      />
+    ),
+  };
+});
+
 describe("RejectVerificationModal", () => {
   it("needs a reason, then sends it trimmed", () => {
     const onConfirm = jest.fn();
@@ -62,6 +91,14 @@ describe("GrantGracePeriodModal", () => {
     expect(onConfirm).toHaveBeenCalledWith(
       new Date(`${expected}T23:59:59`).toISOString(),
       undefined
+    );
+  });
+
+  it("only offers dates from tomorrow in the DatePicker", () => {
+    renderModal();
+    expect(screen.getByTestId("date-picker-graceExpiresOn")).toHaveAttribute(
+      "data-min-date",
+      format(addDays(new Date(), 1), "yyyy-MM-dd")
     );
   });
 

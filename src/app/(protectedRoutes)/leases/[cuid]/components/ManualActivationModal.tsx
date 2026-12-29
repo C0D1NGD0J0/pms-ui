@@ -6,8 +6,8 @@ import { zod4Resolver } from "mantine-form-zod-resolver";
 import { toDateInputString } from "@utils/dateFormatter";
 import type { ManualActivationPayload } from "@interfaces/lease.interface";
 import {
+  DatePicker,
   FormField,
-  FormInput,
   FormLabel,
   FileInput,
   TextArea,
@@ -106,13 +106,12 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
         <div className="form-fields">
           <FormField error={{ msg: errorMessage("signedDate"), touched: true }}>
             <FormLabel htmlFor="signedDate" label={t("signedDate")} required />
-            <FormInput
-              type="date"
+            <DatePicker
               id="signedDate"
               name="signedDate"
               value={form.values.signedDate}
-              onChange={(e) => form.setFieldValue("signedDate", e.target.value)}
-              max={today}
+              onChange={(value) => form.setFieldValue("signedDate", value)}
+              maxDate={today}
               disabled={isLoading}
               hasError={!!form.errors.signedDate}
             />
@@ -123,12 +122,11 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
         <div className="form-fields">
           <FormField error={{ msg: errorMessage("moveInDate"), touched: true }}>
             <FormLabel htmlFor="moveInDate" label={t("moveInDate")} />
-            <FormInput
-              type="date"
+            <DatePicker
               id="moveInDate"
               name="moveInDate"
               value={form.values.moveInDate}
-              onChange={(e) => form.setFieldValue("moveInDate", e.target.value)}
+              onChange={(value) => form.setFieldValue("moveInDate", value)}
               disabled={isLoading}
               hasError={!!form.errors.moveInDate}
             />

@@ -15,6 +15,7 @@ import {
   TerminateLeasePayload,
 } from "@interfaces/lease.interface";
 import {
+  DatePicker,
   FormField,
   FormInput,
   FormLabel,
@@ -133,16 +134,13 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
               label={t("modals.terminationDate")}
               required
             />
-            <FormInput
-              type="date"
+            <DatePicker
               name="terminationDate"
               id="terminationDate"
               value={form.values.terminationDate}
-              onChange={(e) =>
-                form.setFieldValue("terminationDate", e.target.value)
-              }
-              min={leaseStartDate}
-              max={leaseEndDate}
+              onChange={(value) => form.setFieldValue("terminationDate", value)}
+              minDate={leaseStartDate}
+              maxDate={leaseEndDate}
               disabled={isLoading}
               hasError={!!form.errors.terminationDate}
             />

@@ -2,6 +2,35 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TerminateLeaseModal } from "@app/(protectedRoutes)/leases/[cuid]/components/TerminateLeaseModal";
 
+// The DatePicker is a custom div-based picker; stand it in with a plain input
+// that reports its picked value through the DatePicker onChange(value) contract
+jest.mock("@components/FormElements", () => {
+  const actual = jest.requireActual("@components/FormElements");
+  return {
+    ...actual,
+    DatePicker: ({
+      id,
+      name,
+      value,
+      onChange,
+      disabled,
+      minDate,
+      maxDate,
+    }: any) => (
+      <input
+        id={id}
+        name={name}
+        value={value ?? ""}
+        disabled={disabled}
+        data-testid={`date-picker-${id}`}
+        data-min-date={minDate ?? undefined}
+        data-max-date={maxDate ?? undefined}
+        onChange={(e) => onChange(e.target.value, name)}
+      />
+    ),
+  };
+});
+
 jest.mock("react-dom", () => ({
   ...jest.requireActual("react-dom"),
   createPortal: (node: any) => node,
@@ -37,6 +66,13 @@ const clickTerminate = (container: HTMLElement) => {
 };
 
 describe("TerminateLeaseModal", () => {
+  it("limits the termination date picker to the lease term", () => {
+    renderModal();
+    const picker = screen.getByTestId("date-picker-terminationDate");
+    expect(picker).toHaveAttribute("data-min-date", "2025-01-01");
+    expect(picker).toHaveAttribute("data-max-date", "2025-12-31");
+  });
+
   it("sends the reason as terminationReason (the API field name)", () => {
     const { container, onConfirm } = renderModal();
 

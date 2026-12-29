@@ -3,8 +3,8 @@ import { addDays } from "date-fns";
 import React, { useEffect, useState } from "react";
 import { toDateInputString } from "@utils/dateFormatter";
 import {
+  DatePicker,
   FormField,
-  FormInput,
   FormLabel,
   TextArea,
   Button,
@@ -62,13 +62,12 @@ export const GrantGracePeriodModal: React.FC<GrantGracePeriodModalProps> = ({
               label="Grace period ends"
               required
             />
-            <FormInput
-              type="date"
+            <DatePicker
               id="graceExpiresOn"
               name="graceExpiresOn"
               value={expiresOn}
-              min={tomorrow}
-              onChange={(e) => setExpiresOn(e.target.value)}
+              minDate={tomorrow}
+              onChange={setExpiresOn}
               hasError={!isValidDate}
             />
           </FormField>
