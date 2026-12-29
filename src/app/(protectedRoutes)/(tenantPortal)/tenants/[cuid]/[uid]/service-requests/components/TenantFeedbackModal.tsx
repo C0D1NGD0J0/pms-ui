@@ -2,7 +2,13 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { StarRating, TextArea, Button, Modal } from "@components/FormElements";
+import {
+  StarRating,
+  FormLabel,
+  TextArea,
+  Button,
+  Modal,
+} from "@components/FormElements";
 
 interface TenantFeedbackModalProps {
   isOpen: boolean;
@@ -106,9 +112,10 @@ export function TenantFeedbackModal({
 
         {/* Comment */}
         <div className="tsr-feedback-comment">
-          <label
+          <FormLabel
             className="tsr-feedback-comment__label"
             htmlFor="feedback-comment"
+            label=""
           >
             {isLowRating ? "Describe the issue" : "Additional comments"}
             {!isLowRating && (
@@ -117,7 +124,7 @@ export function TenantFeedbackModal({
                 — optional
               </span>
             )}
-          </label>
+          </FormLabel>
           <TextArea
             id="feedback-comment"
             name="feedback-comment"

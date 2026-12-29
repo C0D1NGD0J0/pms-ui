@@ -13,6 +13,7 @@ import {
   FormField,
   FormInput,
   FormLabel,
+  TextArea,
   Button,
 } from "@components/FormElements";
 
@@ -308,16 +309,10 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
             }}
           >
             <FormLabel htmlFor="bio" label={tp("bio")} />
-            <textarea
+            <TextArea
               id="bio"
               name="personalInfo.bio"
               rows={4}
-              style={{
-                width: "100%",
-                padding: "0.5rem",
-                border: "1px solid #ccc",
-                borderRadius: "4px",
-              }}
               value={
                 (profileForm.values.personalInfo as PersonalInfoFormValues)
                   ?.bio || ""

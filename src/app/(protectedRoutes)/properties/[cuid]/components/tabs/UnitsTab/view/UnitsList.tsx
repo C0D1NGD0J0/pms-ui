@@ -2,8 +2,8 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Badge } from "@components/Badge";
 import { useTranslations } from "next-intl";
-import { Button, Select } from "@components/FormElements";
 import { UnitFormValues } from "@interfaces/unit.interface";
+import { FormLabel, Button, Select } from "@components/FormElements";
 
 import { UNIT_STATUS_BADGE, getUnitStatus, isDraftUnit } from "./unitStatus";
 
@@ -85,7 +85,7 @@ export function UnitsList({
 
       {numberingOptions.length > 0 && (
         <div className="units-list__scheme">
-          <label htmlFor="unitNumberingScheme">{t("numbering")}</label>
+          <FormLabel htmlFor="unitNumberingScheme" label={t("numbering")} />
           <Select
             id="unitNumberingScheme"
             name="unitNumberingScheme"

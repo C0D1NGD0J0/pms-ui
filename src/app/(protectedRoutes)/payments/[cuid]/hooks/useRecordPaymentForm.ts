@@ -7,9 +7,9 @@ import { useTranslations, useLocale } from "next-intl";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { getManualPaymentError } from "@utils/paymentHelpers";
+import React, { useCallback, useState, useMemo } from "react";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
-import React, { ChangeEvent, useCallback, useState, useMemo } from "react";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -357,12 +357,12 @@ export const useRecordPaymentForm = (
   });
 
   const handleFileChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files?.[0]) {
-        const file = e.target.files[0];
-        setReceiptFile(file);
-        if (canScanReceipt) scanReceipt(file);
-      }
+    (selection: File | File[] | null) => {
+      const file = Array.isArray(selection)
+        ? (selection[0] ?? null)
+        : selection;
+      setReceiptFile(file);
+      if (file && canScanReceipt) scanReceipt(file);
     },
     [scanReceipt, canScanReceipt]
   );

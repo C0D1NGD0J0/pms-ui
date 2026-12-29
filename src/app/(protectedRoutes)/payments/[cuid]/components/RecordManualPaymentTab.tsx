@@ -2,10 +2,10 @@
 
 import { format } from "date-fns";
 import { Icon } from "@components/Icon";
-import React, { ChangeEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { useFacilityAccess } from "@hooks/useFacilityAccess";
+import React, { ChangeEvent, useEffect, useState } from "react";
 import {
   ManualPaymentMethod,
   PaymentRecordType,
@@ -14,6 +14,7 @@ import {
 import {
   SearchableSelect,
   DatePicker,
+  FileInput,
   FormField,
   FormInput,
   FormLabel,
@@ -97,13 +98,18 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
     handleFileChange,
     handleSubmit,
     handleReset,
-    setReceiptFile,
     hasMoreLeases,
     isLoadingMoreLeases,
     fetchNextLeases,
   } = useRecordPaymentForm(cuid, {
     onSuccess: () => onNavigate?.("rent-payments"),
   });
+
+  // FileInput keeps its own selection, so remount it whenever the hook clears the receipt
+  const [receiptInputKey, setReceiptInputKey] = useState(0);
+  useEffect(() => {
+    if (!receiptFile) setReceiptInputKey((key) => key + 1);
+  }, [receiptFile]);
 
   const values = form.values;
   const today = format(new Date(), "yyyy-MM-dd");
@@ -511,33 +517,13 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         <div className="form-fields">
           <FormField error={{ msg: "", touched: false }}>
             <FormLabel htmlFor="receipt" label={t("manual.receiptOptional")} />
-            <div className="file-upload-field">
-              <input
-                type="file"
-                id="receipt"
-                accept="image/*,.pdf"
-                onChange={handleFileChange}
-                disabled={isRecording}
-                className="file-input-hidden"
-              />
-              <label htmlFor="receipt" className="file-upload-label">
-                <Icon name="bx-cloud-upload" />
-                <span>
-                  {receiptFile ? receiptFile.name : t("manual.uploadReceipt")}
-                </span>
-              </label>
-              {receiptFile && (
-                <Button
-                  variant="plain"
-                  type="button"
-                  onClick={() => setReceiptFile(null)}
-                  className="file-clear-btn"
-                  disabled={isRecording}
-                >
-                  <Icon name="bx-x" />
-                </Button>
-              )}
-            </div>
+            <FileInput
+              key={receiptInputKey}
+              accept="image/*,.pdf"
+              fileType="document"
+              onChange={handleFileChange}
+              disabled={isRecording}
+            />
             <small className="field-hint">
               {isScanning
                 ? "Scanning receipt with AI..."

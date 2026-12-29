@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { Button } from "@components/FormElements";
+import { FormInput, Button } from "@components/FormElements";
 import {
   ModalContent,
   ModalFooter,
@@ -71,21 +71,16 @@ export function PhoneVerificationModal({
             <strong>{maskedPhone}</strong>
           </p>
           <div onKeyDown={handleKeyDown} style={{ textAlign: "center" }}>
-            <input
+            <FormInput
               id="otp-code"
               name="otp-code"
               type="text"
-              className="form-input"
+              className="form-input--otp"
               value={code}
               placeholder="Enter 6-digit code"
               onChange={(e) => {
                 const val = e.target.value.replace(/\D/g, "").slice(0, 6);
                 setCode(val);
-              }}
-              style={{
-                textAlign: "center",
-                fontSize: "2rem",
-                letterSpacing: "0.8rem",
               }}
               autoComplete="one-time-code"
               inputMode="numeric"

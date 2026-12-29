@@ -285,11 +285,7 @@ describe("useRecordPaymentForm — receipt scanning", () => {
     const { result } = renderHook(() => useRecordPaymentForm(CUID), {
       wrapper: createWrapper(),
     });
-    act(() =>
-      result.current.handleFileChange({
-        target: { files: [receipt] },
-      } as unknown as React.ChangeEvent<HTMLInputElement>)
-    );
+    act(() => result.current.handleFileChange(receipt));
     return result;
   };
 

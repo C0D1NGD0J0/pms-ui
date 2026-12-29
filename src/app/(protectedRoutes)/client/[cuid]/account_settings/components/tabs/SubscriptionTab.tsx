@@ -591,7 +591,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         <div className="settings-card">
           <div className="settings-card__body">
             <div>
-              <label className="form-label">SELECT PLAN</label>
+              <FormLabel htmlFor="plan-select" label="SELECT PLAN" />
               <Select
                 id="plan-select"
                 name="plan"

@@ -2,9 +2,9 @@
 import React, { useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { formatDistanceToNow } from "date-fns";
-import { Button } from "@components/FormElements";
 import { useQueryClient } from "@tanstack/react-query";
 import { Modal } from "@components/FormElements/Modal";
+import { FormLabel, Button } from "@components/FormElements";
 import { TextArea } from "@components/FormElements/TextArea";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions, IPropertyDocument } from "@src/interfaces";
@@ -294,7 +294,10 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
             permission.isManagerOrAbove && (
               <div className="action-area">
                 <div className="approval-notes">
-                  <label>Approval Notes (Optional)</label>
+                  <FormLabel
+                    htmlFor="approval-notes"
+                    label="Approval Notes (Optional)"
+                  />
                   <TextArea
                     id="approval-notes"
                     name="approvalNotes"
@@ -309,9 +312,9 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
             )
           ) : (
             <div className="reject-form">
-              <label>
+              <FormLabel htmlFor="rejection-reason" label="">
                 <strong>Rejection Reason (Required)</strong>
-              </label>
+              </FormLabel>
               <TextArea
                 id="rejection-reason"
                 name="rejectionReason"

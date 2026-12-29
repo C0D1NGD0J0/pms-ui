@@ -8,9 +8,9 @@ import { Loading } from "@components/Loading";
 import React, { useEffect, useState } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
-import { Button, Select } from "@components/FormElements";
 import { formatCurrency, formatDate } from "@utils/index";
 import { usePayoutAccount } from "@hooks/usePayoutBankAccount";
+import { FormLabel, Button, Select } from "@components/FormElements";
 import { type Weekday, WEEKDAYS } from "@interfaces/payment.interface";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {
@@ -236,9 +236,10 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
               </p>
               <div className="payouts-tab__schedule-row">
                 <div className="payouts-tab__schedule-field">
-                  <label htmlFor="payoutWeekday">
-                    {t("payouts.payoutDay")}
-                  </label>
+                  <FormLabel
+                    htmlFor="payoutWeekday"
+                    label={t("payouts.payoutDay")}
+                  />
                   <Select
                     id="payoutWeekday"
                     name="payoutWeekday"

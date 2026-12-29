@@ -5,17 +5,18 @@ import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
 import { TenantFormValues } from "@validations/tenant.validations";
 import {
-  FormField,
-  FormInput,
-  FormLabel,
-  Button,
-} from "@components/FormElements";
-import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import {
+  FormField,
+  FormInput,
+  FormLabel,
+  Checkbox,
+  Button,
+} from "@components/FormElements";
 
 interface PetsTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;
@@ -102,17 +103,18 @@ export const PetsTab: React.FC<PetsTabProps> = ({
                   </div>
 
                   <FormField>
-                    <label className="form-checkbox">
-                      <input
-                        type="checkbox"
-                        name={`tenantInfo.pets.${index}.isServiceAnimal`}
-                        {...tenantForm.getInputProps(
+                    <Checkbox
+                      id={`petServiceAnimal-${index}`}
+                      name={`tenantInfo.pets.${index}.isServiceAnimal`}
+                      checked={!!pets[index]?.isServiceAnimal}
+                      onChange={(e) =>
+                        tenantForm.setFieldValue(
                           `tenantInfo.pets.${index}.isServiceAnimal`,
-                          { type: "checkbox" }
-                        )}
-                      />
-                      <span>Service Animal</span>
-                    </label>
+                          e.target.checked
+                        )
+                      }
+                      label="Service Animal"
+                    />
                   </FormField>
                 </PanelContent>
               </Panel>
@@ -163,17 +165,18 @@ export const PetsTab: React.FC<PetsTabProps> = ({
                 </FormField>
 
                 <FormField>
-                  <label>
-                    <input
-                      type="checkbox"
-                      name={`tenantInfo.pets.${index}.isServiceAnimal`}
-                      {...tenantForm.getInputProps(
+                  <Checkbox
+                    id={`petServiceAnimal-${index}`}
+                    name={`tenantInfo.pets.${index}.isServiceAnimal`}
+                    checked={!!pets[index]?.isServiceAnimal}
+                    onChange={(e) =>
+                      tenantForm.setFieldValue(
                         `tenantInfo.pets.${index}.isServiceAnimal`,
-                        { type: "checkbox" }
-                      )}
-                    />
-                    <span> Service Animal</span>
-                  </label>
+                        e.target.checked
+                      )
+                    }
+                    label="Service Animal"
+                  />
                 </FormField>
 
                 <FormField>

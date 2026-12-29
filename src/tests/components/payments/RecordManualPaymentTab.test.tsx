@@ -184,7 +184,7 @@ describe("RecordManualPaymentTab", () => {
   });
 
   it("should display the uploaded file name", async () => {
-    renderComponent();
+    const { container } = renderComponent();
 
     await waitFor(() => {
       expect(screen.getByText(/receipt \(optional\)/i)).toBeInTheDocument();
@@ -193,8 +193,8 @@ describe("RecordManualPaymentTab", () => {
     const file = new File(["receipt content"], "receipt.pdf", {
       type: "application/pdf",
     });
-    const fileInput = screen.getByLabelText(
-      /receipt \(optional\)/i
+    const fileInput = container.querySelector(
+      'input[type="file"]'
     ) as HTMLInputElement;
 
     Object.defineProperty(fileInput, "files", {
@@ -209,7 +209,7 @@ describe("RecordManualPaymentTab", () => {
   });
 
   it("should clear selected file when clear button is clicked", async () => {
-    renderComponent();
+    const { container } = renderComponent();
 
     await waitFor(() => {
       expect(screen.getByText(/receipt \(optional\)/i)).toBeInTheDocument();
@@ -218,8 +218,8 @@ describe("RecordManualPaymentTab", () => {
     const file = new File(["receipt content"], "receipt.pdf", {
       type: "application/pdf",
     });
-    const fileInput = screen.getByLabelText(
-      /receipt \(optional\)/i
+    const fileInput = container.querySelector(
+      'input[type="file"]'
     ) as HTMLInputElement;
 
     Object.defineProperty(fileInput, "files", {
@@ -232,12 +232,14 @@ describe("RecordManualPaymentTab", () => {
       expect(screen.getByText(/receipt\.pdf/i)).toBeInTheDocument();
     });
 
-    const clearButton = screen.getByRole("button", { name: "" });
+    const clearButton = container.querySelector(
+      ".selected-file button"
+    ) as HTMLButtonElement;
     fireEvent.click(clearButton);
 
     await waitFor(() => {
       expect(screen.queryByText(/receipt\.pdf/i)).not.toBeInTheDocument();
-      expect(screen.getByText(/click to upload receipt/i)).toBeInTheDocument();
+      expect(screen.getByText(/select a file to upload/i)).toBeInTheDocument();
     });
   });
 

@@ -4,6 +4,10 @@ import type { FacilityItem } from "@interfaces/facility.interface";
 import { fireEvent, render, screen, act } from "@testing-library/react";
 import { MeterReadingsModal } from "@app/(protectedRoutes)/properties/[cuid]/[pid]/components/facility/MeterReadingsModal";
 
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
+
 const mockSaveReadings = jest.fn();
 const mockScanMeter = jest.fn();
 jest.mock("@hooks/useFacility", () => ({
