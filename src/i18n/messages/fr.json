@@ -35,6 +35,17 @@
       "description": "PropertyDesk a été mis à jour. Rechargez pour obtenir la dernière version — enregistrez d'abord votre travail en cours.",
       "reload": "Recharger",
       "later": "Plus tard"
+    },
+    "sessionExpired": {
+      "title": "Votre session a expiré",
+      "description": "Tout ce que vous avez saisi sur cette page est conservé. Reconnectez-vous dans un nouvel onglet, puis revenez ici et sélectionnez Continuer pour reprendre là où vous en étiez.",
+      "openSignIn": "Se connecter dans un nouvel onglet",
+      "continue": "Continuer",
+      "signInHere": "Se connecter ici",
+      "restoredTitle": "Vous êtes de nouveau connecté",
+      "restoredMessage": "Vous pouvez continuer et enregistrer votre travail.",
+      "stillSignedOutTitle": "Toujours déconnecté",
+      "stillSignedOut": "Connectez-vous d'abord dans l'autre onglet, puis sélectionnez Continuer."
     }
   },
   "common": {

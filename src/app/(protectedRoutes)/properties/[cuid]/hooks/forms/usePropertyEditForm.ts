@@ -59,21 +59,17 @@ export function usePropertyEditForm({
         propertyData.property.assignedStaff?.map((staff) => staff.uid) || [];
       const managedByUid = propertyData.property.managedByUid || "";
 
-      propertyForm.setValues({
+      const loadedValues = {
         ...propertyData.property,
         managedBy: managedByUid,
         financialDetails: normalizedFinancialDetails,
         assignedStaff: assignedStaffUids,
         unitInfo: propertyData?.unitInfo,
-      });
+      };
 
-      setOriginalValues({
-        ...propertyData.property,
-        managedBy: managedByUid,
-        financialDetails: normalizedFinancialDetails,
-        assignedStaff: assignedStaffUids,
-        unitInfo: propertyData?.unitInfo,
-      });
+      propertyForm.setValues(loadedValues);
+      propertyForm.resetDirty(loadedValues);
+      setOriginalValues(loadedValues);
     }
   }, [propertyData]);
 

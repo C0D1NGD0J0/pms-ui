@@ -7,6 +7,7 @@ import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { usePropertyUnitOptions } from "@hooks/usePropertyUnitOptions";
+import { useUnsavedChangesWarning } from "@hooks/useUnsavedChangesWarning";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
@@ -34,6 +35,8 @@ export function useMaintenanceForm(cuid: string) {
     validateInputOnBlur: true,
     validate: zod4Resolver(maintenanceCreateSchema),
   });
+
+  useUnsavedChangesWarning(form.isDirty());
 
   const selectedPropertyId = form.values.propertyId;
 

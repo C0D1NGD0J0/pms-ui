@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useShellMode } from "@hooks/useShellMode";
 import { GlobalBanners } from "@components/GlobalBanners";
 import { EntitlementsProvider } from "@hooks/contexts/index";
+import { SessionExpiredModal } from "@components/SessionExpiredModal";
 import { ProfileCompletionCard } from "@components/ProfileCompletion";
 import { StaffAccessGuard } from "@components/guards/StaffAccessGuard";
 import { PortalUserRedirect, OnboardingGuard } from "@hooks/permissionHOCs";
@@ -26,6 +27,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     return (
       <EntitlementsProvider>
         <OnboardingGuard>{children}</OnboardingGuard>
+        <SessionExpiredModal />
       </EntitlementsProvider>
     );
   }
@@ -45,6 +47,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 <BottomTabNav />
               </div>
               <ProfileCompletionCard />
+              <SessionExpiredModal />
             </SuspendedAccountGuard>
           </OnboardingGuard>
         </PortalUserRedirect>
@@ -70,6 +73,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 <Footer />
               </div>
               <ProfileCompletionCard />
+              <SessionExpiredModal />
             </StaffAccessGuard>
           </SuspendedAccountGuard>
         </OnboardingGuard>

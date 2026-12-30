@@ -35,6 +35,17 @@
       "description": "PropertyDesk has been updated. Reload to get the latest version — save anything you're working on first.",
       "reload": "Reload",
       "later": "Later"
+    },
+    "sessionExpired": {
+      "title": "Your session has expired",
+      "description": "Anything you've entered on this page is still here. Sign in again in a new tab, then come back and select Continue to pick up where you left off.",
+      "openSignIn": "Sign in in a new tab",
+      "continue": "Continue",
+      "signInHere": "Sign in here instead",
+      "restoredTitle": "You're signed in again",
+      "restoredMessage": "You can carry on and save your work.",
+      "stillSignedOutTitle": "Still signed out",
+      "stillSignedOut": "Sign in in the other tab first, then select Continue."
     }
   },
   "common": {

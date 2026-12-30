@@ -21,7 +21,7 @@ declare module "axios" {
   }
 }
 
-const handleAuthFailure = () => {
+export const signOutAndRedirectToLogin = () => {
   sessionStorage.removeItem("auth-storage");
   events.publish(EventTypes.AUTH_FAILURE, { reason: "token_refresh_failed" });
   if (typeof window !== "undefined") {
@@ -36,6 +36,16 @@ const handleAuthFailure = () => {
       window.location.href = `/login${returnParam}`;
     }, 100);
   }
+};
+
+// Inside the app SessionExpiredModal listens for SESSION_EXPIRED and keeps the
+// page (and any unsaved form) on screen while the user signs in again.
+const handleAuthFailure = () => {
+  if (events.getSubscriberCount(EventTypes.SESSION_EXPIRED) > 0) {
+    events.publish(EventTypes.SESSION_EXPIRED, null);
+    return;
+  }
+  signOutAndRedirectToLogin();
 };
 
 const triggerUserRefresh = () => {
