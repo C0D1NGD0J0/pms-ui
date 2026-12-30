@@ -11,9 +11,12 @@ import { Button } from "@components/FormElements";
 export const UpgradeHint: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   const t = useTranslations("common.upgrade");
   return (
-    <Button variant="plain" className="upgrade-hint" onClick={onClick}>
-      {t("unlockHint")}
-      <Icon name="bx-right-arrow-alt" />
-    </Button>
+    <Button
+      className="btn-text upgrade-hint"
+      label={t("unlockHint")}
+      icon={<Icon name="bx-right-arrow-alt" />}
+      iconPosition="right"
+      onClick={onClick}
+    />
   );
 };

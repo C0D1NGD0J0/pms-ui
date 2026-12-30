@@ -120,13 +120,13 @@ describe("UpgradeRequired", () => {
 });
 
 describe("UpgradeHint", () => {
-  it("is a plain text link that opens the upgrade prompt", () => {
+  it("is a text-style Button that opens the upgrade prompt", () => {
     const onClick = jest.fn();
     render(<UpgradeHint onClick={onClick} />);
 
     const link = screen.getByRole("button", { name: /Upgrade to unlock/ });
-    expect(link).toHaveClass("upgrade-hint");
-    expect(link).not.toHaveClass("btn");
+    expect(link).toHaveClass("btn btn-text upgrade-hint");
+    expect(link).toHaveAttribute("type", "button");
     fireEvent.click(link);
     expect(onClick).toHaveBeenCalled();
   });
