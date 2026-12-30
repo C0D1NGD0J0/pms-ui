@@ -47,18 +47,23 @@ export const SessionExpiredModal: React.FC = () => {
     <Modal isOpen={isOpen} onClose={closeModal} size="small">
       <Modal.Header title={t("title")} onClose={closeModal} />
       <Modal.Content>
-        <p>{t("description")}</p>
+        <div className="flex-col gap-sm">
+          <p>{t("description")}</p>
+          <div className="flex-row flex-wrap items-center gap-xs text-muted">
+            <span>{t("discardPrompt")}</span>
+            <Button
+              label={t("signInHere")}
+              className="btn btn-ghost btn-sm"
+              onClick={signOutAndRedirectToLogin}
+              disabled={checkSessionMutation.isPending}
+            />
+          </div>
+        </div>
       </Modal.Content>
       <Modal.Footer>
         <Button
-          label={t("signInHere")}
-          className="btn btn-text"
-          onClick={signOutAndRedirectToLogin}
-          disabled={checkSessionMutation.isPending}
-        />
-        <Button
           label={t("openSignIn")}
-          className="btn btn-default"
+          className="btn btn-outline"
           onClick={openSignInTab}
           icon={<Icon name="bx-link-external" />}
           disabled={checkSessionMutation.isPending}
@@ -68,6 +73,7 @@ export const SessionExpiredModal: React.FC = () => {
           className="btn btn-primary"
           onClick={() => checkSessionMutation.mutate()}
           loading={checkSessionMutation.isPending}
+          loadingText={t("checking")}
           disabled={!client?.cuid || checkSessionMutation.isPending}
         />
       </Modal.Footer>

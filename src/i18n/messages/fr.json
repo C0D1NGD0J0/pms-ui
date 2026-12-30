@@ -38,14 +38,16 @@
     },
     "sessionExpired": {
       "title": "Votre session a expiré",
-      "description": "Tout ce que vous avez saisi sur cette page est conservé. Reconnectez-vous dans un nouvel onglet, puis revenez ici et sélectionnez Continuer pour reprendre là où vous en étiez.",
-      "openSignIn": "Se connecter dans un nouvel onglet",
-      "continue": "Continuer",
+      "description": "Tout ce que vous avez saisi sur cette page est conservé. Reconnectez-vous dans un nouvel onglet, puis revenez ici et sélectionnez Je me suis reconnecté.",
+      "openSignIn": "Se reconnecter",
+      "continue": "Je me suis reconnecté",
+      "checking": "Vérification...",
+      "discardPrompt": "Vous n'avez pas besoin du contenu de cette page ?",
       "signInHere": "Se connecter ici",
       "restoredTitle": "Vous êtes de nouveau connecté",
       "restoredMessage": "Vous pouvez continuer et enregistrer votre travail.",
       "stillSignedOutTitle": "Toujours déconnecté",
-      "stillSignedOut": "Connectez-vous d'abord dans l'autre onglet, puis sélectionnez Continuer."
+      "stillSignedOut": "Connectez-vous d'abord dans l'autre onglet, puis sélectionnez Je me suis reconnecté."
     }
   },
   "common": {

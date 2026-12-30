@@ -60,7 +60,7 @@ describe("SessionExpiredModal", () => {
     renderModal();
     expireSession();
 
-    await userEvent.click(screen.getByText("Sign in in a new tab"));
+    await userEvent.click(screen.getByText("Sign in again"));
 
     expect(openSpy).toHaveBeenCalledWith("/login", "_blank", "noopener");
     expect(signOutAndRedirectToLogin).not.toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe("SessionExpiredModal", () => {
     renderModal();
     expireSession();
 
-    await userEvent.click(screen.getByText("Continue"));
+    await userEvent.click(screen.getByText("I've signed in"));
 
     expect(authService.currentuser).toHaveBeenCalledWith("c1");
     await waitFor(() =>
@@ -97,7 +97,7 @@ describe("SessionExpiredModal", () => {
     renderModal();
     expireSession();
 
-    await userEvent.click(screen.getByText("Continue"));
+    await userEvent.click(screen.getByText("I've signed in"));
 
     await waitFor(() =>
       expect(mockOpenNotification).toHaveBeenCalledWith(
@@ -113,7 +113,7 @@ describe("SessionExpiredModal", () => {
     renderModal();
     expireSession();
 
-    await userEvent.click(screen.getByText("Sign in here instead"));
+    await userEvent.click(screen.getByText("Sign in here"));
 
     expect(signOutAndRedirectToLogin).toHaveBeenCalled();
   });

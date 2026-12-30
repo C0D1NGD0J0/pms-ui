@@ -38,14 +38,16 @@
     },
     "sessionExpired": {
       "title": "Your session has expired",
-      "description": "Anything you've entered on this page is still here. Sign in again in a new tab, then come back and select Continue to pick up where you left off.",
-      "openSignIn": "Sign in in a new tab",
-      "continue": "Continue",
-      "signInHere": "Sign in here instead",
+      "description": "Anything you've entered on this page is safe. Sign in again in a new tab, then come back here and select I've signed in.",
+      "openSignIn": "Sign in again",
+      "continue": "I've signed in",
+      "checking": "Checking...",
+      "discardPrompt": "Don't need what's on this page?",
+      "signInHere": "Sign in here",
       "restoredTitle": "You're signed in again",
       "restoredMessage": "You can carry on and save your work.",
       "stillSignedOutTitle": "Still signed out",
-      "stillSignedOut": "Sign in in the other tab first, then select Continue."
+      "stillSignedOut": "Sign in in the other tab first, then select I've signed in."
     }
   },
   "common": {
