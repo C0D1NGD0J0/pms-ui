@@ -33,13 +33,19 @@ export const SessionExpiredModal: React.FC = () => {
     },
   });
 
+  // Closing is allowed so the user can copy their work; the next failed request
+  // reopens it. Not while the session check is in flight.
+  const closeModal = () => {
+    if (!checkSessionMutation.isPending) setIsOpen(false);
+  };
+
   const openSignInTab = () => {
     window.open("/login", "_blank", "noopener");
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} size="small">
-      <Modal.Header title={t("title")} onClose={() => setIsOpen(false)} />
+    <Modal isOpen={isOpen} onClose={closeModal} size="small">
+      <Modal.Header title={t("title")} onClose={closeModal} />
       <Modal.Content>
         <p>{t("description")}</p>
       </Modal.Content>

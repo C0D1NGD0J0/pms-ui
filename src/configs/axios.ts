@@ -25,6 +25,7 @@ export const signOutAndRedirectToLogin = () => {
   sessionStorage.removeItem("auth-storage");
   events.publish(EventTypes.AUTH_FAILURE, { reason: "token_refresh_failed" });
   if (typeof window !== "undefined") {
+    // Give AUTH_FAILURE listeners a tick to clear the user before the page unloads
     setTimeout(() => {
       const currentPath = window.location.pathname + window.location.search;
       const isAuthPage =
@@ -39,7 +40,9 @@ export const signOutAndRedirectToLogin = () => {
 };
 
 // Inside the app SessionExpiredModal listens for SESSION_EXPIRED and keeps the
-// page (and any unsaved form) on screen while the user signs in again.
+// page (and any unsaved form) on screen while the user signs in again. The modal
+// must stay mounted in the protected layout: with no listener this falls back
+// to signing out and redirecting.
 const handleAuthFailure = () => {
   if (events.getSubscriberCount(EventTypes.SESSION_EXPIRED) > 0) {
     events.publish(EventTypes.SESSION_EXPIRED, null);
