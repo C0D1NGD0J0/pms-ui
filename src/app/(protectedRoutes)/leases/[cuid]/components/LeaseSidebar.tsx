@@ -16,6 +16,7 @@ export interface QuickAction {
   href?: string;
   variant?: "default" | "primary" | "danger";
   visible?: boolean;
+  disabled?: boolean;
 }
 
 interface LeaseSidebarProps {
@@ -154,6 +155,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
                   key={idx}
                   className={`quick-action-btn${action.variant ? ` quick-action-btn--${action.variant}` : ""}`}
                   onClick={action.onClick}
+                  disabled={action.disabled}
                 >
                   <span>
                     <i className={`bx ${action.icon}`}></i> {action.label}

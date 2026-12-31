@@ -29,6 +29,8 @@ interface FormInputProps {
   max?: number | string;
   step?: number | string;
   autoComplete?: string;
+  // e.g. "numeric" for one-time codes, so phones show the number pad
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   maxLength?: number;
   pattern?: string;
   ariaLabel?: string;
@@ -56,6 +58,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
       max,
       step,
       autoComplete,
+      inputMode,
       maxLength,
       pattern,
       ariaLabel,
@@ -101,6 +104,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
           max={max}
           step={step}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           maxLength={maxLength}
           pattern={pattern}
           aria-label={ariaLabel}

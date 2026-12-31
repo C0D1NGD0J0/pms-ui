@@ -14,6 +14,7 @@ import { centsToDollarAmount } from "@utils/currencyMapper";
 import { TENANT_SELECTION_TYPE, FORM_MODE } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { transformLeaseForEdit, canEditLease } from "@utils/leaseHelpers";
+import { useUnsavedChangesWarning } from "@hooks/useUnsavedChangesWarning";
 import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
 import {
   getLeaseTabForPath,
@@ -103,6 +104,8 @@ export function useLeaseFormManagement({
     validateInputOnBlur: true,
     validate: zod4Resolver(leaseSchema),
   });
+
+  useUnsavedChangesWarning(leaseForm.isDirty());
 
   // Fields the form changed on its own (e.g. switching rent to yearly), confirmed on save
   const {

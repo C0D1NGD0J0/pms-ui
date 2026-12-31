@@ -39,6 +39,7 @@ interface LeasesListViewProps {
   }>;
   leaseColumns: TableColumn<LeaseListItem>[];
   isSubscriptionActive: boolean;
+  canCreateLease: boolean;
 }
 
 export function LeasesListView({
@@ -56,6 +57,7 @@ export function LeasesListView({
   insightData,
   leaseColumns,
   isSubscriptionActive,
+  canCreateLease,
 }: LeasesListViewProps) {
   const [searchValue, setSearchValue] = useState("");
   const t = useTranslations("leases");
@@ -66,18 +68,20 @@ export function LeasesListView({
       title={t("noLeases")}
       description="Create your first lease to start managing tenants."
       action={
-        <Link
-          href={`/leases/${cuid}/new`}
-          className="btn btn-primary btn-sm"
-          trackingData={{
-            event: "add_lease_click",
-            category: "lease",
-            label: "leases_empty_state",
-          }}
-        >
-          <Icon name="bx-plus" />
-          {t("newLease")}
-        </Link>
+        canCreateLease ? (
+          <Link
+            href={`/leases/${cuid}/new`}
+            className="btn btn-primary btn-sm"
+            trackingData={{
+              event: "add_lease_click",
+              category: "lease",
+              label: "leases_empty_state",
+            }}
+          >
+            <Icon name="bx-plus" />
+            {t("newLease")}
+          </Link>
+        ) : undefined
       }
     />
   );
@@ -87,7 +91,7 @@ export function LeasesListView({
       <PageHeader
         title={t("pageTitle")}
         headerBtn={
-          isSubscriptionActive ? (
+          isSubscriptionActive && canCreateLease ? (
             <Link
               href={`/leases/${cuid}/new`}
               className="btn btn-primary"

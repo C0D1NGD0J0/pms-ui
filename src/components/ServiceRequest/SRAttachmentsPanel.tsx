@@ -1,3 +1,4 @@
+import Image from "next/image";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { UploadStatusBadge } from "@components/Badge";
@@ -60,10 +61,12 @@ export function SRAttachmentsPanel({
                         <span>{item.filename ?? "Video"}</span>
                       </div>
                     ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
                         src={item.url}
                         alt={item.filename ?? `Photo ${i + 1}`}
+                        width={90}
+                        height={90}
+                        unoptimized
                       />
                     )}
                     {item.uploadStatus && (

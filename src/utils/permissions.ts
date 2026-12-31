@@ -71,7 +71,8 @@ export const RESOURCE_PERMISSIONS = {
   // Lease permissions
   "lease.create": UserRole.MANAGER,
   "lease.read": UserRole.STAFF,
-  "lease.update": UserRole.STAFF,
+  // Staff edits are limited to leases under their control; the API sends canEdit per lease
+  "lease.update": UserRole.MANAGER,
   "lease.delete": UserRole.MANAGER,
 
   // Maintenance permissions
@@ -419,6 +420,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "properties.edit",
     "service_requests",
     "leases",
+    "leases.create",
     "payments",
     "reports",
     "users.tenants",
@@ -457,6 +459,8 @@ export const TAB_DEPARTMENT_ACCESS: Record<string, string[]> = {
   maintenance: ["maintenance", "operations", "management"],
   inspections: ["maintenance", "operations", "management"],
   payments: ["accounting", "operations", "management"],
+  financials: ["accounting", "operations", "management"],
+  financial: ["accounting", "operations", "management"],
   documents: ["operations", "management"],
   facility: ["accounting", "operations", "management"],
 };

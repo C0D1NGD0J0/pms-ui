@@ -92,3 +92,51 @@
     color: themeColor("grey");
   }
 }
+
+// Inline "Upgrade to unlock" link under a setting the plan doesn't include.
+// A .btn.btn-text Button, so these undo the button sizing to read as a text link.
+.btn.upgrade-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: $space-xs;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  white-space: nowrap;
+  color: themeColor("brand-ink");
+  cursor: pointer;
+
+  .btn-icon {
+    width: auto;
+    height: auto;
+    background: none;
+  }
+
+  i {
+    margin: 0;
+    font-size: $fs-base;
+  }
+
+  &:hover {
+    box-shadow: none;
+    color: themeColor("brand-ink");
+    text-decoration: underline;
+  }
+
+  [data-theme="dark"] &,
+  [data-theme="dark"] &:hover:not(:disabled) {
+    background: none;
+    color: themeColor("brand-ink");
+  }
+
+  &:focus-visible {
+    outline: 2px solid themeColor("brand-ink", 0.5);
+    outline-offset: 2px;
+    border-radius: $border-radius-sm;
+  }
+}

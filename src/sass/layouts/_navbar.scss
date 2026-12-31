@@ -881,10 +881,14 @@
       align-items: center;
       padding: $space-sm 0;
 
-      span {
+      // The icon is the direct child span; the label is a span inside the link and keeps
+      // the link's normal size, like top-level items
+      > span {
         min-width: 3rem;
         display: flex;
         justify-content: center;
+        font-size: $fs-lg;
+        font-weight: $fw-bold;
       }
 
       &:hover {
@@ -894,8 +898,6 @@
       }
 
       span {
-        font-size: $fs-lg;
-        font-weight: $fw-bold;
         transition: $transition;
         color: themeColor("white", 1);
       }

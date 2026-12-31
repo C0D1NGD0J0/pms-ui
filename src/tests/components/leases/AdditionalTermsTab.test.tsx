@@ -95,7 +95,7 @@ describe("AdditionalTermsTab — inspection auto-scheduling", () => {
 
     expect(moveInToggle()).toHaveClass("disabled");
     expect(moveInToggle()).not.toHaveClass("toggled");
-    fireEvent.click(document.querySelector("button.btn-text")!);
+    fireEvent.click(document.querySelector("button.upgrade-hint")!);
     expect(mockPromptUpgrade).toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import storage from "@utils/storage";
+import { Link } from "@components/Link";
 import { useEvent } from "@hooks/event";
 import { useTheme } from "@theme/index";
 import { useTranslations } from "next-intl";
@@ -265,7 +265,7 @@ export const Sidebar = () => {
                 <span>
                   <i className={`${dropdownSection.icon} icon`}></i>
                 </span>
-                <a
+                <Link
                   href="#!"
                   className="dropdown-toggle"
                   onClick={toggleUsersDropdown}
@@ -281,7 +281,7 @@ export const Sidebar = () => {
                       isUsersDropdownOpen ? "rotate-180" : ""
                     }`}
                   ></i>
-                </a>
+                </Link>
               </div>
               <ul className="sidebar__dropdown-menu">
                 {dropdownSection.items.map((item) => {
@@ -332,14 +332,14 @@ export const Sidebar = () => {
                     <i className={`${item.icon} icon`}></i>
                   </span>
                   {item.onClick ? (
-                    <a
+                    <Link
                       href={resolvedPath}
                       onClick={item.onClick}
                       title={getUnreadHint(item) ?? t(item.label)}
                     >
                       <span className="sidebar__label">{t(item.label)}</span>
                       {renderUnreadDot(getUnreadHint(item))}
-                    </a>
+                    </Link>
                   ) : (
                     <Link
                       href={resolvedPath}

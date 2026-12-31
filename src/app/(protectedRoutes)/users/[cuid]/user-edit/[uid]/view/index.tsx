@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FormSection } from "@components/FormLayout";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
+import { toDateInputString } from "@utils/dateFormatter";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { ForbiddenPage } from "@components/ForbiddenPage";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -20,6 +21,7 @@ import type { ManagerOption } from "@users/add-users/components/tabs/EmployeeDet
 import {
   GooglePlacesAutocomplete,
   getComponentValue,
+  DatePicker,
   FormField,
   FormInput,
   FormLabel,
@@ -895,23 +897,21 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               </FormField>
               <FormField>
                 <FormLabel htmlFor="expirationDate" label="Expiration Date" />
-                <FormInput
+                <DatePicker
                   id="expirationDate"
-                  type="date"
                   name="expirationDate"
                   value={
                     form.values.insuranceInfo?.expirationDate
-                      ? new Date(form.values.insuranceInfo.expirationDate)
-                          .toISOString()
-                          .split("T")[0]
+                      ? toDateInputString(
+                          form.values.insuranceInfo.expirationDate,
+                          { utc: true }
+                        )
                       : ""
                   }
-                  onChange={(e) =>
+                  onChange={(value) =>
                     form.setFieldValue(
                       "insuranceInfo.expirationDate",
-                      e.target.value
-                        ? new Date(e.target.value).toISOString()
-                        : null
+                      value ? new Date(value).toISOString() : null
                     )
                   }
                 />

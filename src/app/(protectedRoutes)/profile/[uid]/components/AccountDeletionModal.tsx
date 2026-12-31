@@ -8,7 +8,7 @@ import React, { useEffect, useState } from "react";
 import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FormInput, Button, Modal } from "@components/FormElements";
+import { FormInput, FormLabel, Button, Modal } from "@components/FormElements";
 
 interface AccountDeletionModalProps {
   isOpen: boolean;
@@ -244,10 +244,11 @@ export function AccountDeletionModal({
 
           <div className="settings-card__body">
             <div className="account-deletion__field">
-              <label className="form-label">
+              <FormLabel htmlFor="confirmEmail">
                 Type <strong>{userEmail}</strong> to confirm
-              </label>
+              </FormLabel>
               <FormInput
+                id="confirmEmail"
                 name="confirmEmail"
                 value={confirmEmail}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

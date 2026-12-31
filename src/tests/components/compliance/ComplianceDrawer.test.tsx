@@ -19,6 +19,10 @@ jest.mock("next-intl", () => ({
   },
 }));
 
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
+
 jest.mock("@components/Icon", () => ({
   Icon: () => <i />,
 }));

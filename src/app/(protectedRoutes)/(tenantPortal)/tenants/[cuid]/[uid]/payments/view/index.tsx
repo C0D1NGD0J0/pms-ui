@@ -1,5 +1,5 @@
-import Link from "next/link";
 import React, { useMemo } from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { humanize } from "@utils/helpers";
 import { Banner } from "@components/Banner";
@@ -191,14 +191,14 @@ export function TenantPaymentsView({
             ) {
               return (
                 <div className="table-actions">
-                  <a
+                  <Link
                     href={record.receipt.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-sm btn-outline"
                   >
                     View Receipt
-                  </a>
+                  </Link>
                   {detailLink}
                 </div>
               );

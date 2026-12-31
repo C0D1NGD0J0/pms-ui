@@ -13,9 +13,12 @@ jest.mock("next/navigation", () => ({
   usePathname: jest.fn().mockReturnValue("/"),
   useRouter: jest.fn().mockReturnValue({ push: jest.fn() }),
 }));
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 jest.mock("next/link", () => {
-  const MockLink = ({ children, href, title }: any) => (
-    <a href={href} title={title}>
+  const MockLink = ({ children, href, title, className, onClick }: any) => (
+    <a href={href} title={title} className={className} onClick={onClick}>
       {children}
     </a>
   );

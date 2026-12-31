@@ -91,9 +91,5 @@ export function useAuthEventStore() {
     setClient(account);
   });
 
-  useEvent(EventTypes.SESSION_EXPIRED, () => {
-    logout();
-  });
-
   return null;
 }

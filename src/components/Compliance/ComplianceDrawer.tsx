@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatCurrency } from "@utils/index";
@@ -131,7 +132,7 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
             <ul className="compliance-drawer__forms">
               {data.forms.map((form) => (
                 <li key={form.code}>
-                  <a
+                  <Link
                     href={form.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -147,7 +148,7 @@ export const ComplianceDrawer: React.FC<ComplianceDrawerProps> = ({
                       </span>
                     </span>
                     <Icon name="bx-link-external" />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

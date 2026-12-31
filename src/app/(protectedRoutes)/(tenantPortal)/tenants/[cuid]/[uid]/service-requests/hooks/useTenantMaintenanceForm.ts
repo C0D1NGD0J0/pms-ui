@@ -11,6 +11,7 @@ import { maintenanceService } from "@services/maintenance";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useTenantActiveLease } from "@hooks/useTenantActiveLease";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useUnsavedChangesWarning } from "@hooks/useUnsavedChangesWarning";
 import { getRequestMediaKey } from "@app/(protectedRoutes)/service_requests/[cuid]/utils/maintenanceMedia";
 import {
   defaultMaintenanceCreateValues,
@@ -78,6 +79,8 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     validateInputOnBlur: true,
     validate: zod4Resolver(maintenanceCreateSchema),
   });
+
+  useUnsavedChangesWarning(form.isDirty());
 
   useEffect(() => {
     if (activeLease?.propertyId) {

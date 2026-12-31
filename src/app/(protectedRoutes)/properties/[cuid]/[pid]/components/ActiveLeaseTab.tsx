@@ -4,8 +4,8 @@ import { Icon } from "@components/Icon";
 import { InfoGrid } from "@components/InfoGrid";
 import { Tooltip } from "@components/FormElements";
 import { ILease } from "@interfaces/unit.interface";
+import { formatCurrency } from "@utils/currencyMapper";
 import { IPropertyDocument } from "@interfaces/property.interface";
-import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 
 export interface ActiveLeaseTabProps {
   cuid?: string;
@@ -108,8 +108,6 @@ export function ActiveLeaseTab({
       ? property.occupancyStatus.replace(/_/g, " ")
       : "unknown";
 
-    const currency = property.fees?.currency ?? "USD";
-
     const propertyDetails: {
       label: string;
       value: string | number | null | undefined;
@@ -175,48 +173,6 @@ export function ActiveLeaseTab({
         label: "Max Occupants",
         value: property.specifications?.maxOccupants,
         show: (property.specifications?.maxOccupants ?? 0) > 0,
-      },
-      {
-        label: "Target Rent",
-        tooltip: "Base price — actual rent may differ per lease.",
-        value:
-          property.fees?.rentAmount && parseFloat(property.fees.rentAmount) > 0
-            ? formatCurrency(
-                dollarsToCents(property.fees.rentAmount),
-                currency
-              ) + "/month"
-            : null,
-        show:
-          !!property.fees?.rentAmount &&
-          parseFloat(property.fees.rentAmount) > 0,
-      },
-      {
-        label: "Security Deposit",
-        value:
-          property.fees?.securityDeposit &&
-          parseFloat(property.fees.securityDeposit) > 0
-            ? formatCurrency(
-                dollarsToCents(property.fees.securityDeposit),
-                currency
-              )
-            : null,
-        show:
-          !!property.fees?.securityDeposit &&
-          parseFloat(property.fees.securityDeposit) > 0,
-      },
-      {
-        label: "Management Fee",
-        value:
-          property.fees?.managementFees &&
-          parseFloat(property.fees.managementFees) > 0
-            ? formatCurrency(
-                dollarsToCents(property.fees.managementFees),
-                currency
-              ) + "/month"
-            : null,
-        show:
-          !!property.fees?.managementFees &&
-          parseFloat(property.fees.managementFees) > 0,
       },
     ];
 

@@ -11,8 +11,8 @@ import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import { Tooltip, Select, Button } from "@components/FormElements";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
+import { FormInput, Tooltip, Select, Button } from "@components/FormElements";
 import type {
   MaintenanceListItem,
   MaintenanceStats,
@@ -143,8 +143,8 @@ export function TenantServiceRequestsView({
         />
       </div>
       <div className="search-bar">
-        <input
-          type="text"
+        <FormInput
+          name="search"
           className="search-input"
           placeholder="Search by title or ref #..."
           value={searchQuery}

@@ -11,6 +11,7 @@ import { maintenanceService } from "@services/maintenance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useCallback, useEffect, useState, useMemo } from "react";
+import { useUnsavedChangesWarning } from "@hooks/useUnsavedChangesWarning";
 import type {
   MaintenanceRequest,
   MRMedia,
@@ -94,6 +95,8 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
     validate: zod4Resolver(maintenanceCreateSchema),
   });
 
+  useUnsavedChangesWarning(form.isDirty());
+
   // Redirect away if the request is fully locked (awaiting_invoice, completed, cancelled)
   useEffect(() => {
     const r = request as { status?: string } | null;
@@ -126,7 +129,7 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
       hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options?: string[] };
     };
-    form.setValues({
+    const loadedValues: MaintenanceCreateFormValues = {
       propertyId: r.propertyId ?? "",
       unitId: r.propertyUnit?.puid ?? "",
       title: r.title ?? "",
@@ -140,7 +143,9 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
       preferredDate: r.availabilityInfo?.preferredDate?.split("T")[0] ?? "",
       availability: (r.availabilityInfo?.options ??
         []) as MaintenanceCreateFormValues["availability"],
-    });
+    };
+    form.setValues(loadedValues);
+    form.resetDirty(loadedValues);
   }, [requestData]);
 
   const mutation = useMutation({

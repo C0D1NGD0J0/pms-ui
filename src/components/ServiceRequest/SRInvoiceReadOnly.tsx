@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { Table as AntTable } from "antd";
 import { InfoGrid } from "@components/InfoGrid";
@@ -67,6 +68,8 @@ export function SRInvoiceReadOnly({
   onClose,
   children,
 }: SRInvoiceReadOnlyProps) {
+  const invoiceFileUrl = invoice.attachmentUrl || invoice.externalInvoiceUrl;
+
   return (
     <PanelsWrapper>
       <Panel variant="alt-2" expandable>
@@ -210,16 +213,16 @@ export function SRInvoiceReadOnly({
               />
             )}
 
-            {(invoice.attachmentUrl || invoice.externalInvoiceUrl) && (
+            {invoiceFileUrl && (
               <div className="mr-panel-actions">
-                <a
-                  href={invoice.attachmentUrl || invoice.externalInvoiceUrl}
+                <Link
+                  href={invoiceFileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-outline btn-sm"
                 >
                   <Icon name="bx-download" /> Download Invoice
-                </a>
+                </Link>
               </div>
             )}
 

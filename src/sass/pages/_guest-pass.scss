@@ -221,10 +221,14 @@
       flex-direction: column;
       align-items: stretch;
     }
+
+    // FormInput wraps the notes input; the wrapper is the flex item that grows
+    .form-input-wrapper {
+      flex: 1;
+    }
   }
 
   &__notes {
-    flex: 1;
     padding: $space-sm $space-md;
     border: 1px solid themeColor("light-grey");
     border-radius: $base-border-radius;
@@ -234,6 +238,12 @@
 
     &:focus {
       border-color: themeColor("success");
+      box-shadow: none;
+    }
+
+    &::placeholder {
+      font-size: inherit;
+      font-weight: inherit;
     }
   }
 }

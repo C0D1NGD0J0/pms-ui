@@ -81,6 +81,7 @@ describe("LeasesListPage", () => {
     insightData: [],
     leaseColumns: [],
     isSubscriptionActive: true,
+    canCreateLease: true,
   };
 
   beforeEach(() => {
@@ -114,6 +115,19 @@ describe("LeasesListPage", () => {
         "/leases/client-123/new"
       );
     });
+  });
+
+  it("hides New Lease from staff who can't create leases", () => {
+    mockUseLeasesListLogic.mockReturnValue({
+      ...mockLogicProps,
+      canCreateLease: false,
+    });
+
+    render(<LeasesPage />, { wrapper });
+
+    expect(
+      screen.queryByRole("link", { name: /new lease/i })
+    ).not.toBeInTheDocument();
   });
 
   describe("Leases list rendering", () => {

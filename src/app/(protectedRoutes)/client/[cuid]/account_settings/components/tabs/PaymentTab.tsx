@@ -17,8 +17,14 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { CURRENT_USER_QUERY_KEY, CLIENT_QUERY_KEYS } from "@src/utils";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
-import { FormInput, Button, Select, Toggle } from "@components/FormElements";
 import { PayoutBankAccountSection } from "@components/PayoutBankAccountSection";
+import {
+  FormInput,
+  FormLabel,
+  Button,
+  Select,
+  Toggle,
+} from "@components/FormElements";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
 import { useGetClientDetails } from "../../hooks/useGetClientDetails";
@@ -245,16 +251,10 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                         <div
                           style={{ marginBottom: "1.25rem", textAlign: "left" }}
                         >
-                          <label
-                            style={{
-                              fontSize: "0.85rem",
-                              fontWeight: 600,
-                              display: "block",
-                              marginBottom: "0.4rem",
-                            }}
-                          >
-                            Confirm your country
-                          </label>
+                          <FormLabel
+                            htmlFor="countryCode"
+                            label="Confirm your country"
+                          />
                           {geoError ? (
                             <p className="settings-card__hint settings-card__hint--above settings-card__hint--warning">
                               {geoError} Enter your country code below.
@@ -273,6 +273,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                           >
                             <div style={{ maxWidth: "80px" }}>
                               <FormInput
+                                id="countryCode"
                                 name="countryCode"
                                 value={countryCode}
                                 onChange={(e) => {

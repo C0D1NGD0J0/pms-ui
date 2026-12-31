@@ -5,6 +5,7 @@ import type { FormIssue } from "@components/FormIssuesSummary";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { usePropertyFormStaticData, useAuth } from "@store/index";
 import { propertySchema } from "@validations/property.validations";
+import { useUnsavedChangesWarning } from "@hooks/useUnsavedChangesWarning";
 import { ChangeEvent, useCallback, useEffect, useState, useMemo } from "react";
 import {
   EditPropertyFormValues,
@@ -40,6 +41,8 @@ export function usePropertyFormBase({
     validateInputOnBlur: true,
     validate: zod4Resolver(propertySchema),
   });
+
+  useUnsavedChangesWarning(propertyForm.isDirty());
 
   const getPropertyTypeOptions = useCallback(() => {
     if (!formConfig?.propertyTypes) return [];

@@ -8,6 +8,9 @@ import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 
 jest.mock("@hooks/useNotification");
 jest.mock("@store/sseNotification.store");
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: () => ({ hasFeature: () => true }),
+}));
 
 const mockInvalidateQueries = jest.fn();
 jest.mock("@tanstack/react-query", () => ({

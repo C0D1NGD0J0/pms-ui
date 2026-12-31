@@ -4,9 +4,10 @@ import { EventTypes, events } from "@services/events";
 
 jest.mock("@sentry/nextjs", () => ({ addBreadcrumb: jest.fn() }));
 jest.mock("@services/events", () => ({
-  events: { publish: jest.fn() },
+  events: { publish: jest.fn(), getSubscriberCount: jest.fn(() => 0) },
   EventTypes: {
     AUTH_FAILURE: "AUTH_FAILURE",
+    SESSION_EXPIRED: "SESSION_EXPIRED",
     TOKEN_REFRESHED: "TOKEN_REFRESHED",
     RATE_LIMIT_EXCEEDED: "RATE_LIMIT_EXCEEDED",
   },
@@ -109,5 +110,47 @@ describe("axios interceptors", () => {
 
     expect(results).toEqual(["a", "b"]);
     expect(sentIdempotencyKeys(mock, REFRESH_URL)).toHaveLength(1);
+  });
+
+  describe("when the token refresh fails", () => {
+    const url = "/api/v1/leases/c1";
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      sessionStorage.setItem("auth-storage", "{}");
+      mock.onPost(url).reply(401);
+      mock.onPost(REFRESH_URL).reply(401);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("keeps the page and asks the user to sign in again when the app is listening", async () => {
+      jest.mocked(events.getSubscriberCount).mockReturnValue(1);
+
+      await expect(axiosService.post(url, {})).rejects.toBeDefined();
+
+      expect(events.publish).toHaveBeenCalledWith(
+        EventTypes.SESSION_EXPIRED,
+        null
+      );
+      expect(events.publish).not.toHaveBeenCalledWith(
+        EventTypes.AUTH_FAILURE,
+        expect.anything()
+      );
+      expect(sessionStorage.getItem("auth-storage")).toBe("{}");
+    });
+
+    it("signs out when nothing is listening for an expired session", async () => {
+      jest.mocked(events.getSubscriberCount).mockReturnValue(0);
+
+      await expect(axiosService.post(url, {})).rejects.toBeDefined();
+
+      expect(events.publish).toHaveBeenCalledWith(EventTypes.AUTH_FAILURE, {
+        reason: "token_refresh_failed",
+      });
+      expect(sessionStorage.getItem("auth-storage")).toBeNull();
+    });
   });
 });

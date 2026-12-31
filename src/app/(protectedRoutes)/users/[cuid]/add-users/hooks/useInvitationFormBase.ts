@@ -3,6 +3,7 @@ import { getFormIssues } from "@utils/formIssues";
 import { IUserRole } from "@interfaces/invitation.interface";
 import { shouldUseDefaultData } from "@test-data/properties";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
+import { useUnsavedChangesWarning } from "@hooks/useUnsavedChangesWarning";
 import {
   sanitizeInvitationFormData,
   getAdminReportsToError,
@@ -136,6 +137,8 @@ export function useInvitationFormBase({
     validateInputOnBlur: true,
     validate: customValidation,
   });
+
+  useUnsavedChangesWarning(invitationForm.isDirty());
 
   const getTabFields = useCallback(() => {
     const baseFields = [

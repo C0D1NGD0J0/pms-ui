@@ -2,6 +2,7 @@
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
+import { toDateInputString } from "@utils/dateFormatter";
 import { IInvitationFormData } from "@interfaces/invitation.interface";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import {
@@ -9,6 +10,7 @@ import {
   MAX_DISTANCE_OPTIONS,
 } from "@utils/constants";
 import {
+  DatePicker,
   FormRadio,
   FileInput,
   Checkbox,
@@ -313,25 +315,23 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
                       htmlFor="expirationDate"
                       label="Expiration Date"
                     />
-                    <FormInput
+                    <DatePicker
                       id="expirationDate"
-                      type="date"
                       name="expirationDate"
                       value={
                         formData.values?.vendorInfo?.insuranceInfo
                           ?.expirationDate
-                          ? new Date(
-                              formData.values?.vendorInfo?.insuranceInfo
-                                ?.expirationDate
+                          ? toDateInputString(
+                              formData.values.vendorInfo.insuranceInfo
+                                .expirationDate,
+                              { utc: true }
                             )
-                              .toISOString()
-                              .split("T")[0]
                           : ""
                       }
-                      onChange={(e) =>
+                      onChange={(value) =>
                         onFieldChange(
                           "vendorInfo.insuranceInfo.expirationDate",
-                          e.target.value ? new Date(e.target.value) : undefined
+                          value ? new Date(value) : undefined
                         )
                       }
                     />

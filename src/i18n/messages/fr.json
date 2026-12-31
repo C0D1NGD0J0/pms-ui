@@ -35,6 +35,19 @@
       "description": "PropertyDesk a été mis à jour. Rechargez pour obtenir la dernière version — enregistrez d'abord votre travail en cours.",
       "reload": "Recharger",
       "later": "Plus tard"
+    },
+    "sessionExpired": {
+      "title": "Votre session a expiré",
+      "description": "Tout ce que vous avez saisi sur cette page est conservé. Reconnectez-vous dans un nouvel onglet, puis revenez ici et sélectionnez Je me suis reconnecté.",
+      "openSignIn": "Se reconnecter",
+      "continue": "Je me suis reconnecté",
+      "checking": "Vérification...",
+      "discardPrompt": "Vous n'en avez pas besoin ?",
+      "signInHere": "Se connecter ici",
+      "restoredTitle": "Vous êtes de nouveau connecté",
+      "restoredMessage": "Vous pouvez continuer et enregistrer votre travail.",
+      "stillSignedOutTitle": "Toujours déconnecté",
+      "stillSignedOut": "Connectez-vous d'abord dans l'autre onglet, puis sélectionnez Je me suis reconnecté."
     }
   },
   "common": {
@@ -239,6 +252,10 @@
       "heading": "Erreurs ({count}) :",
       "row": "Ligne {row} :",
       "unknown": "Erreur inconnue"
+    },
+    "seats": {
+      "purchaseHint": "Vous pouvez acheter jusqu'à {available} sièges supplémentaires, en plus des {included} inclus ({total} membres d'équipe au total).",
+      "removeHint": "Vous pouvez retirer jusqu'à {count} sièges. Les sièges utilisés ne peuvent pas être retirés."
     },
     "upgrade": {
       "title": "{feature} nécessite une mise à niveau",
@@ -797,6 +814,15 @@
     }
   },
   "properties": {
+    "financialsTab": {
+      "title": "Finances",
+      "rentAndFees": "Loyer et frais",
+      "ownership": "Propriété et évaluation",
+      "targetRent": "Loyer visé",
+      "targetRentHint": "Le prix demandé. Chaque bail fixe son propre loyer.",
+      "perMonth": "{amount}/mois",
+      "notSet": "Non renseigné"
+    },
     "pageTitle": "Propriétés",
     "addProperty": "Ajouter une propriété",
     "newProperty": "Nouvelle propriété",
@@ -989,6 +1015,16 @@
     "cancelSignature": "Annuler la demande de signature",
     "renewLease": "Renouveler le bail",
     "terminateLease": "Résilier le bail",
+    "deleteLease": {
+      "action": "Supprimer le bail",
+      "confirmTitle": "Supprimer ce bail ?",
+      "confirmMessage": "Le bail sera retiré de votre liste de baux. Cette action est irréversible.",
+      "deletedTitle": "Bail supprimé",
+      "blockedTitle": "Ce bail ne peut pas encore être supprimé",
+      "blockedMessage": "Réglez d'abord : {items}.",
+      "failed": "Échec de la suppression du bail."
+    },
+    "editNotUnderControl": "Vous ne pouvez modifier que les baux des propriétés que vous gérez ou auxquelles vous êtes affecté, ou les baux que vous avez créés.",
     "duplicateLease": "Dupliquer le bail",
     "sendMessage": "Envoyer un message au locataire",
     "createMR": "Créer une demande d'entretien",

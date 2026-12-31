@@ -227,6 +227,21 @@ class LeaseService {
     }
   }
 
+  // Draft or cancelled leases only; the API refuses while payments, inspections or
+  // service requests on the lease are still open (errorInfo.openCases)
+  async deleteLease(cuid: string, luid: string) {
+    try {
+      const result = await axios.delete<IServerResponse<boolean>>(
+        `${this.baseUrl}/${cuid}/${luid}`,
+        undefined,
+        { ...this.axiosConfig, formId: `delete-lease-${luid}` }
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
   async terminateLease(
     cuid: string,
     luid: string,

@@ -3,11 +3,11 @@ import React, { useState } from "react";
 import { humanize } from "@utils/helpers";
 import { useTranslations } from "next-intl";
 import { ListItem } from "@components/ListItem";
-import { Button } from "@components/FormElements";
 import { Modal } from "@components/FormElements/Modal";
 import { formatDistanceToNow, isValid } from "date-fns";
 import { ImageGallery } from "@components/ImageGallery";
 import { useNotification } from "@hooks/useNotification";
+import { FormLabel, Button } from "@components/FormElements";
 import { TextArea } from "@components/FormElements/TextArea";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
@@ -258,7 +258,10 @@ export const PendingChangesReviewModal: React.FC<
             permission.isManagerOrAbove && (
               <div className="action-area">
                 <div className="approval-notes">
-                  <label>{t("approvalNotes")}</label>
+                  <FormLabel
+                    htmlFor="approval-notes"
+                    label={t("approvalNotes")}
+                  />
                   <TextArea
                     id="approval-notes"
                     name="approvalNotes"
@@ -273,9 +276,9 @@ export const PendingChangesReviewModal: React.FC<
             )
           ) : (
             <div className="reject-form">
-              <label>
+              <FormLabel htmlFor="rejection-reason">
                 <strong>{t("rejectionReason")}</strong>
-              </label>
+              </FormLabel>
               <TextArea
                 id="rejection-reason"
                 name="rejectionReason"

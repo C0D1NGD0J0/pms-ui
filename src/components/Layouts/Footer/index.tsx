@@ -1,6 +1,6 @@
 "use client";
-
 import React from "react";
+import { Link } from "@components/Link";
 import { useTranslations } from "next-intl";
 
 export function Footer() {
@@ -11,13 +11,23 @@ export function Footer() {
       <p>&copy; {new Date().getFullYear()} Property Management Application</p>
       <p className="footer__notice">{t("nonDiscrimination")}</p>
       <p className="footer__links">
-        <a href="/terms" target="_blank" rel="noopener noreferrer">
+        <Link
+          href="/terms"
+          target="_blank"
+          rel="noopener noreferrer"
+          prefetch={false}
+        >
           {t("terms")}
-        </a>
+        </Link>
         <span aria-hidden="true">&middot;</span>
-        <a href="/privacy" target="_blank" rel="noopener noreferrer">
+        <Link
+          href="/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          prefetch={false}
+        >
           {t("privacy")}
-        </a>
+        </Link>
       </p>
     </footer>
   );

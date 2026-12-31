@@ -1,8 +1,8 @@
-import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import React, { useEffect, useState } from "react";
 import { UTILITY_OPTIONS } from "@utils/constants";
+import { UpgradeHint } from "@components/UpgradeRequired";
 import { useFeatureAccess } from "@hooks/useFeatureAccess";
 import { LeaseFormValues, UtilityEnum } from "@interfaces/lease.interface";
 import {
@@ -12,7 +12,6 @@ import {
   TextArea,
   Checkbox,
   Toggle,
-  Button,
 } from "@components/FormElements";
 
 // The lease stores one entry per pet type; older leases may hold the typed text
@@ -37,7 +36,6 @@ export const AdditionalTermsTab = ({
 }: Props) => {
   const t = useTranslations();
   const tl = useTranslations("leases");
-  const tUpgrade = useTranslations("common.upgrade");
   const inspectionAccess = useFeatureAccess("inspectionService");
   const petPolicyAllowed = leaseForm.values.petPolicy?.allowed || false;
 
@@ -244,13 +242,7 @@ export const AdditionalTermsTab = ({
         <div>
           <h4 className="mb-2">{tl("additionalTerms.inspectionSettings")}</h4>
           {inspectionAccess.locked && (
-            <Button
-              className="btn-text"
-              onClick={inspectionAccess.promptUpgrade}
-              label={tUpgrade("unlockHint")}
-              icon={<Icon name="bx-lock-alt" />}
-              iconPosition="right"
-            />
+            <UpgradeHint onClick={inspectionAccess.promptUpgrade} />
           )}
           <div className="toggle-container mt-2">
             <div className="toggle-label">

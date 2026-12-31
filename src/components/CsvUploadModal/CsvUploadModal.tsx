@@ -1,4 +1,5 @@
 "use client";
+import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Modal } from "@components/FormElements/Modal";
@@ -363,9 +364,9 @@ export function CsvUploadModal({
             <div className="csv-template">
               <p>
                 <Icon name="bx-download" />
-                <a href={config.templateUrl} download>
+                <Link href={config.templateUrl} prefetch={false} download>
                   {config.templateName}
-                </a>
+                </Link>
               </p>
             </div>
           </>

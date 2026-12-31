@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { FormSection } from "@components/FormLayout";
-import { Checkbox, Select } from "@components/FormElements";
+import { toDateInputString } from "@utils/dateFormatter";
 import { IInvitationFormData } from "@interfaces/invitation.interface";
+import { DatePicker, Checkbox, Select } from "@components/FormElements";
 import {
   FormField,
   FormInput,
@@ -236,21 +237,20 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             <div className="form-fields single-column">
               <FormField>
                 <FormLabel htmlFor="employeeStartDate" label="Start Date" />
-                <FormInput
+                <DatePicker
                   id="employeeStartDate"
-                  type="date"
                   name="employeeStartDate"
                   value={
                     formData.employeeInfo?.startDate
-                      ? new Date(formData.employeeInfo.startDate)
-                          .toISOString()
-                          .split("T")[0]
+                      ? toDateInputString(formData.employeeInfo.startDate, {
+                          utc: true,
+                        })
                       : ""
                   }
-                  onChange={(e) =>
+                  onChange={(value) =>
                     handleFieldChange(
                       "employeeInfo.startDate",
-                      e.target.value ? new Date(e.target.value) : undefined
+                      value ? new Date(value) : undefined
                     )
                   }
                 />

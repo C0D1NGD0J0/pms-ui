@@ -7,9 +7,9 @@ import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { Button, Select } from "@components/FormElements";
 import { renderTruncatedText } from "@src/components/Utils";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
+import { FormInput, Button, Select } from "@components/FormElements";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import type { MaintenanceRequest } from "@hooks/useMaintenanceRequests";
 import { type PropertyGroup, groupByProperty } from "@utils/groupByProperty";
@@ -291,8 +291,8 @@ export function ServiceRequestsView({
         />
       </div>
       <div className="search-bar">
-        <input
-          type="text"
+        <FormInput
+          name="search"
           className="search-input"
           placeholder="Search by title or ref #..."
           value={searchQuery}

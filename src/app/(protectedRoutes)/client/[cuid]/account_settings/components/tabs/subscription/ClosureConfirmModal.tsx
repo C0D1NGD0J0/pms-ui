@@ -3,7 +3,13 @@ import { Loading } from "@components/Loading";
 import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
-import { FormInput, Button, Modal } from "@components/FormElements";
+import {
+  FormInput,
+  FormLabel,
+  Checkbox,
+  Button,
+  Modal,
+} from "@components/FormElements";
 
 interface ClosureConfirmModalProps {
   isOpen: boolean;
@@ -134,25 +140,20 @@ export function ClosureConfirmModal({
       <div className="settings-card__body">
         {hasWarnings && !isPreflightLoading && (
           <div className="closure-confirm__field">
-            <label className="checkbox-wrapper">
-              <input
-                type="checkbox"
-                checked={acknowledged}
-                onChange={(e) => setAcknowledged(e.target.checked)}
-              />
-              <span className="checkbox-label-wrapper">
-                <span className="checkbox-label">
-                  I understand the financial implications listed above and wish
-                  to proceed
-                </span>
-              </span>
-            </label>
+            <Checkbox
+              id="closureAcknowledged"
+              name="closureAcknowledged"
+              checked={acknowledged}
+              onChange={(e) => setAcknowledged(e.target.checked)}
+              label="I understand the financial implications listed above and wish to proceed"
+            />
           </div>
         )}
 
         <div className="closure-confirm__field">
-          <label className="form-label">Reason for closing (optional)</label>
+          <FormLabel htmlFor="reason" label="Reason for closing (optional)" />
           <FormInput
+            id="reason"
             name="reason"
             value={reason}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -163,10 +164,11 @@ export function ClosureConfirmModal({
         </div>
 
         <div>
-          <label className="form-label">
+          <FormLabel htmlFor="confirmText">
             Type <strong>{companyName}</strong> to confirm
-          </label>
+          </FormLabel>
           <FormInput
+            id="confirmText"
             name="confirmText"
             value={confirmText}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

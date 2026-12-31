@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
-import { Select } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout";
 import { toDateInputString } from "@utils/dateFormatter";
+import { DatePicker, Select } from "@components/FormElements";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import {
   EMPLOYEE_FORM_ROLE_OPTIONS,
@@ -193,16 +193,12 @@ export const EmployeeDetailsTab = ({
               allowSensitiveFields ? "Start Date" : "Start Date (read-only)"
             }
           />
-          <FormInput
+          <DatePicker
             id="employeeStartDate"
-            type="date"
             name="employeeStartDate"
             value={getStartDate()}
-            onChange={(e) =>
-              setEmployeeField(
-                "startDate",
-                e.target.value ? new Date(e.target.value) : null
-              )
+            onChange={(value) =>
+              setEmployeeField("startDate", value ? new Date(value) : null)
             }
             disabled={!allowSensitiveFields}
           />

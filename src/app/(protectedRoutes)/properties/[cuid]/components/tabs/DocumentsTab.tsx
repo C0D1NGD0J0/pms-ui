@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
@@ -306,12 +307,14 @@ export function DocumentsTab({
                   <div key={`img-${i}`} className="file-item">
                     {imageSrc ? (
                       <div className="file-preview">
-                        <img
+                        <Image
                           src={imageSrc}
                           alt={
                             img.file?.name || img.filename || `Photo ${i + 1}`
                           }
-                          loading="lazy"
+                          width={80}
+                          height={80}
+                          unoptimized
                         />
                       </div>
                     ) : (

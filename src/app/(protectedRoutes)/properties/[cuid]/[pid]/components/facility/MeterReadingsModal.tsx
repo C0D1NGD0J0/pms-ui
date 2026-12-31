@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { Link } from "@components/Link";
 import { Badge } from "@components/Badge";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
@@ -317,9 +318,9 @@ export function MeterReadingsModal({
                 icon={<Icon name="bx-camera" />}
               />
               {entry.photo?.url && (
-                <a href={entry.photo.url} target="_blank" rel="noreferrer">
+                <Link href={entry.photo.url} target="_blank" rel="noreferrer">
                   {t("readings.viewPhoto")}
-                </a>
+                </Link>
               )}
             </div>
             {row.lastReading !== null && (

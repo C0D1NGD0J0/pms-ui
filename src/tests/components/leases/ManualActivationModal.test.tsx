@@ -3,6 +3,35 @@ import { toDateInputString } from "@utils/dateFormatter";
 import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 import { ManualActivationModal } from "@app/(protectedRoutes)/leases/[cuid]/components/ManualActivationModal";
 
+// The DatePicker is a custom div-based picker; stand it in with a plain input
+// that reports its picked value through the DatePicker onChange(value) contract
+jest.mock("@components/FormElements", () => {
+  const actual = jest.requireActual("@components/FormElements");
+  return {
+    ...actual,
+    DatePicker: ({
+      id,
+      name,
+      value,
+      onChange,
+      disabled,
+      minDate,
+      maxDate,
+    }: any) => (
+      <input
+        id={id}
+        name={name}
+        value={value ?? ""}
+        disabled={disabled}
+        data-testid={`date-picker-${id}`}
+        data-min-date={minDate ?? undefined}
+        data-max-date={maxDate ?? undefined}
+        onChange={(e) => onChange(e.target.value, name)}
+      />
+    ),
+  };
+});
+
 jest.mock("react-dom", () => ({
   ...jest.requireActual("react-dom"),
   createPortal: (node: any) => node,
@@ -39,6 +68,15 @@ describe("ManualActivationModal", () => {
   it("defaults the signed date to today", () => {
     const { field } = renderModal();
     expect(field("#signedDate").value).toBe(toDateInputString());
+  });
+
+  it("uses the DatePicker for both dates, capping the signed date at today", () => {
+    renderModal();
+    expect(screen.getByTestId("date-picker-signedDate")).toHaveAttribute(
+      "data-max-date",
+      toDateInputString()
+    );
+    expect(screen.getByTestId("date-picker-moveInDate")).toBeInTheDocument();
   });
 
   it("requires the signed lease copy", async () => {

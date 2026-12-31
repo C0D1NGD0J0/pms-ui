@@ -2,17 +2,18 @@
 
 import { useAuth } from "@store/index";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { leaseService } from "@services/lease";
 import { extractChanges } from "@utils/helpers";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
-import { useLeaseFormManagement } from "@leases/hooks";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { useOptimisticMedia } from "@hooks/useOptimisticMedia";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useLeaseFormManagement, useGetLeaseByLuid } from "@leases/hooks";
 import { LeaseValidationResult, canEditLease } from "@utils/leaseHelpers";
 import {
   mergeSavedLeaseDocuments,
@@ -34,7 +35,8 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
-  const { currentRole } = useUnifiedPermissions();
+  const { currentRole, isStaff } = useUnifiedPermissions();
+  const t = useTranslations("leases");
 
   const formManagement = useLeaseFormManagement({
     cuid,
@@ -42,8 +44,21 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     luid,
   });
 
-  const validationResult: LeaseValidationResult =
-    formManagement.leaseData && !formManagement.isLoadingEdit
+  // Staff may only edit leases under their control; the detail response says which
+  const { data: leaseDetail } = useGetLeaseByLuid(
+    isStaff ? cuid : "",
+    isStaff ? luid : ""
+  );
+  const isOutsideStaffControl =
+    isStaff && leaseDetail?.permissions?.canEdit === false;
+
+  const validationResult: LeaseValidationResult = isOutsideStaffControl
+    ? {
+        canProceed: false,
+        reason: t("editNotUnderControl"),
+        action: "error",
+      }
+    : formManagement.leaseData && !formManagement.isLoadingEdit
       ? canEditLease(formManagement.leaseData, currentRole)
       : { canProceed: true };
 

@@ -543,8 +543,8 @@ function AdminView(
   const filters = (
     <>
       <div className="search-bar">
-        <input
-          type="text"
+        <FormInput
+          name="search"
           placeholder={t("filters.searchVisitor")}
           className="search-input"
           onChange={props.handleSearch}
@@ -861,8 +861,8 @@ function CodeValidationPanel(
             </div>
           </div>
           <div className="gp-result__actions">
-            <input
-              type="text"
+            <FormInput
+              name="entryNotes"
               className="gp-result__notes"
               placeholder={t("form.entryNotes")}
               value={entryNotes}
