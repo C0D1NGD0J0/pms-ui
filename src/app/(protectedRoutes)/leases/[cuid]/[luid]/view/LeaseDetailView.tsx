@@ -74,6 +74,10 @@ interface LeaseDetailViewProps {
   showRenewalConfirmationModal: boolean;
   setShowRenewalConfirmationModal: (show: boolean) => void;
   canRenewLease: boolean;
+  canEditLease: boolean;
+  canDeleteLease: boolean;
+  handleDeleteLease: () => void;
+  isDeleteLoading: boolean;
   tabItems: TabItem[];
   requestedTab?: string;
   handleTabChange: () => void;
@@ -144,6 +148,10 @@ export function LeaseDetailView({
   showRenewalConfirmationModal,
   setShowRenewalConfirmationModal,
   canRenewLease,
+  canEditLease,
+  canDeleteLease,
+  handleDeleteLease,
+  isDeleteLoading,
   tabItems,
   requestedTab,
   handleTabChange,
@@ -269,6 +277,14 @@ export function LeaseDetailView({
       href: `/leases/${cuid}/new?duplicate=${luid}`,
     },
     {
+      icon: "bx-trash",
+      label: t("deleteLease.action"),
+      variant: "danger" as const,
+      visible: canDeleteLease,
+      disabled: isDeleteLoading,
+      onClick: handleDeleteLease,
+    },
+    {
       icon: "bx-message",
       label: t("sendMessage"),
       visible: false,
@@ -296,21 +312,19 @@ export function LeaseDetailView({
         withBreadcrumb={true}
         headerBtn={
           <div className="flex-row gap-xs">
-            {permissions.isManagerOrAbove &&
-              lease &&
-              (!isReadOnlyStatus || permissions.isSuperAdmin) && (
-                <Link
-                  href={
-                    lease.status === "draft_renewal"
-                      ? `/leases/${cuid}/${luid}/renew`
-                      : `/leases/${cuid}/${luid}/edit`
-                  }
-                  className="btn btn-outline"
-                >
-                  <Icon name="bx-edit" />
-                  {tc("edit")}
-                </Link>
-              )}
+            {canEditLease && lease && (
+              <Link
+                href={
+                  lease.status === "draft_renewal"
+                    ? `/leases/${cuid}/${luid}/renew`
+                    : `/leases/${cuid}/${luid}/edit`
+                }
+                className="btn btn-outline"
+              >
+                <Icon name="bx-edit" />
+                {tc("edit")}
+              </Link>
+            )}
             <Button
               className="btn btn-default"
               label={tc("back")}

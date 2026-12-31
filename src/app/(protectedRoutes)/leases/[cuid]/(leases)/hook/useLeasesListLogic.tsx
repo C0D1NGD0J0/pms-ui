@@ -262,5 +262,8 @@ export function useLeasesListLogic() {
     insightData,
     leaseColumns,
     isSubscriptionActive: permissions.isSubscriptionActive,
+    canCreateLease:
+      permissions.isManagerOrAbove ||
+      (permissions.isStaff && permissions.inDepartment(["management"])),
   };
 }

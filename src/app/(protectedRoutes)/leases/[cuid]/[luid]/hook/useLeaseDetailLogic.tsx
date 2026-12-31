@@ -13,6 +13,7 @@ import { DocumentsTab } from "@components/UserDetail";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
+import { TAB_DEPARTMENT_ACCESS } from "@utils/permissions";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ActivityTab } from "@leases/components/ActivityTab";
 import { useFacilityAccess } from "@hooks/useFacilityAccess";
@@ -55,6 +56,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
   const permissions = useUnifiedPermissions();
   const tFacility = useTranslations("facility");
+  const t = useTranslations("leases");
   useCurrentUser();
   const { luid, cuid } = use(params);
   const queryClient = useQueryClient();
@@ -73,7 +75,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     )
   );
 
-  const { openNotification } = useNotification();
+  const { openNotification, confirm } = useNotification();
   const { handleMutationError } = useErrorHandler();
   const {
     data: responseData,
@@ -81,6 +83,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     error,
   } = useGetLeaseByLuid(cuid, luid);
   const lease = responseData?.lease;
+  // Per-lease rights from the API (management staff only on leases under their control)
+  const leasePermissions = responseData?.permissions;
 
   const { data: paymentsData } = useQuery({
     queryKey: LEASE_QUERY_KEYS.getLeasePayments(cuid, luid),
@@ -292,6 +296,43 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       handleMutationError(error, "Failed to terminate lease."),
   });
 
+  const deleteLeaseMutation = useMutation({
+    mutationFn: () => leaseService.deleteLease(cuid, luid),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseStats(cuid),
+      });
+      openNotification("success", t("deleteLease.deletedTitle"), "");
+      router.push(`/leases/${cuid}`);
+    },
+    onError: (error: any) => {
+      const openCases: string[] | undefined =
+        error?.response?.data?.errorInfo?.openCases;
+      if (openCases?.length) {
+        openNotification(
+          "error",
+          t("deleteLease.blockedTitle"),
+          t("deleteLease.blockedMessage", { items: openCases.join("; ") })
+        );
+        return;
+      }
+      handleMutationError(error, t("deleteLease.failed"));
+    },
+  });
+
+  const handleDeleteLease = useCallback(() => {
+    confirm({
+      type: "warning",
+      title: t("deleteLease.confirmTitle"),
+      message: t("deleteLease.confirmMessage"),
+      confirmText: t("deleteLease.action"),
+      onConfirm: () => deleteLeaseMutation.mutate(),
+    });
+  }, [confirm, deleteLeaseMutation, t]);
+
   const cancelSignatureMutation = useMutation({
     mutationFn: () => leaseService.signatureRequest(cuid, luid, "cancel"),
     onSuccess: () => {
@@ -376,7 +417,12 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     await cancelSignatureMutation.mutateAsync();
   }, [cancelSignatureMutation]);
 
-  const canSendForSignature = lease ? canSendLeaseForSignature(lease) : false;
+  const canSendForSignature =
+    !!lease &&
+    !!leasePermissions?.canManageSignatures &&
+    canSendLeaseForSignature(lease);
+  const canEditLease = !!lease && !!leasePermissions?.canEdit;
+  const canDeleteLease = !!lease && !!leasePermissions?.canDelete;
   const canManuallyActivate =
     !!lease && permissions.isManagerOrAbove && canManuallyActivateLease(lease);
   const canDecideRenewalRequest = permissions.isManagerOrAbove;
@@ -389,7 +435,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const isReadOnlyStatus =
     isTerminatedStatus || isExpiredStatus || isCancelledStatus;
 
-  const canRenewLease = permissions.isAdmin || permissions.isSuperAdmin;
+  const canRenewLease = permissions.isManagerOrAbove;
 
   const documentRows = useLeaseDocumentRows(responseData?.documents);
 
@@ -483,6 +529,14 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       ]
     : [];
 
+  // Staff only see the money tabs if their department works with lease finances
+  const visibleTabItems = permissions.isStaff
+    ? tabItems.filter((tab) => {
+        const departments = TAB_DEPARTMENT_ACCESS[tab.id];
+        return !departments || permissions.inDepartment(departments);
+      })
+    : tabItems;
+
   useTour(TourId.LEASE_DETAIL, { waitForSelector: ".page-header" });
 
   return {
@@ -516,7 +570,11 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     showRenewalConfirmationModal,
     setShowRenewalConfirmationModal,
     canRenewLease,
-    tabItems,
+    canEditLease,
+    canDeleteLease,
+    handleDeleteLease,
+    isDeleteLoading: deleteLeaseMutation.isPending,
+    tabItems: visibleTabItems,
     requestedTab,
     handleTabChange,
     overdueSummary,
