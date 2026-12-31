@@ -51,6 +51,7 @@ import type { usePropertyDetailLogic } from "../hook";
 import {
   RejectVerificationModal,
   GrantGracePeriodModal,
+  PropertyFinancialsTab,
   VerifyPropertyModal,
   MaintenanceLogTab,
   PaymentHistoryTab,
@@ -189,6 +190,12 @@ export function PropertyDetailView({
             isMultiUnit={isMultiUnit}
           />
         ),
+      },
+      {
+        id: "financials",
+        label: t("financialsTab.title"),
+        icon: <Icon name="bx-dollar-circle" />,
+        content: <PropertyFinancialsTab property={data.property} />,
       },
       ...(hasActiveLease
         ? [

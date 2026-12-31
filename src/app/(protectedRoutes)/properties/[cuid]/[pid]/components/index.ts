@@ -5,6 +5,7 @@ export * from "./InspectionsTab";
 export * from "./LeaseHistoryTab";
 export * from "./MaintenanceLogTab";
 export * from "./PaymentHistoryTab";
+export * from "./PropertyFinancialsTab";
 export * from "./UnitDetailModal";
 export * from "./RejectVerificationModal";
 export * from "./GrantGracePeriodModal";

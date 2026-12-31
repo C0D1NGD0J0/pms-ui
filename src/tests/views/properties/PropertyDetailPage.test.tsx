@@ -63,6 +63,7 @@ jest.mock("@app/(protectedRoutes)/properties/[cuid]/[pid]/components", () => ({
   ActiveLeasesTab: () => <div data-testid="active-leases-tab" />,
   MaintenanceLogTab: () => <div data-testid="maintenance-log-tab" />,
   PaymentHistoryTab: () => <div data-testid="payment-history-tab" />,
+  PropertyFinancialsTab: () => <div data-testid="property-financials-tab" />,
   DocumentsTab: () => <div data-testid="documents-tab" />,
   UnitDetailModal: () => <div data-testid="unit-detail-modal" />,
   VerifyPropertyModal: ({ isOpen }: { isOpen: boolean }) =>
@@ -279,6 +280,58 @@ describe("PropertyDetailPage", () => {
         expect(screen.getByText("Add Unit")).toBeInTheDocument();
       });
     });
+  });
+
+  describe("Financials tab", () => {
+    const renderAs = (permissions: {
+      isManagerOrAbove: boolean;
+      isStaff: boolean;
+      departments: string[];
+    }) => {
+      mockUseUnifiedPermissions.mockReturnValue({
+        isManagerOrAbove: permissions.isManagerOrAbove,
+        isStaffOrAbove: true,
+        isStaff: permissions.isStaff,
+        inDepartment: jest.fn((allowed: string[]) =>
+          allowed.some((dept) => permissions.departments.includes(dept))
+        ),
+        can: jest.fn().mockReturnValue(true),
+      } as any);
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+      render(<PropertyShow params={params} />, { wrapper });
+    };
+
+    it("is shown to managers", async () => {
+      renderAs({ isManagerOrAbove: true, isStaff: false, departments: [] });
+
+      expect(await screen.findByText("Financials")).toBeInTheDocument();
+    });
+
+    it("is shown to accounting staff", async () => {
+      renderAs({
+        isManagerOrAbove: false,
+        isStaff: true,
+        departments: ["accounting"],
+      });
+
+      expect(await screen.findByText("Financials")).toBeInTheDocument();
+    });
+
+    it.each(["security", "maintenance"])(
+      "is hidden from %s staff",
+      async (department) => {
+        renderAs({
+          isManagerOrAbove: false,
+          isStaff: true,
+          departments: [department],
+        });
+
+        expect(
+          await screen.findByText("Property Information")
+        ).toBeInTheDocument();
+        expect(screen.queryByText("Financials")).not.toBeInTheDocument();
+      }
+    );
   });
 
   describe("Ownership verification banner", () => {
