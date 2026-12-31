@@ -3,6 +3,7 @@
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { leaseService } from "@services/lease";
 import React, { useState, useMemo } from "react";
@@ -79,6 +80,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
   const subscription = clientInfo.subscription;
   const currentPlanName = subscription?.planName || "growth";
+  const tSeats = useTranslations("common.seats");
   const [selectedPlan, setSelectedPlan] = useState(currentPlanName);
   const [isAnnualBilling, setIsAnnualBilling] = useState(
     subscription?.billingInterval === "annual"
@@ -841,8 +843,16 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             />
             <p className="section__subtitle manage-seats__hint">
               {seatAction === "purchase"
-                ? `Maximum: ${seatDetails?.availableForPurchase} additional seats`
-                : `Maximum: ${seatDetails?.maxCanRemove} seats (cannot remove seats in use)`}
+                ? tSeats("purchaseHint", {
+                    available: seatDetails?.availableForPurchase ?? 0,
+                    included: seatDetails?.includedSeats ?? 0,
+                    total:
+                      (seatDetails?.includedSeats ?? 0) +
+                      (seatDetails?.maxAdditionalSeats ?? 0),
+                  })
+                : tSeats("removeHint", {
+                    count: seatDetails?.maxCanRemove ?? 0,
+                  })}
             </p>
           </div>
 

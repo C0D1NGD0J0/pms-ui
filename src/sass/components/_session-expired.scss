@@ -1,0 +1,37 @@
+@use "../abstract/index" as *;
+
+// "Don't need it? Sign in here" — a quiet text link under the session-expired message.
+// The Button is .btn.btn-text, so this undoes the button sizing and fill.
+.session-expired__alt {
+  margin-top: $space-md;
+  font-size: $fs-sm;
+  color: themeColor("grey");
+
+  .btn.session-expired__link {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: inherit;
+    font-weight: $fw-bold;
+    color: themeColor("brand-ink");
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    vertical-align: baseline;
+
+    &:hover,
+    &:hover:not(:disabled) {
+      background: none;
+      box-shadow: none;
+      color: themeColor("brand-ink");
+    }
+
+    [data-theme="dark"] &,
+    [data-theme="dark"] &:hover:not(:disabled) {
+      background: none;
+      color: themeColor("brand-ink");
+    }
+  }
+}

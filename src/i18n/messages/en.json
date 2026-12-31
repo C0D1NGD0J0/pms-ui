@@ -42,7 +42,7 @@
       "openSignIn": "Sign in again",
       "continue": "I've signed in",
       "checking": "Checking...",
-      "discardPrompt": "Don't need what's on this page?",
+      "discardPrompt": "Don't need it?",
       "signInHere": "Sign in here",
       "restoredTitle": "You're signed in again",
       "restoredMessage": "You can carry on and save your work.",
@@ -252,6 +252,10 @@
       "heading": "Errors ({count}):",
       "row": "Row {row}:",
       "unknown": "Unknown error"
+    },
+    "seats": {
+      "purchaseHint": "You can buy up to {available} more seats on top of the {included} included ({total} team members in total).",
+      "removeHint": "You can remove up to {count} seats. Seats in use can't be removed."
     },
     "upgrade": {
       "title": "{feature} requires an upgrade",
@@ -989,6 +993,15 @@
     }
   },
   "properties": {
+    "financialsTab": {
+      "title": "Financials",
+      "rentAndFees": "Rent & fees",
+      "ownership": "Ownership & valuation",
+      "targetRent": "Target Rent",
+      "targetRentHint": "The asking price. Each lease sets its own rent.",
+      "perMonth": "{amount}/month",
+      "notSet": "Not set"
+    },
     "pageTitle": "Properties",
     "addProperty": "Add Property",
     "newProperty": "New Property",
@@ -1219,6 +1232,16 @@
     "cancelSignature": "Cancel Signature Request",
     "renewLease": "Renew Lease",
     "terminateLease": "Terminate Lease",
+    "deleteLease": {
+      "action": "Delete Lease",
+      "confirmTitle": "Delete this lease?",
+      "confirmMessage": "The lease is removed from your lease list. This can't be undone.",
+      "deletedTitle": "Lease deleted",
+      "blockedTitle": "This lease can't be deleted yet",
+      "blockedMessage": "Close these first: {items}.",
+      "failed": "Failed to delete lease."
+    },
+    "editNotUnderControl": "You can only edit leases on properties you manage or are assigned to, or leases you created.",
     "duplicateLease": "Duplicate Lease",
     "sendMessage": "Send Message to Tenant",
     "createMR": "Create Maintenance Request",

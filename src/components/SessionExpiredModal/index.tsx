@@ -47,18 +47,16 @@ export const SessionExpiredModal: React.FC = () => {
     <Modal isOpen={isOpen} onClose={closeModal} size="small">
       <Modal.Header title={t("title")} onClose={closeModal} />
       <Modal.Content>
-        <div className="flex-col gap-sm">
-          <p>{t("description")}</p>
-          <div className="flex-row flex-wrap items-center gap-xs text-muted">
-            <span>{t("discardPrompt")}</span>
-            <Button
-              label={t("signInHere")}
-              className="btn btn-ghost btn-sm"
-              onClick={signOutAndRedirectToLogin}
-              disabled={checkSessionMutation.isPending}
-            />
-          </div>
-        </div>
+        <p>{t("description")}</p>
+        <p className="session-expired__alt">
+          {t("discardPrompt")}{" "}
+          <Button
+            label={t("signInHere")}
+            className="btn-text session-expired__link"
+            onClick={signOutAndRedirectToLogin}
+            disabled={checkSessionMutation.isPending}
+          />
+        </p>
       </Modal.Content>
       <Modal.Footer>
         <Button
