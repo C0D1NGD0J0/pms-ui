@@ -386,7 +386,7 @@ export function TenantServiceRequestNewView({
       )}
       {!isLimitedEdit && (
         <div className="sr-media-block">
-          <FormLabel htmlFor="media" label="">
+          <FormLabel htmlFor="media">
             Photos & Video
             <span className="sr-media-hint">
               {" "}

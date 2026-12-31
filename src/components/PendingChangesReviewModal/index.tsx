@@ -276,7 +276,7 @@ export const PendingChangesReviewModal: React.FC<
             )
           ) : (
             <div className="reject-form">
-              <FormLabel htmlFor="rejection-reason" label="">
+              <FormLabel htmlFor="rejection-reason">
                 <strong>{t("rejectionReason")}</strong>
               </FormLabel>
               <TextArea

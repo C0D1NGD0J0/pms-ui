@@ -312,7 +312,7 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
             )
           ) : (
             <div className="reject-form">
-              <FormLabel htmlFor="rejection-reason" label="">
+              <FormLabel htmlFor="rejection-reason">
                 <strong>Rejection Reason (Required)</strong>
               </FormLabel>
               <TextArea

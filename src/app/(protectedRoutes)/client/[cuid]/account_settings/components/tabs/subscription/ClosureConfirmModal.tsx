@@ -164,7 +164,7 @@ export function ClosureConfirmModal({
         </div>
 
         <div>
-          <FormLabel htmlFor="confirmText" label="">
+          <FormLabel htmlFor="confirmText">
             Type <strong>{companyName}</strong> to confirm
           </FormLabel>
           <FormInput

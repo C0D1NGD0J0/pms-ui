@@ -244,7 +244,7 @@ export function AccountDeletionModal({
 
           <div className="settings-card__body">
             <div className="account-deletion__field">
-              <FormLabel htmlFor="confirmEmail" label="">
+              <FormLabel htmlFor="confirmEmail">
                 Type <strong>{userEmail}</strong> to confirm
               </FormLabel>
               <FormInput

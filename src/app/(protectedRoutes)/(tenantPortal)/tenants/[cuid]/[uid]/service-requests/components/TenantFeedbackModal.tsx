@@ -115,7 +115,6 @@ export function TenantFeedbackModal({
           <FormLabel
             className="tsr-feedback-comment__label"
             htmlFor="feedback-comment"
-            label=""
           >
             {isLowRating ? "Describe the issue" : "Additional comments"}
             {!isLowRating && (

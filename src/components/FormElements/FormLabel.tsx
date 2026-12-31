@@ -6,7 +6,8 @@ import { Tooltip } from "@components/FormElements/Tooltip";
 
 interface FormLabelProps {
   htmlFor: string;
-  label: string;
+  // Omit to render children instead (e.g. text with inline markup)
+  label?: string;
   className?: string;
   children?: React.ReactNode;
   required?: boolean;
